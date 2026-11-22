@@ -133,9 +133,9 @@ fn asset_urls_must_point_at_this_repos_release() {
              limedl-native-v0.3.0-windows-x86_64.msix",
         "https://github.com/zkz098/limedl/releases/download/v0.3.0/\
              limedl-native-v0.3.0-darwin-aarch64-portable.tar.gz",
-        "https://gh-proxy.com/https://github.com/zkz098/limedl/releases/download/v0.3.0/\
+        "https://v6.gh-proxy.org/https://github.com/zkz098/limedl/releases/download/v0.3.0/\
              limedl-native-v0.3.0-windows-x86_64-setup.exe",
-        "https://gh-proxy.com/https://github.com/zkz098/limedl/releases/download/v0.3.0/\
+        "https://v6.gh-proxy.org/https://github.com/zkz098/limedl/releases/download/v0.3.0/\
              limedl-native-v0.3.0-darwin-aarch64-portable.tar.gz",
     ] {
         assert!(validate_asset_url(good, "0.3.0").is_ok(), "rejected {good}");
@@ -145,9 +145,9 @@ fn asset_urls_must_point_at_this_repos_release() {
         "https://evil.example/limedl-native-setup.exe",
         "https://evil.example/https://github.com/zkz098/limedl/releases/download/v0.3.0/setup.exe",
         "https://github.com/attacker/limedl/releases/download/v0.3.0/setup.exe",
-        "https://gh-proxy.com/https://github.com/attacker/limedl/releases/download/v0.3.0/setup.exe",
+        "https://v6.gh-proxy.org/https://github.com/attacker/limedl/releases/download/v0.3.0/setup.exe",
         "https://github.com/zkz098/limedl/releases/download/v0.2.9/setup.exe",
-        "https://gh-proxy.com/https://github.com/zkz098/limedl/releases/download/v0.2.9/setup.exe",
+        "https://v6.gh-proxy.org/https://github.com/zkz098/limedl/releases/download/v0.2.9/setup.exe",
         "http://github.com/zkz098/limedl/releases/download/v0.3.0/setup.exe",
         "https://github.com/zkz098/limedl/releases/download/v0.3.0/../../other",
         "https://github.com/zkz098/limedl/releases/download/v0.3.0/",

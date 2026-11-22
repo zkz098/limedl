@@ -45,22 +45,22 @@ const EMBEDDED_PINS_JSON: &str = include_str!("sigilup-pins.json");
 const RELEASE_REPO: &str = "zkz098/limedl";
 
 /// GitHub mirror prefix used as a fallback when `github.com` is slow or unreachable.
-const GH_PROXY_PREFIX: &str = "https://gh-proxy.com/";
+const GH_PROXY_PREFIX: &str = "https://v6.gh-proxy.org/";
 
 /// Permanent URL prefixes allowed for release downloads of this repository
-/// (official GitHub Releases first, `gh-proxy.com` mirror as fallback).
+/// (official GitHub Releases first, `v6.gh-proxy.org` mirror as fallback).
 const ALLOWED_DOWNLOAD_PREFIXES: &[&str] = &[
     "https://github.com/zkz098/limedl/releases/download/",
-    "https://gh-proxy.com/https://github.com/zkz098/limedl/releases/download/",
+    "https://v6.gh-proxy.org/https://github.com/zkz098/limedl/releases/download/",
 ];
 
 /// Permanent URLs that always resolve to the newest stable signed manifest
 /// (GitHub excludes draft/prerelease releases there, so stable users never see
-/// rc/alpha builds). Tried in order: official GitHub first, `gh-proxy.com`
+/// rc/alpha builds). Tried in order: official GitHub first, `v6.gh-proxy.org`
 /// mirror as fallback.
 const MANIFEST_URLS: &[&str] = &[
     "https://github.com/zkz098/limedl/releases/latest/download/latest.hsig.json",
-    "https://gh-proxy.com/https://github.com/zkz098/limedl/releases/latest/download/latest.hsig.json",
+    "https://v6.gh-proxy.org/https://github.com/zkz098/limedl/releases/latest/download/latest.hsig.json",
 ];
 
 /// Upper bound for an update download (512 MiB).
