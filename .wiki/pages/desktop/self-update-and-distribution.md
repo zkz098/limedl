@@ -2,8 +2,8 @@
 id: desktop/self-update-and-distribution
 title: Self-Update and Distribution Channels
 status: draft
-generated_at: 2026-11-16T11:34:08Z
-commit: 465309d2cf599a52c3eaaec4a825663a4ef34cca
+generated_at: 2026-11-23T12:59:19Z
+commit: d78e68f4cec173e7940fc1c3d7cccc83ab35ed1d
 evidence:
 - path: crates/limedl-native/src/update/mod.rs
   lines:
