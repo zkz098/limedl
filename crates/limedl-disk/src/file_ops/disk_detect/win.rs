@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::mem;
 use std::os::windows::ffi::OsStrExt;
-use std::path::Path;
+use std::path::{Component, Path, Prefix};
 use std::sync::OnceLock;
 
 use parking_lot::Mutex;
@@ -595,6 +595,7 @@ pub fn detect_all_disk_types() -> HashMap<String, DiskType> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::file_ops::disk_detect::win_wsl::{wsl_base_path, wsl_media_for_base_path};
 
     #[test]
     fn wsl_transports_are_recognised_by_share_name() {

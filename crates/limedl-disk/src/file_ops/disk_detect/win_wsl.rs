@@ -101,7 +101,7 @@ pub(super) fn resolve_wsl_media(distro: &str) -> DiskType {
 }
 
 /// The `BasePath` of a registered distro.
-fn wsl_base_path(distro: &str) -> Option<String> {
+pub(super) fn wsl_base_path(distro: &str) -> Option<String> {
     let lxss = reg_open(LXSS_KEY)?;
     let base_path = reg_subkeys(lxss).into_iter().find_map(|subkey| {
         let entry = reg_open(&format!("{LXSS_KEY}\\{subkey}"))?;
@@ -151,7 +151,7 @@ pub(super) fn wsl_distros() -> Vec<(String, DiskType)> {
 /// distro has no virtual disk at all; both keep their files directly on the
 /// host volume, which is `BasePath` itself. A missing `BasePath` means the
 /// distro could not be resolved.
-fn wsl_media_for_base_path(base_path: Option<&str>) -> DiskType {
+pub(super) fn wsl_media_for_base_path(base_path: Option<&str>) -> DiskType {
     let Some(base_path) = base_path else {
         return DiskType::Network;
     };
