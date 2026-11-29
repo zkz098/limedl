@@ -2,8 +2,8 @@
 id: systems/disk-io-and-storage
 title: Disk I/O, Buffer Pool and Storage Detection
 status: verified
-generated_at: 2026-11-29T03:17:06Z
-commit: 1ab557e7271398aaa98b95034d7250dfd7b4820a
+generated_at: 2026-11-29T04:02:45Z
+commit: 0bab0beb3b323c835fa6105a9ba39bba4fd2c9d0
 evidence:
 - path: crates/limedl-disk/src/buffer_pool/mod.rs
   lines:
@@ -267,14 +267,16 @@ evidence:
   lines:
   - 274
   - 354
-  blob: 4890a7e8808e5d5b80bde569a85c7f4a96ac1c72
+  blob: 32b3cb8dc2566b162cd659cd81edae5ab9acce64
   snippet_sha1: f5200fb9715695703649cfb33bfc58e9b60d721f
+  note: drift-projected L274-L354@4890a7e8 -> L274-L354 (similarity 1.00)
 - path: crates/limedl-disk/src/file_ops/disk_detect/win.rs
   lines:
   - 525
-  - 598
-  blob: 4890a7e8808e5d5b80bde569a85c7f4a96ac1c72
-  snippet_sha1: ad4b2dc66509317849740bc3e920a60c263bd32f
+  - 599
+  blob: 32b3cb8dc2566b162cd659cd81edae5ab9acce64
+  snippet_sha1: af8c30c1c2a308ed8250a4fac1e3ed2262d34433
+  note: drift-projected L525-L598@4890a7e8 -> L525-L599 (similarity 1.00)
 - path: crates/limedl-disk/src/file_ops/disk_detect/linux.rs
   lines:
   - 8
@@ -303,20 +305,23 @@ evidence:
   lines:
   - 57
   - 102
-  blob: 150331bce0063daf9604f5f474572698d740974e
+  blob: de85ad5cf432e3ef5cac7de0450e056c85fbf79e
   snippet_sha1: f5e9b938392e3beb4503dfebbb001d52a1c7474a
+  note: drift-projected L57-L102@150331bc -> L57-L102 (similarity 1.00)
 - path: crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs
   lines:
-  - 104
+  - 103
   - 152
-  blob: 150331bce0063daf9604f5f474572698d740974e
-  snippet_sha1: bae38739d3ce9b13c9ad6a21a8bfbe13b74bfc31
+  blob: de85ad5cf432e3ef5cac7de0450e056c85fbf79e
+  snippet_sha1: 498d53f0cf7b35167e22c449c9a0069f5ddeae4e
+  note: drift-projected L104-L152@150331bc -> L103-L152 (similarity 0.98)
 - path: crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs
   lines:
-  - 154
+  - 153
   - 168
-  blob: 150331bce0063daf9604f5f474572698d740974e
-  snippet_sha1: 29287b2858d890caafcabdd64d9b1605acd5ebe0
+  blob: de85ad5cf432e3ef5cac7de0450e056c85fbf79e
+  snippet_sha1: 3966ed630536f6567204187a212bf870d36c0fa2
+  note: drift-projected L154-L168@150331bc -> L153-L168 (similarity 0.93)
 - path: crates/limedl-disk/src/services/disk_io.rs
   lines:
   - 1
@@ -660,7 +665,7 @@ because one publish attempt failed.
   verbatim UNC paths are reported `Network`; mapped drives (`DRIVE_REMOTE`) are
   classified by what the letter points at.
   [[cite:crates/limedl-disk/src/file_ops/disk_detect/win.rs:L274-L354]]
-  [[cite:crates/limedl-disk/src/file_ops/disk_detect/win.rs:L525-L598]]
+  [[cite:crates/limedl-disk/src/file_ops/disk_detect/win.rs:L525-L599]]
 - **Linux**: `/sys/block/<dev>/queue/rotational` via `/sys/dev/block/<major>:<minor>`,
   with fstype classification of network/host-brokered mounts from
   `/proc/self/mountinfo` first.
@@ -680,8 +685,8 @@ network storage: the 9p/virtiofs server in the utility VM serves a local
 per distro. `detect_all_disk_types` also lists each registered distro under
 `\\wsl$\<distro>` so the settings UI can offer it for an override.
 [[cite:crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs:L57-L102]]
-[[cite:crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs:L104-L152]]
-[[cite:crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs:L154-L168]]
+[[cite:crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs:L103-L152]]
+[[cite:crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs:L153-L168]]
 
 `DiskIoService::resolve_disk_type` is the single entry point used at download
 start: it checks the settings overrides first, then (on Unix only) an in-process
