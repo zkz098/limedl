@@ -1,15 +1,12 @@
 # Test regression notes
 
 Institutional memory for the test suite: the regressions it has already caught,
-and the test areas whose intent is easy to break. Test layout and conventions are
-in [`.wiki/pages/testing/testing-strategy.md`](../.wiki/pages/testing/testing-strategy.md)
-and [`.wiki/pages/testing/slint-ui-testing.md`](../.wiki/pages/testing/slint-ui-testing.md).
+and the test areas whose intent is easy to break.
 
 ## UI regressions
 
-The UI regressions the in-process suite caught are documented with citations in
-[`.wiki/pages/testing/slint-ui-testing.md`](../.wiki/pages/testing/slint-ui-testing.md#regressions-these-tests-pin):
-the Escape chain, dialog-swallowed shortcuts, ascending column sorts, the
+The UI regressions the in-process suite caught: the Escape chain,
+dialog-swallowed shortcuts, ascending column sorts, the
 1100px/low-resolution toolbar and modal geometry, the piece-map tab, the wizard
 language cards, window-geometry clamping and the pinned table action column.
 When adding a UI test case, start from those directions.
@@ -58,10 +55,8 @@ points:
 
 ## Crash-consistency / startup hardening changes (2026-10)
 
-The durable-progress rework (see
-[`.wiki/pages/systems/persistence-and-recovery.md`](../.wiki/pages/systems/persistence-and-recovery.md))
-landed a set of changes whose failure modes are only visible from the outside, so
-the notes below are worth keeping:
+The durable-progress rework landed a set of changes whose failure modes are only
+visible from the outside, so the notes below are worth keeping:
 
 - **A re-lock inside an already-held core guard is a self-deadlock**, and it
   presents as an unrelated hang. The first version of the finalize durability check

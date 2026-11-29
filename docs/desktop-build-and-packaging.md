@@ -1,8 +1,7 @@
 # Desktop build dependencies and Linux packaging
 
 Why the `limedl-native` dependency graph looks the way it does, and how the Linux
-artifacts are produced. UI architecture is in
-[`.wiki/pages/desktop/native-ui-architecture.md`](../.wiki/pages/desktop/native-ui-architecture.md).
+artifacts are produced.
 
 ## `rfd` dialog backend is `xdg-portal`
 

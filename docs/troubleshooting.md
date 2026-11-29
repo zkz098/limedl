@@ -1,13 +1,7 @@
 # Troubleshooting
 
 Known issues and accepted warnings. New issues with a non-zero exit code are
-still real problems. Mechanism documentation lives in the wiki: durable progress
-and schema migrations in
-[`.wiki/pages/systems/persistence-and-recovery.md`](../.wiki/pages/systems/persistence-and-recovery.md),
-startup hardening in
-[`.wiki/pages/desktop/native-ui-architecture.md`](../.wiki/pages/desktop/native-ui-architecture.md),
-and the Aria2 default in
-[`.wiki/pages/integrations/aria2-rpc-server.md`](../.wiki/pages/integrations/aria2-rpc-server.md).
+still real problems.
 
 ## Mirror anti-abuse `403` (e.g. Tsinghua TUNA)
 
@@ -32,16 +26,14 @@ Measured 2026-09, with Chrome 154 stable at the time:
 
 1. Bump the built-in UA: change
    `crates/limedl-core/src/types/settings.rs::default_http_user_agent()` to the
-   current stable Chrome major, and sync the UI copy and i18n (see
-   [`.wiki/pages/systems/networking-and-rate-control.md`](../.wiki/pages/systems/networking-and-rate-control.md)).
+   current stable Chrome major, and sync the UI copy and i18n.
 2. Existing `settings.json` does **not** follow automatically (the user's custom
    value is preserved); clear the Default User-Agent in Settings or type a new
    browser UA.
 3. If it still 403s after the UA update, compare `curl -4` / `curl -6`: when the
    IPv4 subnet is flagged by TUNA you need a different network or IPv6.
 4. This is server policy, not a limedl Referer problem; the code already detects
-   anti-abuse pages and skips pointless Referer probing (see
-   [`.wiki/pages/workflows/http-download-lifecycle.md`](../.wiki/pages/workflows/http-download-lifecycle.md)).
+   anti-abuse pages and skips pointless Referer probing.
 
 ## CDN service tests reach the real network (known flake)
 

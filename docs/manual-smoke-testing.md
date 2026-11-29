@@ -13,9 +13,7 @@ Logs are at `<data_dir>\downloads\logs\limedl.log` (level controlled by
 ## Driving a real window with the MCP server
 
 To let an agent or script open the real window and inspect/click it, use the MCP
-server instead of a bare `cargo run`. Full prerequisites are in
-[`.wiki/pages/testing/slint-ui-testing.md`](../.wiki/pages/testing/slint-ui-testing.md);
-the short version:
+server instead of a bare `cargo run`; the short version:
 
 ```cmd
 set "SLINT_EMIT_DEBUG_INFO=1"

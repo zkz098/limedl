@@ -1,11 +1,7 @@
 # limedl operational docs
 
-Architecture and mechanism documentation lives in the loredex wiki
-(`.wiki/pages/`); start at [`.wiki/pages/quickstart.md`](../.wiki/pages/quickstart.md).
-
 This directory holds hand-maintained **runbooks** — procedures, operational
-contracts and known-issue notes that do not fit the generated wiki (which is
-refreshed by a scheduled workflow and must not be hand-edited).
+contracts and known-issue notes.
 
 | Runbook | Use it when |
 | --- | --- |
@@ -17,4 +13,4 @@ refreshed by a scheduled workflow and must not be hand-edited).
 | [server-daemon.md](server-daemon.md) | Deploying the headless `limedl-server` daemon (NAS / 软路由), reverse-proxy TLS, systemd |
 | [i18n.md](i18n.md) | Adding or changing a user-visible string (Slint `@tr` or Rust `i18n::tr`), or regenerating the Rust translation catalog |
 | [aria2-interop-testing.md](aria2-interop-testing.md) | Changing the aria2 RPC surface, adding a client-shape fixture, or running the aria2 oracle |
-| [test-regression-notes.md](test-regression-notes.md) | Adding BT / logging / settings-form tests; regression history not yet migrated to the wiki |
+| [test-regression-notes.md](test-regression-notes.md) | Adding BT / logging / settings-form tests; regression history |

@@ -1,8 +1,7 @@
 # Self-update signing keys (`sigilup`: Hybrid Ed25519 + Post-Quantum ML-DSA-65)
 
 Runbook for the signing keys that authenticate `latest.hsig.json` and every
-release artifact. Architecture of the updater itself is documented in
-[`.wiki/pages/desktop/self-update-and-distribution.md`](../.wiki/pages/desktop/self-update-and-distribution.md).
+release artifact.
 
 ## Trust chain in one paragraph
 

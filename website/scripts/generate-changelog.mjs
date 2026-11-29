@@ -23,7 +23,7 @@ const GROUPS = [
 
 // Internal work that happens to use a user-facing type (fix(ci): …) is noise in
 // a product changelog.
-const SKIP_SCOPES = new Set(['ci', 'wiki', 'website', 'agents']);
+const SKIP_SCOPES = new Set(['ci', 'website', 'agents']);
 
 function git(args) {
   return execFileSync('git', args, {

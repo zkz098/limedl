@@ -88,19 +88,12 @@ release if a dependency raises it again.
 
 ## Documentation
 
-Architecture and mechanism documentation lives in the loredex wiki
-(`.wiki/pages/`); start at `.wiki/pages/quickstart.md`. Operational runbooks live in
-`docs/` (index: `docs/README.md`); `docs/` runbooks are hand-maintained — update
-them **after** changing the behavior they describe.
+Operational runbooks live in `docs/` (index: `docs/README.md`); `docs/` runbooks
+are hand-maintained — update them **after** changing the behavior they describe.
 
 | Topic | Where |
 | --- | --- |
-| Engine architecture, protocol routing, event bus | `.wiki/pages/architecture/` |
-| HTTP / BT / CDN workflows, scheduler & AIMD | `.wiki/pages/workflows/` |
-| Persistence, settings, disk I/O, networking | `.wiki/pages/systems/` |
-| Aria2 RPC, native UI, self-update | `.wiki/pages/integrations/`, `.wiki/pages/desktop/` |
-| Testing (engine + Slint UI) | `.wiki/pages/testing/` |
-| Build / CI / release operations, server deployment | `.wiki/pages/operations/`, `docs/ci-operations.md` |
+| Build / CI / release operations | `docs/ci-operations.md` |
 | Self-update key rotation | `docs/update-signing-key.md` |
 | Known issues & accepted warnings | `docs/troubleshooting.md` |
 | Linux desktop build & packaging | `docs/desktop-build-and-packaging.md` |
@@ -200,19 +193,3 @@ releases.
 After `cargo update` / `cargo add` / `cargo remove`, commit the changed
 `Cargo.lock`. Uncommitted lockfile changes cause CI cache misses and stale
 dependency resolution.
-
-<!-- BEGIN loredex -->
-## 仓库 Wiki(loredex)
-
-本仓库在 `.wiki/` 下维护证据可回溯的 wiki(页面在 `.wiki/pages/*.md`;每条论断都带 `[[cite:path:Lx-Ly]]` 源码标记,并 pin 到 git 内容哈希)。
-
-Agent 协议:
-
-1. 先查 wiki 再读代码:`loredex search "<关键词>"` / `loredex show <页面>`(或 MCP `wiki_search` / `wiki_read`)。
-2. 信任页面前先验证新鲜度:`loredex check`(或 MCP `wiki_check_freshness`);STALE 页面视为未验证,去读源码。
-3. 修改代码后:`loredex auto` 自愈漂移引用,`loredex plan` 列出剩余写作任务。
-4. 写页面时每条论断配一个行内 `[[cite:path:Lx-Ly]]`;无引用的正文会被拒绝。
-5. 仓库政策放在 wiki 页面里而不是本文件:类型为 `rule` / `troubleshooting` / `decision` 的页面承载约定、已知故障与设计取舍 —— `loredex search "<主题>"` 读取;暂时无法配引用的发现用 `loredex note` 落入(存为 draft,由 `loredex plan` 补引用);重复条目用 `loredex organize` 查出并合并。
-
-请勿手改本区块;用 `loredex agents-md` 重新生成(`loredex agents-md --remove` 移除)。
-<!-- END loredex -->

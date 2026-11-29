@@ -6,6 +6,5 @@ target
 .git
 .gitignore
 node_modules
-.wiki
 website
 crates/limedl-native/assets/fonts
