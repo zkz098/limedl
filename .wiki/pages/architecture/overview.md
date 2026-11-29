@@ -2,15 +2,16 @@
 id: architecture/overview
 title: Workspace and System Architecture
 status: verified
-generated_at: 2026-11-29T03:12:02Z
-commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
+generated_at: 2026-11-29T03:17:06Z
+commit: 1ab557e7271398aaa98b95034d7250dfd7b4820a
 evidence:
 - path: Cargo.toml
   lines:
   - 1
   - 20
-  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  blob: e2838570f5b364e8448461c429d3c4a547f431ba
   snippet_sha1: b77ecc96168e5793151bc8fdaa32a7fc413777ff
+  note: drift-projected L1-L20@fe1e7e89 -> L1-L20 (similarity 1.00)
 - path: crates/limedl-core/Cargo.toml
   lines:
   - 1
@@ -141,8 +142,9 @@ evidence:
   lines:
   - 38
   - 46
-  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  blob: e2838570f5b364e8448461c429d3c4a547f431ba
   snippet_sha1: cc776791f79928952a6ef43aaa43af1cfc232020
+  note: drift-projected L38-L46@fe1e7e89 -> L38-L46 (similarity 1.00)
 - path: crates/limedl-core/src/lib.rs
   lines:
   - 1
@@ -331,8 +333,9 @@ evidence:
   lines:
   - 114
   - 127
-  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  blob: e2838570f5b364e8448461c429d3c4a547f431ba
   snippet_sha1: 0d8a117a8299ac298467bdd910fb1345a0c7e228
+  note: drift-projected L114-L127@fe1e7e89 -> L114-L127 (similarity 1.00)
 - path: warden.toml
   lines:
   - 5

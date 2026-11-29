@@ -342,7 +342,6 @@ evidence:
   note: drift-projected L605-L615@e6caf529 -> L605-L615 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
-  - 633
   - 640
   - 647
   blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
@@ -405,7 +404,6 @@ evidence:
   snippet_sha1: 2948f631358c551a304cfa2eaf46f23fdbc3e209
 - path: .github/workflows/release.yml
   lines:
-  - 728
   - 735
   - 742
   blob: f67cd07165d58a137bba251a17cbba295a9bd8d4

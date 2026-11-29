@@ -1,9 +1,9 @@
 ---
 id: systems/disk-io-and-storage
 title: Disk I/O, Buffer Pool and Storage Detection
-status: draft
-generated_at: 2026-11-29T03:12:02Z
-commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
+status: verified
+generated_at: 2026-11-29T03:17:06Z
+commit: 1ab557e7271398aaa98b95034d7250dfd7b4820a
 evidence:
 - path: crates/limedl-disk/src/buffer_pool/mod.rs
   lines:
@@ -170,8 +170,9 @@ evidence:
   lines:
   - 113
   - 119
-  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  blob: e2838570f5b364e8448461c429d3c4a547f431ba
   snippet_sha1: 1e869c75c5f8ebfdfc752efa9ea87dacf3b1bfb2
+  note: drift-projected L113-L119@fe1e7e89 -> L113-L119 (similarity 1.00)
 - path: crates/limedl-core/src/crash.rs
   lines:
   - 18

@@ -2,8 +2,8 @@
 id: operations/build-release-and-ci
 title: Build, Tooling, CI and Release Operations
 status: verified
-generated_at: 2026-11-29T03:12:02Z
-commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
+generated_at: 2026-11-29T03:17:06Z
+commit: 1ab557e7271398aaa98b95034d7250dfd7b4820a
 evidence:
 - path: AGENTS.md
   lines:
@@ -648,9 +648,9 @@ evidence:
   lines:
   - 84
   - 85
-  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  blob: e2838570f5b364e8448461c429d3c4a547f431ba
   snippet_sha1: c6cdc067f82c2cfae6361b08e21671f04b0860c6
-  note: drift-projected L84-L85@44327919 -> L84-L85 (similarity 1.00)
+  note: drift-projected L84-L85@fe1e7e89 -> L84-L85 (similarity 1.00)
 - path: crates/limedl-bt/Cargo.toml
   lines:
   - 13

@@ -2,8 +2,8 @@
 id: systems/networking-and-rate-control
 title: Networking, HTTP Clients and Rate Control
 status: verified
-generated_at: 2026-11-29T03:12:02Z
-commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
+generated_at: 2026-11-29T03:17:06Z
+commit: 1ab557e7271398aaa98b95034d7250dfd7b4820a
 evidence:
 - path: crates/limedl-http/src/lib.rs
   lines:
@@ -84,8 +84,9 @@ evidence:
   lines:
   - 25
   - 47
-  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  blob: e2838570f5b364e8448461c429d3c4a547f431ba
   snippet_sha1: eab3a7e3d7c27a4441373ca0acd2e1222a70c0e6
+  note: drift-projected L25-L47@fe1e7e89 -> L25-L47 (similarity 1.00)
 - path: crates/limedl-types/src/settings/mod.rs
   lines:
   - 21
@@ -108,8 +109,9 @@ evidence:
   lines:
   - 31
   - 38
-  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  blob: e2838570f5b364e8448461c429d3c4a547f431ba
   snippet_sha1: 588f30824e32d93d4e1ce5c11b2d37cd209102da
+  note: drift-projected L31-L38@fe1e7e89 -> L31-L38 (similarity 1.00)
 - path: .cargo/config.toml
   lines:
   - 1
@@ -184,8 +186,9 @@ evidence:
   lines:
   - 39
   - 46
-  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  blob: e2838570f5b364e8448461c429d3c4a547f431ba
   snippet_sha1: df765856bd896e5d5a56394c1b51a3a6f819fd06
+  note: drift-projected L39-L46@fe1e7e89 -> L39-L46 (similarity 1.00)
 - path: crates/limedl-http/src/http/mod.rs
   lines:
   - 205

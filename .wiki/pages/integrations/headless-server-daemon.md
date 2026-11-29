@@ -272,7 +272,6 @@ evidence:
   note: drift-projected L533-L538@e6caf529 -> L533-L538 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
-  - 532
   - 539
   - 546
   blob: f67cd07165d58a137bba251a17cbba295a9bd8d4

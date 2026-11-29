@@ -2,8 +2,8 @@
 id: desktop/native-ui-architecture
 title: Native Desktop UI (Slint)
 status: verified
-generated_at: 2026-11-29T03:12:02Z
-commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
+generated_at: 2026-11-29T03:17:06Z
+commit: 1ab557e7271398aaa98b95034d7250dfd7b4820a
 evidence:
 - path: crates/limedl-native/src/ui_boot.rs
   lines:
@@ -68,8 +68,9 @@ evidence:
   lines:
   - 120
   - 120
-  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  blob: e2838570f5b364e8448461c429d3c4a547f431ba
   snippet_sha1: 34a3cf0cd3dd73f2eda7df4931859c7fb0cf1c8c
+  note: drift-projected L120-L120@fe1e7e89 -> L120-L120 (similarity 1.00)
 - path: crates/limedl-native/src/crash.rs
   lines:
   - 25
