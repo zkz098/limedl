@@ -87,7 +87,7 @@ All of these must hold:
 4. A valid, unexpired `Alt-Svc` record exists for the origin;
 5. The origin is not inside an HTTP/3 circuit-breaker backoff window.
 
-`Alt-Svc` records come from response headers, keep only `h3` protocols (preferring standard `h3`), and are cached in SQLite across tasks and sessions.
+`Alt-Svc` records come from response headers, keep only `h3` protocols (preferring standard `h3`), and are cached in redb across tasks and sessions.
 
 ### Attempt and fallback
 

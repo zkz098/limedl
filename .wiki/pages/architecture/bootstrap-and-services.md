@@ -2,14 +2,14 @@
 id: architecture/bootstrap-and-services
 title: Bootstrap, SystemContext and Shared Services
 status: verified
-generated_at: 2026-11-13T06:38:13Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+generated_at: 2026-11-29T02:56:48Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 41
   - 44
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: 5ddce0db6b00ec872d586faa0b95b6343a8dc52b
 - path: crates/limedl-native/src/main.rs
   lines:
@@ -27,8 +27,8 @@ evidence:
   lines:
   - 20
   - 39
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
-  snippet_sha1: 189e13d01541e376d61a0138f83449838821376e
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  snippet_sha1: 6b4fbff691fe50990780f516e5955b8329e000b6
 - path: crates/limedl-core/src/lib.rs
   lines:
   - 25
@@ -45,49 +45,49 @@ evidence:
   lines:
   - 29
   - 37
-  blob: 26aa8d3d8e5c1669ccede7ef4f1c3f9670669554
+  blob: 1d61e7c8e2c3c68a5cfe9e23a51d33112c897e25
   snippet_sha1: 78bdb895eda113ffac74690a4561aad24f382f87
 - path: crates/limedl-engine/src/context.rs
   lines:
   - 42
   - 83
-  blob: 26aa8d3d8e5c1669ccede7ef4f1c3f9670669554
-  snippet_sha1: 66f6c6ed902162d38fa20a6d6903effd129d0594
+  blob: 1d61e7c8e2c3c68a5cfe9e23a51d33112c897e25
+  snippet_sha1: f72d86f05956e0a128b65ae58410253e92ead1a4
 - path: crates/limedl-engine/src/context.rs
   lines:
   - 86
   - 99
-  blob: 26aa8d3d8e5c1669ccede7ef4f1c3f9670669554
+  blob: 1d61e7c8e2c3c68a5cfe9e23a51d33112c897e25
   snippet_sha1: d7166eb2bff0fd195fb3e3d2b1dff3f3bb7ee948
 - path: crates/limedl-server/src/config.rs
   lines:
   - 32
   - 43
-  blob: 8ef47e880dcb943c9f06542eca334f8bcd2a1dcc
-  snippet_sha1: 863c5a01f07d40ceb3064b4f9ab76d07c0d26cf4
+  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
+  snippet_sha1: 1755a41f59f4218abe22cac902eb0ed380277115
 - path: crates/limedl-engine/src/context.rs
   lines:
   - 1
   - 11
-  blob: 26aa8d3d8e5c1669ccede7ef4f1c3f9670669554
+  blob: 1d61e7c8e2c3c68a5cfe9e23a51d33112c897e25
   snippet_sha1: f0adbc0e071ea17278b4465e031b87c0a573be9d
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 44
   - 141
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: 2cf656922ac731fe13204e637821f7f2b5537975
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 55
   - 86
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: 75d61d70a1aa11d89f869e9ece3aa727b4c83f9d
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 101
   - 114
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: c3ce4043108e4e54a01291e287987b7b6ad013a9
 - path: crates/limedl-core/src/backend_registry/mod.rs
   lines:
@@ -99,19 +99,19 @@ evidence:
   lines:
   - 88
   - 94
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: 6d9ec90090109bc739652da9068a5aa2b65bf571
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 67
   - 75
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: 3d10b42629f34222716feee9ce314093a2cb8f1c
 - path: crates/limedl-rpc/Cargo.toml
   lines:
   - 14
   - 18
-  blob: 42e51e93cbcb31a1aed11f971714e6d7eb6c1b2d
+  blob: 89b56904845a893918c855171da6a3840dcc5fef
   snippet_sha1: d4f9efb33d7a8ba231fced8fc4fc8dbe2ae6d013
 - path: crates/limedl-core/src/lib.rs
   lines:
@@ -165,7 +165,7 @@ evidence:
   lines:
   - 331
   - 332
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: f49a8c0d0d0f8a88866cb9126b9391e191a2ee6a
 - path: crates/limedl-disk/src/services/concurrency.rs
   lines:
@@ -189,26 +189,25 @@ evidence:
   lines:
   - 368
   - 372
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: 41cc728e582e044008200ee067c28e61f9e85635
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 297
   - 348
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 0306e9b6cb7e051d849a9109c3a3a1579e6b2cb8
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 350
   - 378
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: 7e7f778bd9319e781f4a9fa704b9f2edcad4d51d
-- path: crates/limedl-bt/src/lazy.rs
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 879
   - 882
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
-  snippet_sha1: 7fa0f2c009159f9b46bd5d04271dcd136f9b5745
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 66
@@ -288,7 +287,7 @@ event bus through that second constructor. [[cite:crates/limedl-engine/src/conte
   `resolve_data_dir` follows the same rule).
   [[cite:crates/limedl-server/src/config.rs:L32-L43]]
 - `SettingsService::new` loads and normalizes `settings.json`.
-- `Database::open(state_dir/downloads.db)`.
+- `Database::open(state_dir/downloads.redb)`.
 - `BufferPool::new(...)` sized from `io_baseline` (buffer limit, game-mode
   buffer, HDD parallelism, game-mode parallelism).
 - `DiskDeviceManager::new()` plus `set_overrides(&disk_type_overrides)` so the
@@ -445,7 +444,7 @@ frontends. It calls `SettingsService::update_with`, then: [[cite:crates/limedl-c
   user-agent actually changed — rebuilds the HTTP client,
   [[cite:crates/limedl-engine/src/manager.rs:L350-L378]]
   and where the BT backend applies its settings through
-  `LazyBtBackend::update_settings`. [[cite:crates/limedl-bt/src/lazy.rs:L879-L882]]
+  `LazyBtBackend::update_settings`. [[cite:crates/limedl-bt/src/lazy/mod.rs:L879-L882]]
 - clears the CDN service when `cdn_acceleration.enabled` is false;
 - recomputes `ConcurrencyManager` max HTTP from the active scheduler mode and
   max BT from `bt.max_downloads` (clamped to 1..=1000), then notifies the

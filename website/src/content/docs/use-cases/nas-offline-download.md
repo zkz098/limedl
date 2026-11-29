@@ -23,7 +23,7 @@ description: 用 limedl-server 在群晖、威联通、TrueNAS、OpenWrt 或 Lin
         ▼
    limedl-server  ──►  下载目录 (本地盘 / SMB / NFS)
         │
-        └── settings.json、downloads.db、种子状态
+        └── settings.json、downloads.redb、种子状态
 ```
 
 - 服务端**没有** GUI，任务状态由前端（AriaNg 等）展示。

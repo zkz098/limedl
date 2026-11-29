@@ -850,7 +850,7 @@ jobs:
           }
           $sigilupAssets = [ordered]@{}
           $releaseUrlBase = "https://github.com/${{ github.repository }}/releases/download/v${{ steps.version.outputs.VERSION }}"
-          $mirrorUrlBase = "https://gh-proxy.com/$releaseUrlBase"
+          $mirrorUrlBase = "https://v6.gh-proxy.org/$releaseUrlBase"
           foreach ($kv in $assets.GetEnumerator()) {
             $fileName = Split-Path -Leaf $kv.Value.path
             $sigilupAssets[$kv.Key] = [ordered]@{

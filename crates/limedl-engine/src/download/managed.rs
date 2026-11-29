@@ -29,7 +29,7 @@ pub struct DownloadCore {
     /// `manifest.downloaded_bytes` is the *received* counter (what the UI and the
     /// scheduler follow); this is the durable one and is what the database stores.
     /// It is seeded from the loaded manifest, because a manifest read back from
-    /// SQLite is by definition durable state. Advanced only through
+    /// the store is by definition durable state. Advanced only through
     /// [`record_durable_bytes`].
     pub durable_bytes: u64,
     /// Runtime-only flag: `true` when HDD buffered write fell back to direct write.
@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn a_loaded_manifest_starts_fully_durable() {
-        // A manifest read back from SQLite carries both counters (the row loader
+        // A manifest read back from the store carries both counters (the row loader
         // sets `durable_downloaded` from the stored value), so the durable view
         // starts equal to the received one.
         let mut chunks = two_chunks();

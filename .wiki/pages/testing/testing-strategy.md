@@ -1,9 +1,9 @@
 ---
 id: testing/testing-strategy
 title: Testing Strategy
-status: verified
-generated_at: 2026-11-13T10:12:27Z
-commit: 6febc9bfbb09bad587f195385ec91f537f1ad6ac
+status: draft
+generated_at: 2026-11-29T02:51:54Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-core/src/lib.rs
   lines:
@@ -33,9 +33,9 @@ evidence:
   lines:
   - 98
   - 106
-  blob: d8f65e89681aaec2dc2c55619bf7a5de8349f687
+  blob: 3b47a704ba64cec6ebee89495275d0bc4a626f8b
   snippet_sha1: d5d4d8c113cba74fe007e596a4281fb3654b85e1
-  note: drift-projected L98-L106@bb41ab28 -> L98-L106 (similarity 1.00)
+  note: drift-projected L98-L106@d8f65e89 -> L98-L106 (similarity 1.00)
 - path: crates/limedl-core/src/tests/corruption_oracle_tests.rs
   lines:
   - 1
@@ -44,10 +44,11 @@ evidence:
   snippet_sha1: e1535835c4170b80789fd9611f24c7631ca92794
 - path: crates/limedl-testkit/src/lib.rs
   lines:
-  - 80
-  - 82
-  blob: 365d8669d898b8a9813428ddac6b041b0467ffe0
+  - 72
+  - 74
+  blob: e396f666148bc7cd74dd46a7805222b99fcd0919
   snippet_sha1: ec731327a105e98cc45cfa6b469b2aa0e1b9cf34
+  note: drift-projected L80-L82@365d8669 -> L72-L74 (similarity 1.00)
 - path: crates/limedl-engine/src/download/managed.rs
   lines:
   - 155
@@ -64,14 +65,16 @@ evidence:
   lines:
   - 504
   - 577
-  blob: 41326c3ea4501ddcbe4f66126e820f96d3e7f7d8
+  blob: dde133b919eeb35b5d5f13883d5f98946b32ae75
   snippet_sha1: 8d813018b518995f6984765b2170dc135241f816
+  note: drift-projected L504-L577@41326c3e -> L504-L577 (similarity 1.00)
 - path: crates/limedl-engine/src/persistence.rs
   lines:
   - 4
   - 31
-  blob: dac6df18b1fbb4ac265f3454ec8096905dbe3057
-  snippet_sha1: 21460e91e07ba832acc9dae97668159979866c34
+  blob: 1f1caa6839fb6c77632e8c63f58caf7d43b6d06a
+  snippet_sha1: a3cf17ac3f0290103fdcdb034108d8568d5c4ee0
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-engine/src/http_executor/finalize.rs
   lines:
   - 236
@@ -87,14 +90,16 @@ evidence:
   lines:
   - 125
   - 171
-  blob: b5847180eefbdb6d6c42978acf3c7f97709128a3
-  snippet_sha1: f393b829ff1deacb298af037670585340896c529
+  blob: a8f2d48af811b033b3326af72170f09219f7f69b
+  snippet_sha1: 90551271fe368977e58dc51ea4ebae5a1948f953
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-store/src/database/tests/connection.rs
   lines:
   - 176
-  - 231
-  blob: 5810235c67f60f1a3f4bc8452670cb4f1da15538
-  snippet_sha1: a35f7870ebca3c71d47dfaac81fe886fc1327045
+  - 218
+  blob: 681f254eef09b16061c1dd60ce43540ddfa826be
+  snippet_sha1: 2d3c0d157859ba656f1e253fbcd13a3843eaa7bf
+  note: drift-projected L176-L231@5810235c -> L176-L218 (similarity 0.61)
 - path: crates/limedl-types/src/manifest.rs
   lines:
   - 100
@@ -145,16 +150,18 @@ evidence:
   snippet_sha1: b52a79f81b7a8d134f9789ee8753fb03f8f3cac1
 - path: crates/limedl-testkit/src/lib.rs
   lines:
-  - 199
-  - 209
-  blob: 365d8669d898b8a9813428ddac6b041b0467ffe0
+  - 191
+  - 201
+  blob: e396f666148bc7cd74dd46a7805222b99fcd0919
   snippet_sha1: 024b08e6efbcd89797c41ea485029ba84b00ff5c
+  note: drift-projected L199-L209@365d8669 -> L191-L201 (similarity 1.00)
 - path: crates/limedl-testkit/src/tests.rs
   lines:
-  - 60
-  - 105
-  blob: 219b3bd377b50892c019927d6f1c7485864fae4f
+  - 64
+  - 109
+  blob: 3830fefabcfff089eed8dfaf4493af2298afb1df
   snippet_sha1: c9afc8015d17fc9b0213e96ef08d1ea3fe04e2ad
+  note: drift-projected L60-L105@219b3bd3 -> L64-L109 (similarity 1.00)
 - path: crates/limedl-core/src/tests/buffer_integrity_tests.rs
   lines:
   - 1
@@ -171,8 +178,9 @@ evidence:
   lines:
   - 411
   - 420
-  blob: 41326c3ea4501ddcbe4f66126e820f96d3e7f7d8
+  blob: dde133b919eeb35b5d5f13883d5f98946b32ae75
   snippet_sha1: e1e9214000d9f36ea9e2b46c6461dc35b3ae2c14
+  note: drift-projected L411-L420@41326c3e -> L411-L420 (similarity 1.00)
 - path: crates/limedl-engine/src/metalink/tests.rs
   lines:
   - 7
@@ -193,16 +201,17 @@ evidence:
   snippet_sha1: be1c4e607127ef18e9b513f9fd3551db707203af
 - path: crates/limedl-testkit/src/lib.rs
   lines:
-  - 220
-  - 239
-  blob: 365d8669d898b8a9813428ddac6b041b0467ffe0
+  - 212
+  - 231
+  blob: e396f666148bc7cd74dd46a7805222b99fcd0919
   snippet_sha1: 1afc9dbbe926a418d1985cde398cc0d91978dcec
+  note: drift-projected L220-L239@365d8669 -> L212-L231 (similarity 1.00)
 - path: crates/limedl-testkit/src/lib.rs
   lines:
   - 558
   - 561
-  blob: 365d8669d898b8a9813428ddac6b041b0467ffe0
-  snippet_sha1: 42010e91ffdc1f3b1262e0be9fba1d819d5ce276
+  blob: e396f666148bc7cd74dd46a7805222b99fcd0919
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-core/src/tests/http_executor_tests/compression.rs
   lines:
   - 64
@@ -219,14 +228,16 @@ evidence:
   lines:
   - 1
   - 9
-  blob: 0c84c514ea199647b16707353d6697ecb2391ed2
+  blob: 859a27a7b448830c34d5c5a7f188f87bb2108017
   snippet_sha1: 35284a701594b46c51edfb0c4c253ba498274201
+  note: drift-projected L1-L9@0c84c514 -> L1-L9 (similarity 1.00)
 - path: crates/limedl-core/src/tests/dispatcher_tests.rs
   lines:
   - 379
   - 666
-  blob: 0c84c514ea199647b16707353d6697ecb2391ed2
+  blob: 859a27a7b448830c34d5c5a7f188f87bb2108017
   snippet_sha1: fea8c09abd2220e343c35156bfaf750026d3d912
+  note: drift-projected L379-L666@0c84c514 -> L379-L666 (similarity 1.00)
 - path: crates/limedl-core/src/testing.rs
   lines:
   - 1
@@ -326,9 +337,9 @@ evidence:
   lines:
   - 246
   - 248
-  blob: d8f65e89681aaec2dc2c55619bf7a5de8349f687
+  blob: 3b47a704ba64cec6ebee89495275d0bc4a626f8b
   snippet_sha1: 6c9298e41bd8d3496b6f27549d066350d9e6b8e8
-  note: drift-projected L246-L248@bb41ab28 -> L246-L248 (similarity 1.00)
+  note: drift-projected L246-L248@d8f65e89 -> L246-L248 (similarity 1.00)
 - path: docs/aria2-interop-testing.md
   lines:
   - 12
@@ -351,14 +362,16 @@ evidence:
   lines:
   - 1
   - 28
-  blob: 364518b8f43f7fd0a03443cb5a1c86cc62dc0b34
+  blob: 47fb243d66730858bd1e08fa4d7039ffc9badc07
   snippet_sha1: ac0a8a013a84ba2fc27784f0b2bcfa236e21ef1d
+  note: drift-projected L1-L28@364518b8 -> L1-L28 (similarity 1.00)
 - path: .github/workflows/aria2-oracle.yml
   lines:
   - 35
   - 59
-  blob: 364518b8f43f7fd0a03443cb5a1c86cc62dc0b34
-  snippet_sha1: ebd2c14b1497f3e74f536227247a9b805f5f3bb9
+  blob: 47fb243d66730858bd1e08fa4d7039ffc9badc07
+  snippet_sha1: 4bb6203c6a121ddd232a1fd794f1469e2fecdd72
+  note: drift-projected L35-L59@364518b8 -> L35-L59 (similarity 0.88)
 - path: crates/limedl-rpc/src/oracle_tests.rs
   lines:
   - 29
@@ -411,14 +424,16 @@ evidence:
   lines:
   - 92
   - 143
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
   snippet_sha1: 1cfff92b16d6b07e6e82e88fcd3127987057580c
+  note: drift-projected L92-L143@708212ec -> L92-L143 (similarity 1.00)
 - path: crates/limedl-server/src/config.rs
   lines:
   - 126
   - 192
-  blob: 8ef47e880dcb943c9f06542eca334f8bcd2a1dcc
+  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
   snippet_sha1: 8187bedfe1ae86f620eb7d2bd68d446e1280b960
+  note: drift-projected L126-L192@8ef47e88 -> L126-L192 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 194
@@ -445,11 +460,11 @@ evidence:
   snippet_sha1: bc4741940acbc2cac09884e511533e4055123cf6
 - path: .github/workflows/ci.yml
   lines:
-  - 596
-  - 603
-  blob: d8f65e89681aaec2dc2c55619bf7a5de8349f687
-  snippet_sha1: 3b311ac8cdb99f188b6f6a040e5b8118a70b229f
-  note: drift-projected L596-L603@bb41ab28 -> L596-L603 (similarity 1.00)
+  - 593
+  - 600
+  blob: 3b47a704ba64cec6ebee89495275d0bc4a626f8b
+  snippet_sha1: f20ca59e064e4a25bac246efa949b6a91b67e859
+  note: drift-projected L596-L603@d8f65e89 -> L593-L600 (similarity 0.88)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 188
@@ -458,32 +473,32 @@ evidence:
   snippet_sha1: b22fbaf3557698ed723347ea15cafaaf4888c61e
 - path: .github/workflows/ci.yml
   lines:
-  - 396
-  - 402
-  blob: d8f65e89681aaec2dc2c55619bf7a5de8349f687
-  snippet_sha1: 24ff3d72650a9bc26cf518b3117fbd4f418e3510
-  note: drift-projected L396-L402@bb41ab28 -> L396-L402 (similarity 1.00)
+  - 393
+  - 399
+  blob: 3b47a704ba64cec6ebee89495275d0bc4a626f8b
+  snippet_sha1: b8658939c48cb677bb3e0e60d9f226f999d00e48
+  note: drift-projected L396-L402@d8f65e89 -> L393-L399 (similarity 0.86)
 - path: .github/workflows/ci.yml
   lines:
-  - 436
-  - 448
-  blob: d8f65e89681aaec2dc2c55619bf7a5de8349f687
+  - 433
+  - 445
+  blob: 3b47a704ba64cec6ebee89495275d0bc4a626f8b
   snippet_sha1: a0b7aef69bd0141448a8908b973e8e485a32ac97
-  note: drift-projected L436-L448@bb41ab28 -> L436-L448 (similarity 1.00)
+  note: drift-projected L436-L448@d8f65e89 -> L433-L445 (similarity 1.00)
 - path: .github/workflows/ci.yml
   lines:
-  - 475
-  - 477
-  blob: d8f65e89681aaec2dc2c55619bf7a5de8349f687
+  - 472
+  - 474
+  blob: 3b47a704ba64cec6ebee89495275d0bc4a626f8b
   snippet_sha1: 938944dc4171ac354eff9b01764dcfd0a32f731c
-  note: drift-projected L475-L477@bb41ab28 -> L475-L477 (similarity 1.00)
+  note: drift-projected L475-L477@d8f65e89 -> L472-L474 (similarity 1.00)
 - path: .github/workflows/ci.yml
   lines:
+  - 502
   - 505
-  - 508
-  blob: d8f65e89681aaec2dc2c55619bf7a5de8349f687
+  blob: 3b47a704ba64cec6ebee89495275d0bc4a626f8b
   snippet_sha1: fe213d8357a2c76009c9af6e5520ac30a80e9805
-  note: drift-projected L505-L508@bb41ab28 -> L505-L508 (similarity 1.00)
+  note: drift-projected L505-L508@d8f65e89 -> L502-L505 (similarity 1.00)
 - path: sonar-project.properties
   lines:
   - 54

@@ -28,7 +28,7 @@ pub enum ChecksumMode {
 }
 
 /// Download priority — affects scheduler ordering.
-/// Stored as INTEGER in SQLite (0=Low, 1=Normal, 2=High).
+/// Stored as `u8` in redb (0=Low, 1=Normal, 2=High).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 #[repr(u8)]

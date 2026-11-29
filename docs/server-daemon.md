@@ -69,7 +69,7 @@ same secret as the RPC key. The default port is `6800`.
 
 | Flag | Meaning |
 | --- | --- |
-| `--data-dir <PATH>` | Base directory holding `settings.json`, `downloads.db` and torrent state. Falls back to `$LIMEDL_DATA_DIR`, then the platform data directory. |
+| `--data-dir <PATH>` | Base directory holding `settings.json`, `downloads.redb` and torrent state. Falls back to `$LIMEDL_DATA_DIR`, then the platform data directory. |
 | `--rpc-listen <ADDR>` | Listener address. `0.0.0.0` exposes it on the network. Default `127.0.0.1`. |
 | `--rpc-port <PORT>` (alias: `--rpc-listen-port`) | Listener port. Default `6800`. |
 | `--rpc-secret <TOKEN>` | Shared secret; every request must carry `token:<TOKEN>`. Also read from `$LIMEDL_RPC_SECRET`. |
@@ -205,15 +205,22 @@ required; the redirection of `6800` is what exposes it to the LAN. Put it behind
 | Path | Contents |
 | --- | --- |
 | `<data-dir>/settings.json` | Configuration (shared format with the desktop). |
-| `<data-dir>/downloads/downloads.db` | SQLite task/history database. |
+| `<data-dir>/downloads/downloads.redb` | redb task/history store (manifests and chunk progress). |
+| `<data-dir>/downloads/bt_tasks.redb` | Ephemeral BT task index cache; rebuilt when lost. |
+| `<data-dir>/downloads/alt_svc.redb` | Ephemeral HTTP/3 Alt-Svc cache; rebuilt when lost. |
 | `<data-dir>/downloads/torrents/` | BitTorrent resume state. |
 | `<data-dir>/downloads/logs/limedl.log` | Default log file (override with `logging.filePath`). |
 | `<data-dir>/limedl-server.lock` | Advisory single-instance lock. |
 
 **Do not point the daemon and a running desktop client at the same data
 directory.** The lock only guards against a second *daemon*; a desktop instance
-shares the same SQLite database, torrent state and RPC port. Stop one before
-starting the other, or use a separate `--data-dir`.
+shares the same redb task store, torrent state and RPC port, and redb takes an
+exclusive lock on the store. Stop one before starting the other, or use a
+separate `--data-dir`.
+
+A `downloads.db` left by 0.6.x is **not** imported: the daemon logs a warning on
+the first start and starts with an empty task list. Downloaded files are
+untouched, so delete the old file once you no longer need the task history.
 
 ## Current limitations
 

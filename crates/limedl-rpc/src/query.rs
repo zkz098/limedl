@@ -580,7 +580,7 @@ pub(crate) fn handle_get_session_info(ctx: &RpcContext) -> Value {
 }
 
 pub(crate) fn handle_save_session() -> Value {
-    // limedl auto-persists to SQLite on every state change; no explicit save needed
+    // limedl auto-persists on every state change; no explicit save needed
     Value::String("OK".to_string())
 }
 

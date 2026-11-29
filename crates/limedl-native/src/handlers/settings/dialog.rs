@@ -294,7 +294,7 @@ pub fn register(ctx: &AppContext) {
     }
 
     // Factory reset: shut the backends down, delete the whole data directory
-    // (settings.json + downloads/ incl. the SQLite database) and restart the
+    // (settings.json + downloads/ incl. the redb store) and restart the
     // process so the first-run wizard comes back.
     {
         let dispatcher = dispatcher.clone();

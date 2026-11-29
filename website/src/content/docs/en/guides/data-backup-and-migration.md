@@ -28,7 +28,9 @@ Typical layout:
 ├── settings.json.bak          # Last successful save (best effort)
 ├── settings.json.corrupt      # Moved here when unparseable
 ├── downloads/
-│   ├── downloads.db           # Tasks, chunk progress, BT metadata (SQLite)
+│   ├── downloads.redb         # Task manifests, chunk progress (redb)
+│   ├── bt_tasks.redb          # BT task index cache (rebuilt when lost)
+│   ├── alt_svc.redb           # HTTP/3 Alt-Svc cache (rebuilt when lost)
 │   ├── logs/
 │   │   ├── limedl.log
 │   │   └── crash.log
@@ -54,7 +56,7 @@ Logs live in `<data root>/downloads/logs/`, not in a top-level `logs/`. Older do
 
 1. **Fully quit limedl** (including the tray), not just the main window;
 2. Copy the entire data root, not only `settings.json`;
-3. Do not run downloads during the backup, so SQLite is not mid-write.
+3. Do not run downloads during the backup, so redb is not mid-write.
 
 Backing up only `settings.json` loses the task database, chunk progress, BT session, and logs.
 
@@ -75,7 +77,7 @@ Do not delete the old directory outright. Rename it to `limedl-old`, start fresh
 
 - Most paths in the data directory are **absolute**; update them for the new machine.
 - Completed files are not packaged automatically; copy the download directory separately.
-- The SQLite database may record the old absolute paths. Cross-platform moves (for example Windows → Linux) are not guaranteed to resume tasks; re-add them if necessary.
+- The redb database may record the old absolute paths. Cross-platform moves (for example Windows → Linux) are not guaranteed to resume tasks; re-add them if necessary.
 - `LIMEDL_DATA_DIR` can point at an external drive for portable use, but prefer a stable absolute path: a shortcut that changes the working directory can make the data appear to vanish.
 
 ---
@@ -84,7 +86,7 @@ Do not delete the old directory outright. Rename it to `limedl-old`, start fresh
 
 - Point `LIMEDL_DATA_DIR` at a USB/external directory to carry settings, database, and BT state together.
 - The download directory is still `defaultDownloadDir`; portable mode does not automatically put downloaded files inside `LIMEDL_DATA_DIR`.
-- Quit the app before unplugging the drive, so SQLite is not interrupted.
+- Quit the app before unplugging the drive, so redb is not interrupted.
 
 ---
 

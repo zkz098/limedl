@@ -83,7 +83,7 @@ For users who primarily download HTTP/HTTPS resources, keeping the DHT routing t
 Enable **Lightweight BT Mode** under **Settings -> BitTorrent**:
 - The librqbit engine will not pre-warm on application launch;
 - Once all torrents are paused or completed with no active seeding, the engine automatically unloads its session from memory;
-- Torrent records remain visible and resumable via the SQLite `bt_tasks` cache;
+- Torrent records remain visible and resumable via the redb `bt_tasks` cache;
 - Submitting a new magnet or resuming a task immediately awakens the engine within milliseconds.
 
 ---

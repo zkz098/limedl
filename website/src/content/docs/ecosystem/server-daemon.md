@@ -54,7 +54,7 @@ limedl-server \
 
 | 参数 | 环境变量 | 说明 |
 | :--- | :--- | :--- |
-| `--data-dir <PATH>` | `LIMEDL_DATA_DIR` | 基础数据目录，存储 `settings.json`、`downloads.db` 与种子状态。 |
+| `--data-dir <PATH>` | `LIMEDL_DATA_DIR` | 基础数据目录，存储 `settings.json`、`downloads.redb` 与种子状态。 |
 | `--rpc-listen <ADDR>` | - | 监听地址。默认 `127.0.0.1`，设为 `0.0.0.0` 开放局域网访问。 |
 | `--rpc-port <PORT>` | - | 监听端口。默认 `6800`。 |
 | `--rpc-secret <TOKEN>` | `LIMEDL_RPC_SECRET` | 共享密钥鉴权 Token。非回环地址监听时**强制要求**。 |

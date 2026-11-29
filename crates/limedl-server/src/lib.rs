@@ -57,8 +57,8 @@ pub async fn run_with(config: Config, shutdown: impl Future<Output = ()>) -> any
     }
     init_logging(&early_logging, &state_dir).context("initialize logging")?;
 
-    // One daemon per data directory: two would fight over the SQLite database,
-    // the BitTorrent state and the RPC port. Held for the process lifetime.
+    // One daemon per data directory: two would fight over the redb store, the
+    // BitTorrent state and the RPC port. Held for the process lifetime.
     let _instance_lock = acquire_instance_lock(&data_dir)?;
 
     let core = bootstrap(state_dir.clone())
@@ -210,8 +210,8 @@ pub async fn shutdown_signal() {
 mod tests {
     use super::*;
 
-    /// Two daemons pointed at one data directory would race on the SQLite
-    /// database and the RPC port; the advisory lock is the guard.
+    /// Two daemons pointed at one data directory would race on the redb store
+    /// and the RPC port; the advisory lock is the guard.
     #[test]
     fn instance_lock_is_exclusive_and_reusable() {
         let tmp = tempfile::tempdir().expect("tempdir");

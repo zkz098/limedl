@@ -1,9 +1,9 @@
 ---
 id: workflows/metalink-and-mirror-selection
 title: Metalink Parsing and Mirror Selection
-status: verified
-generated_at: 2026-11-13T06:38:14Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+status: draft
+generated_at: 2026-11-29T02:51:54Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-engine/src/metalink/mod.rs
   lines:
@@ -177,20 +177,23 @@ evidence:
   lines:
   - 148
   - 170
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 35e6a0a39292b4455eb4bbb0663b8d28833fbde5
+  note: drift-projected L148-L170@2f774d1c -> L148-L170 (similarity 1.00)
 - path: crates/limedl-engine/src/manager.rs
   lines:
-  - 836
-  - 850
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  - 835
+  - 849
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: 11b0e9e705403c4d479b9299e98945624b9d54fe
+  note: drift-projected L836-L850@99d0894f -> L835-L849 (similarity 1.00)
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 744
   - 750
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: a5c616a1731e4300a52ea22dee75a54fb007d1a6
+  note: drift-projected L744-L750@99d0894f -> L744-L750 (similarity 1.00)
 - path: crates/limedl-types/src/manifest.rs
   lines:
   - 55
@@ -207,14 +210,15 @@ evidence:
   lines:
   - 137
   - 154
-  blob: ea561ba2f671bb2bd40c2a609e106f177aa5e9b4
-  snippet_sha1: c3e08afb5e9701077a64685fea83eb829b803ff2
+  blob: 5227bd8d52152fcae6d1af0e36ac64aed0fb4048
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-engine/src/manager.rs
   lines:
-  - 852
-  - 879
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  - 851
+  - 878
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: ff71c392aaf06e5b32eedf8636d4c95162d46c1a
+  note: drift-projected L852-L879@99d0894f -> L851-L878 (similarity 1.00)
 - path: crates/limedl-engine/src/http_executor/chunked.rs
   lines:
   - 59

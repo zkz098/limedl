@@ -2,16 +2,15 @@
 id: architecture/overview
 title: Workspace and System Architecture
 status: verified
-generated_at: 2026-11-13T10:44:49Z
-commit: ef4bed786d602c1598991bc6d8ce0eb0856786ce
+generated_at: 2026-11-29T02:56:48Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: Cargo.toml
   lines:
   - 1
   - 20
-  blob: 4432791995601330a33bc1b6d774c6fa31036526
+  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
   snippet_sha1: b77ecc96168e5793151bc8fdaa32a7fc413777ff
-  note: drift-projected L1-L20@d6e99b28 -> L1-L20 (similarity 1.00)
 - path: crates/limedl-core/Cargo.toml
   lines:
   - 1
@@ -22,50 +21,44 @@ evidence:
   lines:
   - 48
   - 57
-  blob: de7291e025ebc517d2dfb40d0671e889625ecb32
+  blob: 71d34c664938cabee532a180abccdcdb114ea976
   snippet_sha1: b70630f33f890a236adceff69f3046ca9be6a50b
-  note: drift-projected L47-L56@33df2c49 -> L48-L57 (similarity 1.00)
 - path: crates/limedl-types/Cargo.toml
   lines:
   - 16
   - 27
   blob: df3ac007d3405f2fb75fd8baf4c2e5cecf309dcf
   snippet_sha1: f7c56eabb10074ec5faa773a4c521d6a92d38205
-  note: drift-projected L16-L27@61d1ef44 -> L16-L27 (similarity 1.00)
 - path: crates/limedl-disk/Cargo.toml
   lines:
   - 13
   - 18
   blob: e90ef8093a20239876eab4c52b0c1a1364f01c0b
   snippet_sha1: 424467b274c0aaefbcf9a484cfc5f1aa430ec1c4
-  note: drift-projected L13-L18@7c440c84 -> L13-L18 (similarity 1.00)
 - path: crates/limedl-store/Cargo.toml
   lines:
   - 13
   - 15
-  blob: e0c31aa336f802a5a7036bfe5281b812ff760560
+  blob: 4e6c56bba754c7d3a98c6e7fcdfd7dcd8908306b
   snippet_sha1: 2202ef8399c18cca304e0ebf9504e284cc8ee006
 - path: crates/limedl-http/Cargo.toml
   lines:
   - 13
   - 18
-  blob: 09be9dd569d66d44a925ca0e23885f5ccc57d384
+  blob: 67acaf76c7bb726a06c079a20df6a99feabb3dcd
   snippet_sha1: 5fd66a2a4132cb777afea7cff4f70f1ae0d65a04
-  note: drift-projected L13-L18@b2b99072 -> L13-L18 (similarity 1.00)
 - path: crates/limedl-engine/Cargo.toml
   lines:
   - 13
   - 17
   blob: 6f7abb02bc768e90b3c557d7f793f38cb21bebd1
   snippet_sha1: e025aa7c651fe6eed920d4b1a65767414b776075
-  note: drift-projected L13-L17@0e390bab -> L13-L17 (similarity 1.00)
 - path: crates/limedl-bt/Cargo.toml
   lines:
   - 13
   - 22
   blob: 9483bc91fb09f48e2df9feff3c36b1a66c8bb8f9
   snippet_sha1: 18572645966e669d8a08153305763b1cd46fe493
-  note: drift-projected L13-L22@d54cfdd1 -> L13-L22 (similarity 1.00)
 - path: crates/limedl-core/Cargo.toml
   lines:
   - 15
@@ -76,7 +69,7 @@ evidence:
   lines:
   - 13
   - 18
-  blob: 42e51e93cbcb31a1aed11f971714e6d7eb6c1b2d
+  blob: 89b56904845a893918c855171da6a3840dcc5fef
   snippet_sha1: e50c38518fbef08d669a5fc639187eab4c1477d2
 - path: crates/limedl-testkit/Cargo.toml
   lines:
@@ -88,7 +81,7 @@ evidence:
   lines:
   - 14
   - 18
-  blob: 42e51e93cbcb31a1aed11f971714e6d7eb6c1b2d
+  blob: 89b56904845a893918c855171da6a3840dcc5fef
   snippet_sha1: d4f9efb33d7a8ba231fced8fc4fc8dbe2ae6d013
 - path: crates/limedl-bt/Cargo.toml
   lines:
@@ -96,7 +89,6 @@ evidence:
   - 23
   blob: 9483bc91fb09f48e2df9feff3c36b1a66c8bb8f9
   snippet_sha1: 5e956c01a72af11406e3022a735469e6ad3930ad
-  note: drift-projected L13-L23@d54cfdd1 -> L13-L23 (similarity 1.00)
 - path: crates/limedl-core/Cargo.toml
   lines:
   - 30
@@ -109,18 +101,17 @@ evidence:
   - 57
   blob: df3ac007d3405f2fb75fd8baf4c2e5cecf309dcf
   snippet_sha1: 1b10e2c1946a7d39a34f06b341a618bc1b63cabf
-  note: drift-projected L54-L57@61d1ef44 -> L54-L57 (similarity 1.00)
 - path: crates/limedl-store/Cargo.toml
   lines:
   - 13
   - 16
-  blob: e0c31aa336f802a5a7036bfe5281b812ff760560
-  snippet_sha1: 08ec66e2636ed1e4f6c00da6c487731091ae48ec
+  blob: 4e6c56bba754c7d3a98c6e7fcdfd7dcd8908306b
+  snippet_sha1: 40ceff33342ff340454032f766ae0d9c8e6a3804
 - path: crates/limedl-rpc/Cargo.toml
   lines:
   - 14
   - 22
-  blob: 42e51e93cbcb31a1aed11f971714e6d7eb6c1b2d
+  blob: 89b56904845a893918c855171da6a3840dcc5fef
   snippet_sha1: 2e3505c00ca1d37d697d74abbf39396101bcf949
 - path: crates/limedl-testkit/Cargo.toml
   lines:
@@ -144,9 +135,8 @@ evidence:
   lines:
   - 38
   - 46
-  blob: 4432791995601330a33bc1b6d774c6fa31036526
+  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
   snippet_sha1: cc776791f79928952a6ef43aaa43af1cfc232020
-  note: drift-projected L38-L46@d6e99b28 -> L38-L46 (similarity 1.00)
 - path: crates/limedl-core/src/lib.rs
   lines:
   - 1
@@ -187,7 +177,7 @@ evidence:
   lines:
   - 16
   - 42
-  blob: 22145a24a678bb40d82d9a1e894710e74c1de8aa
+  blob: ca412613c3e79366ef7014ee4b6616391003116e
   snippet_sha1: 937d8cad82c4de9d8b8155ccdbf6b8fe17b0ef51
 - path: crates/limedl-server/Cargo.toml
   lines:
@@ -315,7 +305,6 @@ evidence:
   - 70
   blob: df3ac007d3405f2fb75fd8baf4c2e5cecf309dcf
   snippet_sha1: f2c2fc0482ce993b24981be4203f65980fd01daa
-  note: drift-projected L59-L70@61d1ef44 -> L59-L70 (similarity 1.00)
 - path: .cargo/config.toml
   lines:
   - 1
@@ -326,21 +315,19 @@ evidence:
   lines:
   - 114
   - 127
-  blob: 4432791995601330a33bc1b6d774c6fa31036526
-  snippet_sha1: d7be4c4e09e9c14cc1d11fee42686c1f23695a8f
-  note: drift-projected L114-L127@d6e99b28 -> L114-L127 (similarity 1.00)
+  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  snippet_sha1: 0d8a117a8299ac298467bdd910fb1345a0c7e228
 - path: warden.toml
   lines:
   - 5
   - 7
   blob: b89c7f891cd80f161c54343b82d4e86e1ab04b15
   snippet_sha1: dda09894e2372e872cf0b98da4c385ee87b67805
-  note: drift-projected L5-L7@fd774665 -> L5-L7 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 41
   - 52
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 0c8d4279093fad1c4440490f375d64bcaad1d984
 - path: crates/limedl-server/src/lib.rs
   lines:
@@ -370,7 +357,7 @@ dependency edges are the layering, so the compiler enforces most of what
 | --- | --- | --- |
 | `limedl-types` | domain types, settings tree, `DownloadError`, `EventBus`, `Manifest`, `DownloadBackend`, checksum, url rewrite, `slot_guard` | none — "the bottom of the graph" [[cite:crates/limedl-types/Cargo.toml:L16-L27]] |
 | `limedl-disk` | `file_ops` (preallocation, coalescing sink, fault hooks, media probe), `buffer_pool`, `io_scheduler`, disk services | types [[cite:crates/limedl-disk/Cargo.toml:L13-L18]] |
-| `limedl-store` | `database` (SQLite task/chunk/manifest store + migrations), `alt_svc` cache | types [[cite:crates/limedl-store/Cargo.toml:L13-L15]] |
+| `limedl-store` | `database` (redb task/chunk/manifest store, single-writer actor, isolated BT/Alt-Svc caches), `alt_svc` cache | types [[cite:crates/limedl-store/Cargo.toml:L13-L15]] |
 | `limedl-http` | `http` helpers, `http_client_factory` (the one `reqwest` policy set), `rate_limiter` | types [[cite:crates/limedl-http/Cargo.toml:L13-L18]] |
 | `limedl-engine` | `http_executor`, `scheduler`, `cdn`, `metalink`, `download`, `task_lifecycle`, `persistence`, `aimd`, `manager_state` | types, disk, store, http [[cite:crates/limedl-engine/Cargo.toml:L13-L17]] |
 | `limedl-bt` | the BitTorrent backend and its librqbit engine | types (`bt`), store (`bt`), http [[cite:crates/limedl-bt/Cargo.toml:L13-L22]] |
@@ -397,8 +384,8 @@ reachable from exactly one place:
   [[cite:crates/limedl-bt/Cargo.toml:L13-L23]]
   [[cite:crates/limedl-core/Cargo.toml:L30-L30]]
   [[cite:crates/limedl-types/Cargo.toml:L54-L57]]
-- **`rusqlite`** (bundled SQLite, the most expensive C build in the graph) is
-  named only by `limedl-store`. [[cite:crates/limedl-store/Cargo.toml:L13-L16]]
+- **`redb`** (pure-Rust embedded key-value store) is named only by `limedl-store`.
+  [[cite:crates/limedl-store/Cargo.toml:L13-L16]]
 - **`axum`/`tower-http`/`argon2`** are production-named only by `limedl-rpc`
   (plus `axum` in the test-only `limedl-testkit`), never by the engine — the
   engine crates carry `axum` only as a dev-dependency for their own ad-hoc test
@@ -526,7 +513,7 @@ wire JSON: `Updated { summary }`, `Progress { progress }`,
 `Aria2Notification { event_name, gid }`, `CdnProgress`, `CdnComplete` and
 `Warning`. `publish` does exactly one thing — `tx.send(event)` — and logs a
 warning if there are no subscribers. Serialization to JSON happens at the
-boundaries that actually need it (Aria2 conversion, SQLite columns), never on the
+boundaries that actually need it (Aria2 conversion, redb rows), never on the
 bus. [[cite:crates/limedl-types/src/event_bus/mod.rs:L14-L81]]
 
 Frontend emission lives in each adapter, not in `publish`:

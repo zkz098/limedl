@@ -17,7 +17,7 @@ limedl is a multi-crate Rust workspace. The engine is split by responsibility, a
 limedl/
 ├── crates/limedl-types/    # Domain types, settings, errors, events, manifest, DownloadBackend
 ├── crates/limedl-disk/     # file_ops, buffer_pool, io_scheduler
-├── crates/limedl-store/    # SQLite task/chunk/manifest store, Alt-Svc cache
+├── crates/limedl-store/    # redb task/chunk/manifest store, Alt-Svc cache
 ├── crates/limedl-http/     # HTTP client factory, identity encoding, rate limiter
 ├── crates/limedl-engine/   # HTTP executor, scheduler, CDN, Metalink, task lifecycle
 ├── crates/limedl-bt/       # librqbit BT backend (the only crate naming the engine)
@@ -63,7 +63,7 @@ limedl/
                 ┌────────────────────────────────────────┐
                 │ Shared infrastructure:                 │
                 │ • limedl-disk  BufferPool / FileOps    │
-                │ • limedl-store SQLite / Alt-Svc        │
+                │ • limedl-store redb / Alt-Svc        │
                 │ • limedl-http  Client / token bucket   │
                 │ • limedl-types Settings / events       │
                 └────────────────────────────────────────┘

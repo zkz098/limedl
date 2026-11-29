@@ -33,7 +33,7 @@ cmd.exe /k "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\B
 limedl/
 ├── crates/limedl-types/  # Foundation layer: domain types, settings, errors, events, manifest, DownloadBackend
 ├── crates/limedl-disk/   # Disk/IO substrate: file_ops, buffer_pool, io_scheduler, disk services
-├── crates/limedl-store/  # Persistence: SQLite task/chunk/manifest store, Alt-Svc cache
+├── crates/limedl-store/  # Persistence: redb task/chunk store, isolated Alt-Svc/BT caches
 ├── crates/limedl-http/   # HTTP policy: client factory, identity encoding, rate limiter
 ├── crates/limedl-engine/ # HTTP engine: chunk executor, scheduler, CDN, metalink, task lifecycle
 ├── crates/limedl-rpc/    # Aria2 JSON-RPC + WebSocket server (axum); sits *above* the engine

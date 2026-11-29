@@ -2,20 +2,20 @@
 id: integrations/aria2-rpc-server
 title: Aria2 JSON-RPC Compatibility Server
 status: verified
-generated_at: 2026-11-13T06:38:13Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+generated_at: 2026-11-29T02:55:40Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-rpc/Cargo.toml
   lines:
   - 14
   - 18
-  blob: 42e51e93cbcb31a1aed11f971714e6d7eb6c1b2d
+  blob: 89b56904845a893918c855171da6a3840dcc5fef
   snippet_sha1: d4f9efb33d7a8ba231fced8fc4fc8dbe2ae6d013
 - path: crates/limedl-native/Cargo.toml
   lines:
   - 20
   - 20
-  blob: 22145a24a678bb40d82d9a1e894710e74c1de8aa
+  blob: ca412613c3e79366ef7014ee4b6616391003116e
   snippet_sha1: 40d1c02f5c3a38a27fb5a2194c83fe9b9b8663da
 - path: crates/limedl-server/Cargo.toml
   lines:
@@ -93,7 +93,7 @@ evidence:
   lines:
   - 408
   - 448
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: c3c7b93e16113a3e9426f2086980b7e4bb474a8b
 - path: crates/limedl-rpc/src/server.rs
   lines:
@@ -315,8 +315,8 @@ evidence:
   lines:
   - 592
   - 637
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 457745cb82fdfd5197eea383f7a5991125aaff09
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 0fc2f8e392a110904e2798b258e828188b7902bc
 - path: docs/aria2-interop-testing.md
   lines:
   - 129
@@ -365,24 +365,30 @@ evidence:
   - 61
   blob: 9e7a873f1188f3b5a204c783ac77c6a2d4b3dd54
   snippet_sha1: 6ef8140a03082f4248aee98cf8b02a238a21d456
-- path: crates/limedl-rpc/src/options.rs
+- path: crates/limedl-rpc/src/options/parse.rs
   lines:
-  - 399
-  - 419
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
-  snippet_sha1: f469d8cb4db7ea90e5b6f753c3ab31b136cf9090
-- path: crates/limedl-rpc/src/options.rs
+  - 184
+  - 200
+  blob: 6537b9d5265cdd3bda9f0e041ef65b17c31b2d3e
+  snippet_sha1: eb183296995cf7d878cb599366be59c873f54516
+- path: crates/limedl-rpc/src/options/parse.rs
   lines:
-  - 423
-  - 429
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
+  - 203
+  - 209
+  blob: 6537b9d5265cdd3bda9f0e041ef65b17c31b2d3e
   snippet_sha1: b1285d39b3b43d5c4ed9436c97a73aa6712dccdf
-- path: crates/limedl-rpc/src/options.rs
+- path: crates/limedl-rpc/src/options/parse.rs
   lines:
-  - 431
-  - 464
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
-  snippet_sha1: 87d46eeb1de57b074f3676577dd83af908faa438
+  - 247
+  - 255
+  blob: 6537b9d5265cdd3bda9f0e041ef65b17c31b2d3e
+  snippet_sha1: 356c1c86882929befcbad9fd5c80b368eaeae8b1
+- path: crates/limedl-rpc/src/options/parse.rs
+  lines:
+  - 219
+  - 244
+  blob: 6537b9d5265cdd3bda9f0e041ef65b17c31b2d3e
+  snippet_sha1: 2d6c9a59c533be78da75412de7c03d8b005038dd
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 65
@@ -405,14 +411,14 @@ evidence:
   lines:
   - 818
   - 833
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
-  snippet_sha1: 7bc80622e2990e503ad1cade63d011c5971b7c6b
-- path: crates/limedl-rpc/src/options.rs
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  snippet_sha1: 3b49cfe25afc45787bb8707615ec3d6d3718fac3
+- path: crates/limedl-rpc/src/options/parse.rs
   lines:
-  - 302
-  - 344
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
-  snippet_sha1: 3f63dac296c6ed3d69ac5d0171b03cec45c2bacd
+  - 104
+  - 126
+  blob: 6537b9d5265cdd3bda9f0e041ef65b17c31b2d3e
+  snippet_sha1: 325763ebe0fbdb990a4197f8eadba94977753eeb
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 121
@@ -461,18 +467,18 @@ evidence:
   - 343
   blob: 9e7a873f1188f3b5a204c783ac77c6a2d4b3dd54
   snippet_sha1: 4e3ec695481d525c5fc95a79a7e0596e7bdd2929
-- path: crates/limedl-rpc/src/options.rs
+- path: crates/limedl-rpc/src/options/task.rs
   lines:
-  - 864
-  - 948
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
-  snippet_sha1: edc942431af1bfb8fecd3036c64a8b97e2ca969a
-- path: crates/limedl-rpc/src/options.rs
+  - 41
+  - 115
+  blob: 63c3b4c5b03f4a677b0596ef6ebe9ce877f7fdf9
+  snippet_sha1: c7edb1ebff04fed858887429519cb9fb4377acd8
+- path: crates/limedl-rpc/src/options/parse.rs
   lines:
-  - 346
-  - 377
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
-  snippet_sha1: 58f59c24411262f7b4f7af78c8394fa981aa7079
+  - 128
+  - 158
+  blob: 6537b9d5265cdd3bda9f0e041ef65b17c31b2d3e
+  snippet_sha1: ce88de201a994183e6b6e729aada34b41a2187d6
 - path: crates/limedl-rpc/src/protocol.rs
   lines:
   - 129
@@ -507,20 +513,20 @@ evidence:
   lines:
   - 69
   - 80
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
   snippet_sha1: 3ab62b5544f1ad5fa10db2f67d7b325e951da979
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 267
   - 271
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 606811d8d94b73c2f8de1052571f64a6f54e5519
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 4b9c8ef298453711a106e93311b68c5fcbe8a166
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 50
   - 92
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 932480773e0e9e3ef5286b5bd17d393301387a6c
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 288d4a8c23267e699af19d499567ec90b0a82048
 - path: crates/limedl-rpc/src/protocol.rs
   lines:
   - 106
@@ -531,32 +537,32 @@ evidence:
   lines:
   - 93
   - 142
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: b80d4999961f6a0f94b11982ac1581a47b9be8fd
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 97e7daae9e96a891df0d49133eaa515a2abf2c93
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 189
   - 204
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 5a387107e3b3734c57c790712cae102e1ffe1de4
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: e91d916727825199dbbda54f1c4925053c683e93
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 409
   - 425
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 98994c1589631a682a0af50ac662b3afa797591e
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 2d71c1b00733f76129754f97fd3eb1e2e5f98a17
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 481
   - 520
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 3eb8eeea05c577ec7421138e774227d806752c18
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 17b0f4b0478b15adc71a3085f9e5efa1c13d16fa
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 144
   - 171
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 26aef7c7f4ffab72119aa45f50c8f29fcc558a6b
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: e752233dfba36767d32ebae2257bc1b6705d279b
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 590
@@ -567,8 +573,8 @@ evidence:
   lines:
   - 852
   - 931
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
-  snippet_sha1: 73dfa1df8b62def2dfe6c0017a5c9b89bbeba011
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  snippet_sha1: 2a5c1688d25566a18c87c17ea0069102b0749531
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 617
@@ -585,8 +591,8 @@ evidence:
   lines:
   - 288
   - 304
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 5da5707b3912d660c944be0bd48e15c7af311fbd
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 1ee7bda0524170f2bfe1a3edd68874641298ac55
 - path: docs/aria2-interop-testing.md
   lines:
   - 179
@@ -599,30 +605,30 @@ evidence:
   - 93
   blob: b8c503f0425740376583770d2258220510ac392d
   snippet_sha1: 277f7914063ccf9405f350f436462633bb53d383
-- path: crates/limedl-rpc/src/options.rs
+- path: crates/limedl-rpc/src/options/tests.rs
   lines:
-  - 16
-  - 189
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
-  snippet_sha1: 931b390d50e31b38edccbae87ec2eac317409525
-- path: crates/limedl-rpc/src/options.rs
+  - 7
+  - 174
+  blob: f853bb9825cc008a530b3c2db6db956298fe6a4c
+  snippet_sha1: 7cab7babb4d56719c9523ff45ecd56f7c08d5fbe
+- path: crates/limedl-rpc/src/options/tests.rs
   lines:
-  - 191
-  - 226
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
-  snippet_sha1: 25c815bd79e7cedc41d748fd938811cbebf23348
-- path: crates/limedl-rpc/src/options.rs
+  - 176
+  - 235
+  blob: f853bb9825cc008a530b3c2db6db956298fe6a4c
+  snippet_sha1: eced9b20da9257620e1a4a8bf793d08a1eb6f127
+- path: crates/limedl-rpc/src/options/global.rs
   lines:
-  - 496
-  - 736
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
-  snippet_sha1: b95c978d9daa950b076206e02c3e70ab4c342932
-- path: crates/limedl-rpc/src/options.rs
+  - 6
+  - 250
+  blob: 9028b40759e7cd7f455acd7be66a86e671c1de5d
+  snippet_sha1: 8a2da910ccbafe85a7506670bb66d4a2629fba61
+- path: crates/limedl-rpc/src/options/global.rs
   lines:
-  - 750
-  - 862
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
-  snippet_sha1: ad95805bbef02ee8bee885e4fea27dad1a3dcc9c
+  - 264
+  - 292
+  blob: 9028b40759e7cd7f455acd7be66a86e671c1de5d
+  snippet_sha1: 2a4985c6208ba587cca586061e4170f28203dd57
 - path: crates/limedl-rpc/src/interop_tests.rs
   lines:
   - 623
@@ -687,8 +693,8 @@ evidence:
   lines:
   - 428
   - 440
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 073f964f7ff1166dc0183e9639f895403a5f0b1b
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: f2ae82c9a9a6d2f712d2e5533fd802ce6e04183f
 - path: crates/limedl-rpc/src/jsonrpc.rs
   lines:
   - 52
@@ -711,13 +717,13 @@ evidence:
   lines:
   - 18
   - 22
-  blob: 364518b8f43f7fd0a03443cb5a1c86cc62dc0b34
+  blob: 47fb243d66730858bd1e08fa4d7039ffc9badc07
   snippet_sha1: e78a444f5b3816071e5f95fc36ce63c59d445ec8
 - path: .github/workflows/aria2-oracle.yml
   lines:
   - 35
   - 37
-  blob: 364518b8f43f7fd0a03443cb5a1c86cc62dc0b34
+  blob: 47fb243d66730858bd1e08fa4d7039ffc9badc07
   snippet_sha1: 7fd734ce36b33676ce0597bbc8dcd12431ed6ac1
 - path: crates/limedl-rpc/src/oracle_tests.rs
   lines:
@@ -729,44 +735,44 @@ evidence:
   lines:
   - 12
   - 17
-  blob: 364518b8f43f7fd0a03443cb5a1c86cc62dc0b34
+  blob: 47fb243d66730858bd1e08fa4d7039ffc9badc07
   snippet_sha1: 25f2c9bec6cf86cb48c5ef5ecec2096bc782af69
 - path: .github/workflows/aria2-oracle.yml
   lines:
   - 57
   - 67
-  blob: 364518b8f43f7fd0a03443cb5a1c86cc62dc0b34
+  blob: 47fb243d66730858bd1e08fa4d7039ffc9badc07
   snippet_sha1: 016e1f82cdae501b87d5a25b10c60a9b497570b2
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 206
   - 230
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: b524ae2f224e413c81818c77ca27e766fb8c032b
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 474d4afd9c1462d8fd26a8637fadeb2d35ae9158
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 341
   - 357
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 4c9f248ee7b54e144bd30cee0f4ac15785c83001
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 4d26a84596de51a3174bb30fac8e4d620433a28c
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 395
   - 407
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 94602892bdc7b60b7e3f60821aa11019d8c13ee3
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 88c7e19063e70988a9f5f8be78864aa07f44d670
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 180
   - 187
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: f499ee1e6bb536e09288880bc1f59caeb5cb0e6e
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 8e8679b27a82d611c64343368a14d5f8bbb7fe70
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 232
   - 260
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: 4093865fb9aeb6fecb8fa20bdf145fc61013376e
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 9e0613db5b77e0d7619e3147f9d8e0267be6e115
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 137
@@ -1059,8 +1065,8 @@ request options into a `StartDownloadRequest`:
 
 | aria2 option | Effect |
 | --- | --- |
-| `header`, `referer`, `http-user`/`http-passwd` | request headers (Basic auth is synthesized) [[cite:crates/limedl-rpc/src/options.rs:L399-L419]] [[cite:crates/limedl-rpc/src/options.rs:L423-L429]] |
-| `checksum` (`TYPE=DIGEST`) | maps to `ChecksumMode` + expected digest (sha-256/sha-512/blake3); an unsupported algorithm is rejected, not silently skipped [[cite:crates/limedl-rpc/src/options.rs:L431-L464]] |
+| `header`, `referer`, `http-user`/`http-passwd` | request headers (Basic auth is synthesized) [[cite:crates/limedl-rpc/src/options/parse.rs:L184-L200]] [[cite:crates/limedl-rpc/src/options/parse.rs:L203-L209]] [[cite:crates/limedl-rpc/src/options/parse.rs:L247-L255]] |
+| `checksum` (`TYPE=DIGEST`) | maps to `ChecksumMode` + expected digest (sha-256/sha-512/blake3); an unsupported algorithm is rejected, not silently skipped [[cite:crates/limedl-rpc/src/options/parse.rs:L219-L244]] |
 | `user-agent`, `split`, `max-tries`, `out`, `dir` | carried onto the request; `dir` defaults to the configured download dir [[cite:crates/limedl-rpc/src/download.rs:L65-L93]] |
 | `pause` | start the task paused (also accepts the string `"true"`) [[cite:crates/limedl-rpc/src/download.rs:L129-L132]] |
 
@@ -1079,7 +1085,7 @@ and `addTorrent(torrent[, uris[, options[, position]]])`; AriaNg sends
 object therefore mistook AriaNg's empty `uris` array for the options and
 silently dropped `dir`/`out`/`pause`/`select-file` — a bug limedl's own
 `[torrent, options]` tests could not see
-[[cite:crates/limedl-rpc/src/options.rs:L302-L344]]. The type scan accepts both
+[[cite:crates/limedl-rpc/src/options/parse.rs:L104-L126]]. The type scan accepts both
 shapes, and `addUri`/`addTorrent` honour `position` only when it is `0` (front
 of the queue → High priority), the same priority approximation `changePosition`
 uses [[cite:crates/limedl-rpc/src/download.rs:L121-L127]]. `addTorrent` applies
@@ -1111,12 +1117,12 @@ subsystem itself is documented in
 
 `handle_change_option` deliberately supports a **restricted key set** and errors
 with the key name for anything else, instead of silently ignoring it
-[[cite:crates/limedl-rpc/src/options.rs:L864-L948]]:
+[[cite:crates/limedl-rpc/src/options/task.rs:L41-L115]]:
 
 - `pause` (both protocols) — pause when truthy, resume otherwise.
 - `select-file` (BT only) — 1-based comma-separated aria2 indices parsed by
   `parse_select_file`, converted to the engine's 0-based indices
-  [[cite:crates/limedl-rpc/src/options.rs:L346-L377]].
+  [[cite:crates/limedl-rpc/src/options/parse.rs:L128-L158]].
 - `max-download-limit` / `max-upload-limit` (BT only) — the status is read first
   so the other direction is preserved, then `bt_set_speed_limit` is called.
 
@@ -1190,20 +1196,20 @@ than a constant [[cite:crates/limedl-rpc/src/query.rs:L409-L425]].
 
 `getGlobalOption` answers the complete key set AriaNg's Settings pages read
 (`aria2GlobalAvailableOptions` in its `aria2Options.js`, plus the quick-settings
-speed limits) [[cite:crates/limedl-rpc/src/options.rs:L16-L189]], and `getOption`
+speed limits) [[cite:crates/limedl-rpc/src/options/tests.rs:L7-L174]], and `getOption`
 does the same for the task dialog (`aria2TaskAvailableOptions`)
-[[cite:crates/limedl-rpc/src/options.rs:L191-L226]]. Values come from limedl's
+[[cite:crates/limedl-rpc/src/options/tests.rs:L176-L235]]. Values come from limedl's
 real settings where the engine has an equivalent (`dir`,
 `max-concurrent-downloads`, `split`, `max-tries`, `user-agent`,
 `max-overall-*-limit`, the proxy and the mappable `bt-*` / `enable-*` /
 `rpc-*` keys) and are documented aria2 defaults otherwise; every value is a
 string, as aria2 serialises them
-[[cite:crates/limedl-rpc/src/options.rs:L496-L736]]. `changeGlobalOption`
+[[cite:crates/limedl-rpc/src/options/global.rs:L6-L250]]. `changeGlobalOption`
 applies the subset it can map (`dir`, `max-concurrent-downloads`, `split`,
 `max-connection-per-server`, `max-tries`, `user-agent`, the global speed limits,
 `enable-dht`, `bt-max-peers`, `seed-ratio`, `bt-tracker`, `listen-port`) and
 ignores unrecognised keys, as aria2 clients expect
-[[cite:crates/limedl-rpc/src/options.rs:L750-L862]].
+[[cite:crates/limedl-rpc/src/options/global.rs:L264-L292]].
 
 The key sets are pinned by Tier 1
 (`interop_get_global_option_covers_ariang_keys`,

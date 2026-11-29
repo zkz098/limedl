@@ -41,7 +41,7 @@ Each HTTP download task undergoes a structured five-phase pipeline inside limedl
          │                                                │
          ▼                                                ▼
 ┌─────────────────┐      Slicing by Size        ┌───────────────────┐
-│ 2. Chunk Plan   │ ──────────────────────────► │ Save to SQLite DB │
+│ 2. Chunk Plan   │ ──────────────────────────► │ Save to redb DB │
 └────────┬────────┘                             └─────────┬─────────┘
          │                                                │
          ▼                                                ▼
@@ -70,7 +70,7 @@ When a task is submitted, the engine issues a lightweight `HEAD` request (fallin
 ### Phase 2: Dynamic Chunk Planning
 If byte-range requests are supported and the resource exceeds the chunking threshold, limedl partitions the payload into discrete chunks:
 - **Small Files**: Downloaded via a single stream with full resume capability.
-- **Large Files**: Sliced into dynamic chunk sizes (typically between 2MB and 8MB) and tracked via a `ChunkManifest` stored in SQLite. State survives crashes or unexpected system reboots.
+- **Large Files**: Sliced into dynamic chunk sizes (typically between 2MB and 8MB) and tracked via a `ChunkManifest` stored in redb. State survives crashes or unexpected system reboots.
 
 ### Phase 3: AIMD Dynamic Concurrency
 Fixed thread allocation creates dual problems: too many connections trigger IP bans or anti-scraping blocks, while too few underutilize high-bandwidth fiber connections.

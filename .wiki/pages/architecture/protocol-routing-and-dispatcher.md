@@ -1,16 +1,17 @@
 ---
 id: architecture/protocol-routing-and-dispatcher
 title: Protocol Routing and the Dispatcher Facade
-status: verified
-generated_at: 2026-11-13T06:38:13Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+status: draft
+generated_at: 2026-11-29T02:51:54Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 13
   - 20
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: c7d7baca7ff3621bda1a0fe117e77b0a89f69dac
+  note: drift-projected L13-L20@2f774d1c -> L13-L20 (similarity 1.00)
 - path: crates/limedl-types/src/protocol.rs
   lines:
   - 8
@@ -57,26 +58,30 @@ evidence:
   lines:
   - 43
   - 106
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 2840d852130fc1fd165e442ff35c6f5a63d8713b
+  note: drift-projected L43-L106@2f774d1c -> L43-L106 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 261
   - 281
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 8a0d5ac5fd9ec2ae9775790f5854a9c602f47be1
+  note: drift-projected L261-L281@2f774d1c -> L261-L281 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 148
   - 170
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 35e6a0a39292b4455eb4bbb0663b8d28833fbde5
+  note: drift-projected L148-L170@2f774d1c -> L148-L170 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 172
   - 210
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: e75b849a772d1a7f6b3cad093bd35cd74b5b7055
+  note: drift-projected L172-L210@2f774d1c -> L172-L210 (similarity 1.00)
 - path: crates/limedl-rpc/src/context.rs
   lines:
   - 145
@@ -99,44 +104,51 @@ evidence:
   lines:
   - 212
   - 220
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: e848fb21f886a81e7ee8b2d6c4dd7c393f795b0c
+  note: drift-projected L212-L220@2f774d1c -> L212-L220 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 222
   - 244
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 06801961b510f8c9b1c6b092212e0c67bc93fddb
+  note: drift-projected L222-L244@2f774d1c -> L222-L244 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 246
   - 257
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 1449484a81b3d4c28845cd2ace70f8c016d2c3d6
+  note: drift-projected L246-L257@2f774d1c -> L246-L257 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 259
   - 475
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 8e6af142e0811de5a5ceda5e53c2b82ae088a2a7
+  note: drift-projected L259-L475@2f774d1c -> L259-L475 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 379
   - 405
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 258ff7268055dbe2e6a89a6013ac607b43bd6f90
+  note: drift-projected L379-L405@2f774d1c -> L379-L405 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 573
   - 596
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
-  snippet_sha1: aabd8af0125703e47e349ccbd0ad439a73271666
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
+  snippet_sha1: f6c12fb8ce0d18fa37c75872027a15c7b3eb1fca
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 479
-  - 571
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
-  snippet_sha1: b47d6294d3b2a58bf8c8d3adffcf77a5fe168113
+  - 575
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
+  snippet_sha1: 5fbbc9f4964e4c704ef2d2778b35bafdec8a94c9
+  note: drift-projected L479-L571@2f774d1c -> L479-L575 (similarity 0.88)
 - path: crates/limedl-rpc/src/context.rs
   lines:
   - 71
@@ -147,8 +159,9 @@ evidence:
   lines:
   - 16
   - 20
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: ed5b7229d33ee78ba9e5ef7ef683a46b82e75cf6
+  note: drift-projected L16-L20@2f774d1c -> L16-L20 (similarity 1.00)
 - path: crates/limedl-core/src/backend_registry/mod.rs
   lines:
   - 41
@@ -159,8 +172,9 @@ evidence:
   lines:
   - 13
   - 15
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 2d25d550d4727765d73450614701e1e3c6b79f9d
+  note: drift-projected L13-L15@2f774d1c -> L13-L15 (similarity 1.00)
 type: architecture
 ---
 # Protocol Routing and the Dispatcher Facade

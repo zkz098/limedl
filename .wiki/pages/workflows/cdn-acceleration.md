@@ -2,8 +2,8 @@
 id: workflows/cdn-acceleration
 title: CDN Acceleration
 status: verified
-generated_at: 2026-11-13T06:38:14Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+generated_at: 2026-11-29T02:51:54Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-engine/src/cdn/mod.rs
   lines:
@@ -129,16 +129,16 @@ evidence:
   lines:
   - 100
   - 102
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: 00f859eee3f6c13971e2d3c4e28032d156b5cbed
-  note: drift-projected L97-L99@e7734589 -> L100-L102 (similarity 1.00)
+  note: drift-projected L100-L102@50795894 -> L100-L102 (similarity 1.00)
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 256
   - 349
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: 4844eff24729f6d9d5b016af7e42894b614303cb
-  note: drift-projected L256-L349@2361c059 -> L256-L349 (similarity 1.00)
+  note: drift-projected L256-L349@99d0894f -> L256-L349 (similarity 1.00)
 - path: crates/limedl-native/src/handlers/labs/cdn.rs
   lines:
   - 111
@@ -162,9 +162,9 @@ evidence:
   lines:
   - 323
   - 328
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: abaff81392991d967f8b4a9666e3160c2ab00d0e
-  note: drift-projected L313-L318@0cc22fba -> L323-L328 (similarity 1.00)
+  note: drift-projected L323-L328@2f774d1c -> L323-L328 (similarity 1.00)
 type: workflow
 ---
 # CDN Acceleration

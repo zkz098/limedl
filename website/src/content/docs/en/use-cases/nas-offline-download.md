@@ -23,7 +23,7 @@ Browser / phone / script
         ▼
    limedl-server  ──►  Download directory (local disk / SMB / NFS)
         │
-        └── settings.json, downloads.db, torrent state
+        └── settings.json, downloads.redb, torrent state
 ```
 
 - The server has **no GUI**; a frontend such as AriaNg displays task state.

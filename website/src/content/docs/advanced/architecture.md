@@ -17,7 +17,7 @@ limedl 是一个多 crate 的 Rust 工作区。引擎按职责拆分，前端只
 limedl/
 ├── crates/limedl-types/    # 领域类型、设置、错误、事件、manifest、DownloadBackend
 ├── crates/limedl-disk/     # file_ops、buffer_pool、io_scheduler
-├── crates/limedl-store/    # SQLite 任务/分片/manifest 与 Alt-Svc 缓存
+├── crates/limedl-store/    # redb 任务/分片/manifest 与 Alt-Svc 缓存
 ├── crates/limedl-http/     # HTTP client factory、identity 编码、限速器
 ├── crates/limedl-engine/   # HTTP executor、scheduler、CDN、Metalink、task lifecycle
 ├── crates/limedl-bt/       # librqbit BT 后端（唯一命名 BT 引擎的 crate）
@@ -63,7 +63,7 @@ limedl/
                 ┌────────────────────────────────────────┐
                 │ 共享基础设施:                          │
                 │ • limedl-disk  BufferPool / FileOps    │
-                │ • limedl-store SQLite / Alt-Svc        │
+                │ • limedl-store redb / Alt-Svc        │
                 │ • limedl-http  客户端 / 令牌桶限速     │
                 │ • limedl-types 设置 / 事件 / 类型       │
                 └────────────────────────────────────────┘

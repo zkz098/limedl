@@ -2,8 +2,8 @@
 id: integrations/headless-server-daemon
 title: Headless Server Daemon (limedl-server)
 status: verified
-generated_at: 2026-11-13T10:12:27Z
-commit: 6febc9bfbb09bad587f195385ec91f537f1ad6ac
+generated_at: 2026-11-29T02:56:48Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-server/src/lib.rs
   lines:
@@ -57,79 +57,79 @@ evidence:
   lines:
   - 26
   - 29
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
-  snippet_sha1: 092db2f8370bc006a653475788da9fde273e9046
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
+  snippet_sha1: d1155745bb26e21442d045e93608fcb58ea104ac
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 31
   - 33
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
   snippet_sha1: b5f3ab968100054d9a2bcda6b0f61870153cf77e
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 35
   - 37
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
   snippet_sha1: b9c9be09a06bcc73d8feef40f64dd8e1a914615e
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 39
   - 42
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
   snippet_sha1: b82a557eac26343b32512013e585fcb792368257
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 44
   - 47
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
   snippet_sha1: 8c1b656ed8f4992062614c3dea4f19542503e23d
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 49
   - 51
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
   snippet_sha1: 8d5696e144f90fda20dab7a39037ce98b55e8d54
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 53
   - 57
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
   snippet_sha1: 714f35176e4b3c61ca2a41948b9e7f4c00869270
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 64
   - 85
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
   snippet_sha1: 1e748a704c7aad69d3c9212f9b4596ef387c1243
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 1
   - 7
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
   snippet_sha1: b1c198e987da9c67329547f000af4030fa1a4626
 - path: crates/limedl-server/src/config.rs
   lines:
   - 1
   - 9
-  blob: 8ef47e880dcb943c9f06542eca334f8bcd2a1dcc
+  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
   snippet_sha1: 259432ca9b9067ab8e135ef584f0d5f722cb5d6b
 - path: crates/limedl-server/src/config.rs
   lines:
   - 88
   - 99
-  blob: 8ef47e880dcb943c9f06542eca334f8bcd2a1dcc
+  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
   snippet_sha1: 12e05470e4a2b1b538fa604391634bda3e48a61a
 - path: crates/limedl-server/src/config.rs
   lines:
   - 30
   - 43
-  blob: 8ef47e880dcb943c9f06542eca334f8bcd2a1dcc
-  snippet_sha1: c2954282cd059dc80dc64763aef26057ab3ad6e5
+  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
+  snippet_sha1: 19fb4efc27f42f05a6dff28a67d23e7bbf3aa6ea
 - path: crates/limedl-server/src/config.rs
   lines:
   - 55
   - 60
-  blob: 8ef47e880dcb943c9f06542eca334f8bcd2a1dcc
+  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
   snippet_sha1: 78f72c2308760a24b3fd8c90aa94d2a4a9fffe39
 - path: crates/limedl-server/src/lib.rs
   lines:
@@ -243,32 +243,32 @@ evidence:
   lines:
   - 533
   - 538
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 469861321f04e3ac37441cb13efda4a5bb6cd30b
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 5e4222e40e23229228345c61fbcfd0bff1d130df
 - path: .github/workflows/release.yml
   lines:
   - 539
   - 546
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: ebf344024374b6f6e3c3e32d77a58a6d3f430aeb
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 4b7fee1ef39db13056c81e9501217b0d36fffcc9
 - path: .github/workflows/release.yml
   lines:
   - 559
   - 564
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 2a15bf42188ff1d64a377acb2ecd2a6bb83551a4
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 4fc50b0d26c8c7f148d632b831a9b10471454d55
 - path: .github/workflows/release.yml
   lines:
   - 597
   - 612
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: c4875b94e3940160ac4ec99395d308c677dbe87b
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: d88e67a9d036296aafa660514413aec1875a0e5a
 - path: .github/workflows/release.yml
   lines:
   - 543
   - 544
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 4890528cdf973d719ac9830ef714acfb00ab857b
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 88a8414516d63f6b20522cff3ac10f74fba81954
 - path: .cargo/config.toml
   lines:
   - 36
@@ -279,19 +279,19 @@ evidence:
   lines:
   - 631
   - 647
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 93e2a034af796fa610079e419c8d955b4999967b
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: e209bb0a2538bb9319f3d87b018d11292429a4b4
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 91
   - 155
-  blob: 708212ec73af32d6e5044a20486a2540665b2548
+  blob: 5d75bde0e01fd2d9f6a215fc363a0f449e3d115a
   snippet_sha1: fc423edf9c4654cc3bfb625877188ba0745de251
 - path: crates/limedl-server/src/config.rs
   lines:
   - 125
   - 193
-  blob: 8ef47e880dcb943c9f06542eca334f8bcd2a1dcc
+  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
   snippet_sha1: b878f2e774decb34f3dc81b85cb29f80d186766d
 - path: crates/limedl-server/tests/daemon.rs
   lines:
@@ -309,9 +309,8 @@ evidence:
   lines:
   - 596
   - 603
-  blob: d8f65e89681aaec2dc2c55619bf7a5de8349f687
-  snippet_sha1: 3b311ac8cdb99f188b6f6a040e5b8118a70b229f
-  note: drift-projected L596-L603@bb41ab28 -> L596-L603 (similarity 1.00)
+  blob: 3b47a704ba64cec6ebee89495275d0bc4a626f8b
+  snippet_sha1: 9e55d60cdabac304e1ca5f02d58e11938dc2aeca
 type: integration
 ---
 # Headless Server Daemon (`limedl-server`)
@@ -423,7 +422,7 @@ client's implementation of the same setting is described in
 
 ## Instance lock
 
-Two daemons pointed at one data directory would race on the SQLite database, the
+Two daemons pointed at one data directory would race on the redb store, the
 torrent state and the RPC port. `acquire_instance_lock` creates
 `<data_dir>/limedl-server.lock` and calls `File::try_lock`; a second instance
 fails with an explanatory error. The lock is held for the process lifetime and

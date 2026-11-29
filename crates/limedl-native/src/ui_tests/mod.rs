@@ -249,7 +249,7 @@ impl TestUi {
         // tests can assert on what the UI *asked for* instead of on a mock of
         // its own. The settings service is real too, so the UI reads and writes
         // through the same single source of truth as production. Everything
-        // else stays absent on purpose (no SQLite, no scheduler, no BT session)
+        // else stays absent on purpose (no persistence, no scheduler, no BT session)
         // and every accessor the UI reaches degrades gracefully: `get_io_status()`
         // returns Err and the settings dialog formats the "not ready" text.
         let core = RecordingBackend::new();

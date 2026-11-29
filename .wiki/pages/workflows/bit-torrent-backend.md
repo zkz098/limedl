@@ -1,137 +1,155 @@
 ---
 id: workflows/bit-torrent-backend
 title: BitTorrent Backend
-status: verified
-generated_at: 2026-11-13T10:44:49Z
-commit: ef4bed786d602c1598991bc6d8ce0eb0856786ce
+status: draft
+generated_at: 2026-11-29T02:51:54Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: Cargo.toml
   lines:
   - 84
   - 85
-  blob: 4432791995601330a33bc1b6d774c6fa31036526
+  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
   snippet_sha1: c6cdc067f82c2cfae6361b08e21671f04b0860c6
-  note: drift-projected L84-L85@d6e99b28 -> L84-L85 (similarity 1.00)
+  note: drift-projected L84-L85@44327919 -> L84-L85 (similarity 1.00)
 - path: crates/limedl-bt/src/lib.rs
   lines:
   - 1
   - 36
   blob: 6afbd5e140b0b79ceb19e53fc37f9c0a1e7cecdf
   snippet_sha1: 87f69687f144a5348cc7161a8b9552f26be4499f
-- path: crates/limedl-bt/src/lazy.rs
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 95
-  - 110
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 92
+  - 107
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 1458b608ce35103ee4c1ac1844faa40ae93a07a7
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L95-L110 -> L92-L107 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 1
   - 27
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 497f35134d4e916bf44413d980a16866ae46751c
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L1-L27 -> L1-L27 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 188
-  - 216
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 185
+  - 213
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: c69871efbb6b30f2453b78f15a7ed10abc0afa79
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L188-L216 -> L185-L213 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 218
+  - 215
   - 242
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
-  snippet_sha1: a8c7b365c9fc3a33275d4c1f4ed6d3718e32a770
-- path: crates/limedl-bt/src/lazy.rs
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  snippet_sha1: 4c4a497c765d4f866b47299a9c647621ecef0cbd
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L218-L242 -> L215-L242 (similarity 0.96)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 17
   - 27
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 746b4fa03f242ccc9300c50c705f74d221fed7e8
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L17-L27 -> L17-L27 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 166
-  - 215
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 163
+  - 212
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: ce0a03a82cb4b455819cd46fe26a89f6f61aabee
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L166-L215 -> L163-L212 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 42
   - 46
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 8cb73132af9052098c6e67ef6217571952f9beeb
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L42-L46 -> L42-L46 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 736
   - 755
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
-  snippet_sha1: 4e953f5bfe0a14c91cf0dfb3d10406d7e5dd4da0
-- path: crates/limedl-bt/src/lazy.rs
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  snippet_sha1: 356cd67c29817569fcbf009280fe6075bc61adfd
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs; cited content lost, re-pinned for rewrite (draft)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 330
-  - 383
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 333
+  - 386
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 608e0deeabb3fc258e05fe58bf250c40353bb839
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L330-L383 -> L333-L386 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 244
-  - 267
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
-  snippet_sha1: 04f0799a91736f68380f2b748cf46ecef1af46ac
-- path: crates/limedl-bt/src/lazy.rs
+  - 270
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  snippet_sha1: 78183e341ca4f3357b51cdac06a8803078651607
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L244-L267 -> L244-L270 (similarity 0.96)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 269
-  - 311
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 272
+  - 314
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 24120a9d58c495942af47891e9ca8c2965322d7b
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L269-L311 -> L272-L314 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 79
-  - 93
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 76
+  - 90
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 354ab555ae616b8b9db670ca38314da27a5f7374
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L79-L93 -> L76-L90 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 313
-  - 328
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 316
+  - 331
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 9767d4184bfb53c5edb38a74501c404b18aadcf5
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L313-L328 -> L316-L331 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 80
   - 84
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: 67d44b52a955f53d72cf47a29eec0e9e9783923a
-- path: crates/limedl-bt/src/lazy.rs
+  note: drift-projected L80-L84@50795894 -> L80-L84 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 716
-  - 730
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 719
+  - 733
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 3fef5a100751f2746d2cb608f21f7e61c176fad8
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L716-L730 -> L719-L733 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 694
-  - 714
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 697
+  - 717
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 5e10636a96b31f688d1ebb8030d789eb61b7257b
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L694-L714 -> L697-L717 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 638
-  - 658
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 641
+  - 661
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 49d66767c9ac3b0abdfe809a89fa2859a4d752a7
-- path: crates/limedl-bt/src/lazy.rs
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L638-L658 -> L641-L661 (similarity 1.00)
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 785
   - 826
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
-  snippet_sha1: 12543e7aa2447733728664fe6028d5effaf5121c
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs; cited content lost, re-pinned for rewrite (draft)
 - path: crates/limedl-store/src/database/bt_task_repo.rs
   lines:
   - 26
   - 46
-  blob: 92d808708cf01c14b9ff597c3f60949826d43430
-  snippet_sha1: b23a8e61e04387b95252a980dd939a3fa5753f10
+  blob: 01fb70ff7e6fae00d0ac62701fc547ab7e1b5629
+  snippet_sha1: 77feb49b0d3bb847a8e7e6f6078537f17f5fe298
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-bt/src/lib.rs
   lines:
   - 96
@@ -180,12 +198,13 @@ evidence:
   - 133
   blob: a76fb8f533624b24bc4074a39ac715c662739fff
   snippet_sha1: a12c170b0b861f21167aa7bf6f27e2233c06d0b2
-- path: crates/limedl-bt/src/lazy.rs
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 376
   - 379
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 382
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 2dd06f3176598d6b57b1b7de8f8b2332195cc253
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L376-L379 -> L379-L382 (similarity 1.00)
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 137
@@ -240,12 +259,13 @@ evidence:
   - 211
   blob: 6c6c108af4073d41ace3f87f18faac8a958fc6f3
   snippet_sha1: 6c97df82c84e19c3ee72e0843ca8540b5d1573a3
-- path: crates/limedl-bt/src/lazy.rs
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
-  - 471
-  - 501
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
+  - 474
+  - 504
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
   snippet_sha1: 14118b7f869209e2c3ebc0364a8351c4e08182a2
+  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L471-L501 -> L474-L504 (similarity 1.00)
 - path: crates/limedl-bt/src/session.rs
   lines:
   - 155
@@ -265,37 +285,37 @@ removes the old `.resume` files since librqbit persists state as
 `session.json`/`<hash>.torrent`/`<hash>.bitv`
 [[cite:Cargo.toml:L84-L85]],
 [[cite:crates/limedl-bt/src/lib.rs:L1-L36]],
-[[cite:crates/limedl-bt/src/lazy.rs:L95-L110]].
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L95-L110]].
 
 ## Lazy startup and the restartable engine slot
 
 Creating a librqbit session binds TCP/uTP sockets, starts DHT, loads resume data,
 applies rate limits and parses the blocklist. `LazyBtBackend` moves that off the
-startup path [[cite:crates/limedl-bt/src/lazy.rs:L1-L27]]:
+startup path [[cite:crates/limedl-bt/src/lazy/mod.rs:L1-L27]]:
 
 - `new()` only records the launch configuration — no network, no disk
-  [[cite:crates/limedl-bt/src/lazy.rs:L188-L216]].
+  [[cite:crates/limedl-bt/src/lazy/mod.rs:L188-L216]].
 - `spawn_startup()` kicks off a background warm-up; `bootstrap()` returns without
-  waiting [[cite:crates/limedl-bt/src/lazy.rs:L218-L242]].
+  waiting [[cite:crates/limedl-bt/src/lazy/mod.rs:L218-L242]].
 - Operations that need the engine await `engine()`; `list` and read-only
   peer/tracker/piece/file queries do **not** block (the task list is loaded
   before the desktop window is shown)
-  [[cite:crates/limedl-bt/src/lazy.rs:L17-L27]].
+  [[cite:crates/limedl-bt/src/lazy/mod.rs:L17-L27]].
 
 The engine slot is `RwLock<Option<Arc<RqbitBtBackend>>>`, not a `OnceCell`, so
 the session can be unloaded and rebuilt. Creation and teardown are serialized by
 a `lifecycle: tokio::sync::Mutex<()>`, so an idle shutdown in flight and a fresh
 `engine()` cannot both bind the listen port
-[[cite:crates/limedl-bt/src/lazy.rs:L166-L215]].
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L166-L215]].
 
 A failed start is cached in `startup_error`: later calls fail fast with the
 original message instead of silently re-creating a session that holds exclusive
 resources. An explicit `spawn_startup()` clears that cache so the user can retry
-[[cite:crates/limedl-bt/src/lazy.rs:L42-L46]],
-[[cite:crates/limedl-bt/src/lazy.rs:L736-L755]].
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L42-L46]],
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L736-L755]].
 
 `engine()`
-[[cite:crates/limedl-bt/src/lazy.rs:L330-L383]]:
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L330-L383]]:
 
 1. returns the cached startup error or the shutting-down error;
 2. records `last_activity_ms` (so the idle supervisor does not unload between
@@ -312,19 +332,19 @@ resources. An explicit `spawn_startup()` clears that cache so the user can retry
 - `spawn_index_sync_loop()` runs every 5 s (`INDEX_SYNC_INTERVAL`), mirrors the
   engine's `list()` into `bt_tasks`, and self-heals eager mode: if lightweight
   mode was turned off at runtime and no engine is ready with no cached error, it
-  starts one [[cite:crates/limedl-bt/src/lazy.rs:L244-L267]].
+  starts one [[cite:crates/limedl-bt/src/lazy/mod.rs:L244-L267]].
 - `spawn_idle_supervisor()` runs every 10 s, is a no-op unless lightweight mode
   is on, waits out a 20 s idle settle window (`IDLE_SETTLE`), and unloads the
   engine when `has_active_torrents()` is false. "Seeding counts as active", so a
   seeding session stays up. An error from the active check keeps the engine up
   rather than tearing it down
-  [[cite:crates/limedl-bt/src/lazy.rs:L269-L311]],
-  [[cite:crates/limedl-bt/src/lazy.rs:L79-L93]].
+  [[cite:crates/limedl-bt/src/lazy/mod.rs:L269-L311]],
+  [[cite:crates/limedl-bt/src/lazy/mod.rs:L79-L93]].
 
 `has_unfinished_tasks()` reads the persisted index and falls back to the on-disk
 resume files when the index is empty (first run after enabling lightweight mode,
 or an upgrade from a build with no index)
-[[cite:crates/limedl-bt/src/lazy.rs:L313-L328]].
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L313-L328]].
 
 ## Lightweight mode and the bt_tasks cache
 
@@ -334,16 +354,16 @@ With `bt.lightweight_mode` on, `bootstrap` warms the engine only when
 `list()` serves rows from the `bt_tasks` index, clearing volatile metrics
 (speed/upload speed/eta/peers/connection count) so the UI does not show a dead
 session's old numbers
-[[cite:crates/limedl-bt/src/lazy.rs:L716-L730]].
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L716-L730]].
 
 `bt_tasks` is a **cache, not the source of truth**: librqbit's own persistence
 is, and a running engine's `list()` overwrites the index. Writes happen when the
 engine becomes ready, on the 5 s sync tick, and before unload/shutdown
-[[cite:crates/limedl-bt/src/lazy.rs:L694-L714]],
-[[cite:crates/limedl-bt/src/lazy.rs:L638-L658]]. The whole table is replaced in
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L694-L714]],
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L638-L658]]. The whole table is replaced in
 one `BEGIN IMMEDIATE` transaction (delete + reinsert) so a crash cannot leave a
 half-updated index; `cancel`/`remove`/`purge` delete rows
-[[cite:crates/limedl-bt/src/lazy.rs:L785-L826]],
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L785-L826]],
 [[cite:crates/limedl-store/src/database/bt_task_repo.rs:L26-L46]].
 
 ## Task identity, snapshots and magnets
@@ -396,8 +416,8 @@ events) [[cite:crates/limedl-bt/src/alerts.rs:L66-L133]]:
 Because restored torrents are added *during* session creation — before the
 monitor subscribes — `engine()` refreshes and publishes the index explicitly so
 restored rows reach the UI without waiting for the first tick
-[[cite:crates/limedl-bt/src/lazy.rs:L376-L379]],
-[[cite:crates/limedl-bt/src/lazy.rs:L694-L714]]. Lifecycle `Updated` events from
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L376-L379]],
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L694-L714]]. Lifecycle `Updated` events from
 start/cancel/remove/purge are emitted by the Dispatcher, not here, and the
 Aria2 RPC handlers broadcast notifications only for HTTP tasks — BT
 notifications have exactly this one source
@@ -461,7 +481,7 @@ naturally) [[cite:crates/limedl-bt/src/session.rs:L209-L211]].
 ## Shutdown ordering
 
 `LazyBtBackend::shutdown()`
-[[cite:crates/limedl-bt/src/lazy.rs:L471-L501]]:
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L471-L501]]:
 
 1. sets `shutting_down` (new work is rejected and a late warm-up tears itself
    down);

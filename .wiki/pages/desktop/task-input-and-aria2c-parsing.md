@@ -1,9 +1,9 @@
 ---
 id: desktop/task-input-and-aria2c-parsing
 title: Task Input Surfaces and aria2c Command Parsing
-status: verified
-generated_at: 2026-11-13T10:12:27Z
-commit: 6febc9bfbb09bad587f195385ec91f537f1ad6ac
+status: draft
+generated_at: 2026-11-29T02:51:54Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-native/src/handlers/new_task/payload.rs
   lines:
@@ -21,14 +21,16 @@ evidence:
   lines:
   - 12
   - 41
-  blob: 32600c5c372b794f131fec32efc95acd57f81a04
+  blob: dd76e3eba7f67a25e3cea56c9d29487fb5950815
   snippet_sha1: cd2c6638df1600dc0b2146142149ca3cbbd4af9e
+  note: drift-projected L12-L41@32600c5c -> L12-L41 (similarity 1.00)
 - path: crates/limedl-native/src/platform_adapter.rs
   lines:
-  - 162
-  - 231
-  blob: 32600c5c372b794f131fec32efc95acd57f81a04
+  - 154
+  - 223
+  blob: dd76e3eba7f67a25e3cea56c9d29487fb5950815
   snippet_sha1: 4bd22a5c81dbb97ebcd2479d9657470a89458872
+  note: drift-projected L162-L231@32600c5c -> L154-L223 (similarity 1.00)
 - path: crates/limedl-native/src/event_stream/pollers.rs
   lines:
   - 22
@@ -39,8 +41,9 @@ evidence:
   lines:
   - 46
   - 57
-  blob: 7f98801fdafac328c9a802978a53eef86b40250b
+  blob: 4060bed689be94fe022ca12666966b6c96741f62
   snippet_sha1: 33f3028d818f81bb33a5b3bbca36a0ff27517c4d
+  note: drift-projected L46-L57@7f98801f -> L46-L57 (similarity 1.00)
 - path: crates/limedl-native/src/handlers/new_task/payload.rs
   lines:
   - 30
@@ -105,104 +108,121 @@ evidence:
   lines:
   - 1
   - 11
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 4709a2695a6378252171260c048f514f8ac48d57
+  note: drift-projected L1-L11@f42c21c1 -> L1-L11 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 76
   - 82
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 609b6913989797f2d95db21cf5de035aca379f06
+  note: drift-projected L76-L82@f42c21c1 -> L76-L82 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 311
   - 315
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: afb480691045cede1ed399796bba3c8dace8aeee
+  note: drift-projected L311-L315@f42c21c1 -> L311-L315 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 84
   - 108
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 0b7d775fb7f34fb0e7d51c56e1e39435da9eeac8
+  note: drift-projected L84-L108@f42c21c1 -> L84-L108 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 217
   - 224
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 490fb9413d1a792685dc05a9e50db3feeab943f5
+  note: drift-projected L217-L224@f42c21c1 -> L217-L224 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 233
   - 250
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: d3a68de036e8c7dafed7a3f8be71235188ec53f2
+  note: drift-projected L233-L250@f42c21c1 -> L233-L250 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 252
   - 309
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 10a01eb3b616b7052a34ab43f6542cd7c8e8a3eb
+  note: drift-projected L252-L309@f42c21c1 -> L252-L309 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 317
-  - 342
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
-  snippet_sha1: 6bfb7eb413f6d8f1f49024621bd8a95c439afed4
+  - 343
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
+  snippet_sha1: 2d8d84091d692e3d2042a80c1b65a51ffb091a06
+  note: drift-projected L317-L342@f42c21c1 -> L317-L343 (similarity 0.88)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 55
   - 74
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 0af88c5180295828913712db680b7e93d667b1b4
+  note: drift-projected L55-L74@f42c21c1 -> L55-L74 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 132
   - 161
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 3a4407a30dcdc8c442f3b37b13838d60304e1803
+  note: drift-projected L132-L161@f42c21c1 -> L132-L161 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 192
   - 203
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 2f530d7b168f27ae341861978d8d2721ee356ab9
+  note: drift-projected L192-L203@f42c21c1 -> L192-L203 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
-  - 353
-  - 371
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  - 354
+  - 372
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 4e0ed219d69fab8e7e896da156a64c1cb727495d
+  note: drift-projected L353-L371@f42c21c1 -> L354-L372 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 37
   - 53
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 65f8ff660000a7c2204da45d17a7dbb5ed0c252c
+  note: drift-projected L37-L53@f42c21c1 -> L37-L53 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 115
   - 130
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 26e10a2d9a2979134635ed649fdcb63f8abebf72
+  note: drift-projected L115-L130@f42c21c1 -> L115-L130 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 15
   - 35
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 6182e19c6497da1c0306b78f54c09e3fdd406b95
+  note: drift-projected L15-L35@f42c21c1 -> L15-L35 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 217
   - 231
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 153ad309370fbde6302ea34f15a32a9f508ddef2
+  note: drift-projected L217-L231@f42c21c1 -> L217-L231 (similarity 1.00)
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
   - 205
   - 215
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: 871aedce845e929929d8f7d541300f150a25adb6
+  note: drift-projected L205-L215@f42c21c1 -> L205-L215 (similarity 1.00)
 - path: crates/limedl-native/src/handlers/new_task/mod.rs
   lines:
   - 66
@@ -223,10 +243,11 @@ evidence:
   snippet_sha1: 3a3731127ac02ff5f04676c67875e2e7f108fb51
 - path: crates/limedl-native/src/handlers/new_task/submit.rs
   lines:
-  - 99
-  - 116
-  blob: 7c732ad86ff55ab57d8629bb80b440aed4640ab0
+  - 162
+  - 179
+  blob: e287dfe7792ebec33a30946c3e8458798aa14bb8
   snippet_sha1: 1a31144ef173705cb72a2146dffa4949ab6d9791
+  note: drift-projected L99-L116@7c732ad8 -> L162-L179 (similarity 1.00)
 - path: crates/limedl-native/src/handlers/new_task/mod.rs
   lines:
   - 84
@@ -237,8 +258,9 @@ evidence:
   lines:
   - 46
   - 76
-  blob: 7f98801fdafac328c9a802978a53eef86b40250b
+  blob: 4060bed689be94fe022ca12666966b6c96741f62
   snippet_sha1: a0b1e6b9b6c510d44ddd5284933e67fb3781e17b
+  note: drift-projected L46-L76@7f98801f -> L46-L76 (similarity 1.00)
 - path: crates/limedl-native/src/handlers/new_task/mod.rs
   lines:
   - 35
@@ -255,14 +277,16 @@ evidence:
   lines:
   - 118
   - 146
-  blob: 7c732ad86ff55ab57d8629bb80b440aed4640ab0
-  snippet_sha1: e31f7b4ddae37392824d9e4c4ae5d2bfe5396c09
+  blob: e287dfe7792ebec33a30946c3e8458798aa14bb8
+  snippet_sha1: 98c8586fb5489f0f381f1d664f2c9da68678608a
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/handlers/new_task/submit.rs
   lines:
-  - 410
   - 418
-  blob: 7c732ad86ff55ab57d8629bb80b440aed4640ab0
+  - 426
+  blob: e287dfe7792ebec33a30946c3e8458798aa14bb8
   snippet_sha1: f4a2e9856f1b25b524597e2da123b4c5c90bc376
+  note: drift-projected L410-L418@7c732ad8 -> L418-L426 (similarity 1.00)
 - path: crates/limedl-native/src/handlers/new_task/mod.rs
   lines:
   - 99
@@ -298,10 +322,11 @@ evidence:
   note: drift-projected L57-L83@4989fa80 -> L57-L83 (similarity 1.00)
 - path: crates/limedl-native/src/handlers/new_task/submit.rs
   lines:
-  - 327
-  - 408
-  blob: 7c732ad86ff55ab57d8629bb80b440aed4640ab0
+  - 335
+  - 416
+  blob: e287dfe7792ebec33a30946c3e8458798aa14bb8
   snippet_sha1: 01c914f4beb593200cea211c6808f10263c94b71
+  note: drift-projected L327-L408@7c732ad8 -> L335-L416 (similarity 1.00)
 - path: crates/limedl-types/src/url_utils.rs
   lines:
   - 141
@@ -320,14 +345,16 @@ evidence:
   lines:
   - 406
   - 432
-  blob: 6a5a3f8e109d0a08ba540ff62d0523e41a56d72c
+  blob: 53663de307879ad5bd2eeba66fedd1c84aefee53
   snippet_sha1: 1fa23afe8806b36cf557ec1d9c4585947b541c69
+  note: drift-projected L406-L432@6a5a3f8e -> L406-L432 (similarity 1.00)
 - path: crates/limedl-native/ui/components/new_task_dialog.slint
   lines:
-  - 124
-  - 127
-  blob: ce885d5bd255c246512660c612067cac2981e4be
+  - 123
+  - 126
+  blob: c69eab86419cfa6552823e1f1559d021d8bb5b4c
   snippet_sha1: 5b2cdf438f18dee8e278463091691d314c13d6b2
+  note: drift-projected L124-L127@ce885d5b -> L123-L126 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/new_task.rs
   lines:
   - 199
@@ -336,10 +363,11 @@ evidence:
   snippet_sha1: 8fbbbd8d9a13545ef73db36580d8e30571ea43ea
 - path: crates/limedl-types/src/aria2_cli.rs
   lines:
-  - 373
-  - 414
-  blob: f42c21c1371eb93def578c7ee083870876ef481d
+  - 374
+  - 415
+  blob: c105952d8dea6e901069d5e4bc66bcee94ee6c1d
   snippet_sha1: f35e1210b93248a5ae595b66ea809db3cab16ee0
+  note: drift-projected L373-L414@f42c21c1 -> L374-L415 (similarity 1.00)
 - path: crates/limedl-types/src/url_utils.rs
   lines:
   - 190

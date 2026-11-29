@@ -84,7 +84,7 @@ See [Security & Verification](/en/security/) for details and known limits. GitHu
 ## Rollback
 
 - Older installers remain available on [GitHub Releases](https://github.com/zkz098/limedl/releases).
-- **Back up the entire data directory before rolling back**: a newer version may have migrated `settings.json` or the `downloads.db` schema, which an older version may not read.
+- **Back up the entire data directory before rolling back**: a newer version may have migrated `settings.json` or the `downloads.redb` schema, which an older version may not read.
 - Rollback does not downgrade the database automatically; restore the backed-up data directory if the old version refuses to open it.
 - The updater has no key-rollover chain; after a key rotation, old clients reject updates signed by the new key and need a client that embeds the new public key first.
 

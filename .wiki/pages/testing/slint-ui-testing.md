@@ -2,23 +2,21 @@
 id: testing/slint-ui-testing
 title: Slint UI Testing
 status: verified
-generated_at: 2026-11-13T06:38:14Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+generated_at: 2026-11-29T02:55:32Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: AGENTS.md
   lines:
   - 15
   - 16
-  blob: de7291e025ebc517d2dfb40d0671e889625ecb32
+  blob: 71d34c664938cabee532a180abccdcdb114ea976
   snippet_sha1: 55de907211d7b11b72c863ba91f10b8797185014
-  note: drift-projected L15-L16@33df2c49 -> L15-L16 (similarity 1.00)
 - path: AGENTS.md
   lines:
   - 122
   - 127
-  blob: de7291e025ebc517d2dfb40d0671e889625ecb32
+  blob: 71d34c664938cabee532a180abccdcdb114ea976
   snippet_sha1: 8c38b69fad4040cdeff4a3c1f6abaf3b10a85051
-  note: drift-projected L121-L126@33df2c49 -> L122-L127 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/mod.rs
   lines:
   - 1
@@ -271,29 +269,29 @@ evidence:
   - 319
   blob: 3108e91fe5985856d4300ed0e8752710d426dc76
   snippet_sha1: cfb95f8db6e82123f72478b09c48539723a95ded
-- path: crates/limedl-native/src/platform_win.rs
+- path: crates/limedl-native/src/platform_win/geometry.rs
   lines:
-  - 565
-  - 589
-  blob: 9fb3b7ab297eaae0bf8ad08ec514413903e7ff36
-  snippet_sha1: 29df679ec1394ed91c08b396efbd0848536a3b19
-- path: crates/limedl-native/src/platform_win.rs
+  - 185
+  - 207
+  blob: c88474f20ce013bb86e4b58974198021a845d358
+  snippet_sha1: cef14732831df801c166e29093de4cd1d38455a7
+- path: crates/limedl-native/src/platform_win/tests.rs
   lines:
-  - 1077
-  - 1132
-  blob: 9fb3b7ab297eaae0bf8ad08ec514413903e7ff36
-  snippet_sha1: 6d8f5aec5893ab5344ff92c3b2e9745ebbdaa3e4
+  - 52
+  - 106
+  blob: d03b77f9148ba76591f492e713adbb5a4913fac3
+  snippet_sha1: a2c3288160afea04f3ccba796a0f2ccebd538ab2
 - path: crates/limedl-native/ui/components/task_table.slint
   lines:
   - 96
   - 102
-  blob: 2f1df83db7d2a54e7771f4e14ff957eca91e74fd
+  blob: 084099d325b2202bb4c78aef25afd8f82e025f18
   snippet_sha1: 1b4ca9f87b7452714fcceb3352a3d992ab5f20c9
 - path: crates/limedl-native/ui/components/task_table.slint
   lines:
   - 134
   - 137
-  blob: 2f1df83db7d2a54e7771f4e14ff957eca91e74fd
+  blob: 084099d325b2202bb4c78aef25afd8f82e025f18
   snippet_sha1: 75ee0e27daef2e07f56311fe66226840a7c3f8e4
 - path: crates/limedl-native/src/ui_tests/layout.rs
   lines:
@@ -311,9 +309,8 @@ evidence:
   lines:
   - 23
   - 23
-  blob: de7291e025ebc517d2dfb40d0671e889625ecb32
+  blob: 71d34c664938cabee532a180abccdcdb114ea976
   snippet_sha1: fda0d89a6ecf2c09cfba7ff8ebaff183170ff13e
-  note: drift-projected L22-L22@33df2c49 -> L23-L23 (similarity 1.00)
 - path: docs/manual-smoke-testing.md
   lines:
   - 32
@@ -597,8 +594,8 @@ modal. Each item names the test that now holds the line.
 - **Saved geometry is clamped to the target monitor.** `clamp_geometry_to_work_area`
   clamps width, height, x and y, and its unit test covers in-bounds, oversized
   (4K to 1366x768), hanging and off-top-left rectangles.
-  [[cite:crates/limedl-native/src/platform_win.rs:L565-L589]]
-  [[cite:crates/limedl-native/src/platform_win.rs:L1077-L1132]]
+  [[cite:crates/limedl-native/src/platform_win/geometry.rs:L185-L207]]
+  [[cite:crates/limedl-native/src/platform_win/tests.rs:L52-L106]]
 - **Data columns never overlap the pinned action column.** The table has no
   horizontal scroll; the action column is pinned at `root.width - 138px` and the
   file column shrinks to 140px, and the layout test pins ETA's right edge against

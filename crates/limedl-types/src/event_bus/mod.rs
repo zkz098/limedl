@@ -19,7 +19,7 @@ use crate::types::{DownloadProgress, DownloadSummary};
 /// Payloads are strongly-typed engine summaries, not wire JSON: the only
 /// consumers are in-process (the desktop client and the Aria2 RPC bridge), so
 /// the old `serde_json::Value` envelopes were removed. Serialize the payload at
-/// the boundary that actually needs JSON (aria2 conversion, SQLite columns).
+/// the boundary that actually needs JSON (aria2 conversion, redb rows).
 #[derive(Debug, Clone)]
 pub enum DownloadEvent {
     /// A download task was added, changed state or removed.

@@ -2,8 +2,8 @@
 id: systems/networking-and-rate-control
 title: Networking, HTTP Clients and Rate Control
 status: verified
-generated_at: 2026-11-13T10:44:49Z
-commit: ef4bed786d602c1598991bc6d8ce0eb0856786ce
+generated_at: 2026-11-29T02:56:48Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-http/src/lib.rs
   lines:
@@ -27,8 +27,8 @@ evidence:
   lines:
   - 370
   - 384
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 00ef9c62018942231e729f2006a3e350eb582e32
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 533133c548b73494c843d043953a6f999fadff71
 - path: crates/limedl-http/src/http_client_factory/mod.rs
   lines:
   - 25
@@ -51,7 +51,7 @@ evidence:
   lines:
   - 101
   - 114
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: c3ce4043108e4e54a01291e287987b7b6ad013a9
 - path: crates/limedl-bt/src/session.rs
   lines:
@@ -69,7 +69,7 @@ evidence:
   lines:
   - 379
   - 389
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 17e3d51c005f6119b8f21d5d5d2c66216bf181e4
 - path: crates/limedl-http/src/http_client_factory/tests.rs
   lines:
@@ -81,9 +81,8 @@ evidence:
   lines:
   - 25
   - 47
-  blob: 4432791995601330a33bc1b6d774c6fa31036526
+  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
   snippet_sha1: eab3a7e3d7c27a4441373ca0acd2e1222a70c0e6
-  note: drift-projected L25-L47@d6e99b28 -> L25-L47 (similarity 1.00)
 - path: crates/limedl-types/src/settings/mod.rs
   lines:
   - 21
@@ -106,9 +105,8 @@ evidence:
   lines:
   - 31
   - 38
-  blob: 4432791995601330a33bc1b6d774c6fa31036526
+  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
   snippet_sha1: 588f30824e32d93d4e1ce5c11b2d37cd209102da
-  note: drift-projected L31-L38@d6e99b28 -> L31-L38 (similarity 1.00)
 - path: .cargo/config.toml
   lines:
   - 1
@@ -119,20 +117,19 @@ evidence:
   lines:
   - 1
   - 22
-  blob: e0e7b42b06644786a81d21043a4f502a105a1237
-  snippet_sha1: cefb1cd2486b0adfced55268258a457b704d88bc
+  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
+  snippet_sha1: d8d145daa0b072e6a22ed4d88cbcdbbadff54230
 - path: crates/limedl-store/src/alt_svc/mod.rs
   lines:
   - 209
   - 282
-  blob: e0e7b42b06644786a81d21043a4f502a105a1237
-  snippet_sha1: 1348553b47abaab5fa4c74f98f14c7bf1ab95143
+  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
+  snippet_sha1: 19d514638e9372a37db663bd84300189ce4837f0
 - path: crates/limedl-store/src/database/schema.rs
   lines:
   - 237
   - 254
-  blob: ea561ba2f671bb2bd40c2a609e106f177aa5e9b4
-  snippet_sha1: 7a67e023945836ae9a6bdf4402741973560d48a1
+  blob: 5227bd8d52152fcae6d1af0e36ac64aed0fb4048
 - path: crates/limedl-engine/src/http_executor/run.rs
   lines:
   - 131
@@ -143,8 +140,8 @@ evidence:
   lines:
   - 264
   - 282
-  blob: e0e7b42b06644786a81d21043a4f502a105a1237
-  snippet_sha1: 4f2b0d9d14815ee761c828361f3b42eda1d382b3
+  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
+  snippet_sha1: 188a107e2d3d7ff1d18a3c726d0758d540f619e8
 - path: crates/limedl-types/src/types/settings.rs
   lines:
   - 312
@@ -167,21 +164,20 @@ evidence:
   lines:
   - 41
   - 64
-  blob: e0e7b42b06644786a81d21043a4f502a105a1237
-  snippet_sha1: d53138ecca24f98d8611d4ed7258768777c58aaa
+  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
+  snippet_sha1: 61035acb331d99498c5d75ad2edb7d800a44a584
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 153
   - 158
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: 30340bceeb34736b747d1ea2e39e1c145405c5f2
 - path: Cargo.toml
   lines:
   - 39
   - 46
-  blob: 4432791995601330a33bc1b6d774c6fa31036526
+  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
   snippet_sha1: df765856bd896e5d5a56394c1b51a3a6f819fd06
-  note: drift-projected L39-L46@d6e99b28 -> L39-L46 (similarity 1.00)
 - path: crates/limedl-http/src/http/mod.rs
   lines:
   - 205
@@ -222,32 +218,32 @@ evidence:
   lines:
   - 11
   - 28
-  blob: 2f610ec272053d555c8433282b6e4a05141bdab0
+  blob: 9433a6d49742d04b622c0ecf7f0dbeba3ad45404
   snippet_sha1: bb48f3fdcaaa59b2e92ae41b7c1fb8f77508ee60
 - path: crates/limedl-http/src/rate_limiter/mod.rs
   lines:
   - 70
   - 84
-  blob: 2f610ec272053d555c8433282b6e4a05141bdab0
+  blob: 9433a6d49742d04b622c0ecf7f0dbeba3ad45404
   snippet_sha1: d086448a635695ae071eeeb572972ab2499027bd
 - path: crates/limedl-http/src/rate_limiter/mod.rs
   lines:
   - 44
   - 68
-  blob: 2f610ec272053d555c8433282b6e4a05141bdab0
+  blob: 9433a6d49742d04b622c0ecf7f0dbeba3ad45404
   snippet_sha1: 92a217a2ab644f71ca6fee4797ffd61509b816e9
 - path: crates/limedl-http/src/rate_limiter/mod.rs
   lines:
   - 127
   - 155
-  blob: 2f610ec272053d555c8433282b6e4a05141bdab0
-  snippet_sha1: eae8dcda47a4c39b9e95b9289dd368d5f12d9cca
+  blob: 9433a6d49742d04b622c0ecf7f0dbeba3ad45404
+  snippet_sha1: 9f032742d28dd5d393eac6e2207a90c9646548a8
 - path: crates/limedl-http/src/rate_limiter/mod.rs
   lines:
   - 86
   - 104
-  blob: 2f610ec272053d555c8433282b6e4a05141bdab0
-  snippet_sha1: 2a263718bec5afe1b42a9a8ab87bfef60f590665
+  blob: 9433a6d49742d04b622c0ecf7f0dbeba3ad45404
+  snippet_sha1: cc1f62bd02b4f85f46b0f661d8bc1452c9baac83
 - path: crates/limedl-engine/src/http_executor/mod.rs
   lines:
   - 236
@@ -276,7 +272,7 @@ evidence:
   lines:
   - 503
   - 506
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: ea599c35e8ae6e04f3ad1250afd57b6d288441eb
 - path: crates/limedl-engine/src/retry/mod.rs
   lines:
@@ -378,13 +374,13 @@ evidence:
   lines:
   - 148
   - 156
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: fb6d64bd9c09a4a9c9daa6367c1044c3127b39df
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 365
   - 377
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 7c9ca3d253008a11a8b6f210b866366670076edc
 type: system
 ---
@@ -496,9 +492,8 @@ The root manifest enables reqwest's `http3` feature (pulling `h3`/`h3-quinn`/
 [[cite:.cargo/config.toml:L1-L42]]
 
 reqwest itself does no Alt-Svc negotiation, so upgrade is limedl's own work.
-`limedl-store::alt_svc` is an `AltSvcManager` with an in-memory L1 `DashMap` and an
-SQLite `alt_svc_cache` table (migration `add_alt_svc_cache`, indexed on
-`expires_at_ms`) for cross-task, cross-session discovery; `Alt-Svc` headers seen on
+`limedl-store::alt_svc` is an `AltSvcManager` with an in-memory L1 `DashMap` and a
+redb `alt_svc_cache` table (cross-task, cross-session discovery); `Alt-Svc` headers seen on
 any response are ingested via `record_from_response`, `clear` drops the origin, and
 only `h3*` protocols are kept, preferring standard `h3` over drafts like `h3-29`.
 [[cite:crates/limedl-store/src/alt_svc/mod.rs:L1-L22]]
@@ -523,7 +518,7 @@ backoff (5 min, 10 min, 30 min, 24 h) and `mark_success` clears it.
 [[cite:crates/limedl-engine/src/http_executor/worker.rs:L597-L643]]
 [[cite:crates/limedl-store/src/alt_svc/mod.rs:L41-L64]]
 
-The manager is reloaded from SQLite at startup (`preload_from_db`) so a resumed
+The manager is reloaded from the redb cache at startup (`preload_from_db`) so a resumed
 session keeps its learned alternatives.
 [[cite:crates/limedl-engine/src/manager.rs:L153-L158]]
 

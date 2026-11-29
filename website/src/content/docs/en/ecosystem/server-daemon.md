@@ -54,7 +54,7 @@ Open [AriaNg Web](http://ariang.mayswind.net/) on any browser, point the RPC con
 
 | Option | Environment Variable | Description |
 | :--- | :--- | :--- |
-| `--data-dir <PATH>` | `LIMEDL_DATA_DIR` | Base directory holding `settings.json`, `downloads.db`, and torrent state. |
+| `--data-dir <PATH>` | `LIMEDL_DATA_DIR` | Base directory holding `settings.json`, `downloads.redb`, and torrent state. |
 | `--rpc-listen <ADDR>` | - | Listener address. Default `127.0.0.1`. Set to `0.0.0.0` for LAN access. |
 | `--rpc-port <PORT>` | - | Listener port. Default `6800`. |
 | `--rpc-secret <TOKEN>` | `LIMEDL_RPC_SECRET` | Shared secret token. **Mandatory** when binding to non-loopback addresses. |

@@ -2,15 +2,16 @@
 id: workflows/scheduler-and-concurrency
 title: Scheduler, AIMD and Concurrency Control
 status: verified
-generated_at: 2026-11-13T06:38:14Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+generated_at: 2026-11-29T02:51:54Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
-  - 105
+  - 110
   - 151
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
-  snippet_sha1: 735d1504158bec11c7648bcb73ea611a120d63d1
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
+  snippet_sha1: ac63b73e5f1d39d2aced9adffde7d79e2b092162
+  note: drift-projected L105-L151@c44ff5d6 -> L110-L151 (similarity 0.70)
 - path: crates/limedl-engine/src/download/shared.rs
   lines:
   - 16
@@ -33,116 +34,135 @@ evidence:
   lines:
   - 391
   - 463
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 60053da6d7ff7d10d9a34db763fe900f981ce924
+  note: drift-projected L391-L463@c44ff5d6 -> L391-L463 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 153
   - 186
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 9853964d6a5c92da0c880681f3fd1afe7579ff89
+  note: drift-projected L153-L186@c44ff5d6 -> L153-L186 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 484
   - 534
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 3bb9f50ddfc9c425c2da872ebba3c4123cbb45e3
+  note: drift-projected L484-L534@c44ff5d6 -> L484-L534 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 649
   - 690
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 240b51161aeaff9c6d4c8518c6feb8df814c783a
+  note: drift-projected L649-L690@c44ff5d6 -> L649-L690 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 536
   - 579
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: c6114a4b9df38fb97912ce3ae4e9670e775302b6
+  note: drift-projected L536-L579@c44ff5d6 -> L536-L579 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 581
   - 624
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 250be67df95c5821d7142d0043b30a26621c3ce6
+  note: drift-projected L581-L624@c44ff5d6 -> L581-L624 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 740
   - 809
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 4461a3b3a8f24d0aa4787aef553fd846e5e90a7f
+  note: drift-projected L740-L809@c44ff5d6 -> L740-L809 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 620
   - 646
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 9011a3a2b4753dccaddd8f88233b26daedce753b
+  note: drift-projected L620-L646@c44ff5d6 -> L620-L646 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 789
   - 806
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 88ee6959be6ab6752035e6589eca1acacf382f66
+  note: drift-projected L789-L806@c44ff5d6 -> L789-L806 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 343
   - 386
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: ed5038fb4ebe438b40688607953f430c2b5865c8
+  note: drift-projected L343-L386@c44ff5d6 -> L343-L386 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 188
   - 258
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 067e75ea27d50c5f99e5dd83c815da34ca726658
+  note: drift-projected L188-L258@c44ff5d6 -> L188-L258 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 1335
-  - 1358
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
-  snippet_sha1: 0d41de7ab7343213eab8be7432c3a79e9260d54a
+  - 1349
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
+  snippet_sha1: c455b7f9a35b60a0a638adc7ba0039ce59a722ae
+  note: drift-projected L1335-L1358@c44ff5d6 -> L1335-L1349 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 886
   - 943
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 8804b7c2b07b7e0b68f9c068b3388c2761b69206
+  note: drift-projected L886-L943@c44ff5d6 -> L886-L943 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 1003
   - 1058
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 80b737bbbda6cc2ca4640c9a4591f8f66da52087
+  note: drift-projected L1003-L1058@c44ff5d6 -> L1003-L1058 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 1060
   - 1083
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: a8d474c6183550606f3f01997ddd984d646b830f
+  note: drift-projected L1060-L1083@c44ff5d6 -> L1060-L1083 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 1249
   - 1333
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 914f75a15211fca391ecbfcf1ef415578b797e76
+  note: drift-projected L1249-L1333@c44ff5d6 -> L1249-L1333 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 982
   - 1000
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: dcfb3fbb954a0b291b3694f25112653a898a4c7f
+  note: drift-projected L982-L1000@c44ff5d6 -> L982-L1000 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 44
   - 47
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 1b5f0f96818f90fbd971b9a28cfe2f27796d3ea5
+  note: drift-projected L44-L47@c44ff5d6 -> L44-L47 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 839
   - 884
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 495b2658bd61b1e8aab8d6b82938ab05addd7452
+  note: drift-projected L839-L884@c44ff5d6 -> L839-L884 (similarity 1.00)
 - path: crates/limedl-disk/src/services/concurrency.rs
   lines:
   - 59
@@ -159,20 +179,23 @@ evidence:
   lines:
   - 328
   - 332
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 1e5e36759cd8d805ac860709ad2804550606b9d7
+  note: drift-projected L328-L332@2f774d1c -> L328-L332 (similarity 1.00)
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
   - 240
   - 246
-  blob: c44ff5d6f8a044959dfc3b61b1faae6408b3af55
+  blob: 7592eb3e0c3ed50a1d779187d9730e8f6eb7fddd
   snippet_sha1: 3e305b1885ff68840a0ebd1da4c3070c596dd68d
+  note: drift-projected L240-L246@c44ff5d6 -> L240-L246 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 67
   - 75
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: 3d10b42629f34222716feee9ce314093a2cb8f1c
+  note: drift-projected L67-L75@50795894 -> L67-L75 (similarity 1.00)
 - path: crates/limedl-bt/src/lifecycle.rs
   lines:
   - 42

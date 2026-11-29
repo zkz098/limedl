@@ -1,703 +1,467 @@
 ---
 id: systems/persistence-and-recovery
-title: SQLite Persistence, Durable Progress and Crash Recovery
+title: redb Persistence, Durable Progress and Crash Recovery
 status: verified
-generated_at: 2026-11-13T06:38:14Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+generated_at: 2026-11-29T02:52:56Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-engine/src/context.rs
   lines:
   - 58
-  - 59
-  blob: 26aa8d3d8e5c1669ccede7ef4f1c3f9670669554
-  snippet_sha1: 6c447bbc74e0a55ea44f8632c3bf607cdc802c94
+  - 58
+  blob: 1d61e7c8e2c3c68a5cfe9e23a51d33112c897e25
+  snippet_sha1: a9197af54259462cbb932f909b9c1742a39c2faf
 - path: crates/limedl-store/src/lib.rs
   lines:
   - 1
-  - 21
-  blob: 79a57011d6856f5ebd05f2a9429c9e75f591f7f0
-  snippet_sha1: d06fb243d780d41383c31fa80e7e3a9da6a99062
+  - 22
+  blob: e43b5b4d29aac5eea99425fca15e822054a3eded
+  snippet_sha1: b76a60789f7d209691cc3fb1e73ee86badba4625
 - path: crates/limedl-engine/src/persistence.rs
   lines:
   - 1
-  - 21
-  blob: dac6df18b1fbb4ac265f3454ec8096905dbe3057
-  snippet_sha1: ad87bdff55895bb4e7e0127e439a75e66cd98a18
-- path: crates/limedl-engine/src/manager.rs
-  lines:
-  - 1101
-  - 1115
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
-  snippet_sha1: ac4d12a9094663ce2279bee022a8c001e34770df
+  - 8
+  blob: 1f1caa6839fb6c77632e8c63f58caf7d43b6d06a
+  snippet_sha1: 833674f71d4efc50e17e80bc3e0351c8f3a55262
 - path: crates/limedl-store/src/database/connection.rs
   lines:
-  - 17
-  - 20
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: a4b3ffb49f2830ffcf0f5b67ac3157d6b8480b1d
+  - 15
+  - 28
+  blob: 5581ffe104b548cae398c24ad481c2dc96dacc1d
+  snippet_sha1: 6152a15a6f9cffc640c959ed7fd463e0d21da015
 - path: crates/limedl-store/src/database/connection.rs
   lines:
-  - 27
-  - 61
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: f182822a3c8f950baf26312538e2bd437a7205e4
-- path: crates/limedl-store/src/database/connection.rs
+  - 31
+  - 62
+  blob: 5581ffe104b548cae398c24ad481c2dc96dacc1d
+  snippet_sha1: d647d87130d07591ea3723e39ef623947a75621b
+- path: crates/limedl-store/src/database/writer.rs
   lines:
-  - 140
-  - 151
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 405bf7e9977c2037bbc90cfaf35fd0b526ec976d
-- path: crates/limedl-engine/src/persistence.rs
+  - 1
+  - 7
+  blob: 3acb0856c243b624469574b328d7d165d14df58e
+  snippet_sha1: fb5f343ba2c5b875bcb2e19414e8427ac380f204
+- path: crates/limedl-store/src/database/writer.rs
   lines:
-  - 77
-  - 89
-  blob: dac6df18b1fbb4ac265f3454ec8096905dbe3057
-  snippet_sha1: a072a04bd1ac2097d5279b0d7c7eeb866f03411f
-- path: crates/limedl-engine/src/manager.rs
+  - 53
+  - 83
+  blob: 3acb0856c243b624469574b328d7d165d14df58e
+  snippet_sha1: a3f32f3464dff1b297598cb0663748283727bb49
+- path: crates/limedl-store/src/database/writer.rs
   lines:
-  - 1183
-  - 1187
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
-  snippet_sha1: 1597c781ced804ab9f34b278df1639db75ee94aa
+  - 232
+  - 300
+  blob: 3acb0856c243b624469574b328d7d165d14df58e
+  snippet_sha1: 47944848a744c8c671f4c5954bf796c84c697549
+- path: crates/limedl-store/src/database/writer.rs
+  lines:
+  - 134
+  - 158
+  blob: 3acb0856c243b624469574b328d7d165d14df58e
+  snippet_sha1: 4e76c8af270d865cf32eedb983550b6c84467b47
 - path: crates/limedl-store/src/database/chunk_repo.rs
   lines:
-  - 73
-  - 90
-  blob: 0bd58c6ca0db07244f40d8a66471f0c56c5ae265
-  snippet_sha1: 1181c88bde8d985da3b75df42805d7a8966ef8c2
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 12
-  - 15
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: c159a49289b5b6c11846d08180b098991913667c
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 319
-  - 336
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 922c175e4055afd9f37893fb4152e8f534aee2e4
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 360
-  - 381
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 45fe0bb8a7c6ec79a3bb27eb43f516d6d8d60426
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 282
-  - 293
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 585d5ba053cc94852cce8b2c7b95fadc6d381a20
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 275
-  - 280
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: cea8701fa4afb3f616f7c0aa691b4b9b74279eae
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 295
-  - 310
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 96ed49e69c68fa1f7a2a603c6c32542fe8f8bfd1
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 338
-  - 358
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 6d5d1cba4d7f1eee0006b0fa5dd8f5b50e99f2f2
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 234
-  - 273
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 432f4aa2459d13e1f24e6341906e03fd5272482b
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 312
-  - 318
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 8fa4382f12c97997a355c7976ddec36f89622543
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 63
-  - 66
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: ba07dd49c2366e8f98510a8ebefb67d5d21d5337
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 91
-  - 138
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: c8d024ce365b91c09de00c46ae5f2d76de843841
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 98
-  - 129
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 03876db81e5144e6ae63a6b3b3f9f5459e86f041
+  - 123
+  - 179
+  blob: 2f0922c5cd78de9d128596ad1e12a74f48860c8f
+  snippet_sha1: 0df0d602a802f56920aa8c2bc6af9b62ad828639
 - path: crates/limedl-store/src/database/schema.rs
   lines:
-  - 21
-  - 49
-  blob: ea561ba2f671bb2bd40c2a609e106f177aa5e9b4
-  snippet_sha1: 9d32362d1965c98f9833cc38f668d5af9c13ce1e
-- path: crates/limedl-store/src/database/connection.rs
-  lines:
-  - 68
-  - 89
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 1bb1e3d12053d813288bc477c9556d3d8c0a57d4
-- path: crates/limedl-store/src/database/schema.rs
-  lines:
-  - 4
-  - 19
-  blob: ea561ba2f671bb2bd40c2a609e106f177aa5e9b4
-  snippet_sha1: da9111d7598784f6be04e2ce696badac867aa75a
+  - 1
+  - 45
+  blob: 5227bd8d52152fcae6d1af0e36ac64aed0fb4048
+  snippet_sha1: 2585c4dacba2f1f1f3f86b6bf5c638bb679a6b22
 - path: crates/limedl-store/src/database/connection.rs
   lines:
   - 159
-  - 188
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 16719637a96bdf68c637ffdab68dfdef8d86060f
+  - 181
+  blob: 5581ffe104b548cae398c24ad481c2dc96dacc1d
+  snippet_sha1: 83d79682096a3bce73b2acfedf1f1bec4f805970
+- path: crates/limedl-store/src/database/writer.rs
+  lines:
+  - 160
+  - 193
+  blob: 3acb0856c243b624469574b328d7d165d14df58e
+  snippet_sha1: 13974134537c6cc082ebad952057faa0545969c3
+- path: crates/limedl-store/src/database/manifest_repo.rs
+  lines:
+  - 44
+  - 53
+  blob: 5c9a772d523caae1d3fc91ed9414095028bb22e3
+  snippet_sha1: 0aa645c37058a592787a38cc603d19a85b09a44e
+- path: crates/limedl-store/src/database/writer.rs
+  lines:
+  - 222
+  - 230
+  blob: 3acb0856c243b624469574b328d7d165d14df58e
+  snippet_sha1: d81a671478accad978542ba60808664e640bd281
+- path: crates/limedl-store/src/database/connection.rs
+  lines:
+  - 146
+  - 157
+  blob: 5581ffe104b548cae398c24ad481c2dc96dacc1d
+  snippet_sha1: b53f2cc450d5bea679ace0e8c0fa97e954a74b31
+- path: crates/limedl-store/src/database/writer.rs
+  lines:
+  - 172
+  - 193
+  blob: 3acb0856c243b624469574b328d7d165d14df58e
+  snippet_sha1: 7dc7eedc39ccd6b6ec82437a018b7fd0ff729c2a
+- path: crates/limedl-store/src/database/connection.rs
+  lines:
+  - 246
+  - 260
+  blob: 5581ffe104b548cae398c24ad481c2dc96dacc1d
+  snippet_sha1: afbf557aec8122d0e0c4ccd7c45248111a01c241
+- path: crates/limedl-store/src/database/connection.rs
+  lines:
+  - 262
+  - 318
+  blob: 5581ffe104b548cae398c24ad481c2dc96dacc1d
+  snippet_sha1: 4bae0c05a83ee8b10685badf98fb62102a1f20d5
+- path: crates/limedl-store/src/database/connection.rs
+  lines:
+  - 221
+  - 227
+  blob: 5581ffe104b548cae398c24ad481c2dc96dacc1d
+  snippet_sha1: d96fe1c5d8628832f89702bba5f060491fc9d272
+- path: crates/limedl-store/src/database/connection.rs
+  lines:
+  - 320
+  - 344
+  blob: 5581ffe104b548cae398c24ad481c2dc96dacc1d
+  snippet_sha1: 5bf6bc607e5d3d1d3abb56602626b5ec917c34e6
+- path: crates/limedl-store/src/database/connection.rs
+  lines:
+  - 94
+  - 98
+  blob: 5581ffe104b548cae398c24ad481c2dc96dacc1d
+  snippet_sha1: 2ae6b30463b242ea706cb88476f6093d03706849
+- path: crates/limedl-core/src/bootstrap.rs
+  lines:
+  - 39
+  - 67
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  snippet_sha1: 3983c1ee46327a8f2caacc22ba4b4511945d44d9
+- path: crates/limedl-core/src/bootstrap.rs
+  lines:
+  - 160
+  - 167
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+- path: crates/limedl-native/src/main.rs
+  lines:
+  - 199
+  - 214
+  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  snippet_sha1: f7d35adf39edd7b1022ecdefb0d46fc54ac3b180
 - path: crates/limedl-store/src/database/schema.rs
-  lines:
-  - 51
-  - 107
-  blob: ea561ba2f671bb2bd40c2a609e106f177aa5e9b4
-  snippet_sha1: 1aca8593f03a4d1d40630a1f3f670514d61dc16c
-- path: crates/limedl-store/src/database/schema.rs
-  lines:
-  - 115
-  - 258
-  blob: ea561ba2f671bb2bd40c2a609e106f177aa5e9b4
-  snippet_sha1: 6a68edd22f6c029f2d644802365803a7ea12ece2
-- path: crates/limedl-store/src/database/manifest_repo.rs
-  lines:
-  - 16
-  - 119
-  blob: a036d5150ef109be13825a764ff421b3e03f6e42
-  snippet_sha1: 9096fbdebc50996c5eed7ae8ef600d6a0b716cf3
-- path: crates/limedl-store/src/database/manifest_repo.rs
-  lines:
-  - 126
-  - 128
-  blob: a036d5150ef109be13825a764ff421b3e03f6e42
-  snippet_sha1: cea5b672268407ccc36d02d22f87d8fe6ac27405
-- path: crates/limedl-store/src/database/bt_task_repo.rs
-  lines:
-  - 36
-  - 45
-  blob: 92d808708cf01c14b9ff597c3f60949826d43430
-  snippet_sha1: c0ccd70ce2c0097b3bccb63a6d772761536d0e91
-- path: crates/limedl-types/src/manifest.rs
-  lines:
-  - 201
-  - 205
-  blob: 6b6398443471f60ea175d08c3f3feb508d636146
-  snippet_sha1: bd12f3df22b7757dea70e06169a05a0f565e3fa0
-- path: crates/limedl-store/src/database/manifest_repo.rs
-  lines:
-  - 77
-  - 99
-  blob: a036d5150ef109be13825a764ff421b3e03f6e42
-  snippet_sha1: ec4ff157b353ef1bae328983eade09cb7813a341
-- path: crates/limedl-store/src/database/manifest_repo.rs
-  lines:
-  - 126
-  - 194
-  blob: a036d5150ef109be13825a764ff421b3e03f6e42
-  snippet_sha1: 77e32755476ad12b8c53a584fc2b3df22d4d755a
-- path: crates/limedl-store/src/database/manifest_repo.rs
-  lines:
-  - 330
-  - 394
-  blob: a036d5150ef109be13825a764ff421b3e03f6e42
-  snippet_sha1: 641bffeaa13ce4e65bbad3c39b2c11d07b8bbc22
-- path: crates/limedl-types/src/types/common.rs
   lines:
   - 15
-  - 27
-  blob: 22d9bc8410a3945fcd353adba848b94dd013180b
-  snippet_sha1: aa9c900b8d9fa2ea1a884bfa6e5c1f48ecf7d3b3
-- path: crates/limedl-types/src/checksum/mod.rs
-  lines:
-  - 18
-  - 41
-  blob: 2e7e0d9ae916d869ccaf128453542a39b74d0c0e
-  snippet_sha1: c36b626a6609c434b94d352d68bbe908e9516e7b
-- path: crates/limedl-types/src/checksum/mod.rs
-  lines:
-  - 63
-  - 100
-  blob: 2e7e0d9ae916d869ccaf128453542a39b74d0c0e
-  snippet_sha1: 25ac353ed3cee29747449899754c0690b4ad4468
-- path: crates/limedl-types/src/types/common.rs
-  lines:
-  - 21
-  - 29
-  blob: 22d9bc8410a3945fcd353adba848b94dd013180b
-  snippet_sha1: 013c2a081bf902466efb4b0f55850bc0b480ae1f
-- path: crates/limedl-types/src/types/settings.rs
-  lines:
-  - 360
-  - 379
-  blob: d36d3f34aad95b687828c40c0c27eaae53fccddb
-  snippet_sha1: 6aecedf4c9cceee499a1e641b3107e86aebf935f
-- path: crates/limedl-types/src/checksum/mod.rs
-  lines:
-  - 18
-  - 100
-  blob: 2e7e0d9ae916d869ccaf128453542a39b74d0c0e
-  snippet_sha1: 16923ef8001ba9784a79c3f656f25b32cb6ea6df
+  - 20
+  blob: 5227bd8d52152fcae6d1af0e36ac64aed0fb4048
+  snippet_sha1: 2d3e7a9c5fc0202916e362f0a4d490cc36053b1f
 - path: crates/limedl-store/src/database/manifest_repo.rs
   lines:
-  - 68
-  - 99
-  blob: a036d5150ef109be13825a764ff421b3e03f6e42
-  snippet_sha1: 7752248fd8bf98ca63cbe47fdc0bba13a4275ce2
-- path: crates/limedl-rpc/src/options.rs
-  lines:
-  - 431
-  - 463
-  blob: 3bf801ef8406717e6ada43b881f3036601097eb8
-  snippet_sha1: 58b30ed4cabc78f1be742edee9e8a6d8b3fe8fa9
-- path: crates/limedl-native/src/bridge/forms/enums.rs
-  lines:
-  - 73
-  - 86
-  blob: 23e2b4df2fe65e0734fce0496db8835ae305dc2f
-  snippet_sha1: 65f9bc292209373ac21817a4f85852764f6784f0
-- path: crates/limedl-native/src/bridge/forms/combo.rs
-  lines:
-  - 11
-  - 11
-  blob: 30046b35548db5d380cdd08cbb1a22fb5e81fe5c
-  snippet_sha1: 9b47065be84b9cf9502662069765f54c0de16666
-- path: crates/limedl-native/ui/types.slint
-  lines:
-  - 187
-  - 187
-  blob: da4c0080fe336bc1ff5d19c55af480fc2bde2258
-  snippet_sha1: ad7ad0fe5fd0c4ed7a362d2285f7c3f6244d59e4
-- path: crates/limedl-native/ui/components/settings/tab_download.slint
-  lines:
-  - 73
-  - 79
-  blob: e89247504e1a556c92c6a796cbbb2c0d1cbee0a5
-  snippet_sha1: f23b9f2f0ee999d6d1b96f3300bbbc91f87574f4
-- path: crates/limedl-native/lang/en/LC_MESSAGES/limedl-native.po
-  lines:
-  - 917
-  - 924
-  blob: 0012f335bc581a08bb3b0bf8f60f01a76834526b
-  snippet_sha1: 0ae6fdde940b8a786dbbd8e4085c34e33dc0909e
-- path: crates/limedl-native/lang/zh_CN/LC_MESSAGES/limedl-native.po
-  lines:
-  - 917
-  - 926
-  blob: 65abc80b400eaf53b4ee4b92d5b19b35726acb7d
-  snippet_sha1: f92c2e88e3f9b997d4dad7cb611e458e92b49f6f
-- path: crates/limedl-types/src/settings/mod.rs
-  lines:
-  - 522
-  - 545
-  blob: e8fe36a862b028e422dacb74d56b0e135d9c84bf
-  snippet_sha1: 24b6c9540a21553230cce34dfbcc1147c0aad9a7
-- path: crates/limedl-types/src/manifest.rs
-  lines:
-  - 75
-  - 95
-  blob: 6b6398443471f60ea175d08c3f3feb508d636146
-  snippet_sha1: 5760b01d7756332d5237d1788102945cb5205d71
-- path: crates/limedl-engine/src/download/managed.rs
-  lines:
-  - 20
-  - 32
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
-  snippet_sha1: 8601c77de146fc6343e1c8607b0bd17b9861c763
-- path: crates/limedl-engine/src/download/managed.rs
-  lines:
-  - 155
-  - 182
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
-  snippet_sha1: a615f9cd722525cbeca0291ec4138852f359ec2d
-- path: crates/limedl-engine/src/download/managed.rs
-  lines:
-  - 184
-  - 220
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
-  snippet_sha1: 48f861f1ebae6767d19d66880465877a1d0c74ab
+  - 26
+  - 38
+  blob: 5c9a772d523caae1d3fc91ed9414095028bb22e3
+  snippet_sha1: 096b954567b8c72c6242740d8fc674e5552b3a48
 - path: crates/limedl-store/src/database/chunk_repo.rs
   lines:
-  - 27
-  - 46
-  blob: 0bd58c6ca0db07244f40d8a66471f0c56c5ae265
-  snippet_sha1: 4262eae4f5d28c5348dc6493aebcac40c5eff851
+  - 18
+  - 23
+  blob: 2f0922c5cd78de9d128596ad1e12a74f48860c8f
+  snippet_sha1: b6ea0e2dc1aad2d490e9f4dd847d1abb923216c6
+- path: crates/limedl-store/src/database/chunk_repo.rs
+  lines:
+  - 43
+  - 108
+  blob: 2f0922c5cd78de9d128596ad1e12a74f48860c8f
+  snippet_sha1: 0c1ef5d845f0e7babf523084825e0369ba08a62e
+- path: crates/limedl-types/src/types/common.rs
+  lines:
+  - 18
+  - 28
+  blob: 22d9bc8410a3945fcd353adba848b94dd013180b
+  snippet_sha1: 8b2320381d149186f300df5d538bd39895d71a56
+- path: crates/limedl-rpc/src/options/parse.rs
+  lines:
+  - 219
+  - 236
+  blob: 6537b9d5265cdd3bda9f0e041ef65b17c31b2d3e
+  snippet_sha1: 9008279677d232aba828735c2991e99ef49edf4d
 - path: crates/limedl-types/src/manifest.rs
   lines:
-  - 110
+  - 73
   - 124
   blob: 6b6398443471f60ea175d08c3f3feb508d636146
-  snippet_sha1: 042beda36e2d12a19c55191d036270b9c1b8ee44
-- path: crates/limedl-engine/src/download/shared.rs
+  snippet_sha1: 0c10c040314faae744ea92d84a5c0471b50d406e
+- path: crates/limedl-engine/src/download/managed.rs
   lines:
-  - 16
+  - 144
+  - 161
+  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
+  snippet_sha1: bc8eae6defeaef7f4fac2a9667b6db689b67e8a3
+- path: crates/limedl-engine/src/persistence.rs
+  lines:
   - 18
-  blob: 4fd41e05b1cb50e99f9aad5e048f9a31ab2fba7f
-  snippet_sha1: 7ae364bdb860356bdbfc13e30f5396b24780e9cf
-- path: crates/limedl-engine/src/persistence.rs
-  lines:
-  - 23
-  - 71
-  blob: dac6df18b1fbb4ac265f3454ec8096905dbe3057
-  snippet_sha1: c89e17b5acce05fdf81cff7bb3d0dfc4e6cc868e
-- path: crates/limedl-engine/src/persistence.rs
-  lines:
-  - 113
-  - 155
-  blob: dac6df18b1fbb4ac265f3454ec8096905dbe3057
-  snippet_sha1: 32c1ebe7d16347532f53306017ed21828f719325
+  - 115
+  blob: 1f1caa6839fb6c77632e8c63f58caf7d43b6d06a
+  snippet_sha1: 06f0a98137e6df825d0bc4d0f743235378bbd9ee
 - path: crates/limedl-engine/src/manager.rs
   lines:
-  - 1192
-  - 1205
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
-  snippet_sha1: b1dc073becf602226ff7cdc11a54ccb9ef34b8fe
+  - 1170
+  - 1189
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  snippet_sha1: 5ed6531a93db2738b6fa9fb5ed02d5ee214ed191
+- path: crates/limedl-store/src/database/chunk_repo.rs
+  lines:
+  - 25
+  - 41
+  blob: 2f0922c5cd78de9d128596ad1e12a74f48860c8f
+  snippet_sha1: 51d07a673f92b70ec3c9713ee9ee3d26705cbe58
+- path: crates/limedl-engine/src/persistence.rs
+  lines:
+  - 18
+  - 71
+  blob: 1f1caa6839fb6c77632e8c63f58caf7d43b6d06a
+  snippet_sha1: 94a6979512b04c27ad62e08ec8ca7371bd88a1e8
+- path: crates/limedl-engine/src/manager.rs
+  lines:
+  - 1095
+  - 1165
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  snippet_sha1: e7018d03aeea7ef25b3b3e92ff6af5b22b3e7dc5
+- path: crates/limedl-types/src/manifest.rs
+  lines:
+  - 116
+  - 124
+  blob: 6b6398443471f60ea175d08c3f3feb508d636146
+  snippet_sha1: b03d32729725dd247b0be21bf9f1c6a0c9f08273
 - path: crates/limedl-store/src/database/chunk_repo.rs
   lines:
   - 63
-  - 90
-  blob: 0bd58c6ca0db07244f40d8a66471f0c56c5ae265
-  snippet_sha1: 4c987ed0458b31fc2b1bc8bfb224ff78479b74b0
-- path: crates/limedl-engine/src/download/managed.rs
-  lines:
-  - 184
-  - 196
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
-  snippet_sha1: 3522dace5a2eeffc6e2ea6d9c576a00ff177d8a9
-- path: crates/limedl-engine/src/manager.rs
-  lines:
-  - 1110
-  - 1190
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
-  snippet_sha1: 108f51f13dc95c9a33779c84f61f70f789a8aba5
-- path: crates/limedl-store/src/database/chunk_repo.rs
-  lines:
-  - 48
-  - 61
-  blob: 0bd58c6ca0db07244f40d8a66471f0c56c5ae265
-  snippet_sha1: b72c4481dc9f41971f3f84fabbc2b969d2e11caa
-- path: crates/limedl-engine/src/download/managed.rs
-  lines:
-  - 33
-  - 42
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
-  snippet_sha1: 1533cbd71be058a1ae1b2a95fbf1bee9e276135f
-- path: crates/limedl-engine/src/http_executor/worker.rs
-  lines:
-  - 190
-  - 210
-  blob: ce80a384ff8cae3049a7708004df3764c9b0d1cb
-  snippet_sha1: 2bd24a85a77f63396dcfc40d75630f9f8e8a915b
-- path: crates/limedl-store/src/database/bt_task_repo.rs
-  lines:
-  - 20
-  - 60
-  blob: 92d808708cf01c14b9ff597c3f60949826d43430
-  snippet_sha1: 78f0653b263be275fb91976ab505968f33dbf6ab
-- path: crates/limedl-store/src/database/bt_task_repo.rs
-  lines:
-  - 62
-  - 97
-  blob: 92d808708cf01c14b9ff597c3f60949826d43430
-  snippet_sha1: 5afb5d5f574ba490d99c4a0033de02091a7f1a3e
+  - 108
+  blob: 2f0922c5cd78de9d128596ad1e12a74f48860c8f
+  snippet_sha1: 92861605cd3309017b24f880dd52fcad655ecc15
 - path: crates/limedl-store/src/database/bt_task_repo.rs
   lines:
   - 1
+  - 17
+  blob: 01fb70ff7e6fae00d0ac62701fc547ab7e1b5629
+  snippet_sha1: 3bd551b208cdbb5ab46b86218ed078a224900846
+- path: crates/limedl-store/src/database/bt_task_repo.rs
+  lines:
+  - 24
+  - 52
+  blob: 01fb70ff7e6fae00d0ac62701fc547ab7e1b5629
+  snippet_sha1: 5cd7f13fef8d684711b51623848d3643ade6a1a0
+- path: crates/limedl-store/src/database/bt_task_repo.rs
+  lines:
+  - 54
+  - 82
+  blob: 01fb70ff7e6fae00d0ac62701fc547ab7e1b5629
+  snippet_sha1: 58155c34505e89cc8fb145eefce33d08fa32f34e
+- path: crates/limedl-store/src/alt_svc/mod.rs
+  lines:
+  - 1
+  - 10
+  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
+  snippet_sha1: af0eb4b773dee52951069c935bc1d55ea9ba0c32
+- path: crates/limedl-store/src/alt_svc/mod.rs
+  lines:
+  - 221
+  - 242
+  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
+  snippet_sha1: 5024e9dc5bf8b33004c2a2f91525cdcdb842266d
+- path: crates/limedl-store/src/alt_svc/sync.rs
+  lines:
+  - 1
+  - 8
+  blob: 74864e2aae1a376e7d6fa00bb998e49d832e3ecd
+  snippet_sha1: 45dbd60f1f17601bfa90704a96edbabc95be36e1
+- path: crates/limedl-store/src/alt_svc/sync.rs
+  lines:
+  - 63
+  - 92
+  blob: 74864e2aae1a376e7d6fa00bb998e49d832e3ecd
+  snippet_sha1: 3eced77654de0cc85747991b068c27938abd4163
+- path: crates/limedl-store/src/alt_svc/repo.rs
+  lines:
   - 12
-  blob: 92d808708cf01c14b9ff597c3f60949826d43430
-  snippet_sha1: 3ac7142fdffae24c0697de7fc69589286d03fd52
-- path: crates/limedl-bt/src/lazy.rs
-  lines:
-  - 674
-  - 690
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
-  snippet_sha1: 89eb70060d98f8820d70e193d764e5e4ea04cce0
-- path: crates/limedl-bt/src/lazy.rs
-  lines:
-  - 715
-  - 721
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
-  snippet_sha1: 2645bc02d0bd5e63d53836db3af81a270e0667d4
-- path: crates/limedl-bt/src/lazy.rs
-  lines:
-  - 313
-  - 329
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
-  snippet_sha1: ed2332b1cd95fc40e2d704910b6335cfd5f86491
+  - 50
+  blob: 90949857c95346358cfa9210f9dbc29f7efcc0fa
+  snippet_sha1: 10ee2b798b7add078d35d58d8d5c268aab3d5407
 - path: crates/limedl-store/src/database/manifest_repo.rs
   lines:
-  - 405
-  - 433
-  blob: a036d5150ef109be13825a764ff421b3e03f6e42
-  snippet_sha1: b2e5e5c250592303b3a7d36eec0b387e2347f04c
+  - 240
+  - 262
+  blob: 5c9a772d523caae1d3fc91ed9414095028bb22e3
+  snippet_sha1: 9e6b0d36b284c528bd0a28b51c766b552e2c0724
 - path: crates/limedl-store/src/database/manifest_repo.rs
   lines:
-  - 436
-  - 445
-  blob: a036d5150ef109be13825a764ff421b3e03f6e42
-  snippet_sha1: 971a7fbf8693cb7b6fceb45646bca49f9a9762d3
+  - 319
+  - 337
+  blob: 5c9a772d523caae1d3fc91ed9414095028bb22e3
+  snippet_sha1: 9459bcdaf149f0c8610feea1898c76e78ca2205a
 - path: crates/limedl-store/src/database/manifest_repo.rs
   lines:
-  - 515
-  - 530
-  blob: a036d5150ef109be13825a764ff421b3e03f6e42
-  snippet_sha1: e20b6d206c7a03009056e687544d6a3a752feb20
+  - 144
+  - 160
+  blob: 5c9a772d523caae1d3fc91ed9414095028bb22e3
+  snippet_sha1: 7c6f35d514ca1c1957d6ad2ab7db3548e6500d92
 - path: crates/limedl-rpc/src/query.rs
   lines:
-  - 205
-  - 224
-  blob: ff7837757c40c7d02f0b354839dd6f16e7a5703b
-  snippet_sha1: cc6c0859c311ef1d9ca25571ec4922009ed6b51b
+  - 227
+  - 250
+  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  snippet_sha1: 65bc04a00b883fbd9f3f9d64234b861aba9898c8
 - path: crates/limedl-rpc/src/download.rs
   lines:
-  - 468
-  - 480
+  - 503
+  - 567
   blob: 9e7a873f1188f3b5a204c783ac77c6a2d4b3dd54
-  snippet_sha1: 22ef7409abf62b4850eb3c36af3624851fa7e1cc
-- path: crates/limedl-store/src/database/connection.rs
+  snippet_sha1: 08ccaa65a50f6b46857eb896544f5ea1e21a5622
+- path: crates/limedl-store/src/database/writer.rs
   lines:
-  - 198
-  - 231
-  blob: 8abbc9a50d2ca790bc7fa1ba706464f72d2a98a2
-  snippet_sha1: 31915f9d96d475bad89d6d888dc5a090b32d3f3e
-- path: crates/limedl-engine/src/manager.rs
+  - 109
+  - 132
+  blob: 3acb0856c243b624469574b328d7d165d14df58e
+  snippet_sha1: 636241caeb3fa4d8479b8f635b12e1701aa445a5
+- path: crates/limedl-store/src/database/writer.rs
   lines:
-  - 1093
-  - 1097
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
-  snippet_sha1: 1b040580ae28c0826f3f5eb0a50835b377d1779a
+  - 286
+  - 300
+  blob: 3acb0856c243b624469574b328d7d165d14df58e
+  snippet_sha1: db4d9e905dc6ce3034add6ef4e556bd5f5781b69
 type: system
 ---
-# SQLite Persistence, Durable Progress and Crash Recovery
+# redb Persistence, Durable Progress and Crash Recovery
 
-Download tasks, chunk progress and BT task metadata live in a SQLite database at
-`<state_dir>/downloads.db`, opened by `SystemContext::with_components`.
-Since the crate split the store is its own crate: `limedl-store` owns the
-connection, the schema/migrations and the repositories, while the *callers* —
-the 300 ms progress cycle and the scheduler's rebalance persist — live one layer
-up in `limedl-engine::persistence`, because they name `download::ManagedDownload`
-which sits above the store. The full upsert on state transitions and the
-load-back-into-memory path are inherent methods on `DownloadManager` in
-`limedl-core`.
-[[cite:crates/limedl-engine/src/context.rs:L58-L59]]
-[[cite:crates/limedl-store/src/lib.rs:L1-L21]]
-[[cite:crates/limedl-engine/src/persistence.rs:L1-L21]]
-[[cite:crates/limedl-engine/src/manager.rs:L1101-L1115]]
+Download tasks, their chunk progress and the BT task index live in three
+physically separate `redb` databases under `<state_dir>`: `downloads.redb` is the
+source of truth, while `bt_tasks.redb` and `alt_svc.redb` are ephemeral caches
+that can be rebuilt. `limedl-store` owns the databases, the schema and the
+repositories; the *callers* that name `ManagedDownload` — the 300 ms progress
+cycle, the scheduler rebalance and the full persist on state transitions — stay
+one layer up in `limedl-engine`, which keeps the dependency direction acyclic.
+[[cite:crates/limedl-engine/src/context.rs:L58-L58]]
+[[cite:crates/limedl-store/src/lib.rs:L1-L22]]
+[[cite:crates/limedl-engine/src/persistence.rs:L1-L8]]
+[[cite:crates/limedl-store/src/database/connection.rs:L15-L28]]
 
-## Dual connections and PRAGMAs
+## Files, tables and the single-writer actor
 
-`Database` holds two `Arc<Mutex<Connection>>`: `write_conn` and `read_conn`.
-`open(path)` configures the writer with:
+`Database::open` creates the parent directory if needed, opens the core store,
+initializes its tables, then opens the two cache stores. Progress and manifest
+mutations never touch the core database directly: they are sent as commands to a
+dedicated `limedl-db-writer` OS thread through an unbounded MPSC channel, so all
+writes to `downloads.redb` are serialized onto one thread.
+[[cite:crates/limedl-store/src/database/connection.rs:L31-L62]]
+[[cite:crates/limedl-store/src/database/writer.rs:L1-L7]]
+[[cite:crates/limedl-store/src/database/writer.rs:L53-L83]]
 
-| PRAGMA | Value | Why |
-| --- | --- | --- |
-| `journal_mode` | `WAL` | readers are not blocked by the writer |
-| `wal_autocheckpoint` | 4096 | bound WAL growth |
-| `foreign_keys` | `ON` | cascade chunk deletion |
-| `busy_timeout` | 5000 | tolerate short lock contention |
-| `synchronous` | `NORMAL` | safe with WAL; FULL would force an fsync per checkpoint and double the I/O the buffer pool already does |
-| `cache_size` | `-32000` | ~32 MB page cache |
+On each wakeup the writer drains every queued command, coalesces progress
+snapshots that target the same `download_id` (last counters win, dirty chunks are
+merged by index), and commits the whole batch in one transaction. Structural
+commands — insert, delete, priority change — first flush the coalesced progress,
+then run their own transaction, so a snapshot taken just before a finalize cannot
+rewind a terminal row.
+[[cite:crates/limedl-store/src/database/writer.rs:L232-L300]]
+[[cite:crates/limedl-store/src/database/writer.rs:L134-L158]]
+[[cite:crates/limedl-store/src/database/chunk_repo.rs:L123-L179]]
 
-[[cite:crates/limedl-store/src/database/connection.rs:L17-L20]]
-[[cite:crates/limedl-store/src/database/connection.rs:L27-L61]]
+The core store has three tables: `active_downloads` and `terminal_downloads`
+hold `Manifest` headers (JSON, `chunks` always empty in the header) and
+`chunk_progress` holds one compact binary blob per task. `meta` stores the schema
+version. Splitting active from terminal rows keeps the hot table small and makes
+terminal counts an $O(1)$ `Table::len()` read.
+[[cite:crates/limedl-store/src/database/schema.rs:L1-L45]]
+[[cite:crates/limedl-store/src/database/connection.rs:L159-L181]]
 
-The reader opens the same file with `query_only = 1` and its own 5 s busy timeout,
-so a read path cannot accidentally write. Both connections get a prepared-statement
-cache of 64.
-[[cite:crates/limedl-store/src/database/connection.rs:L140-L151]]
+### Durability levels
 
-All DB calls are synchronous and blocking; async callers wrap them in
-`spawn_blocking` (the 300 ms cycle) or `block_in_place` (inserting loaded tasks
-during startup), and each repository fn holds the connection mutex only for the
-duration of its transaction.
-[[cite:crates/limedl-engine/src/persistence.rs:L77-L89]]
-[[cite:crates/limedl-engine/src/manager.rs:L1183-L1187]]
-[[cite:crates/limedl-store/src/database/chunk_repo.rs:L73-L90]]
+Progress flushes use `Durability::None`: the 300 ms cycle is not worth an fsync
+per commit, and a process crash (`SIGKILL`, OOM) still leaves the committed pages
+in the OS page cache. Structural writes (`insert_download`, `delete_download`)
+request `Durability::Immediate`, and clean shutdown flushes the queued progress
+and finishes with an `Immediate` empty barrier, so everything accepted before
+exit is on disk.
+[[cite:crates/limedl-store/src/database/writer.rs:L160-L193]]
+[[cite:crates/limedl-store/src/database/manifest_repo.rs:L44-L53]]
+[[cite:crates/limedl-store/src/database/writer.rs:L222-L230]]
+[[cite:crates/limedl-store/src/database/connection.rs:L146-L157]]
 
-### Integrity probe and quarantine
+The durability boundary is still a successful write, not `fsync` per chunk: a
+power loss can lose the most recent `Durability::None` progress commit, which
+costs a re-download of the affected range but never invents coverage.
+[[cite:crates/limedl-store/src/database/writer.rs:L172-L193]]
 
-Before anything else touches the file, `open` runs `quarantine_if_corrupt`:
+## Integrity, quarantine and cache reset
 
-- Files above `MAX_INTEGRITY_CHECK_BYTES` (128 MiB) skip the probe, which reads
-  every page, so startup stays bounded; an empty or missing file also returns
-  early and lets the normal open path report a real problem.
-  [[cite:crates/limedl-store/src/database/connection.rs:L12-L15]]
-  [[cite:crates/limedl-store/src/database/connection.rs:L319-L336]]
-- Otherwise a probe connection (given the writer's 5 s `busy_timeout`, so a
-  transient lock is waited out rather than reported) runs `PRAGMA quick_check`.
-  `ok` continues normally; any other verdict quarantines.
-  [[cite:crates/limedl-store/src/database/connection.rs:L360-L381]]
-- `is_unusable_database` classifies by SQLite error code (`NotADatabase`,
-  `DatabaseCorrupt`), not by message: a file that is not a database fails its
-  first query rather than at open time, so the code path is reached through the
-  `quick_check` error.
-  [[cite:crates/limedl-store/src/database/connection.rs:L282-L293]]
-- `is_lock_contention` matches "locked"/"busy" in the error text and means "someone
-  else is using it"; it is **never** treated as corruption — an unlockable open
-  error is returned as an error, and a `quick_check` that merely could not get a
-  verdict is skipped with a warning.
-  [[cite:crates/limedl-store/src/database/connection.rs:L275-L280]]
-  [[cite:crates/limedl-store/src/database/connection.rs:L295-L310]]
-  [[cite:crates/limedl-store/src/database/connection.rs:L338-L358]]
-- `quarantine_database` renames the file to `<db>.corrupt-<unix_ms>` and moves the
-  `-wal` / `-shm` sidecars with it — sidecars are named by appending to the whole
-  path, which is why the helper extends the file name instead of its extension — so
-  the app continues with an empty history, the bytes are preserved for inspection,
-  and a stale WAL cannot replay old frames into the fresh database. Download files
-  are never touched.
-  [[cite:crates/limedl-store/src/database/connection.rs:L234-L273]]
-  [[cite:crates/limedl-store/src/database/connection.rs:L312-L318]]
+Before opening an existing non-empty core database, `open_or_quarantine_core`
+retries lock contention (another process still exiting) up to 20 times. A
+corruption-looking error (`RepairAborted`, `UpgradeRequired`, `Corrupted`, or an
+EOF/invalid-data I/O error) renames the file to
+`downloads.redb.corrupt-<unix_ms>`, then creates a fresh store; any other error is
+returned. The bytes are preserved for inspection and downloaded files are never
+touched.
+[[cite:crates/limedl-store/src/database/connection.rs:L246-L260]]
+[[cite:crates/limedl-store/src/database/connection.rs:L262-L318]]
+[[cite:crates/limedl-store/src/database/connection.rs:L221-L227]]
 
-## Migrations
+The ephemeral caches take the cheaper path: a cache that fails to open is deleted
+and recreated, because losing it only costs a rebuilt index or an Alt-Svc
+rediscovery. `Database::quarantined_path` surfaces the moved core file so the
+desktop client can toast the user.
+[[cite:crates/limedl-store/src/database/connection.rs:L320-L344]]
+[[cite:crates/limedl-store/src/database/connection.rs:L94-L98]]
 
-Schema versioning uses `PRAGMA user_version` plus a static `MIGRATIONS` list of
-`(version, name, fn)`. On open, migrations with `version > current` run in order,
-each bumping `user_version`, and after any migration ran `ANALYZE` refreshes the
-planner statistics.
-[[cite:crates/limedl-store/src/database/connection.rs:L63-L66]]
-[[cite:crates/limedl-store/src/database/connection.rs:L91-L138]]
+### Upgrading from the SQLite store
 
-Two properties make a half-applied migration recoverable:
+0.6.x wrote `downloads.db` through `rusqlite`; 0.7.0 opened
+`downloads.redb` instead and deliberately ships **no importer**. Bootstrap
+detects the old file only while the redb store does not exist yet, logs a
+warning, and exposes the path; the desktop client shows a one-time toast and the
+server leaves it in the log. The old file is left untouched, so a downgrade still
+finds it, and downloaded files are unaffected.
+[[cite:crates/limedl-core/src/bootstrap.rs:L39-L67]]
+[[cite:crates/limedl-core/src/bootstrap.rs:L160-L167]]
+[[cite:crates/limedl-native/src/main.rs:L199-L214]]
 
-- **Each migration commits as one transaction** — every DDL statement *and* the
-  `user_version` bump, via `transaction_with_behavior(Immediate)`. A failure
-  midway (disk full, I/O error, kill) rolls the whole body back, so replaying it
-  is safe. Before this, the body committed statement by statement while
-  `user_version` still named the old version, and the next start failed with
-  "duplicate column name" on every launch thereafter.
-  [[cite:crates/limedl-store/src/database/connection.rs:L98-L129]]
-- **Every `ADD COLUMN` goes through `add_column_if_missing`**, which is a no-op
-  when a `PRAGMA table_info` lookup finds the column. That covers databases
-  written by the pre-transaction code and makes an already-applied body harmless.
-  [[cite:crates/limedl-store/src/database/schema.rs:L21-L49]]
+## Schema versioning
 
-There is a compatibility shim for databases written by the older code that added
-columns without setting `user_version`: before running migrations, and only while
-the version is still below 4, the code detects the `chunk_size` / `mirror_urls`
-columns and raises the detected version to 2/3. The probe only ever moves the
-version **forward** (`detected.max(...)` plus a `> current_version` guard) — it
-must not rewind a `user_version` that is already correct. `table_has_column`
-queries `PRAGMA table_info` and carries a `debug_assert` whitelist of the tables
-callers may name (`downloads`).
-[[cite:crates/limedl-store/src/database/connection.rs:L68-L89]]
-[[cite:crates/limedl-store/src/database/schema.rs:L4-L19]]
+`META["schema_version"]` is compared against `SCHEMA_VERSION` on every open. A
+mismatch is a hard error naming the found and expected versions — there is no
+migration runner yet, so an older or newer store must not be silently rewritten.
+Table handles are opened in the same transaction that writes the version, which
+also validates the file's structure.
+[[cite:crates/limedl-store/src/database/schema.rs:L15-L20]]
+[[cite:crates/limedl-store/src/database/connection.rs:L159-L181]]
 
-### In-memory test mode
+## Serialization
 
-`open_in_memory()` is compiled for tests and the `test-utils` feature. It uses a
-single `:memory:` connection shared by both handles (in-memory SQLite does not
-allow a second `:memory:` connection to see the same data), runs all migrations,
-sets `user_version` to the last migration's version, and deliberately does **not**
-enable WAL — doing so causes "database is locked" for the shared connection.
-[[cite:crates/limedl-store/src/database/connection.rs:L159-L188]]
+There is one wire format per table and no shared column mapping:
 
-## Schema
+- **Manifest headers** are the `Manifest` struct serialized as JSON with
+  `chunks` cleared. Enums follow the crate-wide `snake_case` serde convention, so
+  a new field or checksum mode needs no store migration; deserialization clears
+  `chunks` again so a caller can never mistake a header for a full manifest.
+  [[cite:crates/limedl-store/src/database/manifest_repo.rs:L26-L38]]
+- **Chunk progress** is a versioned binary blob: `u8` version, `u32` count, then
+  41 bytes per chunk (index, start, end, durable bytes, completed flag,
+  `claimed_by` as `i64` with `-1` for none). A short or over-long blob is an
+  error rather than a partial load.
+  [[cite:crates/limedl-store/src/database/chunk_repo.rs:L18-L23]]
+  [[cite:crates/limedl-store/src/database/chunk_repo.rs:L43-L108]]
 
-The initial schema (`version 1`) creates `downloads` — one row per task, with URL,
-paths, byte counts, thread-mode fields, state, checksum fields and timestamps —
-`chunks` keyed by `(download_id, chunk_index)` with a
-`FOREIGN KEY ... ON DELETE CASCADE`, so deleting a download removes its chunks
-automatically, and the `alt_svc_cache` table. Later migrations add `chunk_size`,
-the mirror columns, cleanup of legacy `sftp:` rows, business indexes on
-`downloads(state)`, `downloads(created_at_ms DESC)` and a partial index on
-`chunks(claimed_by)`, `priority`, the CDN columns, `expected_checksum`, the
-`bt_tasks` table plus its `created_at_ms DESC` index, and
-`add_alt_svc_cache`; `MIGRATIONS` currently ends at **v11**.
-[[cite:crates/limedl-store/src/database/schema.rs:L51-L107]]
-[[cite:crates/limedl-store/src/database/schema.rs:L115-L258]]
-
-## Two serialization mappings
-
-There is deliberately no single wire format shared between SQLite and JSON:
-
-- **SQLite** stores enums as snake_case text and most fields as columns.
-  `download_state_to_text` / `text_to_state`, `thread_mode_to_text`,
-  `checksum_mode_to_text` and `adaptive_profile_to_text` are the column mappings.
-  `mirror_urls` is the exception: a list, so it is stored as a JSON text column.
-  [[cite:crates/limedl-store/src/database/manifest_repo.rs:L16-L119]]
-  [[cite:crates/limedl-store/src/database/manifest_repo.rs:L126-L128]]
-- **JSON** appears only where a consumer needs a blob rather than columns: the
-  `bt_tasks.summary_json` cache column holds a serialized `DownloadSummary`. The
-  Aria2 layer does not read stored JSON — it rebuilds a snapshot from the row with
-  `snapshot_from_manifest`.
-  [[cite:crates/limedl-store/src/database/bt_task_repo.rs:L36-L45]]
-  [[cite:crates/limedl-types/src/manifest.rs:L201-L205]]
-
-The checksum mapping carries a migration rule: `sha1` and `xxh3_128` rows map to
-`ChecksumMode::None` with a warning, because those algorithms were removed and
-their stored digest cannot be compared against a supported one — mapping them onto
-a live algorithm would fail every re-check for the life of the row; unknown values
-still error.
-[[cite:crates/limedl-store/src/database/manifest_repo.rs:L77-L99]]
-
-`insert_manifest_row` / `update_manifest_row` use `prepare_cached` with
-`named_params!` so values are passed by reference with zero `String` cloning;
-`insert_download` writes the download row and its chunk rows together — a new id
-inserts row plus all chunks, an existing id updates the row and upserts only the
-`dirty` chunks, inside one `BEGIN IMMEDIATE`.
-[[cite:crates/limedl-store/src/database/manifest_repo.rs:L126-L194]]
-[[cite:crates/limedl-store/src/database/manifest_repo.rs:L330-L394]]
-
-## Adding a checksum algorithm
-
-The supported set is deliberately narrow: BLAKE3 (the default), SHA-256 and
-SHA-512. `ChecksumMode::None` is not an algorithm — it means "no verification" —
-and the weak or non-cryptographic digests (SHA-1, XXH3-128) were removed because a
-checksum mismatch triggers a re-download, so a collision-forgeable digest defeats
-the mechanism.
-[[cite:crates/limedl-types/src/types/common.rs:L15-L27]]
-
-`ChecksumHasher` wraps the three algorithms and refuses `None`; BLAKE3 output is
-`to_hex()`, while the two SHA-2 variants share the module-private `hex_lower()`.
-`hash_slices()` is the synchronous fast path for in-memory buffers.
-[[cite:crates/limedl-types/src/checksum/mod.rs:L18-L41]]
-[[cite:crates/limedl-types/src/checksum/mod.rs:L63-L100]]
-
-Adding one means touching every site below; missing one leaves verification
-silently inert at that boundary:
-
-- **Enum and defaults** — add the variant and the default it lands on.
-  [[cite:crates/limedl-types/src/types/common.rs:L21-L29]]
-  [[cite:crates/limedl-types/src/types/settings.rs:L360-L379]]
-- **Hasher** — `ChecksumHasher::new`/`update`/`finalize` and `hash_slices`.
-  [[cite:crates/limedl-types/src/checksum/mod.rs:L18-L100]]
-- **SQLite text mapping** — `checksum_mode_to_text` / `text_to_checksum_mode`;
-  unknown values must still error.
-  [[cite:crates/limedl-store/src/database/manifest_repo.rs:L68-L99]]
-- **Aria2 RPC** — `parse_checksum_option` accepts the `sha-256` / `sha-512` /
-  `blake3` spellings of the `checksum` option.
-  [[cite:crates/limedl-rpc/src/options.rs:L431-L463]]
-- **Desktop form** — `checksum_to_str` / `str_to_checksum`, the index-aligned
-  `combo::CHECKSUMS`, the `SettingsFormData.download_checksum_idx` mirror and the
-  `@tr` item list in the download settings tab.
-  [[cite:crates/limedl-native/src/bridge/forms/enums.rs:L73-L86]]
-  [[cite:crates/limedl-native/src/bridge/forms/combo.rs:L11-L11]]
-  [[cite:crates/limedl-native/ui/types.slint:L187-L187]]
-  [[cite:crates/limedl-native/ui/components/settings/tab_download.slint:L73-L79]]
-- **Catalogs** — every `.po` catalog must carry the same labels.
-  [[cite:crates/limedl-native/lang/en/LC_MESSAGES/limedl-native.po:L917-L924]]
-  [[cite:crates/limedl-native/lang/zh_CN/LC_MESSAGES/limedl-native.po:L917-L926]]
-
-Two upgrade paths must survive the change. Historical `sha1` / `xxh3_128` rows
-map to `None` with a warning, because their digest belongs to a removed algorithm;
-mapping them onto a live one would fail every re-check for the life of the row.
-A leftover `defaultChecksum` in `settings.json` is rewritten to `blake3` before
-deserialization, so one stale enum value cannot quarantine the whole file.
-[[cite:crates/limedl-store/src/database/manifest_repo.rs:L77-L99]]
-[[cite:crates/limedl-types/src/settings/mod.rs:L522-L545]]
+Checksum modes are part of the header JSON: BLAKE3 (the default), SHA-256 and
+SHA-512 only. `ChecksumMode::None` means "no verification"; the weak or
+non-cryptographic digests were removed because a mismatch triggers a re-download,
+so a forgeable digest would defeat the mechanism. Adding an algorithm therefore
+touches the enum, the RPC spelling and the UI lists, not the store schema.
+[[cite:crates/limedl-types/src/types/common.rs:L18-L28]]
+[[cite:crates/limedl-rpc/src/options/parse.rs:L219-L236]]
 
 ## What gets persisted is the durable progress
 
@@ -708,136 +472,109 @@ A chunk carries two progress counters and the database stores only one of them:
 | `ChunkManifest::downloaded` / `::completed` | bytes **received** into the write buffer; the scheduler, the claim logic and the UI follow these |
 | `ChunkManifest::durable_downloaded` (+ `DownloadCore::durable_bytes`) | bytes that provably reached the file, and what gets persisted |
 
-[[cite:crates/limedl-types/src/manifest.rs:L75-L95]]
-[[cite:crates/limedl-engine/src/download/managed.rs:L20-L32]]
+[[cite:crates/limedl-types/src/manifest.rs:L73-L124]]
+[[cite:crates/limedl-engine/src/download/managed.rs:L144-L161]]
 
-`record_progress_on_managed` only advances the received pair (deliberately without
-setting `dirty`). `record_durable_bytes` is the only writer of the durable pair and
-runs when the write buffer reports a successful flush (or a direct write returns);
-it credits every chunk the write overlaps and sets `dirty` only when the durable
-value actually grew.
-[[cite:crates/limedl-engine/src/download/managed.rs:L155-L182]]
-[[cite:crates/limedl-engine/src/download/managed.rs:L184-L220]]
+`record_durable_bytes` is the only writer of the durable pair and runs when the
+write buffer reports a successful flush; `durable_bytes()` clamps to the received
+count, so a stale counter can only under-report. Every persistence path
+substitutes the durable value before it reaches the store: the 300 ms cycle and
+the scheduler batch take `core.durable_bytes.min(manifest.downloaded_bytes)`, the
+full persist on a state transition rewrites the cloned manifest the same way, and
+`encode_chunks` snapshots each chunk through `durable_snapshot`, which also
+clears the dirty flag.
+[[cite:crates/limedl-engine/src/persistence.rs:L18-L115]]
+[[cite:crates/limedl-engine/src/manager.rs:L1170-L1189]]
+[[cite:crates/limedl-store/src/database/chunk_repo.rs:L25-L41]]
 
-`chunk_to_params` therefore writes
-`downloaded = chunk.durable_bytes()` and `completed = durable >= chunk.byte_len()`,
-and `durable_bytes()` **clamps to the received count**, so a stale or over-eager
-counter can only under-report — which costs a re-download, never the other
-direction.
-[[cite:crates/limedl-store/src/database/chunk_repo.rs:L27-L46]]
-[[cite:crates/limedl-types/src/manifest.rs:L110-L124]]
-
-All three writers follow that rule:
-
-- `persist_manifest_snapshot` (the 300 ms cycle in the HTTP executor,
-  `PERSIST_INTERVAL`),
-- `persist_manifest_snapshots_batch` (the scheduler's rebalance cycle, one
-  transaction for all active tasks),
-- `DownloadManager::persist` (the full upsert on state transitions).
-
-The first two take their task-level value from
-`core.durable_bytes.min(core.manifest.downloaded_bytes)`; the third substitutes it
-into the cloned manifest it hands to `insert_download`. Without this, the 300 ms
-cycle stored the received counters, which run ahead of the file by whatever the
-buffer still held — a hard kill then left the database claiming a chunk was
-complete while its bytes were only in memory, and the next resume skipped over the
-resulting hole. The incremental writers also retry once on a transient failure and
-are guarded by `state NOT IN ('completed','failed','canceled')` so a snapshot taken
-just before finalize's full upsert cannot rewind a terminal row.
-[[cite:crates/limedl-engine/src/download/shared.rs:L16-L18]]
-[[cite:crates/limedl-engine/src/persistence.rs:L23-L71]]
-[[cite:crates/limedl-engine/src/persistence.rs:L113-L155]]
-[[cite:crates/limedl-engine/src/manager.rs:L1192-L1205]]
-[[cite:crates/limedl-store/src/database/chunk_repo.rs:L63-L90]]
-
-The durability boundary is `pwrite`, not `fsync`: a successful flush counts, which
-covers a process crash, `SIGKILL` and the OOM killer, but not power loss (those
-bytes are in the page cache, and so are the WAL commits, so the two are lost
-together). See
-[[wiki:systems/disk-io-and-storage]] for the flush-observer contract
-that feeds these counters.
-[[cite:crates/limedl-engine/src/download/managed.rs:L184-L196]]
+The incremental writers only persist chunks whose `dirty` flag is set; they clear
+the flag while collecting so that progress arriving in the next 300 ms window is
+picked up again. When the id is no longer in `active_downloads` (terminal row or
+deleted), `apply_progress_entry` is a no-op, which is what keeps a late snapshot
+from resurrecting or rewinding a finished task.
+[[cite:crates/limedl-engine/src/persistence.rs:L18-L71]]
+[[cite:crates/limedl-store/src/database/chunk_repo.rs:L123-L179]]
 
 ## Crash recovery on startup
 
-`DownloadManager::load_downloads_from_db` reconstructs in-memory
-`ManagedDownload` entries from stored headers:
+`DownloadManager::load_downloads_from_db` reads only headers, then reconstructs
+in-memory tasks:
 
 1. A task left in `Verifying` with the destination present and the temp file
    gone is promoted to `Completed` (the rename finished, the crash happened
    before the state write).
-2. A task left in `Downloading` **stays** `Downloading` but its
-   `connection_count` is zeroed and `allocated_thread_count` set to 0, so the
-   scheduler re-allocates threads on the next rebalance.
+2. A task left in `Downloading` **stays** `Downloading`, with its connection and
+   allocated-thread counts zeroed, so the scheduler re-allocates threads on the
+   next rebalance.
 3. `Retrying`, `Verifying` and `Queued` become `Paused`.
 4. Completed/Failed/Canceled/Paused are unchanged.
-5. Chunks are loaded lazily only for non-terminal tasks, and **every
-   `claimed_by` is cleared**. A fresh manager owns no chunk workers, so any
-   persisted claim belongs to a process that no longer exists; leaving it would
-   make `claim_next_chunk` skip that chunk while the chunk map still reports work
-   to do, stalling the resumed download. A cancelled/aborted run releases claims
-   through `shutdown_chunk_workers` → `release_all_chunk_claims` before persisting,
-   so this is the crash-recovery equivalent.
-6. The loaded counters are durable by construction: `row_to_chunk` sets
-   `durable_downloaded` from the stored `downloaded` value (at rest received ==
-   durable) and `DownloadCore::new` seeds `durable_bytes` from the manifest, so a
-   resumed task starts with received == durable and only diverges as new bytes are
-   buffered.
+5. Chunks are loaded only for non-terminal tasks and **every `claimed_by` is
+   cleared**: a fresh manager owns no chunk workers, so a persisted claim belongs
+   to a process that no longer exists. Leaving it would make `claim_next_chunk`
+   skip the chunk while the chunk map still reports work to do, stalling the
+   resumed download.
+6. The loaded counters are durable by construction: `decode_chunks` sets
+   `durable_downloaded` from the stored value (at rest received == durable) and
+   `DownloadCore::new` seeds `durable_bytes` from the manifest.
 
-[[cite:crates/limedl-engine/src/manager.rs:L1110-L1190]]
-[[cite:crates/limedl-store/src/database/chunk_repo.rs:L48-L61]]
-[[cite:crates/limedl-engine/src/download/managed.rs:L33-L42]]
-[[cite:crates/limedl-engine/src/http_executor/worker.rs:L190-L210]]
+[[cite:crates/limedl-engine/src/manager.rs:L1095-L1165]]
+[[cite:crates/limedl-types/src/manifest.rs:L116-L124]]
+[[cite:crates/limedl-store/src/database/chunk_repo.rs:L63-L108]]
 
 ## The bt_tasks cache
 
-`bt_tasks(id, summary_json, created_at_ms)` lets the UI show BT tasks while the
-librqbit engine is unloaded (lightweight BT mode). `replace_bt_tasks` runs
-`BEGIN IMMEDIATE`, deletes all rows and re-inserts the engine's current list in one
-transaction, so a crash cannot leave a half-updated index; `DownloadSummary` is
-stored as JSON, which means new summary fields need no migration.
-`list_bt_tasks` skips a row whose JSON fails to parse with a warning rather than
-failing the whole list, and `delete_bt_task` removes one row on cancel/remove/purge.
-[[cite:crates/limedl-store/src/database/bt_task_repo.rs:L20-L60]]
-[[cite:crates/limedl-store/src/database/bt_task_repo.rs:L62-L97]]
+`bt_tasks.redb` lets the UI show BT tasks while the librqbit engine is unloaded
+(lightweight BT mode). It is a **cache**, not the source of truth: the engine's
+on-disk `.resume` files are, and the engine refreshes the index from
+`RqbitBtBackend::list()` whenever it runs. `replace_bt_tasks` removes the current
+keys and re-inserts the engine's whole list in a single transaction, so a crash
+cannot leave a half-updated index; rows are JSON, so new summary fields need no
+migration. `list_bt_tasks` skips a row whose JSON fails to parse instead of
+failing the whole list.
+[[cite:crates/limedl-store/src/database/bt_task_repo.rs:L1-L17]]
+[[cite:crates/limedl-store/src/database/bt_task_repo.rs:L24-L52]]
+[[cite:crates/limedl-store/src/database/bt_task_repo.rs:L54-L82]]
 
-This table is a **cache**, not the source of truth — the engine's on-disk `.resume`
-files are; while the session runs, `LazyBtBackend::sync_index_with` stores
-`RqbitBtBackend::list()` over the index, and the cached rows (with volatile
-transfer metrics zeroed) are only served while the engine is down. The index is
-also what decides whether loading the engine at launch is worthwhile, falling back
-to the resume files when the index is empty.
-[[cite:crates/limedl-store/src/database/bt_task_repo.rs:L1-L12]]
-[[cite:crates/limedl-bt/src/lazy.rs:L674-L690]]
-[[cite:crates/limedl-bt/src/lazy.rs:L715-L721]]
-[[cite:crates/limedl-bt/src/lazy.rs:L313-L329]]
+## The Alt-Svc cache
+
+`alt_svc.redb` is the durable half of a two-level HTTP/3 discovery cache: an L1
+`DashMap` in `AltSvcManager` serves lookups, and every mutation is enqueued to a
+dedicated `limedl-altsvc-writer` thread **while the L1 shard write lock is held**.
+That ordering guarantee is what keeps L2's final state equal to L1's across
+store/broken/clear races; the store's loom test pins it. `preload_from_db` refills
+L1 at startup, skipping expired records, and `clean_expired_alt_svc` drops stale
+rows.
+[[cite:crates/limedl-store/src/alt_svc/mod.rs:L1-L10]]
+[[cite:crates/limedl-store/src/alt_svc/mod.rs:L221-L242]]
+[[cite:crates/limedl-store/src/alt_svc/sync.rs:L1-L8]]
+[[cite:crates/limedl-store/src/alt_svc/sync.rs:L63-L92]]
+[[cite:crates/limedl-store/src/alt_svc/repo.rs:L12-L50]]
 
 ## Terminal-row visibility
 
-`max_in_memory_downloads` evicts tasks from memory only. The database remains the
-authority for terminal results, which the Aria2 RPC layer queries through
-`get_download_header(id)` (in `summary_for_raw_id`, only accepting a terminal
-state), `list_download_headers()` and `count_terminal_downloads()`, until
-`aria2.purgeDownloadResult` / `aria2.removeDownloadResult` delete the row — the
-latter falls back to removing the database row directly for a GID whose task was
-already evicted. `delete_download` removes the download row (chunks cascade via
-the FK) and runs the incremental vacuum.
-[[cite:crates/limedl-store/src/database/manifest_repo.rs:L405-L433]]
-[[cite:crates/limedl-store/src/database/manifest_repo.rs:L436-L445]]
-[[cite:crates/limedl-store/src/database/manifest_repo.rs:L515-L530]]
-[[cite:crates/limedl-rpc/src/query.rs:L205-L224]]
-[[cite:crates/limedl-rpc/src/download.rs:L468-L480]]
+`max_in_memory_downloads` evicts tasks from memory only. The
+`terminal_downloads` table remains the authority for results, which the Aria2
+RPC layer queries through `get_download_header` (only accepting a terminal
+state), `list_download_headers` and `count_terminal_downloads`, until
+`aria2.purgeDownloadResult` / `aria2.removeDownloadResult` delete the row.
+Deleting a download removes its header and its chunk blob in one transaction.
+[[cite:crates/limedl-store/src/database/manifest_repo.rs:L240-L262]]
+[[cite:crates/limedl-store/src/database/manifest_repo.rs:L319-L337]]
+[[cite:crates/limedl-store/src/database/manifest_repo.rs:L144-L160]]
+[[cite:crates/limedl-rpc/src/query.rs:L227-L250]]
+[[cite:crates/limedl-rpc/src/download.rs:L503-L567]]
 
 ## Maintenance
 
-On clean shutdown `Database::shutdown()` runs
-`PRAGMA wal_checkpoint(TRUNCATE)` to shrink the WAL file, after the downloads have
-been stopped and persisted. `vacuum_if_needed` runs an incremental vacuum only when
-the freelist page count exceeds its threshold (100, at the `delete_download` call
-site), so normal operation does not pay for a full vacuum; `shrink_memory` flushes
-unused page and statement caches on a best-effort `try_lock`.
-[[cite:crates/limedl-store/src/database/connection.rs:L198-L231]]
-[[cite:crates/limedl-engine/src/manager.rs:L1093-L1097]]
+Clean shutdown is an explicit writer command: it flushes the coalesced progress,
+commits an `Immediate` barrier and joins the writer thread; `Drop` performs the
+same shutdown if the caller forgot. There is no WAL checkpoint or vacuum step —
+redb manages its own file — and a corrupt core store is quarantined rather than
+truncated, so the failure modes are "empty history plus a preserved file" or "the
+old bytes are still there", never a partially rewritten task row.
+[[cite:crates/limedl-store/src/database/connection.rs:L146-L157]]
+[[cite:crates/limedl-store/src/database/writer.rs:L109-L132]]
+[[cite:crates/limedl-store/src/database/writer.rs:L286-L300]]
 
 Related pages: [[wiki:workflows/http-download-lifecycle]],
 [[wiki:workflows/bit-torrent-backend]],

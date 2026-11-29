@@ -5,7 +5,7 @@
 //! (`crates/limedl-native/src/paths.rs`): an explicit flag, then
 //! `$LIMEDL_DATA_DIR`, then the platform local data dir, then a temp fallback.
 //! That way a user can point the daemon at an existing desktop profile (after
-//! stopping the desktop, which shares the SQLite database and BT state).
+//! stopping the desktop, which shares the redb task store and BT state).
 
 use std::path::{Path, PathBuf};
 

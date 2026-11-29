@@ -2,33 +2,33 @@
 id: desktop/self-update-and-distribution
 title: Self-Update and Distribution Channels
 status: verified
-generated_at: 2026-11-13T06:38:13Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+generated_at: 2026-11-29T02:55:32Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 1
   - 31
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: bb64226479533d493f4ae133b89387624a0db7a1
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: ce877bda93dea771663e9ed3eb3989c5c5ebf7ec
 - path: .github/workflows/release.yml
   lines:
   - 1
   - 15
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: b8e96276f0c2b83850066a7d1f5845ec12d15967
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 252536e254a66270adedca44635a94a177671ae8
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 193
   - 209
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: acc8a8394e708d5d91e66ad44550863dfdc60020
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 11c828a9b6fd8d3b1396d52953e30183e1edf412
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 181
   - 185
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 5d99312523dbb88c991b046131fce12e8dd02fb3
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 67d97a4eb407a41bb3daeb6e03450be365ec2aae
 - path: crates/limedl-native/src/autostart.rs
   lines:
   - 1
@@ -39,8 +39,8 @@ evidence:
   lines:
   - 211
   - 216
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 1afcd5d282ef2bfd17ad05a13b560ff0664ffc30
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: bf68e60f47d422886e2d0ea3bdf5a4f6d61be0f1
 - path: crates/limedl-native/src/main.rs
   lines:
   - 158
@@ -51,122 +51,119 @@ evidence:
   lines:
   - 62
   - 74
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 8eb081cd983d84414f603cee5924d06e3fbd805a
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 82e2f396bfbebd7316d9befaf2fc0a478eb14c04
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 14
   - 17
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 0a0d787d72b5a3e8dc2a302f631f772f39357d97
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 9539eb639a020194c364ee3986fb75c1ca1f62cd
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 43
   - 78
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: fd12a6248ec070aa12f0fe723877ecbee56950a4
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 611bff4b79efc8c9a974a93f4b10fda1e376e2b1
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 315
   - 340
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 7695b3c1c782f628fdc9cd1cb74034f1dad90a7f
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 30983581327ef2acfd0bcaa1b7bd34f4233726e6
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 218
   - 238
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 4615516ae6e18e104d76007d2a6c82ed8f08c176
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 5f99665e11a16abeac6cd620fcd4f7939c7966a6
 - path: .github/workflows/release.yml
   lines:
   - 798
   - 808
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 5836ff91fcaa62d275cc98271a1c7385041b3162
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 89a4a0a19634bc665eb1a5cd1df7ebe29b59d400
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 242
   - 307
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: ad67f01078ec088eef5098a727bf3fbd406420ea
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 5728fcf3c47b356952e9994224578cb737e93393
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 309
   - 340
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 5734ddc74339372f4430aa13c829896e117d589c
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: a336969a4b5e7769442c9ad0dce76f4124d2c64e
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 135
   - 155
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: cb04f3792d928d6ef902e1799c6eb7932c3efcae
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 6741d32cf9aa3a9a03319dfd910fbbf08b9eae64
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 367
   - 384
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 80f6344be36b9c2b74a25528b9773a270ab08f69
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 35e4fd6544b8973c0f6f921fc83135e1f19c3fc4
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 473
   - 480
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 0d293300e7a6d4e9726eb70e2794cf84512f886d
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: bafc5e72f1b5d52c30f3079ae0b8df36af31333f
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 856
   - 883
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: e2b5193f14f77e734f82b2cda6970755870a1533
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 482
   - 490
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 5cb5c873723681b9e23cc9013a4b1f41d77ea3a8
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: a3f7b731a4fce8f991a8d9b1ce6993171f8ceb14
 - path: crates/limedl-native/src/handlers/updater.rs
   lines:
   - 271
   - 279
-  blob: 5b8e593d3985289078ee6287b4733dea3facd09b
-  snippet_sha1: 1bf57bb407c271349e5d0bf431c1251dcbcad6e1
+  blob: 388c922647849e3c48cc681882257f51998378b0
+  snippet_sha1: 506355e3ca6fe0cc41d7f52b64bc0cbe9a9721ff
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 497
   - 536
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: c1fd9b9c82b1015b4918a2864b2aca1f2b03818c
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 952c3ea5249a76d477b2afb5741b2116164c4910
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 502
   - 508
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 5968fdcf6b65e97233dcccda2a79f71429c38a27
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 47a65b3bb5d891e3936d0db6b82ee0cddd86ba84
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 524
   - 569
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: ef571cc38c15860f312cc6ae97b48862fb4f25ee
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 01e4bf0cbf4ff97f5aa7ab1bae37bef1de46a758
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 516
   - 523
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 9ed14f43da6466b89f0059a8eb9c5f85f54ff761
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 807aabe91df0725dda843096661702d1c15e0b61
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 571
   - 613
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 2a0a0538611590523a4208e5842eb363641d3084
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 615
   - 643
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 3598cffd1829c3d596f504a402ab77aeafd4e6cd
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
 - path: crates/limedl-native/src/ui_boot.rs
   lines:
   - 123
@@ -177,182 +174,180 @@ evidence:
   lines:
   - 227
   - 285
-  blob: 5b8e593d3985289078ee6287b4733dea3facd09b
-  snippet_sha1: dbd1e40308ad08b8a7fcac369bb28cd12ecaf699
+  blob: 388c922647849e3c48cc681882257f51998378b0
+  snippet_sha1: fa481da71b3981403d671670917f7d9ae7355034
 - path: crates/limedl-native/src/handlers/updater.rs
   lines:
   - 287
   - 301
-  blob: 5b8e593d3985289078ee6287b4733dea3facd09b
-  snippet_sha1: 36e89fa84ab489053d6b173ed57c22204b4d704e
+  blob: 388c922647849e3c48cc681882257f51998378b0
+  snippet_sha1: 181c40e0f18e22c968c3aab498879f6c47a3803c
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 673
   - 695
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 67babe93a8de6441c23634aff559991aa0f7d46d
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
 - path: crates/limedl-native/src/handlers/updater.rs
   lines:
   - 289
   - 331
-  blob: 5b8e593d3985289078ee6287b4733dea3facd09b
-  snippet_sha1: 7d1dbabb675e6b1288a8e67923cdd04f99e990f3
+  blob: 388c922647849e3c48cc681882257f51998378b0
+  snippet_sha1: 94c359d825c851cc2615f58ec1a120aec13443c4
 - path: xtask/src/main.rs
   lines:
   - 110
   - 120
-  blob: 7fc4abfd076a83cfd87ac03cebadfb4c528b283a
-  snippet_sha1: 4ade1c85a1d72d12898aa6c66be8ac5dfc72d96d
+  blob: ee850bb28f21eb45240658de6f621f023c7f6e69
+  snippet_sha1: bafffc3a59b21905b4deb1814c21e51ff7b78bdc
 - path: .github/workflows/release.yml
   lines:
   - 785
   - 790
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: e0885de9bd72366910e4d5d37367c622a8f19c38
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: fd016fd31a2756430d9dc8ffffc5c4c9f238503a
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 386
   - 471
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 1930a0891b24276a498e481ee4b1779e38851b7b
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: e5ef2b25ec1ec319f97441a31c34cf364a445665
 - path: xtask/src/main.rs
   lines:
   - 65
   - 69
-  blob: 7fc4abfd076a83cfd87ac03cebadfb4c528b283a
-  snippet_sha1: a1ca973e5d52f96a523470374a51f5f0d03f5b1d
+  blob: ee850bb28f21eb45240658de6f621f023c7f6e69
+  snippet_sha1: 8729ef15f9cbe111ed85402b57508ac14d41a51b
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 748
   - 770
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 0eb0d99fbb7f9ea0baf66509e7b831d8d5a8ed08
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 324
   - 337
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 0438c7645b744da8ec0a1b4ae8aa7dc4ff6ac820
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 12f5d8bcf3072a6d8eef1e2c78b2196d114613f4
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 460
   - 468
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: f03e39e96fddc95b5ba7f48342515dc78039dcb8
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 070d6a24cfe6580e288ade200b26d48d322d7b11
 - path: docs/update-signing-key.md
   lines:
   - 16
   - 27
-  blob: 133ae2eb897fb64a5a19a0a24396bb08d2cd4d8a
-  snippet_sha1: 331afc573fbb28fa2d7fc41a5b4feff0dd0896e0
+  blob: 563f1d0c470fc9234fb5620f254aee346c759ff3
+  snippet_sha1: 302a38a51ac152fd263bef369b279b3bbb5a69f4
 - path: docs/update-signing-key.md
   lines:
   - 29
   - 59
-  blob: 133ae2eb897fb64a5a19a0a24396bb08d2cd4d8a
-  snippet_sha1: dd0a48e053349fa10d50f9a42e6a8e545f538d13
+  blob: 563f1d0c470fc9234fb5620f254aee346c759ff3
+  snippet_sha1: 80e4373a054af6a43bff9a84f78c4489fedc5198
 - path: .github/workflows/release.yml
   lines:
   - 32
   - 34
-  blob: ff2883c5d721423674668da789dbb080908638c5
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
   snippet_sha1: 32215564f0f821268692bf6000f0e31571d63e77
 - path: .github/workflows/release.yml
   lines:
   - 50
   - 67
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: a5962e3716f7a4b830ad8c0c1d2aae36146b8cda
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 172a73ea9011041a5441ab38f4b7b38853558934
 - path: .github/workflows/release.yml
   lines:
   - 74
   - 112
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 723bd1e075877689e68c4f1a5d28e67bf658c599
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 75bef8de038dfdbf6035e1cea21b071ba0df80bc
 - path: .github/workflows/release.yml
   lines:
   - 123
   - 132
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: d12006a9cbc036801a6de934950469b58c5ddbc5
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: b2cb234e4ff188cfda82ecafc8f99076815f885e
 - path: .github/workflows/release.yml
   lines:
   - 332
   - 335
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: da4aaaf7ca8cb9ffd8fed43b181640e6990a85c9
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 9f57762452e7edf5b2e5b98efffd06efb6935e04
 - path: .github/workflows/release.yml
   lines:
   - 400
   - 420
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: f4b097c213f9b365ae59547e8222e770aa76ffd8
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: e876de4a316f8637813c8ca9a63a2f8110472963
 - path: .github/workflows/release.yml
   lines:
   - 474
   - 482
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: fa06f3335092d91d5a81d87fa2ece2dd4c625632
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 781b3d6a2aab568836c2d2b0b7f230f724690f65
 - path: .github/workflows/release.yml
   lines:
   - 533
   - 556
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 1d586a93d3a964c8f561cb90cd3681aefe2a48ab
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: edd51104fd3a4fc8a999b4f680aff6a9d03065c2
 - path: .github/workflows/release.yml
   lines:
   - 605
   - 615
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 76dca7a47b5fe59b921a6952642f122fe02a48d0
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 76221a81c8d54540bed8fbecf76520224dfe2264
 - path: .github/workflows/release.yml
   lines:
   - 640
   - 647
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: de44e4ef24619497bbc18e4b3b47d6d49adff692
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 6147be995da1f3c316ddb73893e478b777a148f8
 - path: .github/workflows/release.yml
   lines:
   - 683
   - 719
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 78c4e78c20161a6b935e9433293e0ffafc4a396a
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 537fbec620a04969946e978e7bf41d03ecfdbb66
 - path: .github/workflows/release.yml
   lines:
   - 460
   - 471
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 73e1a44da89c6097262eb1397c65d0314549596b
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: ba7a42c6fa770f9343643bc8aad8982d2ebe8cd1
 - path: .github/workflows/release.yml
   lines:
   - 584
   - 595
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: b2d37fcfca95fa8bfb59492ebaec91ff0b1d7b21
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 3141a0e07f2cde5864503876693312688bdc5648
 - path: .github/workflows/release.yml
   lines:
-  - 725
-  - 743
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 8af56a494f1f650c9817968c4314f618637e30db
+  - 789
+  - 893
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: e330998500d0ce892c0ea01cc7a206fc584eb1e4
 - path: .github/workflows/release.yml
   lines:
-  - 764
-  - 854
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: be62bb8d79dbffca3c211ca5c48340320549b771
+  - 851
+  - 864
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: a1fcb1c9d696257f409c615e79ce6f4879a4e063
 - path: .github/workflows/release.yml
   lines:
   - 730
   - 733
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: c0257cb56839232c348ee64657f133eeb8528bde
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 8e652383a91d7fc1a848e06ea8ca927c1f034f1a
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 262
   - 282
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 5a9072726af9d31b6bb181f6ad0a810b829b699a
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  snippet_sha1: 93b0c8f5c2e6a982ff717bc9c3adca7c2f275e6e
 - path: installer/limedl-native.nsi
   lines:
   - 55
@@ -363,26 +358,26 @@ evidence:
   lines:
   - 735
   - 742
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: c5caf798b085e239096d388e2e48db0ccda3174d
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 814377a11d1afbf121a3b995797c0498320223a5
 - path: .github/workflows/release.yml
   lines:
   - 860
   - 879
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: 420da71b5aaad950de93a06986c14ae5d358e0c1
-- path: xtask/src/manifest.rs
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 7e593fbaf815e20133df298adf42ad902ded5076
+- path: .github/workflows/release.yml
   lines:
-  - 110
-  - 176
-  blob: a8569c706f6cf01f9e97930e6a62cbd20e3c3e60
-  snippet_sha1: b0a6e4d762f09090ec7394324c73d1aff9dc24e0
-- path: xtask/src/manifest.rs
+  - 756
+  - 758
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 186798e425e92ba8fb899dc6fe310cdc6ebab9d3
+- path: .github/workflows/release.yml
   lines:
-  - 178
-  - 224
-  blob: a8569c706f6cf01f9e97930e6a62cbd20e3c3e60
-  snippet_sha1: 93c847f18f4589a9f73fee1415e9541c3d9442ce
+  - 851
+  - 879
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: 3c6e382779483490ed3e1c2946f45785df36fec0
 - path: scripts/package-macos.sh
   lines:
   - 15
@@ -393,8 +388,8 @@ evidence:
   lines:
   - 400
   - 411
-  blob: ff2883c5d721423674668da789dbb080908638c5
-  snippet_sha1: f808f3a3e300f64b1ed13235d70e20c005f2eaa3
+  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  snippet_sha1: cdc24e40365a756fd6b050e0f430019e85e7b455
 - path: .cargo/config.toml
   lines:
   - 10
@@ -417,14 +412,13 @@ evidence:
   lines:
   - 131
   - 133
-  blob: 001205c125f5d39bf5fbb233b9ee0d37adb6dc3f
+  blob: bfb9cc92943f1c2b96eb0f9c1a6cb234fbfd0ffd
   snippet_sha1: 08d67df2dd39d2c0ab33ebba4473581e28933865
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 657
   - 671
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 1c09aab976a51b4281959da8fec15c1646a9efec
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
 - path: crates/limedl-native/src/main.rs
   lines:
   - 80
@@ -660,13 +654,15 @@ onto `PATH`, because the PyPI wheel ships no `zig` console script for
 [[cite:.github/workflows/release.yml:L460-L471]]
 [[cite:.github/workflows/release.yml:L584-L595]]
 
-`native-manifest` is the **sole writer** of `latest-native.json`. It runs on
+`native-manifest` is the **sole writer** of `latest.hsig.json`. It runs on
 `windows-latest` with `if: always()`, downloads only the artifacts whose
-platform leg succeeded, builds the asset map from what actually exists, signs
-each artifact with both keys, generates the manifest with `cargo xtask
-manifest`, signs the manifest, then runs `cargo xtask guard` over all of it.
-[[cite:.github/workflows/release.yml:L725-L743]]
-[[cite:.github/workflows/release.yml:L764-L854]]
+platform leg succeeded, builds `dist/sigilup-assets.json` from what actually
+exists (kind, path, GitHub release URL and a gh-proxy fallback), signs each
+artifact with `sigilup sign`, generates the manifest with
+`sigilup manifest --assets-json`, then runs `sigilup guard` over all of it
+against the pinned key.
+[[cite:.github/workflows/release.yml:L789-L893]]
+[[cite:.github/workflows/release.yml:L851-L864]]
 A missing platform key is reported by the client as "no update" instead of an
 error, which is why a partial release still updates the platforms that did
 build. [[cite:.github/workflows/release.yml:L730-L733]]
@@ -684,13 +680,14 @@ otherwise reset the flag from its own upload.
 [[cite:.github/workflows/release.yml:L735-L742]]
 [[cite:.github/workflows/release.yml:L860-L879]]
 
-The manifest generator is platform-agnostic: it accepts an `--assets-json` map
-of `key → { kind, path }`, validates the kind, that each artifact and its `.sig`
-exist (and folds in `.pqc.sig` when present), and preserves the asset-map order
-in the emitted JSON. `cargo xtask manifest` is therefore reusable for a new
-platform matrix leg without code changes.
-[[cite:xtask/src/manifest.rs:L110-L176]]
-[[cite:xtask/src/manifest.rs:L178-L224]]
+The manifest generator lives in the external `sigilup-cli` (pinned to
+`0.1.3` in the workflow), not in this repository. It accepts an `--assets-json`
+map of `key → { kind, path, url, fallbackUrls }`, validates the kind, checks
+that each artifact and its `.hsig` exist, and preserves the asset-map order in
+the emitted JSON; the workflow's asset map is built from files that actually
+exist, so a new platform matrix leg only needs a new `HAS_*` guard.
+[[cite:.github/workflows/release.yml:L756-L758]]
+[[cite:.github/workflows/release.yml:L851-L879]]
 
 ## Platform caveats
 

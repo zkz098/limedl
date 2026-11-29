@@ -52,7 +52,7 @@ limedl 采用多 crate 的 Rust 工作空间（Workspace），严格分离引擎
 limedl Workspace
 ├── crates/limedl-types/      # 领域类型、设置、事件、manifest、Backend trait
 ├── crates/limedl-disk/       # 文件操作、缓冲池、I/O 调度
-├── crates/limedl-store/      # SQLite 持久化、Alt-Svc 缓存
+├── crates/limedl-store/      # redb 持久化、Alt-Svc 缓存
 ├── crates/limedl-http/       # HTTP 客户端、限速器
 ├── crates/limedl-engine/     # HTTP executor、scheduler、CDN、Metalink、生命周期
 ├── crates/limedl-bt/         # librqbit BitTorrent 后端
@@ -82,7 +82,7 @@ limedl Workspace
 ├─────────────────────────────────────────────────────────────┤
 │   共享基础设施:                                              │
 │   • limedl-disk  BufferPool / FileOps                       │
-│   • limedl-store SQLite / Alt-Svc                           │
+│   • limedl-store redb / Alt-Svc                           │
 │   • limedl-http  客户端 / 令牌桶限速                         │
 │   • limedl-types 设置 / 事件 / 领域类型                       │
 └─────────────────────────────────────────────────────────────┘

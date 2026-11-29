@@ -46,6 +46,14 @@ pub fn format_toast_quarantined_database(path: &str, lang: Language) -> String {
     )
 }
 
+pub fn format_toast_legacy_sqlite_database(path: &str, lang: Language) -> String {
+    tr_fmt(
+        "An old SQLite task database was found at {}; it was not imported, so previous tasks will not appear. Downloaded files are untouched — delete the file if you no longer need it.",
+        lang,
+        &[&path],
+    )
+}
+
 pub fn format_toast_tracker_synced(count: usize, lang: Language) -> String {
     tr_fmt("Tracker list synced: {} entries", lang, &[&count])
 }

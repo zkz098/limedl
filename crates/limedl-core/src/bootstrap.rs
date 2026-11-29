@@ -1,7 +1,7 @@
 //! Shared subsystem initialization used by both the desktop client and NAS server.
 //! Single canonical initialization sequence — add new subsystems here once.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use crate::backend_registry::BackendRegistry;
@@ -38,12 +38,33 @@ pub struct CoreSystems {
     pub legacy_bt_resume_files: usize,
     /// Path where a corrupted `downloads.redb` was backed up during startup, if any.
     pub quarantined_db_path: Option<PathBuf>,
+    /// Pre-redb (`SQLite`) task database found on the last upgrade, if any.
+    /// It is deliberately not imported: the desktop client turns this into a
+    /// one-time notice and the server logs it.
+    pub legacy_sqlite_db_path: Option<PathBuf>,
+}
+
+/// Detect the `downloads.db` left behind by releases that still used SQLite.
+///
+/// Only reported while the redb store does not exist yet, so the notice fires
+/// on the first launch after upgrading instead of every start.
+pub(crate) fn detect_legacy_sqlite_db(state_dir: &Path) -> Option<PathBuf> {
+    let legacy = state_dir.join("downloads.db");
+    let current = state_dir.join("downloads.redb");
+    (legacy.is_file() && !current.exists()).then_some(legacy)
 }
 
 /// Initialize all core subsystems in the correct order.
 /// This is the SINGLE canonical initialization sequence used by both
 /// the desktop client and NAS server targets.
 pub async fn bootstrap(state_dir: PathBuf) -> Result<CoreSystems> {
+    let legacy_sqlite_db_path = detect_legacy_sqlite_db(&state_dir);
+    if let Some(path) = &legacy_sqlite_db_path {
+        tracing::warn!(
+            path = %path.display(),
+            "found a pre-redb SQLite task database; it is not imported, so its tasks will not be restored"
+        );
+    }
     let context = Arc::new(SystemContext::new(state_dir.clone())?);
     let settings = context.settings_service.get_blocking();
 
@@ -142,5 +163,6 @@ pub async fn bootstrap(state_dir: PathBuf) -> Result<CoreSystems> {
         concurrency: context.concurrency.clone(),
         legacy_bt_resume_files,
         quarantined_db_path: context.db.quarantined_path().map(PathBuf::from),
+        legacy_sqlite_db_path,
     })
 }

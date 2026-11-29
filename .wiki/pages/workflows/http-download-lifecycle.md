@@ -2,14 +2,14 @@
 id: workflows/http-download-lifecycle
 title: HTTP Download Lifecycle
 status: verified
-generated_at: 2026-11-13T06:42:18Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+generated_at: 2026-11-29T02:56:48Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 395
   - 462
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: 94af1699d0caab982e477e8395a83b8a5869d7d4
 - path: crates/limedl-engine/src/task_lifecycle/mod.rs
   lines:
@@ -249,8 +249,8 @@ evidence:
   lines:
   - 27
   - 46
-  blob: 0bd58c6ca0db07244f40d8a66471f0c56c5ae265
-  snippet_sha1: 4262eae4f5d28c5348dc6493aebcac40c5eff851
+  blob: 2f0922c5cd78de9d128596ad1e12a74f48860c8f
+  snippet_sha1: 53f9d8504a20fef260a07d3c8c0117296ef75dfd
 - path: crates/limedl-types/src/manifest.rs
   lines:
   - 73
@@ -261,14 +261,14 @@ evidence:
   lines:
   - 32
   - 130
-  blob: dac6df18b1fbb4ac265f3454ec8096905dbe3057
-  snippet_sha1: 4157be261610ab7a86064de05df1d0a92c5edde4
+  blob: 1f1caa6839fb6c77632e8c63f58caf7d43b6d06a
+  snippet_sha1: 12790dea6ae4769606b8c0d62e0015b36aa8713f
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 1196
   - 1212
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
-  snippet_sha1: a973407a0e96b8aea4a8240f327f351d143c34c9
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  snippet_sha1: fb54b3d99fe38c3110496d54e6f60004e15d6def
 - path: crates/limedl-engine/src/download/managed.rs
   lines:
   - 184
@@ -327,14 +327,14 @@ evidence:
   lines:
   - 1115
   - 1190
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
-  snippet_sha1: 7cf68365ce46f5a603186d8dcd9129254f0220bf
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  snippet_sha1: d04664ef9dd4500843160ae6ae010ee3331c5b14
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 1150
   - 1158
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
-  snippet_sha1: 2fa80cae4d897e960d859cb0aa92ca6634f6acda
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  snippet_sha1: ed57afac5f1b64d6aeec7b0110c24a52c4ab685f
 type: workflow
 ---
 # HTTP Download Lifecycle
@@ -343,7 +343,7 @@ An HTTP download flows from a frontend request through `DownloadManager` and the
 `HttpExecutor` actor. Since the engine split, the manager facade lives in
 `limedl-core` while the executor, lifecycle, persistence and manifest planning
 live in `limedl-engine`, with chunk/manifest data types in `limedl-types` and
-the SQLite chunk repository in `limedl-store`. The page follows the five phases:
+the redb chunk repository in `limedl-store`. The page follows the five phases:
 frontend → probe/plan → execute → schedule → finalize.
 
 ## Phase 1 — Start validation

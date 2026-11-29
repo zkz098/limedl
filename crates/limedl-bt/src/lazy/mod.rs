@@ -119,7 +119,7 @@ pub struct LazyBtBackend {
     default_output_dir: PathBuf,
     /// Central event bus (forwarded to the engine).
     event_bus: Arc<EventBus>,
-    /// SQLite handle for the persisted BT task index.
+    /// Store handle for the persisted BT task index.
     db: Arc<Database>,
     /// Active BT download counter, shared with `DownloadManager`.
     pub(crate) active_bt_count: SlotArc<SlotAtomicUsize>,
@@ -667,7 +667,7 @@ impl LazyBtBackend {
         }
     }
 
-    /// Persist the summaries off the async executor (SQLite is blocking).
+    /// Persist the summaries off the async executor (the store is blocking).
     async fn store_index(&self, summaries: Vec<DownloadSummary>) {
         if let Err(e) = self.db.replace_bt_tasks_async(summaries).await {
             tracing::warn!("failed to persist the BT task index: {e}");

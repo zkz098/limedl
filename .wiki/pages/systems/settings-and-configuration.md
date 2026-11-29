@@ -2,8 +2,8 @@
 id: systems/settings-and-configuration
 title: Settings and Configuration
 status: verified
-generated_at: 2026-11-13T06:38:14Z
-commit: c28b25a7355ded0aa81f07dfee7c66c53537eaf3
+generated_at: 2026-11-29T02:56:48Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-types/src/types/settings.rs
   lines:
@@ -33,55 +33,55 @@ evidence:
   lines:
   - 3
   - 14
-  blob: 277b60f699abc96cdbc2725cbd2ed6bb63162232
-  snippet_sha1: b2450abc977ad100f91d861376a333a96a6c2e16
+  blob: d72b8e40140290954fc78fe9523dfc623caa9970
+  snippet_sha1: 50cb364dff514a20dea44b5de5e80edc323aae34
 - path: crates/limedl-native/src/paths.rs
   lines:
   - 16
   - 31
-  blob: 277b60f699abc96cdbc2725cbd2ed6bb63162232
+  blob: d72b8e40140290954fc78fe9523dfc623caa9970
   snippet_sha1: 3d8cfc5d16373f2273287cd8ce336a82bfb29832
 - path: crates/limedl-native/src/paths.rs
   lines:
   - 6
   - 8
-  blob: 277b60f699abc96cdbc2725cbd2ed6bb63162232
+  blob: d72b8e40140290954fc78fe9523dfc623caa9970
   snippet_sha1: 5f8526f462cee08c6f48e9c6389d94e2943df027
 - path: crates/limedl-native/src/paths.rs
   lines:
   - 9
   - 13
-  blob: 277b60f699abc96cdbc2725cbd2ed6bb63162232
+  blob: d72b8e40140290954fc78fe9523dfc623caa9970
   snippet_sha1: b0d90a8d3bd8046ddb5f417c97bc67df9848820c
 - path: crates/limedl-engine/src/context.rs
   lines:
   - 43
   - 55
-  blob: 26aa8d3d8e5c1669ccede7ef4f1c3f9670669554
+  blob: 1d61e7c8e2c3c68a5cfe9e23a51d33112c897e25
   snippet_sha1: 4313ddf00df2f6e15b23cc64431310ec2579c4b2
 - path: crates/limedl-engine/src/context.rs
   lines:
   - 58
   - 59
-  blob: 26aa8d3d8e5c1669ccede7ef4f1c3f9670669554
-  snippet_sha1: 6c447bbc74e0a55ea44f8632c3bf607cdc802c94
+  blob: 1d61e7c8e2c3c68a5cfe9e23a51d33112c897e25
+  snippet_sha1: 52fd6f6bec927a68c14a840202ee6c9f71272d4f
 - path: crates/limedl-server/src/config.rs
   lines:
   - 88
   - 99
-  blob: 8ef47e880dcb943c9f06542eca334f8bcd2a1dcc
+  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
   snippet_sha1: 12e05470e4a2b1b538fa604391634bda3e48a61a
 - path: crates/limedl-server/src/config.rs
   lines:
   - 1
   - 8
-  blob: 8ef47e880dcb943c9f06542eca334f8bcd2a1dcc
+  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
   snippet_sha1: c9ef09d70b092752bce154894a11489e6342ac61
 - path: crates/limedl-server/src/config.rs
   lines:
   - 41
   - 43
-  blob: 8ef47e880dcb943c9f06542eca334f8bcd2a1dcc
+  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
   snippet_sha1: f1bc0162c81e28abf90e01c2953addf12f600771
 - path: crates/limedl-disk/src/services/settings_service.rs
   lines:
@@ -441,13 +441,13 @@ evidence:
   lines:
   - 294
   - 348
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: cc73c08db4c6031fad46164fffb5eb6321599ffd
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 301
   - 308
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: f8f686812c6b6a52c17ee8fe73eb9671a117b1fc
 - path: crates/limedl-core/src/backend_registry/mod.rs
   lines:
@@ -459,7 +459,7 @@ evidence:
   lines:
   - 350
   - 393
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: 6bf01189ae3412de5e092379637b67655c34b43a
 - path: crates/limedl-bt/src/session.rs
   lines:
@@ -467,41 +467,41 @@ evidence:
   - 207
   blob: 6c6c108af4073d41ace3f87f18faac8a958fc6f3
   snippet_sha1: f0aa4536c8c612580b86b5309429d5d1ee85dcf4
-- path: crates/limedl-bt/src/lazy.rs
+- path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 454
   - 469
-  blob: b8d4d395f48dcd908734b7dd4f31674f78019033
-  snippet_sha1: 4cdcbe2e3461052589123e7bcec70eb8cdeb347a
+  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  snippet_sha1: 5c09f417bc4a9f4c3cbb80a4471b788c6ccc77d6
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 313
   - 318
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 33be31041b5bb36488ec801694b85d2417a3fcec
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 320
   - 333
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 0f80414a358d5729c1e69a919e90d4ea8d3d5ec4
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 334
   - 345
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 983e65faf98cc17a446f8e737aba741a62dcfa7c
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 283
   - 292
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 363ef73c28b8e6c6c68ddc6740a2c4016da2c409
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 350
   - 354
-  blob: 2f774d1c7b11e7af6fb302a7063501181b4f8a0b
+  blob: 1e2291f52bbe90188ffb73f81fada883f900268c
   snippet_sha1: 6af74702aceeab7e1df96f954835537282b2fb92
 - path: crates/limedl-server/src/lib.rs
   lines:
@@ -519,7 +519,7 @@ type: system
 ---
 # Settings and Configuration
 
-Configuration is a JSON file, not SQLite. `SettingsService` owns it as the single
+Configuration is a JSON file, not part of the task store. `SettingsService` owns it as the single
 source of truth for every backend and frontend, and `Dispatcher::save_settings_with`
 is the only supported write path.
 
@@ -563,11 +563,11 @@ first [[cite:crates/limedl-native/src/paths.rs:L6-L8]], and when no platform
 directory resolves the base falls back to a temp directory
 [[cite:crates/limedl-native/src/paths.rs:L9-L13]].
 
-`settings.json` sits in that base directory and the SQLite DB/torrent state live
-in `<base>/downloads`. `SystemContext::with_components` derives the settings path
+`settings.json` sits in that base directory and the redb task store/torrent state
+live in `<base>/downloads`. `SystemContext::with_components` derives the settings path
 as the **parent** of `state_dir` joined with `settings.json`
 [[cite:crates/limedl-engine/src/context.rs:L43-L55]], and opens the database as
-`<state_dir>/downloads.db` [[cite:crates/limedl-engine/src/context.rs:L58-L59]].
+`<state_dir>/downloads.redb` [[cite:crates/limedl-engine/src/context.rs:L58-L59]].
 The headless `limedl-server` daemon resolves the same base directory (with
 `--data-dir` as an additional highest-precedence override) through its own
 `resolve_data_dir` [[cite:crates/limedl-server/src/config.rs:L88-L99]], a
@@ -785,7 +785,7 @@ frontends [[cite:crates/limedl-core/src/dispatcher.rs:L294-L348]]:
    client and applies the global download/upload rate limits to the librqbit
    session [[cite:crates/limedl-bt/src/session.rs:L190-L207]]; the lazy wrapper
    forwards the update and uses the stored snapshot as launch configuration when
-   the engine has not started yet [[cite:crates/limedl-bt/src/lazy.rs:L454-L469]].
+   the engine has not started yet [[cite:crates/limedl-bt/src/lazy/mod.rs:L454-L469]].
 3. The CDN service is cleared when `cdn_acceleration.enabled` is false
    [[cite:crates/limedl-core/src/dispatcher.rs:L313-L318]].
 4. `ConcurrencyManager` max HTTP is recomputed from the active scheduler mode and

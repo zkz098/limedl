@@ -1088,7 +1088,7 @@ impl DownloadBackend for DownloadManager {
 // ── Persistence ────────────────────────────────────────────────────────────
 
 impl DownloadManager {
-    /// Load all downloads from the SQLite database on startup.
+    /// Load all downloads from the persistence store on startup.
     ///
     /// Called from `DownloadManager::new()`. Reconstructs `ManagedDownload`
     /// entries from stored `Manifest` rows.

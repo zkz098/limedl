@@ -5,8 +5,55 @@ use tempfile::TempDir;
 use crate::DownloadManager;
 use crate::EventBus;
 use crate::RateLimiter;
-use crate::bootstrap::bootstrap;
+use crate::bootstrap::{bootstrap, detect_legacy_sqlite_db};
 use crate::types::{StartDownloadRequest, TaskId};
+
+// ---------------------------------------------------------------------------
+// Legacy SQLite detection: reported only until the redb store exists.
+// ---------------------------------------------------------------------------
+#[test]
+fn legacy_sqlite_db_is_detected_before_redb_exists() {
+    let tmp = TempDir::new().unwrap();
+    let state_dir = tmp.path().join("downloads");
+    std::fs::create_dir_all(&state_dir).unwrap();
+    let legacy = state_dir.join("downloads.db");
+    std::fs::write(&legacy, b"sqlite").unwrap();
+
+    assert_eq!(detect_legacy_sqlite_db(&state_dir), Some(legacy));
+}
+
+#[test]
+fn legacy_sqlite_db_is_ignored_once_redb_exists() {
+    let tmp = TempDir::new().unwrap();
+    let state_dir = tmp.path().join("downloads");
+    std::fs::create_dir_all(&state_dir).unwrap();
+    std::fs::write(state_dir.join("downloads.db"), b"sqlite").unwrap();
+    std::fs::write(state_dir.join("downloads.redb"), b"redb").unwrap();
+
+    assert_eq!(detect_legacy_sqlite_db(&state_dir), None);
+}
+
+#[test]
+fn legacy_sqlite_db_absent_is_none() {
+    let tmp = TempDir::new().unwrap();
+    let state_dir = tmp.path().join("downloads");
+    std::fs::create_dir_all(&state_dir).unwrap();
+
+    assert_eq!(detect_legacy_sqlite_db(&state_dir), None);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn bootstrap_surfaces_legacy_sqlite_db() {
+    let tmp = TempDir::new().unwrap();
+    let state_dir = tmp.path().join("downloads");
+    std::fs::create_dir_all(&state_dir).unwrap();
+    let legacy = state_dir.join("downloads.db");
+    std::fs::write(&legacy, b"sqlite").unwrap();
+
+    let core = bootstrap(state_dir.clone()).await.unwrap();
+    assert_eq!(core.legacy_sqlite_db_path, Some(legacy));
+    core.registry.shutdown_all().await;
+}
 
 // ---------------------------------------------------------------------------
 // Test 1 – bootstrap creates all subsystems

@@ -2,57 +2,56 @@
 id: systems/disk-io-and-storage
 title: Disk I/O, Buffer Pool and Storage Detection
 status: verified
-generated_at: 2026-11-13T10:44:49Z
-commit: ef4bed786d602c1598991bc6d8ce0eb0856786ce
+generated_at: 2026-11-29T02:55:32Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence:
 - path: crates/limedl-disk/src/buffer_pool/mod.rs
   lines:
   - 64
   - 97
-  blob: 7e4c43e81f1b57d5d21ccc5ba8da049732aaa74b
-  snippet_sha1: 31dfa50420c40855f144b4ad0d150e4bff27413c
+  blob: 34d27fd571374d744283140eed6d078ddd216e56
+  snippet_sha1: 65580b16c302e33cd31ae65389a72d80bd1091c0
 - path: crates/limedl-disk/src/buffer_pool/mod.rs
   lines:
   - 116
   - 156
-  blob: 7e4c43e81f1b57d5d21ccc5ba8da049732aaa74b
-  snippet_sha1: 00bc81373c041338ae1f4ae5b6a38f8440b9cd78
+  blob: 34d27fd571374d744283140eed6d078ddd216e56
+  snippet_sha1: 04b5599959ec5f76a463a75e3b7bc080d3fd136c
 - path: crates/limedl-disk/src/buffer_pool/mod.rs
   lines:
   - 40
   - 53
-  blob: 7e4c43e81f1b57d5d21ccc5ba8da049732aaa74b
-  snippet_sha1: c19151a417a1bd712123376f631a90c9886f894d
+  blob: 34d27fd571374d744283140eed6d078ddd216e56
+  snippet_sha1: 801b5d11d8f3d8e054f32b7e57d562d409b8226c
 - path: crates/limedl-disk/src/buffer_pool/mod.rs
   lines:
   - 158
   - 175
-  blob: 7e4c43e81f1b57d5d21ccc5ba8da049732aaa74b
-  snippet_sha1: 68ca935b01ca020e0938de83666629a2a06ce235
+  blob: 34d27fd571374d744283140eed6d078ddd216e56
+  snippet_sha1: 0d3dca63169c2c4416cbefc89452331c20ec4519
 - path: crates/limedl-disk/src/buffer_pool/mod.rs
   lines:
   - 259
   - 263
-  blob: 7e4c43e81f1b57d5d21ccc5ba8da049732aaa74b
-  snippet_sha1: a801bb4006ef14c6c402b00571cb9eb267284b04
+  blob: 34d27fd571374d744283140eed6d078ddd216e56
+  snippet_sha1: 2310236430ae7c3c983eb42ed4f399a9aed17ece
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 789
   - 820
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: 27aa3e7ad99adcdffe42d4745ec97ecc06a8fd6a
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
 - path: crates/limedl-disk/src/buffer_pool/mod.rs
   lines:
   - 187
   - 195
-  blob: 7e4c43e81f1b57d5d21ccc5ba8da049732aaa74b
-  snippet_sha1: 865e31131ee4479817b9aebaa3fba985ab1ae1dc
+  blob: 34d27fd571374d744283140eed6d078ddd216e56
+  snippet_sha1: 148140edb842f74bed7e758c7be87740533ac245
 - path: crates/limedl-disk/src/buffer_pool/mod.rs
   lines:
   - 207
   - 239
-  blob: 7e4c43e81f1b57d5d21ccc5ba8da049732aaa74b
-  snippet_sha1: 33e6a92d9d08156fa3afa3eb81a207fa60e54c25
+  blob: 34d27fd571374d744283140eed6d078ddd216e56
+  snippet_sha1: 65a1968769ca04f6b235b58538ddd2c29863a3d6
 - path: crates/limedl-engine/src/http_executor/mod.rs
   lines:
   - 97
@@ -63,14 +62,14 @@ evidence:
   lines:
   - 43
   - 91
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: 28333f7e9ab00dd53e4b5c160b8ae17f3b49bf4f
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
+  snippet_sha1: 7b9a5cad35684ef155b69a280f803b600349ba4e
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 398
   - 434
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: f33309db00ffc1742d7815ceea2b5b61c5513ed8
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
+  snippet_sha1: 28bdf2236f74f12119a5ff2aa0e60a2f68612079
 - path: crates/limedl-disk/src/buffer_pool/pingpong_sync.rs
   lines:
   - 17
@@ -81,55 +80,53 @@ evidence:
   lines:
   - 294
   - 348
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: 8530c0d251ca48c6e387b1666c673d21142af09e
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
+  snippet_sha1: 90163510504bf2e2d757623d8b23d1cfcbb7f2d6
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 352
   - 386
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: 756208024da14444f76ea7b9b95422a3668faf99
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
+  snippet_sha1: efdf526fea75efe274ad68d2f463118bb167857c
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 393
   - 438
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: 1e2000cdb67104ab0319156ee3543f6f55818200
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
+  snippet_sha1: b820b3441ec32956ee511dbdee2ceff8145a10b9
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 20
   - 29
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: dfb2260c2504a42965b14fa4119a8935649ed67e
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
+  snippet_sha1: 18863217516b7f8670c0f4fd1667261a66debbb1
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 597
   - 637
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
   snippet_sha1: 77e7f7b5c5c16b2c6f0b29e4051384929bc8c10c
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 424
   - 461
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: 8954708a955cf5aaabe6fb7b898c6ac5da75f38e
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
+  snippet_sha1: e6d4c5da4b1a1a11379e607547fe3a2e520cec21
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 796
   - 810
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: 5ca6365046f1513ea83520a70a75a741710c4bb9
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 889
   - 940
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 820
   - 825
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: b3127725f678ca5b1038b1df45a06f2ff4e1f544
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
 - path: crates/limedl-engine/src/http_executor/worker.rs
   lines:
   - 874
@@ -140,13 +137,12 @@ evidence:
   lines:
   - 812
   - 825
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: a4340e20c547e2f9884a766d89d9d579f1c843a9
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
 - path: crates/limedl-disk/src/buffer_pool/download_buffer.rs
   lines:
   - 916
   - 926
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
 - path: crates/limedl-engine/src/http_executor/mod.rs
   lines:
   - 160
@@ -169,14 +165,13 @@ evidence:
   lines:
   - 905
   - 935
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
 - path: Cargo.toml
   lines:
   - 113
   - 119
-  blob: 4432791995601330a33bc1b6d774c6fa31036526
-  snippet_sha1: 35744ee7c901b9cab8b0e3971c7bca00fce35bdc
-  note: drift-projected L113-L119@d6e99b28 -> L113-L119 (similarity 1.00)
+  blob: fe1e7e895504d044acdeb2df1bdb7d73f627224f
+  snippet_sha1: 1e869c75c5f8ebfdfc752efa9ea87dacf3b1bfb2
 - path: crates/limedl-core/src/crash.rs
   lines:
   - 18
@@ -199,8 +194,8 @@ evidence:
   lines:
   - 153
   - 180
-  blob: f1711aeb3badc5423223acaf6e2dd1b0ecfc7751
-  snippet_sha1: 3221236b051f6b3179c0144a9eb3496180d3a7f2
+  blob: 5b75225f76bb2bc1492c1a425df9e6fe315109fb
+  snippet_sha1: 70ef3ce6d28e3158f7e9368cfadaf6ab8d3b6149
 - path: crates/limedl-disk/src/io_scheduler/queue.rs
   lines:
   - 52
@@ -267,60 +262,60 @@ evidence:
   - 138
   blob: fdc0466005070507b08a4f0c537b148733132a57
   snippet_sha1: 21be9569da3ed93b83d6202a6aab2f09f167a890
-- path: crates/limedl-disk/src/file_ops/disk_detect.rs
+- path: crates/limedl-disk/src/file_ops/disk_detect/win.rs
+  lines:
+  - 274
+  - 354
+  blob: 4890a7e8808e5d5b80bde569a85c7f4a96ac1c72
+  snippet_sha1: f5200fb9715695703649cfb33bfc58e9b60d721f
+- path: crates/limedl-disk/src/file_ops/disk_detect/win.rs
   lines:
   - 525
-  - 607
-  blob: 9cfbccf20cd7de01cd926f258942845fc5e5bfaf
-  snippet_sha1: 1adad08c39383a076030c8d895f107f14d53d348
-- path: crates/limedl-disk/src/file_ops/disk_detect.rs
+  - 598
+  blob: 4890a7e8808e5d5b80bde569a85c7f4a96ac1c72
+  snippet_sha1: ad4b2dc66509317849740bc3e920a60c263bd32f
+- path: crates/limedl-disk/src/file_ops/disk_detect/linux.rs
   lines:
-  - 649
-  - 776
-  blob: 9cfbccf20cd7de01cd926f258942845fc5e5bfaf
-  snippet_sha1: 8d7c7f1d4a444c0fd26ec0c3827472dba79a89b6
-- path: crates/limedl-disk/src/file_ops/disk_detect.rs
+  - 8
+  - 66
+  blob: 33d5b1edd83bdcdcbf54b82d5852bbc8933c2b74
+  snippet_sha1: 0ebfcca40f6c31fa27bf13f017978c13a35301dd
+- path: crates/limedl-disk/src/file_ops/disk_detect/macos.rs
   lines:
-  - 979
-  - 1037
-  blob: 9cfbccf20cd7de01cd926f258942845fc5e5bfaf
-  snippet_sha1: 41af1f68656e8d575122b38974c984dab8c5bdf5
-- path: crates/limedl-disk/src/file_ops/disk_detect.rs
+  - 124
+  - 147
+  blob: ba96d4544eca57887ef53fbed2ef221ce6e30798
+  snippet_sha1: b6bb24782b55e45fdd8e72ae6d8f7a8e203c4327
+- path: crates/limedl-disk/src/file_ops/disk_detect/macos.rs
   lines:
-  - 1211
-  - 1236
-  blob: 9cfbccf20cd7de01cd926f258942845fc5e5bfaf
-  snippet_sha1: eb553471902a02211b587edc7127475d34e43ca9
-- path: crates/limedl-disk/src/file_ops/disk_detect.rs
+  - 228
+  - 263
+  blob: ba96d4544eca57887ef53fbed2ef221ce6e30798
+  snippet_sha1: 6fc77341176013c7f65943bb44235393d2cf884e
+- path: crates/limedl-disk/src/file_ops/disk_detect/other.rs
   lines:
-  - 1311
-  - 1330
-  blob: 9cfbccf20cd7de01cd926f258942845fc5e5bfaf
-  snippet_sha1: 6694e6c1c472fe6b47b14e65813decc955ff293e
-- path: crates/limedl-disk/src/file_ops/disk_detect.rs
+  - 1
+  - 16
+  blob: 7d6e5a4c9ea6afac3830f8e2dff4f4bea1603f88
+  snippet_sha1: 695badf7f04b9927ff8baa00b3ed04435d469e9c
+- path: crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs
   lines:
-  - 1365
-  - 1383
-  blob: 9cfbccf20cd7de01cd926f258942845fc5e5bfaf
-  snippet_sha1: 03e4479bcc6d27b888f0820857a68f09e908cdeb
-- path: crates/limedl-disk/src/file_ops/disk_detect.rs
+  - 57
+  - 102
+  blob: 150331bce0063daf9604f5f474572698d740974e
+  snippet_sha1: f5e9b938392e3beb4503dfebbb001d52a1c7474a
+- path: crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs
   lines:
-  - 327
-  - 370
-  blob: 9cfbccf20cd7de01cd926f258942845fc5e5bfaf
-  snippet_sha1: ed3ed22ce124210f49cb14d889dfbe1464d749f1
-- path: crates/limedl-disk/src/file_ops/disk_detect.rs
+  - 104
+  - 152
+  blob: 150331bce0063daf9604f5f474572698d740974e
+  snippet_sha1: bae38739d3ce9b13c9ad6a21a8bfbe13b74bfc31
+- path: crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs
   lines:
-  - 419
-  - 435
-  blob: 9cfbccf20cd7de01cd926f258942845fc5e5bfaf
-  snippet_sha1: 7c7f3c5edb025a8b1b800f029116281ff8617e45
-- path: crates/limedl-disk/src/file_ops/disk_detect.rs
-  lines:
-  - 844
-  - 852
-  blob: 9cfbccf20cd7de01cd926f258942845fc5e5bfaf
-  snippet_sha1: 2cf9577c6b58b381618059d35017e907eaeef4cf
+  - 154
+  - 168
+  blob: 150331bce0063daf9604f5f474572698d740974e
+  snippet_sha1: 29287b2858d890caafcabdd64d9b1605acd5ebe0
 - path: crates/limedl-disk/src/services/disk_io.rs
   lines:
   - 1
@@ -379,25 +374,25 @@ evidence:
   lines:
   - 68
   - 76
-  blob: 26aa8d3d8e5c1669ccede7ef4f1c3f9670669554
+  blob: 1d61e7c8e2c3c68a5cfe9e23a51d33112c897e25
   snippet_sha1: ee0f0be0fc21fe293e1ebcac0031beeee80a5fda
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 368
   - 372
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: 41cc728e582e044008200ee067c28e61f9e85635
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 63
   - 66
-  blob: 50795894cd09930a7c13f6e67352c4a0e4648894
+  blob: 8462b23dd508ac832213a5ed389478501d8c885a
   snippet_sha1: b0bb6267290bdece85a83c2e23297eb2155bf658
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 451
   - 453
-  blob: 99d0894f5aa328b489e88b43c5664cab0759887a
+  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
   snippet_sha1: d5f95790b312725a08242b8b228e6d09a38a9fbc
 - path: crates/limedl-engine/src/http_executor/finalize.rs
   lines:
@@ -409,26 +404,23 @@ evidence:
   lines:
   - 578
   - 646
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 62ac0a2e311e8abec66e638618cf5476badafd48
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 664
   - 673
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 54ebd78ef86737dc1184afa9a6ae88ee291cb4a4
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 633
   - 638
-  blob: b81bed4e871719ca834a78d5fa058d62c97e8ea8
-  snippet_sha1: 3f6752d48759f0228d2341ff6d63cbba552f0189
+  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
 - path: crates/limedl-native/src/update/tests.rs
   lines:
   - 175
   - 186
-  blob: c5bcfcf00bfa2de653775ba70c8cf7bdda7a104b
-  snippet_sha1: 9bd34f7c0e8e2e65218dce5237f433aca79c4ab7
+  blob: 921805c3b4c8e8e3e521178c2a1ca4ab2b655aa9
+  snippet_sha1: e6cf0f4e336a8cde981900fde6892c9dbac36d47
 type: system
 ---
 # Disk I/O, Buffer Pool and Storage Detection
@@ -660,18 +652,18 @@ because one publish attempt failed.
   volume and on the physical drive behind it. UNC shares, device namespaces and
   verbatim UNC paths are reported `Network`; mapped drives (`DRIVE_REMOTE`) are
   classified by what the letter points at.
-  [[cite:crates/limedl-disk/src/file_ops/disk_detect.rs:L525-L607]]
-  [[cite:crates/limedl-disk/src/file_ops/disk_detect.rs:L649-L776]]
+  [[cite:crates/limedl-disk/src/file_ops/disk_detect/win.rs:L274-L354]]
+  [[cite:crates/limedl-disk/src/file_ops/disk_detect/win.rs:L525-L598]]
 - **Linux**: `/sys/block/<dev>/queue/rotational` via `/sys/dev/block/<major>:<minor>`,
   with fstype classification of network/host-brokered mounts from
   `/proc/self/mountinfo` first.
-  [[cite:crates/limedl-disk/src/file_ops/disk_detect.rs:L979-L1037]]
+  [[cite:crates/limedl-disk/src/file_ops/disk_detect/linux.rs:L8-L66]]
 - **macOS**: `statfs` for the BSD device, then IOKit `IOMedia` and the
   `Rotational` property of the owning `IOBlockStorageDriver`.
-  [[cite:crates/limedl-disk/src/file_ops/disk_detect.rs:L1211-L1236]]
-  [[cite:crates/limedl-disk/src/file_ops/disk_detect.rs:L1311-L1330]]
+  [[cite:crates/limedl-disk/src/file_ops/disk_detect/macos.rs:L124-L147]]
+  [[cite:crates/limedl-disk/src/file_ops/disk_detect/macos.rs:L228-L263]]
 - **Unknown targets**: the fallback module returns `Ssd` (unknown ≠ remote).
-  [[cite:crates/limedl-disk/src/file_ops/disk_detect.rs:L1365-L1383]]
+  [[cite:crates/limedl-disk/src/file_ops/disk_detect/other.rs:L1-L16]]
 
 **WSL** (`\\wsl$\<distro>` / `\\wsl.localhost\<distro>`) is deliberately *not*
 network storage: the 9p/virtiofs server in the utility VM serves a local
@@ -680,9 +672,9 @@ network storage: the 9p/virtiofs server in the utility VM serves a local
 (falling back to `Network` only when no registry entry exists). Result is cached
 per distro. `detect_all_disk_types` also lists each registered distro under
 `\\wsl$\<distro>` so the settings UI can offer it for an override.
-[[cite:crates/limedl-disk/src/file_ops/disk_detect.rs:L327-L370]]
-[[cite:crates/limedl-disk/src/file_ops/disk_detect.rs:L419-L435]]
-[[cite:crates/limedl-disk/src/file_ops/disk_detect.rs:L844-L852]]
+[[cite:crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs:L57-L102]]
+[[cite:crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs:L104-L152]]
+[[cite:crates/limedl-disk/src/file_ops/disk_detect/win_wsl.rs:L154-L168]]
 
 `DiskIoService::resolve_disk_type` is the single entry point used at download
 start: it checks the settings overrides first, then (on Unix only) an in-process

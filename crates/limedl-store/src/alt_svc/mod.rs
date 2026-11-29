@@ -1,11 +1,11 @@
 //! HTTP/3 (QUIC) `Alt-Svc` (RFC 7838 / RFC 9114) cross-task persistent cache.
 //!
 //! Provides parsing for `Alt-Svc` response headers, an in-memory L1 cache with
-//! broken-service circuit breaking and exponential backoff, and backing SQLite
+//! broken-service circuit breaking and exponential backoff, and backing redb
 //! persistence for cross-task, cross-session discovery.
 //!
 //! This is a top-level module rather than a child of `http` because it owns its
-//! own SQLite repository ([`repo`]): inside `http` the HTTP utility layer both
+//! own redb repository ([`repo`]): inside `http` the HTTP utility layer both
 //! depended on the database layer and was depended on *by* it (through
 //! `AltSvcRecord`), the `database <-> http` cycle the module-boundary guard
 //! rejects.
@@ -227,7 +227,7 @@ impl AltSvcManager {
         }
     }
 
-    /// Preload all unexpired records from SQLite into the in-memory cache.
+    /// Preload all unexpired records from the redb cache into the in-memory cache.
     pub fn preload_from_db(&self) -> Result<()> {
         let records = self.db.load_all_alt_svc()?;
         let now_ms = crate::now_ms();

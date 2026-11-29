@@ -2,8 +2,8 @@
 id: quickstart
 title: Wiki 快速入口
 status: verified
-generated_at: 2026-11-13T03:32:42Z
-commit: b56ef11879fd182cdb250f518a7360caf8eda9c3
+generated_at: 2026-11-29T02:56:48Z
+commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
 evidence: []
 tags:
 - generated
@@ -33,7 +33,7 @@ type: index
 
 1. [[wiki:systems/disk-io-and-storage]] —— Disk I/O, Buffer Pool and Storage Detection
 1. [[wiki:systems/networking-and-rate-control]] —— Networking, HTTP Clients and Rate Control
-1. [[wiki:systems/persistence-and-recovery]] —— SQLite Persistence, Durable Progress and Crash Recovery
+1. [[wiki:systems/persistence-and-recovery]] —— redb Persistence, Durable Progress and Crash Recovery
 1. [[wiki:systems/settings-and-configuration]] —— Settings and Configuration
 
 ### integration

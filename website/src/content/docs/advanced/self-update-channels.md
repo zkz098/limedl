@@ -84,7 +84,7 @@ latest.hsig.json
 ## 回滚
 
 - 旧版本安装包仍可从 [GitHub Releases](https://github.com/zkz098/limedl/releases) 获取。
-- **回滚前备份整个数据目录**：新版本可能已经迁移 `settings.json` 或 `downloads.db` 结构，旧版本不一定能读回。
+- **回滚前备份整个数据目录**：新版本可能已经迁移 `settings.json` 或 `downloads.redb` 结构，旧版本不一定能读回。
 - 回滚不会自动降级数据库；如果旧版本拒绝打开，请恢复到备份的数据目录。
 - 自更新没有密钥滚动链；如果密钥已轮换，旧客户端不会接受新密钥签名的更新，需要先安装包含新公钥的版本。
 

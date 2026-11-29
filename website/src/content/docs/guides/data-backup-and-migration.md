@@ -28,7 +28,9 @@ description: limedl 数据目录结构、备份恢复、跨机器迁移、便携
 ├── settings.json.bak          # 最近一次成功保存的备份（尽力而为）
 ├── settings.json.corrupt      # 无法解析时被移到这里
 ├── downloads/
-│   ├── downloads.db           # 任务、分块进度、BT 元数据（SQLite）
+│   ├── downloads.redb         # 任务清单、分块进度（redb）
+│   ├── bt_tasks.redb          # BT 任务索引缓存（丢失后可重建）
+│   ├── alt_svc.redb           # HTTP/3 Alt-Svc 缓存（丢失后可重建）
 │   ├── logs/
 │   │   ├── limedl.log
 │   │   └── crash.log
@@ -54,7 +56,7 @@ description: limedl 数据目录结构、备份恢复、跨机器迁移、便携
 
 1. **完全退出 limedl**（托盘也要退出），不要只关闭主窗口；
 2. 复制整个数据根目录，而不是只复制 `settings.json`；
-3. 备份期间不要运行下载任务，避免 SQLite 处于写入中途。
+3. 备份期间不要运行下载任务，避免 redb 处于写入中途。
 
 只备份 `settings.json` 会丢失任务数据库、分块进度、BT 会话与日志。
 
@@ -75,7 +77,7 @@ description: limedl 数据目录结构、备份恢复、跨机器迁移、便携
 
 - 数据目录中的路径大多是**绝对路径**；迁移到新机器后需要改成本机路径。
 - 下载目录里的文件不会自动打包；请单独复制已完成文件。
-- SQLite 数据库可能记录原绝对路径。跨平台迁移（例如 Windows → Linux）不保证任务能直接续传，必要时重新添加任务。
+- redb 数据库可能记录原绝对路径。跨平台迁移（例如 Windows → Linux）不保证任务能直接续传，必要时重新添加任务。
 - `LIMEDL_DATA_DIR` 可以指向移动硬盘实现便携运行；但请用稳定的绝对路径，避免快捷方式改变了工作目录导致数据“消失”。
 
 ---
@@ -84,7 +86,7 @@ description: limedl 数据目录结构、备份恢复、跨机器迁移、便携
 
 - 设置 `LIMEDL_DATA_DIR` 指向 U 盘/移动硬盘上的目录即可把设置、数据库、BT 状态一起带走。
 - 下载目录仍由 `defaultDownloadDir` 决定；便携化不会自动把下载文件也放进 `LIMEDL_DATA_DIR`。
-- 退出应用后再拔出移动盘，避免 SQLite 写入中断。
+- 退出应用后再拔出移动盘，避免 redb 写入中断。
 
 ---
 

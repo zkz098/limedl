@@ -58,6 +58,7 @@ pub(crate) static CATALOG: &[Entry] = &[
     Entry { msgid: "Allocation Mode:", translations: ["分配模式:", "分配模式:", "Allocation Mode:"] },
     Entry { msgid: "Allows browser extensions (such as Aria2 Explorer) to intercept downloads", translations: ["供浏览器插件（Aria2 Explorer 等）接管下载", "供瀏覽器外掛（Aria2 Explorer 等）接管下載", "Allows browser extensions (such as Aria2 Explorer) to intercept downloads"] },
     Entry { msgid: "Amber", translations: ["琥珀", "琥珀", "Amber"] },
+    Entry { msgid: "An old SQLite task database was found at {}; it was not imported, so previous tasks will not appear. Downloaded files are untouched — delete the file if you no longer need it.", translations: ["发现旧版 SQLite 任务数据库（{}），未导入，历史任务不会显示；已下载文件不受影响。如不再需要，可删除该文件。", "發現舊版 SQLite 任務資料庫（{}），未匯入，歷史任務不會顯示；已下載檔案不受影響。如不再需要，可刪除該檔案。", "An old SQLite task database was found at {}; it was not imported, so previous tasks will not appear. Downloaded files are untouched — delete the file if you no longer need it."] },
     Entry { msgid: "Anti-Leech & Peer Banning", translations: ["反吸血与屏蔽", "反吸血與遮蔽", "Anti-Leech & Peer Banning"] },
     Entry { msgid: "Anti-leech ban duration", translations: ["反吸血封禁时长", "反吸血封鎖時長", "Anti-leech ban duration"] },
     Entry { msgid: "Anti-leech grace period", translations: ["反吸血宽限期", "反吸血寬限期", "Anti-leech grace period"] },

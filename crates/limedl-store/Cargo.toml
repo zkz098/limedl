@@ -20,7 +20,6 @@ serde_json = { workspace = true }
 anyhow = { workspace = true }
 tracing = { workspace = true }
 parking_lot = { workspace = true }
-foldhash = { workspace = true }
 # `alt_svc` stores and matches `reqwest::Url`/header values.
 url = { workspace = true }
 http = { workspace = true }

@@ -387,7 +387,8 @@ fn install_via_self_replace(
 static RESTART_REQUESTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Ask the Slint event loop to quit cleanly so `run()` in `main.rs` can flush
-/// manifests, checkpoint the SQLite WAL, and shut down the BitTorrent session.
+/// manifests, flush pending progress with a durable redb barrier, and shut down
+/// the BitTorrent session.
 pub fn request_quit() {
     let _ = slint::invoke_from_event_loop(|| {
         let _ = slint::quit_event_loop();
