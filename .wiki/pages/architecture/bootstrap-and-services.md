@@ -1,34 +1,38 @@
 ---
 id: architecture/bootstrap-and-services
 title: Bootstrap, SystemContext and Shared Services
-status: verified
-generated_at: 2026-11-29T02:56:48Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+status: draft
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
-  - 41
-  - 44
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  - 55
+  - 58
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
   snippet_sha1: 5ddce0db6b00ec872d586faa0b95b6343a8dc52b
+  note: drift-projected L41-L44@8462b23d -> L55-L58 (similarity 1.00)
 - path: crates/limedl-native/src/main.rs
   lines:
   - 113
   - 116
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 18dbb1deb1203241ff4672d56fc932d2d8a7b41e
+  note: drift-projected L113-L116@9df6f3ec -> L113-L116 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 62
   - 64
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: d0a46c7026af048cf6b93e348eb7dcc9d8b270ab
+  note: drift-projected L62-L64@1ad9a055 -> L62-L64 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 20
   - 39
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
   snippet_sha1: 6b4fbff691fe50990780f516e5955b8329e000b6
+  note: drift-projected L20-L39@8462b23d -> L20-L39 (similarity 1.00)
 - path: crates/limedl-core/src/lib.rs
   lines:
   - 25
@@ -63,8 +67,9 @@ evidence:
   lines:
   - 32
   - 43
-  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
+  blob: 4963e41b86fd707e0400b2e15a37395f91e27a28
   snippet_sha1: 1755a41f59f4218abe22cac902eb0ed380277115
+  note: drift-projected L32-L43@416040d4 -> L32-L43 (similarity 1.00)
 - path: crates/limedl-engine/src/context.rs
   lines:
   - 1
@@ -73,22 +78,25 @@ evidence:
   snippet_sha1: f0adbc0e071ea17278b4465e031b87c0a573be9d
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
-  - 44
-  - 141
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
-  snippet_sha1: 2cf656922ac731fe13204e637821f7f2b5537975
+  - 58
+  - 162
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
+  snippet_sha1: 055b4c12a054825b3833a18114a24659046f79c9
+  note: drift-projected L44-L141@8462b23d -> L58-L162 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
-  - 55
-  - 86
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  - 76
+  - 107
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
   snippet_sha1: 75d61d70a1aa11d89f869e9ece3aa727b4c83f9d
+  note: drift-projected L55-L86@8462b23d -> L76-L107 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
-  - 101
-  - 114
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  - 122
+  - 135
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
   snippet_sha1: c3ce4043108e4e54a01291e287987b7b6ad013a9
+  note: drift-projected L101-L114@8462b23d -> L122-L135 (similarity 1.00)
 - path: crates/limedl-core/src/backend_registry/mod.rs
   lines:
   - 41
@@ -97,16 +105,18 @@ evidence:
   snippet_sha1: e8a6027d268e3991de061bbf5e5185c421db6949
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
-  - 88
-  - 94
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  - 109
+  - 115
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
   snippet_sha1: 6d9ec90090109bc739652da9068a5aa2b65bf571
+  note: drift-projected L88-L94@8462b23d -> L109-L115 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
-  - 67
-  - 75
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  - 88
+  - 96
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
   snippet_sha1: 3d10b42629f34222716feee9ce314093a2cb8f1c
+  note: drift-projected L67-L75@8462b23d -> L88-L96 (similarity 1.00)
 - path: crates/limedl-rpc/Cargo.toml
   lines:
   - 14
@@ -129,8 +139,9 @@ evidence:
   lines:
   - 127
   - 141
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 60c26bc5a1bbaad149b83c508e363d4099c67b99
+  note: drift-projected L127-L141@9df6f3ec -> L127-L141 (similarity 1.00)
 - path: crates/limedl-types/src/types/settings.rs
   lines:
   - 568
@@ -147,8 +158,9 @@ evidence:
   lines:
   - 85
   - 105
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: a9cd44afe2405df490ec12012b93cc32a74d9925
+  note: drift-projected L85-L105@1ad9a055 -> L85-L105 (similarity 1.00)
 - path: crates/limedl-disk/src/services/settings_service.rs
   lines:
   - 12
@@ -189,8 +201,9 @@ evidence:
   lines:
   - 368
   - 372
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: 41cc728e582e044008200ee067c28e61f9e85635
+  note: drift-projected L368-L372@0811d48f -> L368-L372 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 297
@@ -201,19 +214,22 @@ evidence:
   lines:
   - 350
   - 378
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: 7e7f778bd9319e781f4a9fa704b9f2edcad4d51d
+  note: drift-projected L350-L378@0811d48f -> L350-L378 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 879
   - 882
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 66
   - 76
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 8421b499c11b61b374172d9a7d8fc72f6aac4ddd
+  note: drift-projected L66-L76@1ad9a055 -> L66-L76 (similarity 1.00)
 - path: crates/limedl-core/src/backend_registry/mod.rs
   lines:
   - 116
@@ -222,16 +238,18 @@ evidence:
   snippet_sha1: 355fbf199a3f37546e6626abee6c61c5049e34af
 - path: crates/limedl-native/src/main.rs
   lines:
-  - 305
-  - 315
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  - 317
+  - 327
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 872636c0f273045022af2cefa418578c89474d4e
+  note: drift-projected L305-L315@9df6f3ec -> L317-L327 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 110
   - 141
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 1f60676c7749875f77449a9b58254d72a6de3654
+  note: drift-projected L110-L141@1ad9a055 -> L110-L141 (similarity 1.00)
 type: architecture
 ---
 # Bootstrap, SystemContext and Shared Services
@@ -239,7 +257,7 @@ type: architecture
 Every frontend of limedl starts from one function: `bootstrap(state_dir)` in
 `crates/limedl-core/src/bootstrap.rs`, documented there as the "SINGLE canonical
 initialization sequence used by both the desktop client and NAS server targets".
-[[cite:crates/limedl-core/src/bootstrap.rs:L41-L44]] There are two frontends: the
+[[cite:crates/limedl-core/src/bootstrap.rs:L55-L58]] There are two frontends: the
 Slint desktop client (`crates/limedl-native/`) and the headless `limedl-server`
 daemon (`crates/limedl-server/`), and both call it exactly once at startup.
 [[cite:crates/limedl-native/src/main.rs:L113-L116]]
@@ -308,7 +326,7 @@ must not depend on `limedl-core`: the dependency points the other way.
 ## The canonical initialization order
 
 `bootstrap` builds components in a strong dependency chain:
-[[cite:crates/limedl-core/src/bootstrap.rs:L44-L141]]
+[[cite:crates/limedl-core/src/bootstrap.rs:L58-L162]]
 
 1. `SystemContext::new(state_dir)`, then `settings_service.get_blocking()` for the
    startup snapshot.
@@ -324,7 +342,7 @@ must not depend on `limedl-core`: the dependency points the other way.
    lightweight mode. The warm-up itself is started by `spawn_startup()`, and only
    when either lightweight mode is off **or** the index already holds unfinished
    work. Everything in this step is `limedl-bt`, reachable only when the `bt`
-   feature pulls it in. [[cite:crates/limedl-core/src/bootstrap.rs:L55-L86]]
+   feature pulls it in. [[cite:crates/limedl-core/src/bootstrap.rs:L76-L107]]
 4. `BackendRegistry::new()`, then `register_arc(TaskKind::Http, ...)` and
    `register_arc(TaskKind::Bt, ...)`.
 5. `CdnService::new()`, injected into the manager via
@@ -334,7 +352,7 @@ must not depend on `limedl-core`: the dependency points the other way.
    `http_client_factory::configure_client_builder` (so Dispatcher-side requests
    honour proxy and User-Agent — a bare `Client::builder()` here once silently
    bypassed `settings.proxy`) plus a 5-redirect policy, 15 s timeout and
-   `limedl/<version>` UA. [[cite:crates/limedl-core/src/bootstrap.rs:L101-L114]]
+   `limedl/<version>` UA. [[cite:crates/limedl-core/src/bootstrap.rs:L122-L135]]
 7. `Dispatcher::full(...)` with the registry, event bus, settings service, disk
    I/O, concurrency, CDN service and that HTTP client.
 
@@ -348,10 +366,10 @@ diverge from the caller's copy".
 [[cite:crates/limedl-core/src/backend_registry/mod.rs:L41-L53]]
 Bootstrap's own comment repeats the rule ("Create registry — register_arc so the
 registry shares the SAME Arc instances as CoreSystems").
-[[cite:crates/limedl-core/src/bootstrap.rs:L88-L94]] The correlation counters,
+[[cite:crates/limedl-core/src/bootstrap.rs:L109-L115]] The correlation counters,
 overclock flag and BT slot state must be the *same* objects the frontends talk
 to; the BT counters handed to `LazyBtBackend::new` are exactly the context's
-`active_bt_count` / `max_concurrent_bt` clones. [[cite:crates/limedl-core/src/bootstrap.rs:L67-L75]]
+`active_bt_count` / `max_concurrent_bt` clones. [[cite:crates/limedl-core/src/bootstrap.rs:L88-L96]]
 
 ## What bootstrap deliberately does not build
 
@@ -469,7 +487,7 @@ background work. [[cite:crates/limedl-engine/src/context.rs:L86-L99]] Frontends 
 the engine down through `registry.shutdown_all()`, which awaits each backend's
 `shutdown()` in iteration order. [[cite:crates/limedl-core/src/backend_registry/mod.rs:L116-L121]]
 The desktop additionally saves window geometry and flips the RPC `watch` channel
-before calling it; [[cite:crates/limedl-native/src/main.rs:L305-L315]] the daemon
+before calling it; [[cite:crates/limedl-native/src/main.rs:L317-L327]] the daemon
 reaches the same call through a `tokio::select!` on the SIGTERM/SIGINT future,
 the RPC server task, and the shutdown `Notify` that `aria2.shutdown` fires.
 [[cite:crates/limedl-server/src/lib.rs:L110-L141]]

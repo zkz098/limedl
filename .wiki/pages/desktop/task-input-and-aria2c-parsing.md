@@ -1,9 +1,9 @@
 ---
 id: desktop/task-input-and-aria2c-parsing
 title: Task Input Surfaces and aria2c Command Parsing
-status: draft
-generated_at: 2026-11-29T02:51:54Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+status: verified
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-native/src/handlers/new_task/payload.rs
   lines:
@@ -13,10 +13,11 @@ evidence:
   snippet_sha1: 226211b144c4cecf69611a1c8c0f0d5b92a6ba30
 - path: crates/limedl-native/src/main.rs
   lines:
-  - 262
-  - 272
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  - 274
+  - 284
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 2391b0e3a708d8c025e5bc42f3bac4ee24e060fb
+  note: drift-projected L262-L272@9df6f3ec -> L274-L284 (similarity 1.00)
 - path: crates/limedl-native/src/platform_adapter.rs
   lines:
   - 12
@@ -408,7 +409,7 @@ payload by its *content* rather than by the surface it arrived on.
 | Clipboard monitor | a 1500 ms poll toasts the detected link; it never starts a download by itself |
 | The dialog itself | the `url_changed` callback on the URL field, so typing/pasting into the box goes through the same parser as an external payload |
 
-[[cite:crates/limedl-native/src/main.rs:L262-L272]]
+[[cite:crates/limedl-native/src/main.rs:L274-L284]]
 [[cite:crates/limedl-native/src/platform_adapter.rs:L12-L41]]
 [[cite:crates/limedl-native/src/platform_adapter.rs:L162-L231]]
 [[cite:crates/limedl-native/src/event_stream/pollers.rs:L22-L111]]

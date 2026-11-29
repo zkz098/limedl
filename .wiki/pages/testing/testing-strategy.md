@@ -1,9 +1,9 @@
 ---
 id: testing/testing-strategy
 title: Testing Strategy
-status: draft
-generated_at: 2026-11-29T02:51:54Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+status: verified
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-core/src/lib.rs
   lines:
@@ -53,14 +53,16 @@ evidence:
   lines:
   - 155
   - 232
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
+  blob: 9116157ae8aaff8b6bdde70a6214c7a26114a813
   snippet_sha1: b0995264da32c994d202ffc9de722a3a1c243c86
+  note: drift-projected L155-L232@4adcb7ff -> L155-L232 (similarity 1.00)
 - path: crates/limedl-engine/src/download/managed.rs
   lines:
   - 308
   - 409
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
-  snippet_sha1: 07c42e038d913425a37b2b49e0320ad64a3e066f
+  blob: 9116157ae8aaff8b6bdde70a6214c7a26114a813
+  snippet_sha1: bfab86d3de2630ba45cfac90269dcbe0d89c43e5
+  note: drift-projected L308-L409@4adcb7ff -> L308-L409 (similarity 0.99)
 - path: crates/limedl-core/src/tests/persistence_tests.rs
   lines:
   - 504
@@ -431,15 +433,16 @@ evidence:
   lines:
   - 126
   - 192
-  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
+  blob: 4963e41b86fd707e0400b2e15a37395f91e27a28
   snippet_sha1: 8187bedfe1ae86f620eb7d2bd68d446e1280b960
-  note: drift-projected L126-L192@8ef47e88 -> L126-L192 (similarity 1.00)
+  note: drift-projected L126-L192@416040d4 -> L126-L192 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 194
-  - 213
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
-  snippet_sha1: c1c6322783af5523e031fc7b44a07461f7278d74
+  - 212
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
+  snippet_sha1: 7d40d1ac4fe675da6c6e039bd78f0cc1b07f0b63
+  note: drift-projected L194-L213@1ad9a055 -> L194-L212 (similarity 0.90)
 - path: crates/limedl-server/tests/daemon.rs
   lines:
   - 1
@@ -450,14 +453,16 @@ evidence:
   lines:
   - 86
   - 94
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: bcb4bc1867020173bbf0902c87df33b86838d6c7
+  note: drift-projected L86-L94@1ad9a055 -> L86-L94 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 135
   - 141
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: bc4741940acbc2cac09884e511533e4055123cf6
+  note: drift-projected L135-L141@1ad9a055 -> L135-L141 (similarity 1.00)
 - path: .github/workflows/ci.yml
   lines:
   - 593
@@ -469,8 +474,9 @@ evidence:
   lines:
   - 188
   - 192
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: b22fbaf3557698ed723347ea15cafaaf4888c61e
+  note: drift-projected L188-L192@1ad9a055 -> L188-L192 (similarity 1.00)
 - path: .github/workflows/ci.yml
   lines:
   - 393
@@ -890,7 +896,7 @@ The `limedl-server` crate adds two layers:
   lock is reusable after release).
   [[cite:crates/limedl-server/src/cli.rs:L92-L143]]
   [[cite:crates/limedl-server/src/config.rs:L126-L192]]
-  [[cite:crates/limedl-server/src/lib.rs:L194-L213]]
+  [[cite:crates/limedl-server/src/lib.rs:L194-L212]]
 - **One end-to-end test** (`tests/daemon.rs`) that starts a real daemon against a
   temp data directory on a reserved port and proves the wiring the RPC crate's
   tests cannot: `bootstrap` → force-enabled RPC → token enforcement

@@ -2,8 +2,8 @@
 id: desktop/native-ui-architecture
 title: Native Desktop UI (Slint)
 status: verified
-generated_at: 2026-11-29T02:55:32Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-native/src/ui_boot.rs
   lines:
@@ -15,32 +15,37 @@ evidence:
   lines:
   - 56
   - 65
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 837d3a45c580c9f924647b5445c4c2f416c46247
+  note: drift-projected L56-L65@9df6f3ec -> L56-L65 (similarity 1.00)
 - path: crates/limedl-native/src/main.rs
   lines:
   - 1
   - 1
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: e12c52c7f6450912b7d8167ca74db4b3ff9963ce
+  note: drift-projected L1-L1@9df6f3ec -> L1-L1 (similarity 1.00)
 - path: crates/limedl-native/src/main.rs
   lines:
   - 69
   - 167
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 30fa916a4e5edef65669426130eaafef5790c9dc
+  note: drift-projected L69-L167@9df6f3ec -> L69-L167 (similarity 1.00)
 - path: crates/limedl-native/src/main.rs
   lines:
   - 186
-  - 303
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
-  snippet_sha1: 8009db73a175edd78e45326539e5270401be5a3b
+  - 315
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
+  snippet_sha1: 604fde794b671fe53e72aff0e6b6e0adc8cc464e
+  note: drift-projected L186-L303@9df6f3ec -> L186-L315 (similarity 0.99)
 - path: crates/limedl-native/src/main.rs
   lines:
   - 106
   - 121
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 6ee0736377f801a501e2c4ab0c9a0e857d5df520
+  note: drift-projected L106-L121@9df6f3ec -> L106-L121 (similarity 1.00)
 - path: crates/limedl-native/src/ui_boot.rs
   lines:
   - 90
@@ -332,8 +337,9 @@ evidence:
   lines:
   - 88
   - 100
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: c5998152d7fc0f27f71078ef2a9c6aa1708acb57
+  note: drift-projected L88-L100@9df6f3ec -> L88-L100 (similarity 1.00)
 - path: crates/limedl-native/src/single_instance.rs
   lines:
   - 16
@@ -391,9 +397,10 @@ evidence:
 - path: crates/limedl-native/src/main.rs
   lines:
   - 195
-  - 212
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
-  snippet_sha1: ada6aac766989b05f4f65df08daa2322cd85347a
+  - 224
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
+  snippet_sha1: 6c68983eed06056d550a946ac77957c4e24b170a
+  note: drift-projected L195-L212@9df6f3ec -> L195-L224 (similarity 1.00)
 - path: crates/limedl-native/src/tray.rs
   lines:
   - 43
@@ -416,8 +423,9 @@ evidence:
   lines:
   - 34
   - 35
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 883792700d29213411319beee2532b43d2fafccf
+  note: drift-projected L34-L35@9df6f3ec -> L34-L35 (similarity 1.00)
 - path: crates/limedl-native/src/ui_sync.rs
   lines:
   - 135
@@ -516,10 +524,11 @@ evidence:
   snippet_sha1: d82229b1c831d444a85f9ab63c15aa1b02fd07a5
 - path: crates/limedl-native/src/main.rs
   lines:
-  - 305
-  - 306
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  - 317
+  - 318
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 7db1c04f34a2b27437c234f3cce0b6d0c20a1be4
+  note: drift-projected L305-L306@9df6f3ec -> L317-L318 (similarity 1.00)
 - path: crates/limedl-native/src/platform_win/geometry.rs
   lines:
   - 97
@@ -576,10 +585,11 @@ evidence:
   snippet_sha1: bf9fbb1d37d7f4923c6f2d5409f3e76efac1718d
 - path: crates/limedl-native/src/main.rs
   lines:
-  - 298
-  - 301
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  - 310
+  - 313
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: acdc0ad6724ae761f2ac18384fcecb340327bc2e
+  note: drift-projected L298-L301@9df6f3ec -> L310-L313 (similarity 1.00)
 - path: crates/limedl-native/src/ui_sync.rs
   lines:
   - 338
@@ -654,7 +664,7 @@ written anywhere — the process has no console
   After the window exists it installs the tray, restores window geometry,
   registers platform hooks, starts the background listeners, watches
   SIGTERM/SIGINT and finally runs the event loop.
-  [[cite:crates/limedl-native/src/main.rs:L186-L303]]
+  [[cite:crates/limedl-native/src/main.rs:L186-L315]]
 - Logging comes up before the engine on purpose: a bootstrap, settings or
   migration failure is exactly the class of failure that most needs a log, and
   the second `init_logging` call only re-applies level/enabled/path.
@@ -931,7 +941,7 @@ On Linux the tray is a StatusNotifierItem served over the session D-Bus.
 without the AppIndicator extension, a bare window manager) makes `build()`
 fail, and `run()` logs `tray_init_failure_message` and keeps going instead of
 aborting the launch before the window is shown — the window is the primary UI,
-the tray is an extra. [[cite:crates/limedl-native/src/main.rs:L195-L212]]
+the tray is an extra. [[cite:crates/limedl-native/src/main.rs:L195-L224]]
 [[cite:crates/limedl-native/src/tray.rs:L43-L61]]
 The quit item releases the power lock before asking the event loop to stop.
 [[cite:crates/limedl-native/src/event_stream/tray.rs:L137-L146]]
@@ -1002,7 +1012,7 @@ suspend request — and none of it keeps the display on.
 
 Geometry is saved on exit (Windows additionally on `WM_EXITSIZEMOVE`/`WM_SIZE`
 via the window subclass).
-[[cite:crates/limedl-native/src/platform_win/mod.rs:L268-L288]] [[cite:crates/limedl-native/src/main.rs:L305-L306]]
+[[cite:crates/limedl-native/src/platform_win/mod.rs:L268-L288]] [[cite:crates/limedl-native/src/main.rs:L317-L318]]
 Restoration differs by platform:
 
 - **Windows** reads `GetWindowPlacement` so a maximized window still saves its
@@ -1024,7 +1034,7 @@ Because the OS window only exists after the event loop starts,
 [[cite:crates/limedl-native/src/ui_sync.rs:L360-L390]]
 On a `--hidden` tray start the restore is not scheduled at boot; placement is
 applied by `restore_and_show_window` the first time the window is shown.
-[[cite:crates/limedl-native/src/main.rs:L298-L301]]
+[[cite:crates/limedl-native/src/main.rs:L310-L313]]
 [[cite:crates/limedl-native/src/ui_sync.rs:L338-L358]]
 
 ## Theming

@@ -2,45 +2,51 @@
 id: testing/slint-ui-testing
 title: Slint UI Testing
 status: verified
-generated_at: 2026-11-29T02:55:32Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: AGENTS.md
   lines:
   - 15
   - 16
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 55de907211d7b11b72c863ba91f10b8797185014
+  note: drift-projected L15-L16@71d34c66 -> L15-L16 (similarity 1.00)
 - path: AGENTS.md
   lines:
   - 122
   - 127
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 8c38b69fad4040cdeff4a3c1f6abaf3b10a85051
+  note: drift-projected L122-L127@71d34c66 -> L122-L127 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/mod.rs
   lines:
   - 1
   - 33
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: cdda4456a8991c1e06ef33988821b64047cb62cb
+  note: drift-projected L1-L33@6e47c57d -> L1-L33 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/mod.rs
   lines:
   - 71
   - 122
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: 64c357e95c73a80bfd8531d30a243daccf172796
+  note: drift-projected L71-L122@6e47c57d -> L71-L122 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/mod.rs
   lines:
   - 124
   - 176
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: 8dbcab7c9efff4e1eb4102045d3eb4b4b9f5161a
+  note: drift-projected L124-L176@6e47c57d -> L124-L176 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/mod.rs
   lines:
   - 178
   - 202
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: 5bb46670acb99045dfdeef74582647aeff30f9fd
+  note: drift-projected L178-L202@6e47c57d -> L178-L202 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/async_contracts/mod.rs
   lines:
   - 1
@@ -51,26 +57,30 @@ evidence:
   lines:
   - 214
   - 224
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: 56e42ab2f036a1f7ea93fea6bb513cad33b378ba
+  note: drift-projected L214-L224@6e47c57d -> L214-L224 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/mod.rs
   lines:
   - 290
   - 491
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: 51b218af4797e57bda1e52f2a68a5e7da9eb76bb
+  note: drift-projected L290-L491@6e47c57d -> L290-L491 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/mod.rs
   lines:
   - 369
   - 381
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: a030c620d6bc45839af9827cc521d96f9abd8ac1
+  note: drift-projected L369-L381@6e47c57d -> L369-L381 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/mod.rs
   lines:
   - 586
   - 633
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: b4d557b9412e682ae1fe97e914f8ba526dfe595d
+  note: drift-projected L586-L633@6e47c57d -> L586-L633 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/toast.rs
   lines:
   - 1
@@ -87,14 +97,16 @@ evidence:
   lines:
   - 427
   - 459
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: b570413e52bd152f3090ce577344c0b42f91a883
+  note: drift-projected L427-L459@6e47c57d -> L427-L459 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/mod.rs
   lines:
   - 493
   - 584
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: 5bec93e9583ebdd91fee0b1fcd4236bb01a290a7
+  note: drift-projected L493-L584@6e47c57d -> L493-L584 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/updater.rs
   lines:
   - 38
@@ -105,8 +117,9 @@ evidence:
   lines:
   - 23
   - 25
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: 764781559562044cf55d740137f06c1eb9dad90b
+  note: drift-projected L23-L25@6e47c57d -> L23-L25 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/async_contracts/dialogs.rs
   lines:
   - 427
@@ -123,14 +136,16 @@ evidence:
   lines:
   - 255
   - 257
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: bf41fae1ffd1591a7adcce1ca0680233f6f9a225
+  note: drift-projected L255-L257@6e47c57d -> L255-L257 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/mod.rs
   lines:
   - 700
   - 708
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: d995bc4f49e1aa7d13e839543d04f2571b37cf78
+  note: drift-projected L700-L708@6e47c57d -> L700-L708 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/recording.rs
   lines:
   - 66
@@ -189,8 +204,9 @@ evidence:
   lines:
   - 637
   - 697
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: 53b7ea4671f394558d5027bfb378b2e9a5e68784
+  note: drift-projected L637-L697@6e47c57d -> L637-L697 (similarity 1.00)
 - path: crates/limedl-native/build.rs
   lines:
   - 84
@@ -201,8 +217,9 @@ evidence:
   lines:
   - 84
   - 89
-  blob: 6e47c57d155bbf1050578a942f93364bd2113303
+  blob: 4c9af0c6ef6539d3a022aa218fbfc53fec4afddc
   snippet_sha1: b26a13c1250e3d0f9dcebb5be19e5b3a7715d132
+  note: drift-projected L84-L89@6e47c57d -> L84-L89 (similarity 1.00)
 - path: crates/limedl-native/src/ui_tests/layout.rs
   lines:
   - 27
@@ -309,8 +326,9 @@ evidence:
   lines:
   - 23
   - 23
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: fda0d89a6ecf2c09cfba7ff8ebaff183170ff13e
+  note: drift-projected L23-L23@71d34c66 -> L23-L23 (similarity 1.00)
 - path: docs/manual-smoke-testing.md
   lines:
   - 32

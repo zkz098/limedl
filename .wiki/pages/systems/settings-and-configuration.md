@@ -2,8 +2,8 @@
 id: systems/settings-and-configuration
 title: Settings and Configuration
 status: verified
-generated_at: 2026-11-29T02:56:48Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-types/src/types/settings.rs
   lines:
@@ -69,20 +69,23 @@ evidence:
   lines:
   - 88
   - 99
-  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
+  blob: 4963e41b86fd707e0400b2e15a37395f91e27a28
   snippet_sha1: 12e05470e4a2b1b538fa604391634bda3e48a61a
+  note: drift-projected L88-L99@416040d4 -> L88-L99 (similarity 1.00)
 - path: crates/limedl-server/src/config.rs
   lines:
   - 1
-  - 8
-  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
-  snippet_sha1: c9ef09d70b092752bce154894a11489e6342ac61
+  - 7
+  blob: 4963e41b86fd707e0400b2e15a37395f91e27a28
+  snippet_sha1: 50f6567605bb7fc0d1b301c895227205758b068c
+  note: drift-projected L1-L8@416040d4 -> L1-L7 (similarity 0.75)
 - path: crates/limedl-server/src/config.rs
   lines:
   - 41
   - 43
-  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
+  blob: 4963e41b86fd707e0400b2e15a37395f91e27a28
   snippet_sha1: f1bc0162c81e28abf90e01c2953addf12f600771
+  note: drift-projected L41-L43@416040d4 -> L41-L43 (similarity 1.00)
 - path: crates/limedl-disk/src/services/settings_service.rs
   lines:
   - 11
@@ -411,8 +414,9 @@ evidence:
   lines:
   - 85
   - 102
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 1da0592f3faf0d1d7acfe9ac58b516282102b425
+  note: drift-projected L85-L102@1ad9a055 -> L85-L102 (similarity 1.00)
 - path: crates/limedl-types/src/types/settings.rs
   lines:
   - 589
@@ -459,8 +463,9 @@ evidence:
   lines:
   - 350
   - 393
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: 6bf01189ae3412de5e092379637b67655c34b43a
+  note: drift-projected L350-L393@0811d48f -> L350-L393 (similarity 1.00)
 - path: crates/limedl-bt/src/session.rs
   lines:
   - 190
@@ -471,8 +476,9 @@ evidence:
   lines:
   - 454
   - 469
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 5c09f417bc4a9f4c3cbb80a4471b788c6ccc77d6
+  note: drift-projected L454-L469@a10ff8c8 -> L454-L469 (similarity 1.00)
 - path: crates/limedl-core/src/dispatcher.rs
   lines:
   - 313
@@ -507,8 +513,9 @@ evidence:
   lines:
   - 66
   - 76
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 8421b499c11b61b374172d9a7d8fc72f6aac4ddd
+  note: drift-projected L66-L76@1ad9a055 -> L66-L76 (similarity 1.00)
 - path: crates/limedl-native/src/context.rs
   lines:
   - 38
@@ -573,7 +580,7 @@ The headless `limedl-server` daemon resolves the same base directory (with
 `resolve_data_dir` [[cite:crates/limedl-server/src/config.rs:L88-L99]], a
 precedence the daemon documents as deliberately matching the desktop so a daemon
 can read a desktop profile's settings and vice versa
-[[cite:crates/limedl-server/src/config.rs:L1-L8]]; its state directory is
+[[cite:crates/limedl-server/src/config.rs:L1-L7]]; its state directory is
 `data_dir/downloads`, matching the settings-path rule one level up
 [[cite:crates/limedl-server/src/config.rs:L41-L43]].
 

@@ -1,16 +1,17 @@
 ---
 id: integrations/headless-server-daemon
 title: Headless Server Daemon (limedl-server)
-status: verified
-generated_at: 2026-11-29T02:56:48Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+status: draft
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 1
   - 10
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 99d2fbb5961f9b1cee1fe9fe4ca89864276fb395
+  note: drift-projected L1-L10@1ad9a055 -> L1-L10 (similarity 1.00)
 - path: crates/limedl-server/Cargo.toml
   lines:
   - 20
@@ -27,8 +28,9 @@ evidence:
   lines:
   - 28
   - 38
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 2d6c7600bf2ceda15f450ecd82e5fad3d2877889
+  note: drift-projected L28-L38@1ad9a055 -> L28-L38 (similarity 1.00)
 - path: crates/limedl-server/src/main.rs
   lines:
   - 4
@@ -39,20 +41,23 @@ evidence:
   lines:
   - 28
   - 32
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 38622b691cb656872f7f953ea8c8a6e1efa6b32e
+  note: drift-projected L28-L32@1ad9a055 -> L28-L32 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 34
   - 38
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 63f9ee03f19d149e3eda400215af06fad8311d21
+  note: drift-projected L34-L38@1ad9a055 -> L34-L38 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 38
   - 142
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
-  snippet_sha1: 10b8bbc571e4a058294304eec51a893f338ffb91
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
+  snippet_sha1: ae9590b3880e66ec147ced460581895ef9ce16cf
+  note: drift-projected L38-L142@1ad9a055 -> L38-L142 (similarity 0.98)
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 26
@@ -111,50 +116,58 @@ evidence:
   lines:
   - 1
   - 9
-  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
-  snippet_sha1: 259432ca9b9067ab8e135ef584f0d5f722cb5d6b
+  blob: 4963e41b86fd707e0400b2e15a37395f91e27a28
+  snippet_sha1: 40f51d37c83a7be7c54808dc755a3e93977415c9
+  note: drift-projected L1-L9@416040d4 -> L1-L9 (similarity 0.88)
 - path: crates/limedl-server/src/config.rs
   lines:
   - 88
   - 99
-  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
+  blob: 4963e41b86fd707e0400b2e15a37395f91e27a28
   snippet_sha1: 12e05470e4a2b1b538fa604391634bda3e48a61a
+  note: drift-projected L88-L99@416040d4 -> L88-L99 (similarity 1.00)
 - path: crates/limedl-server/src/config.rs
   lines:
   - 30
   - 43
-  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
+  blob: 4963e41b86fd707e0400b2e15a37395f91e27a28
   snippet_sha1: 19fb4efc27f42f05a6dff28a67d23e7bbf3aa6ea
+  note: drift-projected L30-L43@416040d4 -> L30-L43 (similarity 1.00)
 - path: crates/limedl-server/src/config.rs
   lines:
   - 55
   - 60
-  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
+  blob: 4963e41b86fd707e0400b2e15a37395f91e27a28
   snippet_sha1: 78f72c2308760a24b3fd8c90aa94d2a4a9fffe39
+  note: drift-projected L55-L60@416040d4 -> L55-L60 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 85
   - 104
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 370a8ac35f699eb0c570292f73feda68a112c9e7
+  note: drift-projected L85-L104@1ad9a055 -> L85-L104 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 86
   - 87
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: b134d13b6e1d75cda4a8c9a84684d279f6365f5f
+  note: drift-projected L86-L87@1ad9a055 -> L86-L87 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 88
   - 90
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 6f1368395b2bf6bee50c22ff7527ec27387053b0
+  note: drift-projected L88-L90@1ad9a055 -> L88-L90 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 91
   - 102
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 2a0376b300fe6156973ca4327a64a668958c7c64
+  note: drift-projected L91-L102@1ad9a055 -> L91-L102 (similarity 1.00)
 - path: crates/limedl-rpc/src/server.rs
   lines:
   - 177
@@ -171,8 +184,9 @@ evidence:
   lines:
   - 104
   - 105
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 4a61ee5ff2d4edd9bb9910739eee788ac9ee86b9
+  note: drift-projected L104-L105@1ad9a055 -> L104-L105 (similarity 1.00)
 - path: crates/limedl-server/Cargo.toml
   lines:
   - 20
@@ -181,94 +195,109 @@ evidence:
   snippet_sha1: 2710cd40d1da06e45c57c27779adb26d42853e15
 - path: docs/server-daemon.md
   lines:
-  - 227
-  - 231
-  blob: 357dd5c95fe6897a29928325b9e659f072233141
+  - 234
+  - 238
+  blob: f875c32682151441dd280a98b4d563d530aa9c0e
   snippet_sha1: 555d9721a72a740d95fe002a75e304f731e40434
+  note: drift-projected L227-L231@357dd5c9 -> L234-L238 (similarity 1.00)
 - path: docs/server-daemon.md
   lines:
-  - 227
-  - 229
-  blob: 357dd5c95fe6897a29928325b9e659f072233141
+  - 234
+  - 236
+  blob: f875c32682151441dd280a98b4d563d530aa9c0e
   snippet_sha1: d04e27612e68e4ddae64387a8ead61acc81aa30e
+  note: drift-projected L227-L229@357dd5c9 -> L234-L236 (similarity 1.00)
 - path: docs/server-daemon.md
   lines:
-  - 229
-  - 231
-  blob: 357dd5c95fe6897a29928325b9e659f072233141
+  - 236
+  - 238
+  blob: f875c32682151441dd280a98b4d563d530aa9c0e
   snippet_sha1: 5ac9cd1fec060415f78c206f7142fd2fb8bc0b8e
+  note: drift-projected L229-L231@357dd5c9 -> L236-L238 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 144
   - 166
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: cd8f7fa48dd9c985901760283f4c013348fb817a
+  note: drift-projected L144-L166@1ad9a055 -> L144-L166 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 58
   - 60
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
-  snippet_sha1: 534b63ab72ea97063aa82520a40cc8577058c616
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
+  snippet_sha1: 9786e949ca19003a8a3f67237cfe1f6ddcb1995f
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 198
-  - 213
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
-  snippet_sha1: 6db5e42945596e9c6ad365fd3907c9c5c6967b7c
+  - 212
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
+  snippet_sha1: 69cc83844dd379252bc09187a8351ebbf9ae614d
+  note: drift-projected L198-L213@1ad9a055 -> L198-L212 (similarity 0.88)
 - path: docs/server-daemon.md
   lines:
   - 213
   - 216
-  blob: 357dd5c95fe6897a29928325b9e659f072233141
-  snippet_sha1: 3a61a46948e237fd418b6c42699de318fb077572
+  blob: f875c32682151441dd280a98b4d563d530aa9c0e
+  snippet_sha1: 446dc9f56e35b9810b5ca193513c28a4d2a47ca0
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 110
   - 126
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 1c47b0c3c0421b1ba13ea0807c7c4a16cb81f3e8
+  note: drift-projected L110-L126@1ad9a055 -> L110-L126 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 127
   - 141
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: a49738494a224e08f60804d6bce3dd6a5774bf64
+  note: drift-projected L127-L141@1ad9a055 -> L127-L141 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 168
   - 192
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 9848f0a1ba18f673fcf6699e4670cd2dc9c384fa
+  note: drift-projected L168-L192@1ad9a055 -> L168-L192 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 533
   - 538
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 5e4222e40e23229228345c61fbcfd0bff1d130df
+  note: drift-projected L533-L538@e6caf529 -> L533-L538 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 539
   - 546
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 4b7fee1ef39db13056c81e9501217b0d36fffcc9
+  note: drift-projected L539-L546@e6caf529 -> L539-L546 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 559
   - 564
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 4fc50b0d26c8c7f148d632b831a9b10471454d55
+  note: drift-projected L559-L564@e6caf529 -> L559-L564 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 597
   - 612
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: d88e67a9d036296aafa660514413aec1875a0e5a
+  note: drift-projected L597-L612@e6caf529 -> L597-L612 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 543
   - 544
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 88a8414516d63f6b20522cff3ac10f74fba81954
+  note: drift-projected L543-L544@e6caf529 -> L543-L544 (similarity 1.00)
 - path: .cargo/config.toml
   lines:
   - 36
@@ -279,8 +308,9 @@ evidence:
   lines:
   - 631
   - 647
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: e209bb0a2538bb9319f3d87b018d11292429a4b4
+  note: drift-projected L631-L647@e6caf529 -> L631-L647 (similarity 1.00)
 - path: crates/limedl-server/src/cli.rs
   lines:
   - 91
@@ -291,8 +321,9 @@ evidence:
   lines:
   - 125
   - 193
-  blob: 416040d4d00f89ed2e0c34025f41a46cf6d0cf35
+  blob: 4963e41b86fd707e0400b2e15a37395f91e27a28
   snippet_sha1: b878f2e774decb34f3dc81b85cb29f80d186766d
+  note: drift-projected L125-L193@416040d4 -> L125-L193 (similarity 1.00)
 - path: crates/limedl-server/tests/daemon.rs
   lines:
   - 54
@@ -404,19 +435,19 @@ The daemon stores `settings.json` verbatim — including the desktop's
 no power-related dependency and contains no power API call at all. That is a
 deliberate boundary rather than a missing feature
 [[cite:crates/limedl-server/Cargo.toml:L20-L30]],
-[[cite:docs/server-daemon.md:L227-L231]]:
+[[cite:docs/server-daemon.md:L234-L238]]:
 
 - In the container image the daemon is the *guest*. `org.freedesktop.login1`
   belongs to the host's system bus, and whether the host may suspend is the host
   operator's decision, not a download client's
-  [[cite:docs/server-daemon.md:L227-L229]].
+  [[cite:docs/server-daemon.md:L234-L236]].
 - A NAS or 软路由 exists to stay up and serve; a keep-awake lock there would mask
   a host misconfiguration instead of fixing it
-  [[cite:docs/server-daemon.md:L227-L231]].
+  [[cite:docs/server-daemon.md:L234-L238]].
 
 Operators who need the host to stay awake while the queue runs arrange it on the
 host — pause the queue, or disable idle suspend there; only `limedl-native` acts
-on `power.preventSleep` [[cite:docs/server-daemon.md:L229-L231]]. The desktop
+on `power.preventSleep` [[cite:docs/server-daemon.md:L236-L238]]. The desktop
 client's implementation of the same setting is described in
 [[wiki:desktop/native-ui-architecture]].
 
@@ -430,7 +461,7 @@ released by the OS on exit, so a crash does not leave a stale lock
 [[cite:crates/limedl-server/src/lib.rs:L144-L166]],
 [[cite:crates/limedl-server/src/lib.rs:L58-L60]]. Its exclusivity is pinned by
 the `instance_lock_is_exclusive_and_reusable` unit test
-[[cite:crates/limedl-server/src/lib.rs:L198-L213]].
+[[cite:crates/limedl-server/src/lib.rs:L198-L212]].
 
 This guards against a second *daemon* only. It does not make a desktop client
 safe to run against the same data directory; that is why `docs/server-daemon.md`
@@ -488,7 +519,7 @@ precedence/trimming, absolute-path validation, the loopback data-dir override
 and the instance lock's exclusivity
 [[cite:crates/limedl-server/src/cli.rs:L91-L155]],
 [[cite:crates/limedl-server/src/config.rs:L125-L193]],
-[[cite:crates/limedl-server/src/lib.rs:L198-L213]].
+[[cite:crates/limedl-server/src/lib.rs:L198-L212]].
 
 The end-to-end test in `tests/daemon.rs` is the one that proves the wiring: it
 starts a real daemon against a temp data directory on a reserved port, polls

@@ -2,8 +2,8 @@
 id: workflows/scheduler-and-concurrency
 title: Scheduler, AIMD and Concurrency Control
 status: verified
-generated_at: 2026-11-29T02:51:54Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-engine/src/scheduler/mod.rs
   lines:
@@ -191,11 +191,11 @@ evidence:
   note: drift-projected L240-L246@c44ff5d6 -> L240-L246 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
-  - 67
-  - 75
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  - 88
+  - 96
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
   snippet_sha1: 3d10b42629f34222716feee9ce314093a2cb8f1c
-  note: drift-projected L67-L75@50795894 -> L67-L75 (similarity 1.00)
+  note: drift-projected L67-L75@8462b23d -> L88-L96 (similarity 1.00)
 - path: crates/limedl-bt/src/lifecycle.rs
   lines:
   - 42
@@ -430,7 +430,7 @@ no longer acquires a slot per task: the scheduler rewrites
 live: `LazyBtBackend` shares the same `active_bt_count` /
 `max_concurrent_bt` arcs handed over at bootstrap and runs the same CAS loop in
 its own `try_acquire_bt_slot`, so `max_concurrent_bt` bounds both
-[[cite:crates/limedl-core/src/bootstrap.rs:L67-L75]],
+[[cite:crates/limedl-core/src/bootstrap.rs:L88-L96]],
 [[cite:crates/limedl-bt/src/lifecycle.rs:L42-L58]].
 
 ## SpeedTracker: real-time speed

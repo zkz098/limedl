@@ -1,9 +1,9 @@
 ---
 id: architecture/protocol-routing-and-dispatcher
 title: Protocol Routing and the Dispatcher Facade
-status: draft
-generated_at: 2026-11-29T02:51:54Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+status: verified
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-core/src/dispatcher.rs
   lines:

@@ -1,9 +1,9 @@
 ---
 id: systems/disk-io-and-storage
 title: Disk I/O, Buffer Pool and Storage Detection
-status: verified
-generated_at: 2026-11-29T02:55:32Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+status: draft
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-disk/src/buffer_pool/mod.rs
   lines:
@@ -380,20 +380,23 @@ evidence:
   lines:
   - 368
   - 372
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: 41cc728e582e044008200ee067c28e61f9e85635
+  note: drift-projected L368-L372@0811d48f -> L368-L372 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
-  - 63
-  - 66
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  - 84
+  - 87
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
   snippet_sha1: b0bb6267290bdece85a83c2e23297eb2155bf658
+  note: drift-projected L63-L66@8462b23d -> L84-L87 (similarity 1.00)
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 451
   - 453
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: d5f95790b312725a08242b8b228e6d09a38a9fbc
+  note: drift-projected L451-L453@0811d48f -> L451-L453 (similarity 1.00)
 - path: crates/limedl-engine/src/http_executor/finalize.rs
   lines:
   - 120
@@ -404,17 +407,20 @@ evidence:
   lines:
   - 578
   - 646
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 664
   - 673
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 633
   - 638
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/update/tests.rs
   lines:
   - 175
@@ -748,7 +754,7 @@ genuinely synchronous chunk) rather than `std::fs`; SonarQube reports the latter
 as `rust:S7493`. The engine's async paths follow that shape — bootstrap creates
 the BT state/output directories through `tokio::fs`, the manager creates the
 destination, and finalization renames a corrupt temp file through `tokio::fs`.
-[[cite:crates/limedl-core/src/bootstrap.rs:L63-L66]]
+[[cite:crates/limedl-core/src/bootstrap.rs:L84-L87]]
 [[cite:crates/limedl-engine/src/manager.rs:L451-L453]]
 [[cite:crates/limedl-engine/src/http_executor/finalize.rs:L120-L175]]
 

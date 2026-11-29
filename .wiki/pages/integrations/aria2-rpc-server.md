@@ -2,8 +2,8 @@
 id: integrations/aria2-rpc-server
 title: Aria2 JSON-RPC Compatibility Server
 status: verified
-generated_at: 2026-11-29T02:55:40Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-rpc/Cargo.toml
   lines:
@@ -39,8 +39,9 @@ evidence:
   lines:
   - 1
   - 10
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 99d2fbb5961f9b1cee1fe9fe4ca89864276fb395
+  note: drift-projected L1-L10@1ad9a055 -> L1-L10 (similarity 1.00)
 - path: crates/limedl-rpc/src/context.rs
   lines:
   - 56
@@ -93,8 +94,9 @@ evidence:
   lines:
   - 408
   - 448
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: c3c7b93e16113a3e9426f2086980b7e4bb474a8b
+  note: drift-projected L408-L448@0811d48f -> L408-L448 (similarity 1.00)
 - path: crates/limedl-rpc/src/server.rs
   lines:
   - 56
@@ -135,14 +137,16 @@ evidence:
   lines:
   - 88
   - 90
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 6f1368395b2bf6bee50c22ff7527ec27387053b0
+  note: drift-projected L88-L90@1ad9a055 -> L88-L90 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 104
   - 139
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 57223ec2dfa12b4c86262b10cc85d278a637242d
+  note: drift-projected L104-L139@1ad9a055 -> L104-L139 (similarity 1.00)
 - path: crates/limedl-rpc/src/server.rs
   lines:
   - 166
@@ -159,8 +163,9 @@ evidence:
   lines:
   - 85
   - 87
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: 891096b78343627a910a0ec058b2e5ce902d6f6f
+  note: drift-projected L85-L87@1ad9a055 -> L85-L87 (similarity 1.00)
 - path: crates/limedl-rpc/src/server.rs
   lines:
   - 185
@@ -315,8 +320,9 @@ evidence:
   lines:
   - 592
   - 637
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 0fc2f8e392a110904e2798b258e828188b7902bc
+  note: drift-projected L592-L637@03124090 -> L592-L637 (similarity 1.00)
 - path: docs/aria2-interop-testing.md
   lines:
   - 129
@@ -411,8 +417,9 @@ evidence:
   lines:
   - 818
   - 833
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: 3b49cfe25afc45787bb8707615ec3d6d3718fac3
+  note: drift-projected L818-L833@0811d48f -> L818-L833 (similarity 1.00)
 - path: crates/limedl-rpc/src/options/parse.rs
   lines:
   - 104
@@ -513,20 +520,23 @@ evidence:
   lines:
   - 69
   - 80
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 3ab62b5544f1ad5fa10db2f67d7b325e951da979
+  note: drift-projected L69-L80@03124090 -> L69-L80 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 267
   - 271
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 4b9c8ef298453711a106e93311b68c5fcbe8a166
+  note: drift-projected L267-L271@03124090 -> L267-L271 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 50
   - 92
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 288d4a8c23267e699af19d499567ec90b0a82048
+  note: drift-projected L50-L92@03124090 -> L50-L92 (similarity 1.00)
 - path: crates/limedl-rpc/src/protocol.rs
   lines:
   - 106
@@ -537,32 +547,37 @@ evidence:
   lines:
   - 93
   - 142
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 97e7daae9e96a891df0d49133eaa515a2abf2c93
+  note: drift-projected L93-L142@03124090 -> L93-L142 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 189
   - 204
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: e91d916727825199dbbda54f1c4925053c683e93
+  note: drift-projected L189-L204@03124090 -> L189-L204 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 409
   - 425
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 2d71c1b00733f76129754f97fd3eb1e2e5f98a17
+  note: drift-projected L409-L425@03124090 -> L409-L425 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 481
   - 520
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 17b0f4b0478b15adc71a3085f9e5efa1c13d16fa
+  note: drift-projected L481-L520@03124090 -> L481-L520 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 144
   - 171
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: e752233dfba36767d32ebae2257bc1b6705d279b
+  note: drift-projected L144-L171@03124090 -> L144-L171 (similarity 1.00)
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 590
@@ -573,8 +588,9 @@ evidence:
   lines:
   - 852
   - 931
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: 2a5c1688d25566a18c87c17ea0069102b0749531
+  note: drift-projected L852-L931@0811d48f -> L852-L931 (similarity 1.00)
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 617
@@ -591,8 +607,9 @@ evidence:
   lines:
   - 288
   - 304
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 1ee7bda0524170f2bfe1a3edd68874641298ac55
+  note: drift-projected L288-L304@03124090 -> L288-L304 (similarity 1.00)
 - path: docs/aria2-interop-testing.md
   lines:
   - 179
@@ -693,8 +710,9 @@ evidence:
   lines:
   - 428
   - 440
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: f2ae82c9a9a6d2f712d2e5533fd802ce6e04183f
+  note: drift-projected L428-L440@03124090 -> L428-L440 (similarity 1.00)
 - path: crates/limedl-rpc/src/jsonrpc.rs
   lines:
   - 52
@@ -747,32 +765,37 @@ evidence:
   lines:
   - 206
   - 230
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 474d4afd9c1462d8fd26a8637fadeb2d35ae9158
+  note: drift-projected L206-L230@03124090 -> L206-L230 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 341
   - 357
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 4d26a84596de51a3174bb30fac8e4d620433a28c
+  note: drift-projected L341-L357@03124090 -> L341-L357 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 395
   - 407
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 88c7e19063e70988a9f5f8be78864aa07f44d670
+  note: drift-projected L395-L407@03124090 -> L395-L407 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 180
   - 187
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 8e8679b27a82d611c64343368a14d5f8bbb7fe70
+  note: drift-projected L180-L187@03124090 -> L180-L187 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 232
   - 260
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 9e0613db5b77e0d7619e3147f9d8e0267be6e115
+  note: drift-projected L232-L260@03124090 -> L232-L260 (similarity 1.00)
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 137

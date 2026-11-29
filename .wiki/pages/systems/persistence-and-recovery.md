@@ -1,9 +1,9 @@
 ---
 id: systems/persistence-and-recovery
 title: redb Persistence, Durable Progress and Crash Recovery
-status: verified
-generated_at: 2026-11-29T02:52:56Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+status: draft
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-engine/src/context.rs
   lines:
@@ -140,20 +140,24 @@ evidence:
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 39
-  - 67
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
-  snippet_sha1: 3983c1ee46327a8f2caacc22ba4b4511945d44d9
+  - 88
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
+  snippet_sha1: 4321e037b76ee6520fbc98a27024a69a1b79c8b1
+  note: drift-projected L39-L67@8462b23d -> L39-L88 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
   - 160
   - 167
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
+  snippet_sha1: 29ff418f971dc6f8ad5de84b88357f1ff52e8a44
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/main.rs
   lines:
-  - 199
-  - 214
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  - 211
+  - 226
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: f7d35adf39edd7b1022ecdefb0d46fc54ac3b180
+  note: drift-projected L199-L214@9df6f3ec -> L211-L226 (similarity 1.00)
 - path: crates/limedl-store/src/database/schema.rs
   lines:
   - 15
@@ -182,8 +186,9 @@ evidence:
   lines:
   - 18
   - 28
-  blob: 22d9bc8410a3945fcd353adba848b94dd013180b
+  blob: e3e87e8e33dd3e7253e1fc1f9fd8f920ccae74db
   snippet_sha1: 8b2320381d149186f300df5d538bd39895d71a56
+  note: drift-projected L18-L28@22d9bc84 -> L18-L28 (similarity 1.00)
 - path: crates/limedl-rpc/src/options/parse.rs
   lines:
   - 219
@@ -200,8 +205,9 @@ evidence:
   lines:
   - 144
   - 161
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
+  blob: 9116157ae8aaff8b6bdde70a6214c7a26114a813
   snippet_sha1: bc8eae6defeaef7f4fac2a9667b6db689b67e8a3
+  note: drift-projected L144-L161@4adcb7ff -> L144-L161 (similarity 1.00)
 - path: crates/limedl-engine/src/persistence.rs
   lines:
   - 18
@@ -212,8 +218,9 @@ evidence:
   lines:
   - 1170
   - 1189
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: 5ed6531a93db2738b6fa9fb5ed02d5ee214ed191
+  note: drift-projected L1170-L1189@0811d48f -> L1170-L1189 (similarity 1.00)
 - path: crates/limedl-store/src/database/chunk_repo.rs
   lines:
   - 25
@@ -230,8 +237,9 @@ evidence:
   lines:
   - 1095
   - 1165
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: e7018d03aeea7ef25b3b3e92ff6af5b22b3e7dc5
+  note: drift-projected L1095-L1165@0811d48f -> L1095-L1165 (similarity 1.00)
 - path: crates/limedl-types/src/manifest.rs
   lines:
   - 116
@@ -266,14 +274,16 @@ evidence:
   lines:
   - 1
   - 10
-  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
-  snippet_sha1: af0eb4b773dee52951069c935bc1d55ea9ba0c32
+  blob: 1130d6145d0241d80d5aa63bec7f74fc2de1be3a
+  snippet_sha1: bfd7940174c00c208df94e3945c960aff13b5fda
+  note: drift-projected L1-L10@683e217e -> L1-L10 (similarity 0.80)
 - path: crates/limedl-store/src/alt_svc/mod.rs
   lines:
   - 221
   - 242
-  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
-  snippet_sha1: 5024e9dc5bf8b33004c2a2f91525cdcdb842266d
+  blob: 1130d6145d0241d80d5aa63bec7f74fc2de1be3a
+  snippet_sha1: afa6a4dec3522e70285c49913068e9e3575a5e62
+  note: drift-projected L221-L242@683e217e -> L221-L242 (similarity 0.95)
 - path: crates/limedl-store/src/alt_svc/sync.rs
   lines:
   - 1
@@ -314,8 +324,9 @@ evidence:
   lines:
   - 227
   - 250
-  blob: 031240908c4b9ee61d8565f61493fa1ac0be7a84
+  blob: e181c3a884e190b83fa807e09d116956f49d611b
   snippet_sha1: 65bc04a00b883fbd9f3f9d64234b861aba9898c8
+  note: drift-projected L227-L250@03124090 -> L227-L250 (similarity 1.00)
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 503
@@ -425,9 +436,9 @@ detects the old file only while the redb store does not exist yet, logs a
 warning, and exposes the path; the desktop client shows a one-time toast and the
 server leaves it in the log. The old file is left untouched, so a downgrade still
 finds it, and downloaded files are unaffected.
-[[cite:crates/limedl-core/src/bootstrap.rs:L39-L67]]
+[[cite:crates/limedl-core/src/bootstrap.rs:L39-L88]]
 [[cite:crates/limedl-core/src/bootstrap.rs:L160-L167]]
-[[cite:crates/limedl-native/src/main.rs:L199-L214]]
+[[cite:crates/limedl-native/src/main.rs:L211-L226]]
 
 ## Schema versioning
 

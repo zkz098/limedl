@@ -2,8 +2,8 @@
 id: architecture/overview
 title: Workspace and System Architecture
 status: verified
-generated_at: 2026-11-29T02:56:48Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: Cargo.toml
   lines:
@@ -21,8 +21,9 @@ evidence:
   lines:
   - 48
   - 57
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: b70630f33f890a236adceff69f3046ca9be6a50b
+  note: drift-projected L48-L57@71d34c66 -> L48-L57 (similarity 1.00)
 - path: crates/limedl-types/Cargo.toml
   lines:
   - 16
@@ -39,8 +40,9 @@ evidence:
   lines:
   - 13
   - 15
-  blob: 4e6c56bba754c7d3a98c6e7fcdfd7dcd8908306b
+  blob: 6d318d872b6dbd6968b0df09edbe1989f34dda0c
   snippet_sha1: 2202ef8399c18cca304e0ebf9504e284cc8ee006
+  note: drift-projected L13-L15@4e6c56bb -> L13-L15 (similarity 1.00)
 - path: crates/limedl-http/Cargo.toml
   lines:
   - 13
@@ -105,8 +107,9 @@ evidence:
   lines:
   - 13
   - 16
-  blob: 4e6c56bba754c7d3a98c6e7fcdfd7dcd8908306b
+  blob: 6d318d872b6dbd6968b0df09edbe1989f34dda0c
   snippet_sha1: 40ceff33342ff340454032f766ae0d9c8e6a3804
+  note: drift-projected L13-L16@4e6c56bb -> L13-L16 (similarity 1.00)
 - path: crates/limedl-rpc/Cargo.toml
   lines:
   - 14
@@ -165,14 +168,16 @@ evidence:
   lines:
   - 113
   - 116
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 18dbb1deb1203241ff4672d56fc932d2d8a7b41e
+  note: drift-projected L113-L116@9df6f3ec -> L113-L116 (similarity 1.00)
 - path: crates/limedl-server/src/lib.rs
   lines:
   - 62
   - 64
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: d0a46c7026af048cf6b93e348eb7dcc9d8b270ab
+  note: drift-projected L62-L64@1ad9a055 -> L62-L64 (similarity 1.00)
 - path: crates/limedl-native/Cargo.toml
   lines:
   - 16
@@ -189,20 +194,23 @@ evidence:
   lines:
   - 88
   - 92
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: e05c1cb69e39cc541b93373ae835a4c0b852f98f
+  note: drift-projected L88-L92@9df6f3ec -> L88-L92 (similarity 1.00)
 - path: crates/limedl-native/src/main.rs
   lines:
   - 102
   - 104
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 6ff38415937cfb46b8a3cf87e7bfdbb815b86455
+  note: drift-projected L102-L104@9df6f3ec -> L102-L104 (similarity 1.00)
 - path: crates/limedl-native/src/main.rs
   lines:
   - 195
-  - 212
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
-  snippet_sha1: ada6aac766989b05f4f65df08daa2322cd85347a
+  - 224
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
+  snippet_sha1: 6c68983eed06056d550a946ac77957c4e24b170a
+  note: drift-projected L195-L212@9df6f3ec -> L195-L224 (similarity 1.00)
 - path: crates/limedl-types/src/manifest.rs
   lines:
   - 80
@@ -213,8 +221,9 @@ evidence:
   lines:
   - 20
   - 42
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
-  snippet_sha1: f4f35c614f0fc83de87e8552942a3d9f9e501955
+  blob: 9116157ae8aaff8b6bdde70a6214c7a26114a813
+  snippet_sha1: 22fe9a9f9fdd819e1fa297319bd9a83b3d91d8b5
+  note: drift-projected L20-L42@4adcb7ff -> L20-L42 (similarity 0.96)
 - path: crates/limedl-types/src/types/task.rs
   lines:
   - 31
@@ -249,14 +258,16 @@ evidence:
   lines:
   - 14
   - 81
-  blob: c4012c703897b1789aba53a8b6a6951aabfb61b0
-  snippet_sha1: 3ac8a42065fe040eb7d6b3b1f46937d32b2ae07d
+  blob: 6caabbc0d3c85f08bbbad40b16b3b05b12b0b101
+  snippet_sha1: 41865bd8ae6d8d0a7467c2b6cfcd3cc0fd3499f6
+  note: drift-projected L14-L81@c4012c70 -> L14-L81 (similarity 0.99)
 - path: crates/limedl-native/src/main.rs
   lines:
-  - 224
-  - 228
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
-  snippet_sha1: 1e23186a5399fbc25a66bc46ff5eaea8ac73132b
+  - 236
+  - 240
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
+  snippet_sha1: 59b4e7513e4ff77a02ea6a5f3c89b886f7489fc0
+  note: drift-projected L224-L228@9df6f3ec -> L236-L240 (similarity 0.80)
 - path: crates/limedl-native/src/event_stream/bus.rs
   lines:
   - 294
@@ -285,8 +296,9 @@ evidence:
   lines:
   - 6
   - 14
-  blob: 22d9bc8410a3945fcd353adba848b94dd013180b
+  blob: e3e87e8e33dd3e7253e1fc1f9fd8f920ccae74db
   snippet_sha1: 5aa462bd7a02db2c9974d37a0f71f120698420da
+  note: drift-projected L6-L14@22d9bc84 -> L6-L14 (similarity 1.00)
 - path: crates/limedl-types/src/types/task.rs
   lines:
   - 10
@@ -333,8 +345,9 @@ evidence:
   lines:
   - 85
   - 105
-  blob: 1ad9a05546db8ebc2625bf165a1fbec487eb6375
+  blob: aa94253b67ca3a09c463bac8973b9d27ec6fd3b5
   snippet_sha1: a9cd44afe2405df490ec12012b93cc32a74d9925
+  note: drift-projected L85-L105@1ad9a055 -> L85-L105 (similarity 1.00)
 type: architecture
 ---
 # Workspace and System Architecture
@@ -452,7 +465,7 @@ reporting, the single-instance claim and its activation channel, the tray and th
 window platform glue. See [[wiki:desktop/native-ui-architecture]].
 [[cite:crates/limedl-native/src/main.rs:L88-L92]]
 [[cite:crates/limedl-native/src/main.rs:L102-L104]]
-[[cite:crates/limedl-native/src/main.rs:L195-L212]]
+[[cite:crates/limedl-native/src/main.rs:L195-L224]]
 
 ## Durable progress is an engine invariant
 
@@ -521,7 +534,7 @@ Frontend emission lives in each adapter, not in `publish`:
 - The desktop subscribes once in `main()` —
   `event_stream::start_event_bus_listener(&ctx, core.event_bus.subscribe())` —
   and the listener task in `event_stream/bus.rs` updates the Slint store and
-  repaints. [[cite:crates/limedl-native/src/main.rs:L224-L228]]
+  repaints. [[cite:crates/limedl-native/src/main.rs:L236-L240]]
   [[cite:crates/limedl-native/src/event_stream/bus.rs:L294-L347]]
 - The Aria2 WebSocket adapter (served from `limedl-rpc`, used by both the desktop
   and the daemon) subscribes per connection and forwards only

@@ -1,9 +1,9 @@
 ---
 id: workflows/metalink-and-mirror-selection
 title: Metalink Parsing and Mirror Selection
-status: draft
-generated_at: 2026-11-29T02:51:54Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+status: verified
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-engine/src/metalink/mod.rs
   lines:
@@ -184,16 +184,16 @@ evidence:
   lines:
   - 835
   - 849
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: 11b0e9e705403c4d479b9299e98945624b9d54fe
-  note: drift-projected L836-L850@99d0894f -> L835-L849 (similarity 1.00)
+  note: drift-projected L835-L849@0811d48f -> L835-L849 (similarity 1.00)
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 744
   - 750
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: a5c616a1731e4300a52ea22dee75a54fb007d1a6
-  note: drift-projected L744-L750@99d0894f -> L744-L750 (similarity 1.00)
+  note: drift-projected L744-L750@0811d48f -> L744-L750 (similarity 1.00)
 - path: crates/limedl-types/src/manifest.rs
   lines:
   - 55
@@ -216,9 +216,9 @@ evidence:
   lines:
   - 851
   - 878
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: ff71c392aaf06e5b32eedf8636d4c95162d46c1a
-  note: drift-projected L852-L879@99d0894f -> L851-L878 (similarity 1.00)
+  note: drift-projected L851-L878@0811d48f -> L851-L878 (similarity 1.00)
 - path: crates/limedl-engine/src/http_executor/chunked.rs
   lines:
   - 59

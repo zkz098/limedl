@@ -1,34 +1,38 @@
 ---
 id: desktop/self-update-and-distribution
 title: Self-Update and Distribution Channels
-status: verified
-generated_at: 2026-11-29T02:55:32Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+status: draft
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 1
   - 31
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: ce877bda93dea771663e9ed3eb3989c5c5ebf7ec
+  note: drift-projected L1-L31@71e73b6a -> L1-L31 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 1
   - 15
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 252536e254a66270adedca44635a94a177671ae8
+  note: drift-projected L1-L15@e6caf529 -> L1-L15 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 193
   - 209
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 11c828a9b6fd8d3b1396d52953e30183e1edf412
+  note: drift-projected L193-L209@71e73b6a -> L193-L209 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 181
   - 185
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 67d97a4eb407a41bb3daeb6e03450be365ec2aae
+  note: drift-projected L181-L185@71e73b6a -> L181-L185 (similarity 1.00)
 - path: crates/limedl-native/src/autostart.rs
   lines:
   - 1
@@ -39,91 +43,106 @@ evidence:
   lines:
   - 211
   - 216
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: bf68e60f47d422886e2d0ea3bdf5a4f6d61be0f1
+  note: drift-projected L211-L216@71e73b6a -> L211-L216 (similarity 1.00)
 - path: crates/limedl-native/src/main.rs
   lines:
   - 158
   - 167
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 40e3e707d0fc4774ce8395e3fe1d230aa1e8e0b9
+  note: drift-projected L158-L167@9df6f3ec -> L158-L167 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 62
   - 74
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 82e2f396bfbebd7316d9befaf2fc0a478eb14c04
+  note: drift-projected L62-L74@71e73b6a -> L62-L74 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 14
   - 17
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 9539eb639a020194c364ee3986fb75c1ca1f62cd
+  note: drift-projected L14-L17@71e73b6a -> L14-L17 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 43
   - 78
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 611bff4b79efc8c9a974a93f4b10fda1e376e2b1
+  note: drift-projected L43-L78@71e73b6a -> L43-L78 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 315
   - 340
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 30983581327ef2acfd0bcaa1b7bd34f4233726e6
+  note: drift-projected L315-L340@71e73b6a -> L315-L340 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 218
   - 238
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 5f99665e11a16abeac6cd620fcd4f7939c7966a6
+  note: drift-projected L218-L238@71e73b6a -> L218-L238 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 798
   - 808
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 89a4a0a19634bc665eb1a5cd1df7ebe29b59d400
+  note: drift-projected L798-L808@e6caf529 -> L798-L808 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 242
   - 307
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 5728fcf3c47b356952e9994224578cb737e93393
+  note: drift-projected L242-L307@71e73b6a -> L242-L307 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 309
   - 340
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: a336969a4b5e7769442c9ad0dce76f4124d2c64e
+  note: drift-projected L309-L340@71e73b6a -> L309-L340 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 135
   - 155
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 6741d32cf9aa3a9a03319dfd910fbbf08b9eae64
+  note: drift-projected L135-L155@71e73b6a -> L135-L155 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 367
   - 384
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 35e4fd6544b8973c0f6f921fc83135e1f19c3fc4
+  note: drift-projected L367-L384@71e73b6a -> L367-L384 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
-  - 473
-  - 480
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  - 474
+  - 481
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: bafc5e72f1b5d52c30f3079ae0b8df36af31333f
+  note: drift-projected L473-L480@71e73b6a -> L474-L481 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 856
   - 883
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
-  - 482
-  - 490
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  - 483
+  - 491
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: a3f7b731a4fce8f991a8d9b1ce6993171f8ceb14
+  note: drift-projected L482-L490@71e73b6a -> L483-L491 (similarity 1.00)
 - path: crates/limedl-native/src/handlers/updater.rs
   lines:
   - 271
@@ -132,38 +151,44 @@ evidence:
   snippet_sha1: 506355e3ca6fe0cc41d7f52b64bc0cbe9a9721ff
 - path: crates/limedl-native/src/update/mod.rs
   lines:
-  - 497
-  - 536
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
-  snippet_sha1: 952c3ea5249a76d477b2afb5741b2116164c4910
+  - 498
+  - 535
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  snippet_sha1: 949d248fa6aec159a5baa05d52dd6e0ff802c04f
+  note: drift-projected L497-L536@71e73b6a -> L498-L535 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
-  - 502
-  - 508
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  - 503
+  - 509
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 47a65b3bb5d891e3936d0db6b82ee0cddd86ba84
+  note: drift-projected L502-L508@71e73b6a -> L503-L509 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
+  - 525
+  - 535
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  snippet_sha1: 1dec2c8cc64e2c6cf5650f308e21ede777141687
+  note: drift-projected L524-L569@71e73b6a -> L525-L535 (similarity 1.00)
+- path: crates/limedl-native/src/update/mod.rs
+  lines:
+  - 517
   - 524
-  - 569
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
-  snippet_sha1: 01e4bf0cbf4ff97f5aa7ab1bae37bef1de46a758
-- path: crates/limedl-native/src/update/mod.rs
-  lines:
-  - 516
-  - 523
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 807aabe91df0725dda843096661702d1c15e0b61
+  note: drift-projected L516-L523@71e73b6a -> L517-L524 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 571
   - 613
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 615
   - 643
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/ui_boot.rs
   lines:
   - 123
@@ -186,7 +211,8 @@ evidence:
   lines:
   - 673
   - 695
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/handlers/updater.rs
   lines:
   - 289
@@ -203,14 +229,16 @@ evidence:
   lines:
   - 785
   - 790
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: fd016fd31a2756430d9dc8ffffc5c4c9f238503a
+  note: drift-projected L785-L790@e6caf529 -> L785-L790 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 386
-  - 471
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
-  snippet_sha1: e5ef2b25ec1ec319f97441a31c34cf364a445665
+  - 472
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  snippet_sha1: 3062558046fcefc8cbb451ee05773764f872db3e
+  note: drift-projected L386-L471@71e73b6a -> L386-L472 (similarity 0.99)
 - path: xtask/src/main.rs
   lines:
   - 65
@@ -221,19 +249,22 @@ evidence:
   lines:
   - 748
   - 770
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 324
   - 337
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 12f5d8bcf3072a6d8eef1e2c78b2196d114613f4
+  note: drift-projected L324-L337@71e73b6a -> L324-L337 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
-  - 460
-  - 468
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  - 461
+  - 469
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 070d6a24cfe6580e288ade200b26d48d322d7b11
+  note: drift-projected L460-L468@71e73b6a -> L461-L469 (similarity 1.00)
 - path: docs/update-signing-key.md
   lines:
   - 16
@@ -250,104 +281,121 @@ evidence:
   lines:
   - 32
   - 34
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 32215564f0f821268692bf6000f0e31571d63e77
+  note: drift-projected L32-L34@e6caf529 -> L32-L34 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 50
   - 67
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 172a73ea9011041a5441ab38f4b7b38853558934
+  note: drift-projected L50-L67@e6caf529 -> L50-L67 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 74
   - 112
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 75bef8de038dfdbf6035e1cea21b071ba0df80bc
+  note: drift-projected L74-L112@e6caf529 -> L74-L112 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 123
   - 132
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: b2cb234e4ff188cfda82ecafc8f99076815f885e
+  note: drift-projected L123-L132@e6caf529 -> L123-L132 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 332
   - 335
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 9f57762452e7edf5b2e5b98efffd06efb6935e04
+  note: drift-projected L332-L335@e6caf529 -> L332-L335 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 400
   - 420
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: e876de4a316f8637813c8ca9a63a2f8110472963
+  note: drift-projected L400-L420@e6caf529 -> L400-L420 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 474
   - 482
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 781b3d6a2aab568836c2d2b0b7f230f724690f65
+  note: drift-projected L474-L482@e6caf529 -> L474-L482 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 533
   - 556
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: edd51104fd3a4fc8a999b4f680aff6a9d03065c2
+  note: drift-projected L533-L556@e6caf529 -> L533-L556 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 605
   - 615
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 76221a81c8d54540bed8fbecf76520224dfe2264
+  note: drift-projected L605-L615@e6caf529 -> L605-L615 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 640
   - 647
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 6147be995da1f3c316ddb73893e478b777a148f8
+  note: drift-projected L640-L647@e6caf529 -> L640-L647 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 683
   - 719
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 537fbec620a04969946e978e7bf41d03ecfdbb66
+  note: drift-projected L683-L719@e6caf529 -> L683-L719 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 460
   - 471
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: ba7a42c6fa770f9343643bc8aad8982d2ebe8cd1
+  note: drift-projected L460-L471@e6caf529 -> L460-L471 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 584
   - 595
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 3141a0e07f2cde5864503876693312688bdc5648
+  note: drift-projected L584-L595@e6caf529 -> L584-L595 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 789
   - 893
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
-  snippet_sha1: e330998500d0ce892c0ea01cc7a206fc584eb1e4
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
+  snippet_sha1: 095f182cbc9fc8c53a26f45ab7aaa6341dfc213c
+  note: drift-projected L789-L893@e6caf529 -> L789-L893 (similarity 0.99)
 - path: .github/workflows/release.yml
   lines:
   - 851
   - 864
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
-  snippet_sha1: a1fcb1c9d696257f409c615e79ce6f4879a4e063
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
+  snippet_sha1: 3b772f650e7465a740d77daa1fcf5b4919397d79
+  note: drift-projected L851-L864@e6caf529 -> L851-L864 (similarity 0.93)
 - path: .github/workflows/release.yml
   lines:
   - 730
   - 733
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 8e652383a91d7fc1a848e06ea8ca927c1f034f1a
+  note: drift-projected L730-L733@e6caf529 -> L730-L733 (similarity 1.00)
 - path: crates/limedl-native/src/update/mod.rs
   lines:
   - 262
   - 282
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 93b0c8f5c2e6a982ff717bc9c3adca7c2f275e6e
+  note: drift-projected L262-L282@71e73b6a -> L262-L282 (similarity 1.00)
 - path: installer/limedl-native.nsi
   lines:
   - 55
@@ -358,26 +406,30 @@ evidence:
   lines:
   - 735
   - 742
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 814377a11d1afbf121a3b995797c0498320223a5
+  note: drift-projected L735-L742@e6caf529 -> L735-L742 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 860
   - 879
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 7e593fbaf815e20133df298adf42ad902ded5076
+  note: drift-projected L860-L879@e6caf529 -> L860-L879 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 756
   - 758
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 186798e425e92ba8fb899dc6fe310cdc6ebab9d3
+  note: drift-projected L756-L758@e6caf529 -> L756-L758 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 851
   - 879
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
-  snippet_sha1: 3c6e382779483490ed3e1c2946f45785df36fec0
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
+  snippet_sha1: 88868fd13aa521267a392485aa7a118d88c83082
+  note: drift-projected L851-L879@e6caf529 -> L851-L879 (similarity 0.97)
 - path: scripts/package-macos.sh
   lines:
   - 15
@@ -388,8 +440,9 @@ evidence:
   lines:
   - 400
   - 411
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: cdc24e40365a756fd6b050e0f430019e85e7b455
+  note: drift-projected L400-L411@e6caf529 -> L400-L411 (similarity 1.00)
 - path: .cargo/config.toml
   lines:
   - 10
@@ -404,10 +457,11 @@ evidence:
   snippet_sha1: 2aa17570ad856fffec820742adb3df8733da0afd
 - path: crates/limedl-native/src/main.rs
   lines:
-  - 274
-  - 284
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  - 286
+  - 296
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 3fbbfaa4f0a7f41ce353fa0bb3f059b79af23958
+  note: drift-projected L274-L284@9df6f3ec -> L286-L296 (similarity 1.00)
 - path: crates/limedl-native/src/ui_sync.rs
   lines:
   - 131
@@ -418,13 +472,15 @@ evidence:
   lines:
   - 657
   - 671
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-native/src/main.rs
   lines:
   - 80
   - 86
-  blob: 9df6f3ec413bdfdd386fdcae9b5183feed2f7343
+  blob: 7d71ecd5bac87170cf5dff7ce7d02aa3b5042f5f
   snippet_sha1: 1be5edbe8a5451efcf747ddb4160a4c60d9ace32
+  note: drift-projected L80-L86@9df6f3ec -> L80-L86 (similarity 1.00)
 type: desktop
 ---
 # Self-Update and Distribution Channels
@@ -512,7 +568,7 @@ to downloads; only the User-Agent is overridden to `limedl-native/<version>`.
 ## Installing a verified update
 
 `install_verified(update, verified_file)` routes by the detected kind:
-[[cite:crates/limedl-native/src/update/mod.rs:L473-L480]]
+[[cite:crates/limedl-native/src/update/mod.rs:L474-L481]]
 
 - **Store** → error; the Microsoft Store channel is handled by `update::store`,
   which uses `StoreContext::GetDefault` and must run on the UI thread (it
@@ -520,25 +576,25 @@ to downloads; only the User-Agent is overridden to `limedl-native/<version>`.
   [[cite:crates/limedl-native/src/update/mod.rs:L856-L883]]
 - **Installer** (Windows NSIS) → spawn `setup.exe /P /R` (passive, restart) and
   return `InstallerLaunched`; the handler then exits so NSIS can replace the
-  binary. [[cite:crates/limedl-native/src/update/mod.rs:L482-L490]]
+  binary. [[cite:crates/limedl-native/src/update/mod.rs:L483-L491]]
   [[cite:crates/limedl-native/src/handlers/updater.rs:L271-L279]]
 - **Portable** → `extract_executable` then `self_replace::self_replace` in
   place, returning `ReplacedRestartPending`.
-  [[cite:crates/limedl-native/src/update/mod.rs:L497-L536]]
+  [[cite:crates/limedl-native/src/update/mod.rs:L498-L535]]
 
 Portable specifics:
 
 - Linux refuses when running inside an AppImage (`APPIMAGE` env var set),
   because the mounted bundle cannot be replaced in place; the user downloads
-  the new `.AppImage` directly. [[cite:crates/limedl-native/src/update/mod.rs:L502-L508]]
+  the new `.AppImage` directly. [[cite:crates/limedl-native/src/update/mod.rs:L503-L509]]
 - macOS re-signs the containing `.app` ad-hoc after replacement
   (`codesign --force --sign -`), because replacing the executable invalidates
   the bundle signature and macOS would refuse to launch it. A plain tarball
   binary has no bundle and skips this.
-  [[cite:crates/limedl-native/src/update/mod.rs:L524-L569]]
+  [[cite:crates/limedl-native/src/update/mod.rs:L525-L535]]
 - Replacement failure is wrapped with an explanation that the install location
   may not be user-writable (`/Applications`).
-  [[cite:crates/limedl-native/src/update/mod.rs:L516-L523]]
+  [[cite:crates/limedl-native/src/update/mod.rs:L517-L524]]
 - `extract_executable` matches tar members by file name (the nested macOS
   `limedl.app/Contents/MacOS/limedl-native` member and the plain
   `limedl-native` both work; Windows takes the first `*.exe` of the zip). On
@@ -584,7 +640,7 @@ manifest as the asset's `signature` and `pqcSignature`.
 | each artifact | `cargo xtask sign` → `<file>.sig` + `<file>.pqc.sig`, inlined as `signature`/`pqcSignature` | sha256 (when present), `verify_signature`, then `verify_pqc_signature` over the exact downloaded bytes |
 
 [[cite:crates/limedl-native/src/update/mod.rs:L309-L340]]
-[[cite:crates/limedl-native/src/update/mod.rs:L386-L471]]
+[[cite:crates/limedl-native/src/update/mod.rs:L386-L472]]
 
 ML-DSA-65 signatures are domain-separated by context (`limedl-manifest` for
 the manifest, `limedl-artifact` for binaries).
@@ -595,7 +651,7 @@ the PQC check is enforced whenever `PQC_PUBKEY_B64` is non-empty, but if the
 `.pqc.sig` sidecar or the asset's `pqcSignature` field is missing the client
 logs a warning and accepts the classical-only verification.
 [[cite:crates/limedl-native/src/update/mod.rs:L324-L337]]
-[[cite:crates/limedl-native/src/update/mod.rs:L460-L468]]
+[[cite:crates/limedl-native/src/update/mod.rs:L461-L469]]
 
 `cargo xtask guard <files>` is the release safety net: it derives both public
 keys from the CI secrets (`LIMEDL_SIGNING_KEY`, `LIMEDL_PQC_SIGNING_KEY`),
@@ -669,7 +725,7 @@ build. [[cite:.github/workflows/release.yml:L730-L733]]
 [[cite:crates/limedl-native/src/update/mod.rs:L262-L282]]
 The `/P /R` NSIS flags and the `SilentInstall normal` directive keep the
 installer usable silently and interactively.
-[[cite:crates/limedl-native/src/update/mod.rs:L482-L490]]
+[[cite:crates/limedl-native/src/update/mod.rs:L483-L491]]
 [[cite:installer/limedl-native.nsi:L55-L61]]
 
 `native-manifest` also lists `build-server` in its `needs`. That is a sequencing
@@ -708,7 +764,7 @@ exist, so a new platform matrix leg only needs a new `HAS_*` guard.
   creation time against the shell's within a 150 s window when package identity
   is present and autostart is enabled.
   [[cite:packaging/msix/AppxManifest.xml:L52-L68]]
-  [[cite:crates/limedl-native/src/main.rs:L274-L284]]
+  [[cite:crates/limedl-native/src/main.rs:L286-L296]]
   [[cite:crates/limedl-native/src/ui_sync.rs:L131-L133]]
 - **`update::clean_update_work_dir`** clears leftover files from a previous
   (possibly interrupted) update at every startup.

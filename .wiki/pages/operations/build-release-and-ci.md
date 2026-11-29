@@ -1,24 +1,24 @@
 ---
 id: operations/build-release-and-ci
 title: Build, Tooling, CI and Release Operations
-status: draft
-generated_at: 2026-11-29T02:51:54Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+status: verified
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: AGENTS.md
   lines:
   - 3
   - 9
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 2f06c4e4139219e602c44c52fce0592302106e28
-  note: drift-projected L3-L9@de7291e0 -> L3-L9 (similarity 1.00)
+  note: drift-projected L3-L9@71d34c66 -> L3-L9 (similarity 1.00)
 - path: AGENTS.md
   lines:
   - 22
   - 22
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 180f4c159d1291537fe5c49f3cd15c2b6e952344
-  note: drift-projected L22-L22@de7291e0 -> L22-L22 (similarity 1.00)
+  note: drift-projected L22-L22@71d34c66 -> L22-L22 (similarity 1.00)
 - path: .github/workflows/ci.yml
   lines:
   - 390
@@ -56,9 +56,9 @@ evidence:
   lines:
   - 15
   - 26
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 8974a33fea887f96484c0789fd2d442e1a06a5ca
-  note: drift-projected L15-L26@de7291e0 -> L15-L26 (similarity 1.00)
+  note: drift-projected L15-L26@71d34c66 -> L15-L26 (similarity 1.00)
 - path: warden.toml
   lines:
   - 1
@@ -116,23 +116,23 @@ evidence:
   lines:
   - 544
   - 547
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 7b3d4dd000535acdd424e8816c75b81a82e3482b
-  note: drift-projected L551-L554@ff2883c5 -> L544-L547 (similarity 1.00)
+  note: drift-projected L544-L547@e6caf529 -> L544-L547 (similarity 1.00)
 - path: AGENTS.md
   lines:
   - 115
   - 118
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 2220fe4e7911734547f95dbe2a3f191826ee3477
-  note: drift-projected L115-L118@de7291e0 -> L115-L118 (similarity 1.00)
+  note: drift-projected L115-L118@71d34c66 -> L115-L118 (similarity 1.00)
 - path: AGENTS.md
   lines:
   - 122
   - 130
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 345f9cf644f7d07ae94fd35b2a721a1ee8dca16e
-  note: drift-projected L122-L130@de7291e0 -> L122-L130 (similarity 1.00)
+  note: drift-projected L122-L130@71d34c66 -> L122-L130 (similarity 1.00)
 - path: warden.toml
   lines:
   - 53
@@ -158,9 +158,9 @@ evidence:
   lines:
   - 132
   - 138
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: dc72c6483b94c3faa4d31a9a4ed96ef5ed362922
-  note: drift-projected L132-L138@de7291e0 -> L132-L138 (similarity 1.00)
+  note: drift-projected L132-L138@71d34c66 -> L132-L138 (similarity 1.00)
 - path: .github/workflows/ci.yml
   lines:
   - 242
@@ -172,9 +172,9 @@ evidence:
   lines:
   - 139
   - 141
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 612736f71796a439c9a092b449c535502f4876a3
-  note: drift-projected L139-L141@de7291e0 -> L139-L141 (similarity 1.00)
+  note: drift-projected L139-L141@71d34c66 -> L139-L141 (similarity 1.00)
 - path: warden.toml
   lines:
   - 72
@@ -193,16 +193,16 @@ evidence:
   lines:
   - 142
   - 147
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 360098fc609a22b4ce3dca727b905ff6311e1600
-  note: drift-projected L142-L147@de7291e0 -> L142-L147 (similarity 1.00)
+  note: drift-projected L142-L147@71d34c66 -> L142-L147 (similarity 1.00)
 - path: AGENTS.md
   lines:
   - 150
   - 153
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 0407c4c110d46480df69d3030010b057f7a2542e
-  note: drift-projected L150-L153@de7291e0 -> L150-L153 (similarity 1.00)
+  note: drift-projected L150-L153@71d34c66 -> L150-L153 (similarity 1.00)
 - path: warden.toml
   lines:
   - 107
@@ -221,16 +221,16 @@ evidence:
   lines:
   - 171
   - 173
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 483659af91cd813168ab44bd5966638f26083232
-  note: drift-projected L171-L173@de7291e0 -> L171-L173 (similarity 1.00)
+  note: drift-projected L171-L173@71d34c66 -> L171-L173 (similarity 1.00)
 - path: AGENTS.md
   lines:
   - 154
   - 156
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 56d4fdfadada8f2a24163169501679b9dd01edcb
-  note: drift-projected L154-L156@de7291e0 -> L154-L156 (similarity 1.00)
+  note: drift-projected L154-L156@71d34c66 -> L154-L156 (similarity 1.00)
 - path: .github/workflows/ci.yml
   lines:
   - 623
@@ -296,16 +296,16 @@ evidence:
   lines:
   - 178
   - 185
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: af585f77235f62408bc977232a250997388fc042
-  note: drift-projected L178-L185@de7291e0 -> L178-L185 (similarity 1.00)
+  note: drift-projected L178-L185@71d34c66 -> L178-L185 (similarity 1.00)
 - path: AGENTS.md
   lines:
   - 187
   - 196
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 2abcc26ef41de0f6ec8943466c9645ead85538be
-  note: drift-projected L187-L196@de7291e0 -> L187-L196 (similarity 1.00)
+  note: drift-projected L187-L196@71d34c66 -> L187-L196 (similarity 1.00)
 - path: .github/workflows/ci.yml
   lines:
   - 109
@@ -454,23 +454,23 @@ evidence:
   lines:
   - 32
   - 34
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 32215564f0f821268692bf6000f0e31571d63e77
-  note: drift-projected L32-L34@ff2883c5 -> L32-L34 (similarity 1.00)
+  note: drift-projected L32-L34@e6caf529 -> L32-L34 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 40
   - 70
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 6755c3bf993253382653392b62b0e7ae0cee4db2
-  note: drift-projected L40-L70@ff2883c5 -> L40-L70 (similarity 0.94)
+  note: drift-projected L40-L70@e6caf529 -> L40-L70 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 77
   - 121
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 0ded6b5d6de1d4326f19a193cb9344e9bf0472d8
-  note: drift-projected L77-L121@ff2883c5 -> L77-L121 (similarity 0.98)
+  note: drift-projected L77-L121@e6caf529 -> L77-L121 (similarity 1.00)
 - path: cliff.toml
   lines:
   - 32
@@ -481,135 +481,135 @@ evidence:
   lines:
   - 129
   - 132
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 0affe9b89c2d5fd94ab530d59b705e5dc851af4d
-  note: drift-projected L129-L132@ff2883c5 -> L129-L132 (similarity 1.00)
+  note: drift-projected L129-L132@e6caf529 -> L129-L132 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 325
   - 328
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: da4aaaf7ca8cb9ffd8fed43b181640e6990a85c9
-  note: drift-projected L332-L335@ff2883c5 -> L325-L328 (similarity 1.00)
+  note: drift-projected L325-L328@e6caf529 -> L325-L328 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 414
   - 417
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 3c1c7992b9f7d21393d20894bfae998cad4a0c8e
-  note: drift-projected L421-L424@ff2883c5 -> L414-L417 (similarity 1.00)
+  note: drift-projected L414-L417@e6caf529 -> L414-L417 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 466
   - 475
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 95118386df1f7f72cd123ca4955f86aa9656a178
-  note: drift-projected L473-L482@ff2883c5 -> L466-L475 (similarity 1.00)
+  note: drift-projected L466-L475@e6caf529 -> L466-L475 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 525
   - 539
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 8b210bdaad98f0ae68a1add4c82766baa5b261f7
-  note: drift-projected L532-L546@ff2883c5 -> L525-L539 (similarity 1.00)
+  note: drift-projected L525-L539@e6caf529 -> L525-L539 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 590
   - 605
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: c4875b94e3940160ac4ec99395d308c677dbe87b
-  note: drift-projected L597-L612@ff2883c5 -> L590-L605 (similarity 1.00)
+  note: drift-projected L590-L605@e6caf529 -> L590-L605 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 541
   - 542
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 467637f8ea50c73dd57ec7bb565777bed3324c0b
-  note: drift-projected L548-L549@ff2883c5 -> L541-L542 (similarity 1.00)
+  note: drift-projected L541-L542@e6caf529 -> L541-L542 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 624
   - 637
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 567dfc3ea1d27a40cbef5a0728d8a46e6686b223
-  note: drift-projected L631-L644@ff2883c5 -> L624-L637 (similarity 1.00)
+  note: drift-projected L624-L637@e6caf529 -> L624-L637 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 676
   - 712
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 78c4e78c20161a6b935e9433293e0ffafc4a396a
-  note: drift-projected L683-L719@ff2883c5 -> L676-L712 (similarity 1.00)
+  note: drift-projected L676-L712@e6caf529 -> L676-L712 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 704
   - 708
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 1e99209c64f06a3e0189efe50703b38efda2f2a8
-  note: drift-projected L711-L715@ff2883c5 -> L704-L708 (similarity 1.00)
+  note: drift-projected L704-L708@e6caf529 -> L704-L708 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 633
   - 635
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 7584e902d3ce18c52e4fd3a8edce53a913a5e718
-  note: drift-projected L640-L642@ff2883c5 -> L633-L635 (similarity 1.00)
+  note: drift-projected L633-L635@e6caf529 -> L633-L635 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 714
   - 736
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: f83fd6d63f112b677c21aafa20c7696058ccbd91
-  note: drift-projected L721-L743@ff2883c5 -> L714-L736 (similarity 0.70)
+  note: drift-projected L714-L736@e6caf529 -> L714-L736 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 791
   - 859
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
-  snippet_sha1: 86f327e3f47bac69fe3ddbc95e78b65ab3d44132
-  note: content lost at HEAD; re-pinned at recorded range (draft)
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
+  snippet_sha1: d814e28bd483b92acd1c9bee50addccd7f46f334
+  note: drift-projected L791-L859@e6caf529 -> L791-L859 (similarity 0.99)
 - path: .github/workflows/release.yml
   lines:
   - 730
   - 733
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 8e652383a91d7fc1a848e06ea8ca927c1f034f1a
-  note: content lost at HEAD; re-pinned at recorded range (draft)
+  note: drift-projected L730-L733@e6caf529 -> L730-L733 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 728
   - 730
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 16bfde884e6aee0907fd9fead96d8e547ca65621
-  note: drift-projected L735-L737@ff2883c5 -> L728-L730 (similarity 1.00)
+  note: drift-projected L728-L730@e6caf529 -> L728-L730 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 828
   - 889
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
-  snippet_sha1: 7312770b8a3641ab83a7674a9983bac1f409d5b0
-  note: drift-projected L861-L879@ff2883c5 -> L828-L889 (similarity 0.68)
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
+  snippet_sha1: 177b8b27af17a28844e95ed22f720e12cdc09ed4
+  note: drift-projected L828-L889@e6caf529 -> L828-L889 (similarity 0.98)
 - path: .github/workflows/release.yml
   lines:
   - 453
   - 463
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 76d6d1d7ce93d354b789527af87fd9e140d32f3a
-  note: drift-projected L460-L470@ff2883c5 -> L453-L463 (similarity 1.00)
+  note: drift-projected L453-L463@e6caf529 -> L453-L463 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 577
   - 584
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 5b83f5c4c050b46b09d9170860dda73885bef799
-  note: drift-projected L584-L591@ff2883c5 -> L577-L584 (similarity 1.00)
+  note: drift-projected L577-L584@e6caf529 -> L577-L584 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 781
   - 786
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 2688d90614ef9fe1b2bd6f44ea3fed3f46cc4872
-  note: drift-projected L785-L790@ff2883c5 -> L781-L786 (similarity 0.83)
+  note: drift-projected L781-L786@e6caf529 -> L781-L786 (similarity 1.00)
 - path: .github/workflows/sign-check.yml
   lines:
   - 1
@@ -621,16 +621,16 @@ evidence:
   lines:
   - 392
   - 404
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 5389a8425e378b3ef03082201d6f80a3da4d7887
-  note: drift-projected L399-L411@ff2883c5 -> L392-L404 (similarity 1.00)
+  note: drift-projected L392-L404@e6caf529 -> L392-L404 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 395
   - 403
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 7f4b38bd33e71bcc7b8ddc653247800493bf29f4
-  note: drift-projected L402-L410@ff2883c5 -> L395-L403 (similarity 1.00)
+  note: drift-projected L395-L403@e6caf529 -> L395-L403 (similarity 1.00)
 - path: scripts/check-glibc-floor.sh
   lines:
   - 1
@@ -641,9 +641,9 @@ evidence:
   lines:
   - 198
   - 202
-  blob: 71d34c664938cabee532a180abccdcdb114ea976
+  blob: 46a20d08342582544512bbb35ee6974c9497d258
   snippet_sha1: 24c309c02c0c437472955f7998cbf48ab85c9285
-  note: drift-projected L198-L202@de7291e0 -> L198-L202 (similarity 1.00)
+  note: drift-projected L198-L202@71d34c66 -> L198-L202 (similarity 1.00)
 - path: Cargo.toml
   lines:
   - 84

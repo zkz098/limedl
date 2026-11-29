@@ -2,16 +2,16 @@
 id: operations/server-deployment-and-packaging
 title: Server Deployment and Packaging
 status: verified
-generated_at: 2026-11-29T02:51:54Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: .github/workflows/release.yml
   lines:
   - 593
   - 605
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 1c92d66b78b05d9fd11a8c34e3c70fd3020b61cf
-  note: drift-projected L600-L612@ff2883c5 -> L593-L605 (similarity 1.00)
+  note: drift-projected L593-L605@e6caf529 -> L593-L605 (similarity 1.00)
 - path: packaging/server/systemd/limedl-server.service
   lines:
   - 7
@@ -80,10 +80,11 @@ evidence:
   snippet_sha1: e16b576cab264aafc20841246a34a9e394c576ff
 - path: docs/server-daemon.md
   lines:
-  - 227
-  - 231
-  blob: 357dd5c95fe6897a29928325b9e659f072233141
+  - 234
+  - 238
+  blob: f875c32682151441dd280a98b4d563d530aa9c0e
   snippet_sha1: 555d9721a72a740d95fe002a75e304f731e40434
+  note: drift-projected L227-L231@357dd5c9 -> L234-L238 (similarity 1.00)
 - path: packaging/server/Dockerfile
   lines:
   - 12
@@ -94,9 +95,9 @@ evidence:
   lines:
   - 533
   - 536
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 7f3fe0a5e5aeb53c426d3879aafa984f62e68a1d
-  note: drift-projected L540-L543@ff2883c5 -> L533-L536 (similarity 1.00)
+  note: drift-projected L533-L536@e6caf529 -> L533-L536 (similarity 1.00)
 - path: packaging/server/Dockerfile
   lines:
   - 13
@@ -131,28 +132,30 @@ evidence:
   lines:
   - 199
   - 201
-  blob: 357dd5c95fe6897a29928325b9e659f072233141
+  blob: f875c32682151441dd280a98b4d563d530aa9c0e
   snippet_sha1: 1c51386f54a9ecec20ba26251b68ec1bccf66264
+  note: drift-projected L199-L201@357dd5c9 -> L199-L201 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 652
   - 696
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: e050740c708e1ed193a7bfa727a3348132822dde
-  note: drift-projected L659-L703@ff2883c5 -> L652-L696 (similarity 0.98)
+  note: drift-projected L652-L696@e6caf529 -> L652-L696 (similarity 1.00)
 - path: .github/workflows/release.yml
   lines:
   - 541
   - 542
-  blob: e6caf52917af8af0438238518c2bdd566a63001e
+  blob: f67cd07165d58a137bba251a17cbba295a9bd8d4
   snippet_sha1: 467637f8ea50c73dd57ec7bb565777bed3324c0b
-  note: drift-projected L548-L549@ff2883c5 -> L541-L542 (similarity 1.00)
+  note: drift-projected L541-L542@e6caf529 -> L541-L542 (similarity 1.00)
 - path: docs/server-daemon.md
   lines:
   - 24
   - 26
-  blob: 357dd5c95fe6897a29928325b9e659f072233141
+  blob: f875c32682151441dd280a98b4d563d530aa9c0e
   snippet_sha1: 23a7aaefc4cf32c0b73e30b95ec2d003bddc2ff8
+  note: drift-projected L24-L26@357dd5c9 -> L24-L26 (similarity 1.00)
 - path: .dockerignore
   lines:
   - 1
@@ -225,7 +228,7 @@ Leaving the container running says nothing about the *host's* power state: the
 daemon never inhibits sleep, so a host that suspends on idle will stall the
 queue whatever the container is doing. Keeping the machine awake is the host
 operator's job — pause the queue or disable idle suspend on the NAS itself
-[[cite:docs/server-daemon.md:L227-L231]].
+[[cite:docs/server-daemon.md:L234-L238]].
 
 ### Two Dockerfiles
 

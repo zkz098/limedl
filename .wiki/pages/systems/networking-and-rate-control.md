@@ -2,8 +2,8 @@
 id: systems/networking-and-rate-control
 title: Networking, HTTP Clients and Rate Control
 status: verified
-generated_at: 2026-11-29T02:56:48Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-http/src/lib.rs
   lines:
@@ -27,8 +27,9 @@ evidence:
   lines:
   - 370
   - 384
-  blob: 71e73b6ae5f2ac1c812baeb706e883942352a062
+  blob: 63079e3036f650cafe073edd99d2c8fccb5be744
   snippet_sha1: 533133c548b73494c843d043953a6f999fadff71
+  note: drift-projected L370-L384@71e73b6a -> L370-L384 (similarity 1.00)
 - path: crates/limedl-http/src/http_client_factory/mod.rs
   lines:
   - 25
@@ -45,14 +46,16 @@ evidence:
   lines:
   - 86
   - 91
-  blob: 22d9bc8410a3945fcd353adba848b94dd013180b
+  blob: e3e87e8e33dd3e7253e1fc1f9fd8f920ccae74db
   snippet_sha1: d36d9446e59538c6e39f7bce5c6ad856815e36a7
+  note: drift-projected L86-L91@22d9bc84 -> L86-L91 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
-  - 101
-  - 114
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  - 122
+  - 135
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
   snippet_sha1: c3ce4043108e4e54a01291e287987b7b6ad013a9
+  note: drift-projected L101-L114@8462b23d -> L122-L135 (similarity 1.00)
 - path: crates/limedl-bt/src/session.rs
   lines:
   - 99
@@ -117,14 +120,16 @@ evidence:
   lines:
   - 1
   - 22
-  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
-  snippet_sha1: d8d145daa0b072e6a22ed4d88cbcdbbadff54230
+  blob: 1130d6145d0241d80d5aa63bec7f74fc2de1be3a
+  snippet_sha1: 263d94cc4d7695f8203d6cd6cc5949d86fe6ed8b
+  note: drift-projected L1-L22@683e217e -> L1-L22 (similarity 0.91)
 - path: crates/limedl-store/src/alt_svc/mod.rs
   lines:
   - 209
   - 282
-  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
-  snippet_sha1: 19d514638e9372a37db663bd84300189ce4837f0
+  blob: 1130d6145d0241d80d5aa63bec7f74fc2de1be3a
+  snippet_sha1: 51416ddca622ae009ab5665ec66456304f7c1aa5
+  note: drift-projected L209-L282@683e217e -> L209-L282 (similarity 0.99)
 - path: crates/limedl-store/src/database/schema.rs
   lines:
   - 237
@@ -140,8 +145,9 @@ evidence:
   lines:
   - 264
   - 282
-  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
+  blob: 1130d6145d0241d80d5aa63bec7f74fc2de1be3a
   snippet_sha1: 188a107e2d3d7ff1d18a3c726d0758d540f619e8
+  note: drift-projected L264-L282@683e217e -> L264-L282 (similarity 1.00)
 - path: crates/limedl-types/src/types/settings.rs
   lines:
   - 312
@@ -164,14 +170,16 @@ evidence:
   lines:
   - 41
   - 64
-  blob: 683e217ea8aa350fd6ca072adb6ee896b2acd437
+  blob: 1130d6145d0241d80d5aa63bec7f74fc2de1be3a
   snippet_sha1: 61035acb331d99498c5d75ad2edb7d800a44a584
+  note: drift-projected L41-L64@683e217e -> L41-L64 (similarity 1.00)
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 153
   - 158
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: 30340bceeb34736b747d1ea2e39e1c145405c5f2
+  note: drift-projected L153-L158@0811d48f -> L153-L158 (similarity 1.00)
 - path: Cargo.toml
   lines:
   - 39
@@ -441,7 +449,7 @@ it silently bypasses `settings.proxy`. This is why the bootstrap Dispatcher clie
 updater all go through this module; the bootstrap call site keeps the comment
 explaining the mistake it replaced. The only bare builder left is Dispatcher's
 own fallback for a `Dispatcher` constructed without an HTTP client.
-[[cite:crates/limedl-core/src/bootstrap.rs:L101-L114]]
+[[cite:crates/limedl-core/src/bootstrap.rs:L122-L135]]
 [[cite:crates/limedl-bt/src/session.rs:L99-L105]]
 [[cite:crates/limedl-bt/src/session.rs:L190-L196]]
 [[cite:crates/limedl-core/src/dispatcher.rs:L379-L389]]

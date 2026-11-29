@@ -2,15 +2,16 @@
 id: workflows/http-download-lifecycle
 title: HTTP Download Lifecycle
 status: verified
-generated_at: 2026-11-29T02:56:48Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 395
   - 462
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: 94af1699d0caab982e477e8395a83b8a5869d7d4
+  note: drift-projected L395-L462@0811d48f -> L395-L462 (similarity 1.00)
 - path: crates/limedl-engine/src/task_lifecycle/mod.rs
   lines:
   - 99
@@ -231,8 +232,9 @@ evidence:
   lines:
   - 155
   - 220
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
+  blob: 9116157ae8aaff8b6bdde70a6214c7a26114a813
   snippet_sha1: b25d94ff5544df90b0d774fdf49fbeac4f8e7d29
+  note: drift-projected L155-L220@4adcb7ff -> L155-L220 (similarity 1.00)
 - path: crates/limedl-engine/src/http_executor/mod.rs
   lines:
   - 84
@@ -267,26 +269,30 @@ evidence:
   lines:
   - 1196
   - 1212
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: fb54b3d99fe38c3110496d54e6f60004e15d6def
+  note: drift-projected L1196-L1212@0811d48f -> L1196-L1212 (similarity 1.00)
 - path: crates/limedl-engine/src/download/managed.rs
   lines:
   - 184
   - 195
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
+  blob: 9116157ae8aaff8b6bdde70a6214c7a26114a813
   snippet_sha1: 12bf033d1af5a0203ffc6b763adf4f555cfb0af1
+  note: drift-projected L184-L195@4adcb7ff -> L184-L195 (similarity 1.00)
 - path: crates/limedl-engine/src/download/managed.rs
   lines:
   - 170
   - 181
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
+  blob: 9116157ae8aaff8b6bdde70a6214c7a26114a813
   snippet_sha1: 6d4ce9364aeabb0d8c5b540a328536eee573bcaa
+  note: drift-projected L170-L181@4adcb7ff -> L170-L181 (similarity 1.00)
 - path: crates/limedl-engine/src/download/managed.rs
   lines:
   - 192
   - 195
-  blob: 4adcb7ff251dfe41230bee5d56018e575c67bbe9
+  blob: 9116157ae8aaff8b6bdde70a6214c7a26114a813
   snippet_sha1: 5a1eaeda4a425d14d346625de0fea3aa4b500440
+  note: drift-projected L192-L195@4adcb7ff -> L192-L195 (similarity 1.00)
 - path: crates/limedl-engine/src/http_executor/finalize.rs
   lines:
   - 17
@@ -327,14 +333,16 @@ evidence:
   lines:
   - 1115
   - 1190
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: d04664ef9dd4500843160ae6ae010ee3331c5b14
+  note: drift-projected L1115-L1190@0811d48f -> L1115-L1190 (similarity 1.00)
 - path: crates/limedl-engine/src/manager.rs
   lines:
   - 1150
   - 1158
-  blob: 0811d48f89a68081723c9ab73f91104bce9e0f2f
+  blob: 1302f915971779d9a6d3c36670afe4750a99b356
   snippet_sha1: ed57afac5f1b64d6aeec7b0110c24a52c4ab685f
+  note: drift-projected L1150-L1158@0811d48f -> L1150-L1158 (similarity 1.00)
 type: workflow
 ---
 # HTTP Download Lifecycle

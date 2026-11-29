@@ -2,8 +2,8 @@
 id: workflows/bit-torrent-backend
 title: BitTorrent Backend
 status: draft
-generated_at: 2026-11-29T02:51:54Z
-commit: 23f1c22208555acc37b9ae97395f0bea0361bb88
+generated_at: 2026-11-29T03:12:02Z
+commit: 1cbdf2c74e26cc6d664c75a8057c43531cc459a8
 evidence:
 - path: Cargo.toml
   lines:
@@ -22,127 +22,127 @@ evidence:
   lines:
   - 92
   - 107
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 1458b608ce35103ee4c1ac1844faa40ae93a07a7
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L95-L110 -> L92-L107 (similarity 1.00)
+  note: drift-projected L92-L107@a10ff8c8 -> L92-L107 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 1
   - 27
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 497f35134d4e916bf44413d980a16866ae46751c
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L1-L27 -> L1-L27 (similarity 1.00)
+  note: drift-projected L1-L27@a10ff8c8 -> L1-L27 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 185
   - 213
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: c69871efbb6b30f2453b78f15a7ed10abc0afa79
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L188-L216 -> L185-L213 (similarity 1.00)
+  note: drift-projected L185-L213@a10ff8c8 -> L185-L213 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 215
   - 242
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 4c4a497c765d4f866b47299a9c647621ecef0cbd
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L218-L242 -> L215-L242 (similarity 0.96)
+  note: drift-projected L215-L242@a10ff8c8 -> L215-L242 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 17
   - 27
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 746b4fa03f242ccc9300c50c705f74d221fed7e8
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L17-L27 -> L17-L27 (similarity 1.00)
+  note: drift-projected L17-L27@a10ff8c8 -> L17-L27 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 163
   - 212
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: ce0a03a82cb4b455819cd46fe26a89f6f61aabee
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L166-L215 -> L163-L212 (similarity 1.00)
+  note: drift-projected L163-L212@a10ff8c8 -> L163-L212 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 42
   - 46
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 8cb73132af9052098c6e67ef6217571952f9beeb
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L42-L46 -> L42-L46 (similarity 1.00)
+  note: drift-projected L42-L46@a10ff8c8 -> L42-L46 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 736
-  - 755
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
-  snippet_sha1: 356cd67c29817569fcbf009280fe6075bc61adfd
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs; cited content lost, re-pinned for rewrite (draft)
+  - 744
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
+  snippet_sha1: 86da51c325ed7f18a1bca33743e24b7f355eeade
+  note: drift-projected L736-L755@a10ff8c8 -> L736-L744 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 333
   - 386
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 608e0deeabb3fc258e05fe58bf250c40353bb839
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L330-L383 -> L333-L386 (similarity 1.00)
+  note: drift-projected L333-L386@a10ff8c8 -> L333-L386 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 244
   - 270
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 78183e341ca4f3357b51cdac06a8803078651607
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L244-L267 -> L244-L270 (similarity 0.96)
+  note: drift-projected L244-L270@a10ff8c8 -> L244-L270 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 272
   - 314
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 24120a9d58c495942af47891e9ca8c2965322d7b
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L269-L311 -> L272-L314 (similarity 1.00)
+  note: drift-projected L272-L314@a10ff8c8 -> L272-L314 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 76
   - 90
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 354ab555ae616b8b9db670ca38314da27a5f7374
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L79-L93 -> L76-L90 (similarity 1.00)
+  note: drift-projected L76-L90@a10ff8c8 -> L76-L90 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 316
   - 331
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 9767d4184bfb53c5edb38a74501c404b18aadcf5
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L313-L328 -> L316-L331 (similarity 1.00)
+  note: drift-projected L316-L331@a10ff8c8 -> L316-L331 (similarity 1.00)
 - path: crates/limedl-core/src/bootstrap.rs
   lines:
-  - 80
-  - 84
-  blob: 8462b23dd508ac832213a5ed389478501d8c885a
+  - 101
+  - 105
+  blob: 2f653b9c0738b7cdb6dfa5f48b96e252aba5bc87
   snippet_sha1: 67d44b52a955f53d72cf47a29eec0e9e9783923a
-  note: drift-projected L80-L84@50795894 -> L80-L84 (similarity 1.00)
+  note: drift-projected L80-L84@8462b23d -> L101-L105 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 719
   - 733
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 3fef5a100751f2746d2cb608f21f7e61c176fad8
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L716-L730 -> L719-L733 (similarity 1.00)
+  note: drift-projected L719-L733@a10ff8c8 -> L719-L733 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 697
   - 717
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 5e10636a96b31f688d1ebb8030d789eb61b7257b
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L694-L714 -> L697-L717 (similarity 1.00)
+  note: drift-projected L697-L717@a10ff8c8 -> L697-L717 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 641
   - 661
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 49d66767c9ac3b0abdfe809a89fa2859a4d752a7
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L638-L658 -> L641-L661 (similarity 1.00)
+  note: drift-projected L641-L661@a10ff8c8 -> L641-L661 (similarity 1.00)
 - path: crates/limedl-bt/src/lazy/mod.rs
   lines:
   - 785
   - 826
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs; cited content lost, re-pinned for rewrite (draft)
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
+  note: content lost at HEAD; re-pinned at recorded range (draft)
 - path: crates/limedl-store/src/database/bt_task_repo.rs
   lines:
   - 26
@@ -202,9 +202,9 @@ evidence:
   lines:
   - 379
   - 382
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 2dd06f3176598d6b57b1b7de8f8b2332195cc253
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L376-L379 -> L379-L382 (similarity 1.00)
+  note: drift-projected L379-L382@a10ff8c8 -> L379-L382 (similarity 1.00)
 - path: crates/limedl-rpc/src/download.rs
   lines:
   - 137
@@ -263,9 +263,9 @@ evidence:
   lines:
   - 474
   - 504
-  blob: a10ff8c8e4791cca3da6f585d92f2fcddcb000c3
+  blob: 4b53a7aa2a7c3aa11bed4ad18ba20f80e60c6530
   snippet_sha1: 14118b7f869209e2c3ebc0364a8351c4e08182a2
-  note: renamed crates/limedl-bt/src/lazy.rs -> crates/limedl-bt/src/lazy/mod.rs, drift-projected L471-L501 -> L474-L504 (similarity 1.00)
+  note: drift-projected L474-L504@a10ff8c8 -> L474-L504 (similarity 1.00)
 - path: crates/limedl-bt/src/session.rs
   lines:
   - 155
@@ -312,7 +312,7 @@ A failed start is cached in `startup_error`: later calls fail fast with the
 original message instead of silently re-creating a session that holds exclusive
 resources. An explicit `spawn_startup()` clears that cache so the user can retry
 [[cite:crates/limedl-bt/src/lazy/mod.rs:L42-L46]],
-[[cite:crates/limedl-bt/src/lazy/mod.rs:L736-L755]].
+[[cite:crates/limedl-bt/src/lazy/mod.rs:L736-L744]].
 
 `engine()`
 [[cite:crates/limedl-bt/src/lazy/mod.rs:L330-L383]]:
@@ -350,7 +350,7 @@ or an upgrade from a build with no index)
 
 With `bt.lightweight_mode` on, `bootstrap` warms the engine only when
 `has_unfinished_tasks()` is true
-[[cite:crates/limedl-core/src/bootstrap.rs:L80-L84]]. While the engine is down,
+[[cite:crates/limedl-core/src/bootstrap.rs:L101-L105]]. While the engine is down,
 `list()` serves rows from the `bt_tasks` index, clearing volatile metrics
 (speed/upload speed/eta/peers/connection count) so the UI does not show a dead
 session's old numbers
