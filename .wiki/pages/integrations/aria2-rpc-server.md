@@ -11,12 +11,14 @@ evidence:
   - 18
   blob: 89b56904845a893918c855171da6a3840dcc5fef
   snippet_sha1: d4f9efb33d7a8ba231fced8fc4fc8dbe2ae6d013
+  note: drift-projected L14-L18@42e51e93 -> L14-L18 (similarity 1.00)
 - path: crates/limedl-native/Cargo.toml
   lines:
   - 20
   - 20
   blob: ca412613c3e79366ef7014ee4b6616391003116e
   snippet_sha1: 40d1c02f5c3a38a27fb5a2194c83fe9b9b8663da
+  note: drift-projected L20-L20@22145a24 -> L20-L20 (similarity 1.00)
 - path: crates/limedl-server/Cargo.toml
   lines:
   - 22
@@ -737,12 +739,14 @@ evidence:
   - 22
   blob: 47fb243d66730858bd1e08fa4d7039ffc9badc07
   snippet_sha1: e78a444f5b3816071e5f95fc36ce63c59d445ec8
+  note: drift-projected L18-L22@364518b8 -> L18-L22 (similarity 1.00)
 - path: .github/workflows/aria2-oracle.yml
   lines:
   - 35
   - 37
   blob: 47fb243d66730858bd1e08fa4d7039ffc9badc07
   snippet_sha1: 7fd734ce36b33676ce0597bbc8dcd12431ed6ac1
+  note: drift-projected L35-L37@364518b8 -> L35-L37 (similarity 1.00)
 - path: crates/limedl-rpc/src/oracle_tests.rs
   lines:
   - 31
@@ -755,12 +759,14 @@ evidence:
   - 17
   blob: 47fb243d66730858bd1e08fa4d7039ffc9badc07
   snippet_sha1: 25f2c9bec6cf86cb48c5ef5ecec2096bc782af69
+  note: drift-projected L12-L17@364518b8 -> L12-L17 (similarity 1.00)
 - path: .github/workflows/aria2-oracle.yml
   lines:
   - 57
   - 67
   blob: 47fb243d66730858bd1e08fa4d7039ffc9badc07
   snippet_sha1: 016e1f82cdae501b87d5a25b10c60a9b497570b2
+  note: drift-projected L57-L67@364518b8 -> L57-L67 (similarity 1.00)
 - path: crates/limedl-rpc/src/query.rs
   lines:
   - 206

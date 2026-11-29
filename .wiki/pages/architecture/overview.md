@@ -73,6 +73,7 @@ evidence:
   - 18
   blob: 89b56904845a893918c855171da6a3840dcc5fef
   snippet_sha1: e50c38518fbef08d669a5fc639187eab4c1477d2
+  note: drift-projected L13-L18@42e51e93 -> L13-L18 (similarity 1.00)
 - path: crates/limedl-testkit/Cargo.toml
   lines:
   - 14
@@ -85,6 +86,7 @@ evidence:
   - 18
   blob: 89b56904845a893918c855171da6a3840dcc5fef
   snippet_sha1: d4f9efb33d7a8ba231fced8fc4fc8dbe2ae6d013
+  note: drift-projected L14-L18@42e51e93 -> L14-L18 (similarity 1.00)
 - path: crates/limedl-bt/Cargo.toml
   lines:
   - 13
@@ -116,6 +118,7 @@ evidence:
   - 22
   blob: 89b56904845a893918c855171da6a3840dcc5fef
   snippet_sha1: 2e3505c00ca1d37d697d74abbf39396101bcf949
+  note: drift-projected L14-L22@42e51e93 -> L14-L22 (similarity 1.00)
 - path: crates/limedl-testkit/Cargo.toml
   lines:
   - 22
@@ -184,6 +187,7 @@ evidence:
   - 42
   blob: ca412613c3e79366ef7014ee4b6616391003116e
   snippet_sha1: 937d8cad82c4de9d8b8155ccdbf6b8fe17b0ef51
+  note: drift-projected L16-L42@22145a24 -> L16-L42 (similarity 1.00)
 - path: crates/limedl-server/Cargo.toml
   lines:
   - 20
