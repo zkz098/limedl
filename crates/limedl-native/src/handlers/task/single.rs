@@ -7,7 +7,7 @@ use std::time::Duration;
 use parking_lot::Mutex;
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::types::TaskId;
+use limedl_types::types::TaskId;
 
 use crate::bridge::{TaskStore, str_to_priority};
 use crate::context::AppContext;
@@ -196,10 +196,10 @@ fn verify_task_integrity(
         match dispatcher.verify_task_integrity(&task_id).await {
             Ok(result) => {
                 let mode_str = match result.mode {
-                    limedl_core::types::ChecksumMode::Sha256 => "SHA-256",
-                    limedl_core::types::ChecksumMode::Sha512 => "SHA-512",
-                    limedl_core::types::ChecksumMode::Blake3 => "BLAKE3",
-                    limedl_core::types::ChecksumMode::None => "None",
+                    limedl_types::types::ChecksumMode::Sha256 => "SHA-256",
+                    limedl_types::types::ChecksumMode::Sha512 => "SHA-512",
+                    limedl_types::types::ChecksumMode::Blake3 => "BLAKE3",
+                    limedl_types::types::ChecksumMode::None => "None",
                 };
                 if let Some(matches) = result.matches {
                     if matches {

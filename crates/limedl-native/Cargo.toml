@@ -15,6 +15,10 @@ path = "src/main.rs"
 
 [dependencies]
 limedl-core = { path = "../limedl-core" }
+limedl-types = { path = "../limedl-types" }
+limedl-disk = { path = "../limedl-disk" }
+limedl-http = { path = "../limedl-http" }
+limedl-engine = { path = "../limedl-engine" }
 # The Aria2 JSON-RPC/WebSocket server is its own crate now: the desktop app is
 # the only reason it exists, and the engine no longer knows about it.
 limedl-rpc = { path = "../limedl-rpc" }

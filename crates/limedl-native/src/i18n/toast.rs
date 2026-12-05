@@ -103,7 +103,7 @@ pub fn format_toast_autostart_failed(err: &str, lang: Language) -> String {
 /// Toast confirming a priority change (used by the priority popup menu).
 pub fn format_toast_priority_set(
     file_name: &str,
-    priority: limedl_core::types::Priority,
+    priority: limedl_types::types::Priority,
     lang: Language,
 ) -> String {
     let label = format_priority_label(priority, lang);

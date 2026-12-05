@@ -1,1 +1,1 @@
-pub use limedl_core::aria2_cli::*;
+pub use limedl_types::aria2_cli::*;

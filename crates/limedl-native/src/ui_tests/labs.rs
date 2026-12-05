@@ -13,7 +13,7 @@
 //! assertions below read `ctx.rewrite_rules` for field values and
 //! `get_rewrite_rules()` for row presence, expansion and enabled state.
 
-use limedl_core::types::{MatchType, ReplacementMode, UrlRewriteRule};
+use limedl_types::types::{MatchType, ReplacementMode, UrlRewriteRule};
 
 use slint::Model;
 

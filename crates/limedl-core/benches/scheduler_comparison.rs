@@ -10,15 +10,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use divan::Bencher;
-use limedl_core::event_bus::EventBus;
-use limedl_core::manager::DownloadManager;
-use limedl_core::rate_limiter::RateLimiter;
-use limedl_core::types::{
+use limedl_engine::manager::DownloadManager;
+use limedl_http::rate_limiter::RateLimiter;
+use limedl_testkit::BenchHarness;
+use limedl_types::event_bus::EventBus;
+use limedl_types::types::{
     AdaptiveProfile, AppSettings, AutomaticSchedulerSettings, ChecksumMode, ChunkSizeStrategy,
     DownloadState, SchedulerMode, SchedulerSettings, StartDownloadRequest, ThreadMode,
     TraditionalSchedulerSettings,
 };
-use limedl_testkit::BenchHarness;
 use tempfile::tempdir;
 
 const FILE_SIZE: u64 = 12 * 1024 * 1024; // 12 MiB

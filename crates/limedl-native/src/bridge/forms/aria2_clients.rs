@@ -8,7 +8,7 @@
 
 use std::collections::HashSet;
 
-use limedl_core::types::{AppSettings, Aria2Client};
+use limedl_types::types::{AppSettings, Aria2Client};
 use slint::SharedString;
 
 use crate::Aria2ClientItem;
@@ -135,7 +135,7 @@ fn now_ms() -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use limedl_core::types::{Aria2AuthMode, Aria2RpcSettings};
+    use limedl_types::types::{Aria2AuthMode, Aria2RpcSettings};
 
     fn settings_with(clients: Vec<Aria2Client>) -> AppSettings {
         AppSettings {

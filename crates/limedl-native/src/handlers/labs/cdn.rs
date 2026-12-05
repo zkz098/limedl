@@ -8,11 +8,11 @@ use std::time::Duration;
 use parking_lot::Mutex;
 use slint::SharedString;
 
-use limedl_core::cdn::CdnTestOutcome;
-use limedl_core::cdn::accelerator::AccelState;
-use limedl_core::cdn::speed_test::SpeedTestResult;
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::event_bus::EventBus;
+use limedl_engine::cdn::CdnTestOutcome;
+use limedl_engine::cdn::accelerator::AccelState;
+use limedl_engine::cdn::speed_test::SpeedTestResult;
+use limedl_types::event_bus::EventBus;
 
 use crate::MainWindow;
 use crate::bridge::{
@@ -169,7 +169,7 @@ impl Cdn {
 
     /// Persist a finished speedtest: active node, candidates and last-run time.
     async fn finish_test(self, outcome: CdnTestOutcome) {
-        let now_ms = limedl_core::now_ms();
+        let now_ms = limedl_types::now_ms();
 
         if let Err(error) = self
             .dispatcher
@@ -429,7 +429,7 @@ fn clear_cdn_test(cdn: Cdn) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use limedl_core::cdn::speed_test::DefaultNodeResult;
+    use limedl_engine::cdn::speed_test::DefaultNodeResult;
     use std::net::{IpAddr, Ipv4Addr};
 
     fn node(ip: &str, latency_ms: f64, throughput: Option<f64>) -> DefaultNodeResult {

@@ -9,7 +9,7 @@ use parking_lot::Mutex;
 use slint::SharedString;
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::types::TorrentFileEntry;
+use limedl_types::types::TorrentFileEntry;
 
 use crate::MainWindow;
 use crate::bridge::{self, ClipboardPayload, TaskStore};
@@ -122,7 +122,7 @@ fn try_open_metalink(
     let Ok(content) = std::fs::read_to_string(path) else {
         return false;
     };
-    let Ok(doc) = limedl_core::metalink::parse_metalink_xml(&content) else {
+    let Ok(doc) = limedl_engine::metalink::parse_metalink_xml(&content) else {
         return false;
     };
     let Some(file) = doc.files.into_iter().next() else {

@@ -8,7 +8,7 @@ use std::time::Duration;
 use slint::SharedString;
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::types::{ChecksumMode, StartDownloadRequest, TorrentFileEntry};
+use limedl_types::types::{ChecksumMode, StartDownloadRequest, TorrentFileEntry};
 
 use crate::MainWindow;
 use crate::bridge::TaskStore;

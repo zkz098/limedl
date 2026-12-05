@@ -12,7 +12,7 @@ use std::collections::HashSet;
 
 use slint::SharedString;
 
-use limedl_core::types::UrlRewriteRule;
+use limedl_types::types::UrlRewriteRule;
 
 use crate::MainWindow;
 use crate::bridge::{evaluate_url_rewrite, url_rewrite_rules_to_slint};

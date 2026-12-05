@@ -42,11 +42,12 @@ use slint::{ComponentHandle, LogicalSize, Model};
 use tempfile::TempDir;
 use tokio::runtime::Runtime;
 
-use limedl_core::services::SettingsService;
-use limedl_core::types::{
+use limedl_core::{BackendRegistry, Dispatcher};
+use limedl_disk::services::SettingsService;
+use limedl_types::event_bus::EventBus;
+use limedl_types::types::{
     AppSettings, DownloadState, DownloadSummary, Priority, TaskKind, ThreadMode,
 };
-use limedl_core::{BackendRegistry, Dispatcher, EventBus};
 
 use crate::context::AppContext;
 use crate::i18n::Language;

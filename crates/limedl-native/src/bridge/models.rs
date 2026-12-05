@@ -1,7 +1,7 @@
 use std::ffi::OsStr;
 use std::path::Path;
 
-use limedl_core::types::{
+use limedl_types::types::{
     BtFileStatus, BtPeerInfo, BtTrackerInfo, DownloadState, DownloadSummary, TaskKind,
     TorrentFileEntry,
 };
@@ -39,8 +39,8 @@ impl From<i32> for SortField {
 }
 
 /// Map the persisted `AppearanceSettings::sort_key` onto the list's sort field.
-pub fn sort_key_to_field(key: limedl_core::types::SortKey) -> i32 {
-    use limedl_core::types::SortKey;
+pub fn sort_key_to_field(key: limedl_types::types::SortKey) -> i32 {
+    use limedl_types::types::SortKey;
     match key {
         SortKey::Name => SortField::Name as i32,
         SortKey::Size => SortField::Size as i32,
@@ -52,8 +52,8 @@ pub fn sort_key_to_field(key: limedl_core::types::SortKey) -> i32 {
 }
 
 /// Inverse of [`sort_key_to_field`] — used when persisting a user sort change.
-pub fn field_to_sort_key(field: i32) -> limedl_core::types::SortKey {
-    use limedl_core::types::SortKey;
+pub fn field_to_sort_key(field: i32) -> limedl_types::types::SortKey {
+    use limedl_types::types::SortKey;
     match SortField::from(field) {
         SortField::Name => SortKey::Name,
         SortField::Size => SortKey::Size,
@@ -238,8 +238,8 @@ pub fn summary_to_task_item(summary: &DownloadSummary, selected: bool, lang: Lan
 }
 
 /// Stable wire code for a download priority (`high` / `normal` / `low`).
-pub fn priority_code(priority: limedl_core::types::Priority) -> &'static str {
-    use limedl_core::types::Priority;
+pub fn priority_code(priority: limedl_types::types::Priority) -> &'static str {
+    use limedl_types::types::Priority;
     match priority {
         Priority::High => "high",
         Priority::Normal => "normal",
@@ -248,8 +248,8 @@ pub fn priority_code(priority: limedl_core::types::Priority) -> &'static str {
 }
 
 /// Parse a priority wire code back into the core enum (unknown → Normal).
-pub fn str_to_priority(code: &str) -> limedl_core::types::Priority {
-    use limedl_core::types::Priority;
+pub fn str_to_priority(code: &str) -> limedl_types::types::Priority {
+    use limedl_types::types::Priority;
     match code.trim().to_ascii_lowercase().as_str() {
         "high" => Priority::High,
         "low" => Priority::Low,
@@ -288,8 +288,8 @@ pub fn summary_to_inspector_info(summary: &DownloadSummary, lang: Language) -> I
 
     let threads_text = i18n::format_threads_text(
         Some(match summary.thread_mode {
-            limedl_core::types::ThreadMode::Adaptive => "Adaptive",
-            limedl_core::types::ThreadMode::Fixed => "Fixed",
+            limedl_types::types::ThreadMode::Adaptive => "Adaptive",
+            limedl_types::types::ThreadMode::Fixed => "Fixed",
         }),
         summary.allocated_thread_count.unwrap_or(1),
         lang,

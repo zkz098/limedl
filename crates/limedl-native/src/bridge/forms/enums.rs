@@ -1,6 +1,6 @@
 //! Enum <-> persisted-string conversions for the settings form.
 
-use limedl_core::types::{
+use limedl_types::types::{
     AdaptiveProfile, Aria2AuthMode, BackgroundOpacityPreset, BtAntiLeechAction, ChecksumMode,
     ChunkSizeStrategy, CloseBehavior, ColorMode, DoubleClickOnCompleted, DoubleClickOnUncompleted,
     LogLevel, ProxyMode, QueueSortStrategy, SchedulerMode, ThemeColor,

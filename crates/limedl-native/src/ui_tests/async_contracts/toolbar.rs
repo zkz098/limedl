@@ -1,7 +1,7 @@
 //! The global list actions on the toolbar / batch bar, which read the *state* of
 //! the list rather than the selection.
 
-use limedl_core::types::DownloadState;
+use limedl_types::types::DownloadState;
 
 use super::super::{Language, http_task, http_wire, new_window};
 

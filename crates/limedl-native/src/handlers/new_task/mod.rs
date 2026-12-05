@@ -15,7 +15,7 @@ use parking_lot::Mutex;
 use slint::{ModelRc, SharedString, VecModel};
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::types::{ChecksumMode, TorrentFileEntry};
+use limedl_types::types::{ChecksumMode, TorrentFileEntry};
 
 use crate::aria2_cli::Aria2Command;
 use crate::bridge::{TaskStore, torrent_entry_to_item};

@@ -10,7 +10,7 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::bail;
-use limedl_core::types::LogLevel;
+use limedl_types::types::LogLevel;
 
 use crate::cli::Cli;
 

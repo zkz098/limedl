@@ -1996,7 +1996,7 @@ dependencies = [
 
 [[package]]
 name = "limedl-bt"
-version = "0.6.7"
+version = "0.7.2"
 dependencies = [
  "async-trait",
  "librqbit",
@@ -2013,7 +2013,7 @@ dependencies = [
 
 [[package]]
 name = "limedl-core"
-version = "0.6.7"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "limedl-bt",
@@ -2032,7 +2032,7 @@ dependencies = [
 
 [[package]]
 name = "limedl-disk"
-version = "0.6.7"
+version = "0.7.2"
 dependencies = [
  "async-trait",
  "bytes",
@@ -2049,7 +2049,7 @@ dependencies = [
 
 [[package]]
 name = "limedl-engine"
-version = "0.6.7"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2094,7 +2094,7 @@ dependencies = [
 
 [[package]]
 name = "limedl-http"
-version = "0.6.7"
+version = "0.7.2"
 dependencies = [
  "limedl-types",
  "loom",
@@ -2107,7 +2107,7 @@ dependencies = [
 
 [[package]]
 name = "limedl-rpc"
-version = "0.6.7"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "argon2",
@@ -2116,7 +2116,11 @@ dependencies = [
  "blake3",
  "foldhash",
  "futures-util",
+ "limedl-bt",
  "limedl-core",
+ "limedl-engine",
+ "limedl-http",
+ "limedl-types",
  "rand 0.10.3",
  "serde",
  "serde_json",
@@ -2129,7 +2133,7 @@ dependencies = [
 
 [[package]]
 name = "limedl-store"
-version = "0.6.7"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "http",
@@ -2146,7 +2150,7 @@ dependencies = [
 
 [[package]]
 name = "limedl-types"
-version = "0.6.7"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "async-trait",

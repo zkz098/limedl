@@ -6,7 +6,7 @@ use std::time::Duration;
 use parking_lot::Mutex;
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::types::TaskId;
+use limedl_types::types::TaskId;
 use slint::Model;
 
 use crate::MainWindow;

@@ -7,16 +7,18 @@ use foldhash::HashMap;
 // part of its API. Re-exporting them made `limedl-rpc` a second facade over
 // `limedl-core` — `limedl_rpc::types` and `limedl_core::types` both resolved,
 // and nothing told you which one a consumer had picked.
-use limedl_core::{
-    backend_registry, bt_backend, dispatcher, event_bus, http, manager, manifest, metalink, types,
-};
+use limedl_bt as bt_backend;
+use limedl_core::{backend_registry, dispatcher};
+use limedl_engine::{manager, metalink};
+use limedl_http::http;
+use limedl_types::{event_bus, manifest, types};
 // Only the e2e suite drives a real boot; nothing in this crate's product code
 // calls it, which is why it is not in the list above (a `pub use` hid that).
 #[cfg(test)]
 use limedl_core::bootstrap;
 // Test-only, like the modules that use it.
 #[cfg(test)]
-pub use limedl_core::test_harness;
+pub use limedl_testkit as test_harness;
 
 mod bind;
 mod context;

@@ -16,6 +16,10 @@ name = "limedl_rpc"
 # not and must not depend on this crate — that is what keeps `axum`, `tower-http`
 # and `argon2` out of the desktop app's graph unless it asks for them.
 limedl-core = { path = "../limedl-core" }
+limedl-types = { path = "../limedl-types" }
+limedl-http = { path = "../limedl-http" }
+limedl-engine = { path = "../limedl-engine" }
+limedl-bt = { path = "../limedl-bt" }
 axum = { workspace = true }
 tower-http = { workspace = true }
 argon2 = { workspace = true }

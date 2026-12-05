@@ -1,12 +1,14 @@
 use parking_lot::Mutex;
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::types::{DoubleClickOnCompleted, DoubleClickOnUncompleted, DownloadState, TaskId};
+use limedl_types::types::{
+    DoubleClickOnCompleted, DoubleClickOnUncompleted, DownloadState, TaskId,
+};
 
 use crate::bridge::TaskStore;
 
 pub fn open_path_in_explorer(path: &str) -> std::io::Result<()> {
-    limedl_core::platform::open_in_file_manager(std::path::Path::new(path))
+    limedl_types::platform::open_in_file_manager(std::path::Path::new(path))
 }
 
 /// Open a task's downloaded file with the OS default handler (via the Dispatcher).

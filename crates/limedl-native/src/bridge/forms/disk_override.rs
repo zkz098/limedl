@@ -7,8 +7,8 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use limedl_core::file_ops::{is_usable_override_key, normalize_media_path};
-use limedl_core::types::{AppSettings, DiskType};
+use limedl_disk::file_ops::{is_usable_override_key, normalize_media_path};
+use limedl_types::types::{AppSettings, DiskType};
 use slint::SharedString;
 
 use crate::DiskTypeOverrideItem;
@@ -97,7 +97,7 @@ pub fn disk_override_rows_to_slint(
             // user whether a row still has work to do — this is also the only
             // place a `\\wsl$` path reports its resolved host volume.
             let detected = is_usable_override_key(path)
-                .then(|| limedl_core::file_ops::detect_disk_type(Path::new(path)));
+                .then(|| limedl_disk::file_ops::detect_disk_type(Path::new(path)));
             DiskTypeOverrideItem {
                 path: SharedString::from(row.path.as_str()),
                 media_idx: if row.is_hdd {

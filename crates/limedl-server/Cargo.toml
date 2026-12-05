@@ -22,6 +22,7 @@ path = "src/main.rs"
 # that `limedl-rpc` hosts.
 limedl-core = { path = "../limedl-core" }
 limedl-rpc = { path = "../limedl-rpc" }
+limedl-types = { path = "../limedl-types" }
 # `signal` is what turns SIGTERM/SIGINT into a clean engine shutdown; `fs` is
 # used for the data-directory lock, `sync` for the RPC shutdown watch channel.
 tokio = { workspace = true, features = ["signal", "macros", "rt-multi-thread"] }

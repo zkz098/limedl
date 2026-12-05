@@ -1,4 +1,4 @@
-use limedl_core::types::AppSettings;
+use limedl_types::types::AppSettings;
 use slint::SharedString;
 
 use crate::SpeedLimitSlotItem;
@@ -45,7 +45,7 @@ fn parse_schedule_u32(
 pub fn parse_speed_limit_slots(
     rows: &[SpeedLimitSlotText],
     lang: Language,
-) -> Result<Vec<limedl_core::types::SpeedLimitSlot>, String> {
+) -> Result<Vec<limedl_types::types::SpeedLimitSlot>, String> {
     let mut slots = Vec::with_capacity(rows.len());
     for row in rows {
         let start = parse_schedule_u32(
@@ -72,7 +72,7 @@ pub fn parse_speed_limit_slots(
                 23,
             ));
         }
-        slots.push(limedl_core::types::SpeedLimitSlot {
+        slots.push(limedl_types::types::SpeedLimitSlot {
             start_hour: start as u8,
             end_hour: end as u8,
             limit_bps: limit_kb as u64 * 1024,

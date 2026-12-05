@@ -24,7 +24,7 @@
 //! * [`toolbar`] — the global list actions (pause all / resume all / clear).
 //! * [`dialogs`] — settings, labs and wizard save paths, including rejections.
 
-use limedl_core::types::TorrentFileEntry;
+use limedl_types::types::TorrentFileEntry;
 
 use super::{TestUi, with_ui_async};
 

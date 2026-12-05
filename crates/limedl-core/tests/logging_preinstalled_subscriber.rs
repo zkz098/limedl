@@ -13,7 +13,7 @@
 //! panicked inside tracing-subscriber).
 
 use limedl_core::logging::{apply_logging_settings, init_logging};
-use limedl_core::types::{LogLevel, LogSettings};
+use limedl_types::types::{LogLevel, LogSettings};
 use std::path::{Path, PathBuf};
 
 fn tmp_dir(tag: &str) -> PathBuf {

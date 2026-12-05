@@ -11,7 +11,7 @@
 //! sides is translated once. `catalog.rs` is generated from them by
 //! `cargo warden i18n generate`.
 
-use limedl_core::types::DownloadState;
+use limedl_types::types::DownloadState;
 
 mod catalog;
 mod tr;

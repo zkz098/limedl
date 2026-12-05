@@ -1,4 +1,4 @@
-use limedl_core::types::{
+use limedl_types::types::{
     AdaptiveProfile, AppSettings, BtAntiLeechAction, ChunkSizeStrategy, CloseBehavior, ColorMode,
     DoubleClickOnCompleted, DoubleClickOnUncompleted, SchedulerMode, ThemeColor,
 };

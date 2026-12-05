@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use limedl_core::cdn::speed_test::SpeedTestResult;
-use limedl_core::types::{
+use limedl_engine::cdn::speed_test::SpeedTestResult;
+use limedl_types::types::{
     AppSettings, MatchType, ReplacementMode, RewriteTarget, UrlRewriteRule, UrlRewriteSettings,
 };
 use slint::{ModelRc, SharedString, VecModel};
@@ -243,7 +243,7 @@ pub fn evaluate_url_rewrite(rules: &[UrlRewriteRule], test_url: &str) -> (String
     enabled_rules.sort_by_key(|r| r.order);
 
     for rule in &enabled_rules {
-        if limedl_core::url_rewrite::matches_rule(trimmed, rule) {
+        if limedl_types::url_rewrite::matches_rule(trimmed, rule) {
             matched_rule_name = rule.name.clone();
             break;
         }
@@ -253,7 +253,7 @@ pub fn evaluate_url_rewrite(rules: &[UrlRewriteRule], test_url: &str) -> (String
         enabled: true,
         rules: rules.to_vec(),
     };
-    let candidates = limedl_core::url_rewrite::rewrite_url(trimmed, &settings);
+    let candidates = limedl_types::url_rewrite::rewrite_url(trimmed, &settings);
 
     (matched_rule_name, candidates)
 }

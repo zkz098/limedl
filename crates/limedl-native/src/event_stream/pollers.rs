@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use slint::{SharedString, VecModel};
 
-use limedl_core::types::TaskId;
+use limedl_types::types::TaskId;
 
 use crate::bridge::{
     ClipboardPayload, file_status_to_item, format_speed, generate_piece_map_image,
@@ -239,7 +239,7 @@ fn spawn_inspector_poller(ctx: &AppContext) {
             };
 
             let lang = store.lock().language();
-            if summary.kind == limedl_core::types::TaskKind::Bt {
+            if summary.kind == limedl_types::types::TaskKind::Bt {
                 let peers = dispatcher.bt_get_peers(&task_id).unwrap_or_default();
                 let trackers = dispatcher.bt_get_trackers(&task_id).unwrap_or_default();
                 let pieces = dispatcher.bt_get_pieces(&task_id).unwrap_or_default();

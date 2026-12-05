@@ -45,8 +45,8 @@ use tokio::sync::watch;
 use tray_icon::TrayIconBuilder;
 
 use limedl_core::bootstrap::bootstrap;
-use limedl_core::event_bus::DownloadEvent;
 use limedl_rpc::Aria2RpcServer;
+use limedl_types::event_bus::DownloadEvent;
 
 use crate::i18n::Language;
 use crate::toast::push_toast;
@@ -107,7 +107,7 @@ async fn run() -> anyhow::Result<()> {
     // the database, and a failure in either used to be reported to a subscriber
     // that did not exist yet — the one class of failure that most needs a log.
     // The configured settings are re-applied as soon as they are known.
-    limedl_core::init_logging(&limedl_core::types::LogSettings::default(), &state_dir)
+    limedl_core::init_logging(&limedl_types::types::LogSettings::default(), &state_dir)
         .with_context(|| "初始化日志失败")?;
 
     // Bootstrap download core
@@ -189,7 +189,7 @@ async fn run() -> anyhow::Result<()> {
     // lets the UI tests build the very same window headlessly.
     platform_win::sync_window_theme(
         main_window.window(),
-        initial_settings.appearance.color_mode == limedl_core::types::ColorMode::Dark,
+        initial_settings.appearance.color_mode == limedl_types::types::ColorMode::Dark,
     );
 
     // System Tray Icon
@@ -249,7 +249,7 @@ async fn run() -> anyhow::Result<()> {
                 return;
             };
             for summary in downloads {
-                if !matches!(summary.kind, limedl_core::types::TaskKind::Bt) {
+                if !matches!(summary.kind, limedl_types::types::TaskKind::Bt) {
                     continue;
                 }
                 event_bus.publish(DownloadEvent::Updated {

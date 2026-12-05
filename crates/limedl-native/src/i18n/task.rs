@@ -125,21 +125,21 @@ pub fn format_no_disk_detected(lang: Language) -> &'static str {
 /// (`@tr("SSD")` / `@tr("HDD")`), while this summary needs the descriptive
 /// "SSD 固态硬盘". Same msgid, two translations — the `msgctxt` case documented
 /// in `docs/i18n.md`.
-pub fn format_disk_type_name(disk: limedl_core::types::DiskType, lang: Language) -> &'static str {
+pub fn format_disk_type_name(disk: limedl_types::types::DiskType, lang: Language) -> &'static str {
     match (disk, lang) {
-        (limedl_core::types::DiskType::Ssd, Language::ZhCn) => "SSD 固态硬盘",
-        (limedl_core::types::DiskType::Ssd, Language::ZhTw) => "SSD 固態硬碟",
-        (limedl_core::types::DiskType::Ssd, Language::EnUs) => "SSD",
-        (limedl_core::types::DiskType::Hdd, Language::ZhCn) => "HDD 机械硬盘",
-        (limedl_core::types::DiskType::Hdd, Language::ZhTw) => "HDD 機械硬碟",
-        (limedl_core::types::DiskType::Hdd, Language::EnUs) => "HDD",
+        (limedl_types::types::DiskType::Ssd, Language::ZhCn) => "SSD 固态硬盘",
+        (limedl_types::types::DiskType::Ssd, Language::ZhTw) => "SSD 固態硬碟",
+        (limedl_types::types::DiskType::Ssd, Language::EnUs) => "SSD",
+        (limedl_types::types::DiskType::Hdd, Language::ZhCn) => "HDD 机械硬盘",
+        (limedl_types::types::DiskType::Hdd, Language::ZhTw) => "HDD 機械硬碟",
+        (limedl_types::types::DiskType::Hdd, Language::EnUs) => "HDD",
         // Remote locations: the media is unknown, which is different from
         // "detected as SSD". WSL paths resolve to their host volume and only
         // land here when that resolution failed. No parentheses, because the
         // settings panel wraps this name in its own (`Z: (…)`).
-        (limedl_core::types::DiskType::Network, Language::ZhCn) => "网络位置·介质未知",
-        (limedl_core::types::DiskType::Network, Language::ZhTw) => "網路位置·介質未知",
-        (limedl_core::types::DiskType::Network, Language::EnUs) => "Network share — media unknown",
+        (limedl_types::types::DiskType::Network, Language::ZhCn) => "网络位置·介质未知",
+        (limedl_types::types::DiskType::Network, Language::ZhTw) => "網路位置·介質未知",
+        (limedl_types::types::DiskType::Network, Language::EnUs) => "Network share — media unknown",
     }
 }
 
@@ -159,10 +159,10 @@ pub fn format_io_status_line(
 
 /// Priority label localized (high / normal / low).
 pub fn format_priority_label(
-    priority: limedl_core::types::Priority,
+    priority: limedl_types::types::Priority,
     lang: Language,
 ) -> &'static str {
-    use limedl_core::types::Priority;
+    use limedl_types::types::Priority;
     let msgid = match priority {
         Priority::High => "High",
         Priority::Normal => "Normal",

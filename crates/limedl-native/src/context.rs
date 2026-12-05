@@ -5,10 +5,10 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use tokio::sync::watch;
 
-use limedl_core::cdn::speed_test::SpeedTestResult;
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::event_bus::EventBus;
-use limedl_core::types::{AppSettings, TorrentFileEntry, UrlRewriteRule};
+use limedl_engine::cdn::speed_test::SpeedTestResult;
+use limedl_types::event_bus::EventBus;
+use limedl_types::types::{AppSettings, TorrentFileEntry, UrlRewriteRule};
 
 use crate::MainWindow;
 use crate::bridge::TaskStore;
@@ -38,7 +38,7 @@ pub struct AppContext {
 impl AppContext {
     /// Current persisted settings.
     ///
-    /// The single source of truth is the core [`SettingsService`](limedl_core::SettingsService)
+    /// The single source of truth is the core [`SettingsService`](limedl_disk::services::SettingsService)
     /// behind the dispatcher; this is a convenience read, not a cache. Writers must use
     /// `Dispatcher::save_settings_with` so a concurrent update is never clobbered.
     pub fn settings(&self) -> AppSettings {

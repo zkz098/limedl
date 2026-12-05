@@ -8,7 +8,7 @@
 //! driven both ways — by clicking the real control where it is unique, and by
 //! `invoke_*` where the value under test is the Rust-side bookkeeping.
 
-use limedl_core::types::DownloadState;
+use limedl_types::types::DownloadState;
 
 use slint::Model;
 
@@ -468,7 +468,7 @@ fn refresh_task_progress_updates_single_row_in_place() {
         // Mutate progress of task 2 via update_progress and call refresh_task_progress
         {
             let mut store = ui.ctx.store.lock();
-            let progress = limedl_core::types::DownloadProgress {
+            let progress = limedl_types::types::DownloadProgress {
                 id: http_wire(2),
                 state: DownloadState::Downloading,
                 downloaded_bytes: 80,

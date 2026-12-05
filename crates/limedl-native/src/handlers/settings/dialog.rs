@@ -11,8 +11,8 @@ use slint::ComponentHandle;
 
 use limedl_core::backend_registry::BackendRegistry;
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::error::DownloadError;
-use limedl_core::error::Result as CoreResult;
+use limedl_types::error::DownloadError;
+use limedl_types::error::Result as CoreResult;
 
 use crate::bridge::TaskStore;
 use crate::bridge::{

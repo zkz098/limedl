@@ -1,7 +1,7 @@
 //! Per-row controls: the card and table action buttons (each one has to act on
 //! *its own* task) and the double-click behaviour configured in the settings.
 
-use limedl_core::types::{DoubleClickOnCompleted, DoubleClickOnUncompleted, DownloadState};
+use limedl_types::types::{DoubleClickOnCompleted, DoubleClickOnUncompleted, DownloadState};
 
 use super::super::{http_task, http_wire, new_window};
 

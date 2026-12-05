@@ -12,7 +12,7 @@ use slint::SharedString;
 use tray_icon::{MouseButton, MouseButtonState, TrayIconEvent};
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::types::DownloadState;
+use limedl_types::types::DownloadState;
 
 use crate::bridge::TaskStore;
 use crate::context::AppContext;

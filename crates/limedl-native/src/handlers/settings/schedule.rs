@@ -6,7 +6,7 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 use slint::{Model, ModelRc, SharedString, VecModel};
 
-use limedl_core::types::TaskId;
+use limedl_types::types::TaskId;
 
 use crate::bridge::{SpeedLimitSlotText, TaskStore, speed_limit_slots_to_slint};
 use crate::context::AppContext;

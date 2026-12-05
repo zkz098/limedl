@@ -7,7 +7,7 @@ use std::time::Duration;
 use parking_lot::Mutex;
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::types::{DownloadState, TaskId};
+use limedl_types::types::{DownloadState, TaskId};
 
 use crate::MainWindow;
 use crate::bridge::TaskStore;

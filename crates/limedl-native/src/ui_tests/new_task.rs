@@ -1,7 +1,7 @@
 //! New-task dialog: the state that must be reset between visits, the batch
 //! link counter, and the torrent file pre-selection.
 
-use limedl_core::types::TorrentFileEntry;
+use limedl_types::types::TorrentFileEntry;
 use slint::Model;
 
 use super::{Language, TestUi, with_ui};

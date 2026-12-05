@@ -13,7 +13,7 @@ use crate::toast::ToastQueue;
 use crate::toast::push_toast;
 use crate::ui_sync::refresh_labs_state;
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::types::UrlRewriteRule;
+use limedl_types::types::UrlRewriteRule;
 use parking_lot::Mutex;
 use std::sync::Arc;
 

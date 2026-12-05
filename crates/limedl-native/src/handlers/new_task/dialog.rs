@@ -6,7 +6,7 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 use slint::{ComponentHandle, SharedString};
 
-use limedl_core::types::TorrentFileEntry;
+use limedl_types::types::TorrentFileEntry;
 
 use crate::bridge::{self, ClipboardPayload, TaskStore};
 use crate::context::AppContext;

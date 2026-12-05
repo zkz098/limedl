@@ -3,7 +3,7 @@
 //! wizard and the factory-reset gate that guards the About tab's one destructive
 //! action.
 
-use limedl_core::types::{Aria2AuthMode, DiskType, MatchType, ReplacementMode};
+use limedl_types::types::{Aria2AuthMode, DiskType, MatchType, ReplacementMode};
 
 use crate::{ColorModePref, Theme, ThemeAccent};
 
@@ -327,7 +327,7 @@ pub(super) async fn saving_labs_persists_the_rules() {
 /// down, wipes the data directory and relaunches the process.
 pub(super) async fn the_setup_wizard_persists_its_form_and_remembers_where_it_was() {
     // Phase 1: finish from the last step.
-    let ui = TestUi::new(limedl_core::types::AppSettings::default(), Language::ZhCn);
+    let ui = TestUi::new(limedl_types::types::AppSettings::default(), Language::ZhCn);
     ui.window.set_setup_start_step(8);
     ui.window.set_show_setup_wizard(true);
     assert!(ui.has("SetupWizard::finish_btn"));
@@ -359,7 +359,7 @@ pub(super) async fn the_setup_wizard_persists_its_form_and_remembers_where_it_wa
     );
 
     // Phase 2: the language cards and the header close button.
-    let ui = TestUi::new(limedl_core::types::AppSettings::default(), Language::ZhCn);
+    let ui = TestUi::new(limedl_types::types::AppSettings::default(), Language::ZhCn);
     ui.window.set_setup_start_step(1);
     ui.window.set_show_setup_wizard(true);
     // The three language cards share their row, so the `en-US` card is clickable

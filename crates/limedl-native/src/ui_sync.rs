@@ -12,7 +12,7 @@ thread_local! {
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::types::{AppSettings, ColorMode, SortDirection, ThemeColor, UrlRewriteRule};
+use limedl_types::types::{AppSettings, ColorMode, SortDirection, ThemeColor, UrlRewriteRule};
 
 use crate::bridge::{
     Aria2ClientText, DiskTypeOverrideText, SortField, SpeedLimitSlotText, TaskStore,
@@ -353,7 +353,7 @@ pub fn refresh_labs_state(
     expanded_ids: &HashSet<String>,
     test_url: &str,
     is_testing: bool,
-    candidates: &[limedl_core::cdn::speed_test::SpeedTestResult],
+    candidates: &[limedl_engine::cdn::speed_test::SpeedTestResult],
     lang: Language,
 ) {
     let (matched_rule, candidate_urls) = evaluate_url_rewrite(rules, test_url);

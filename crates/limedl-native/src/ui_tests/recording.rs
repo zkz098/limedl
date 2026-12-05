@@ -12,9 +12,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use async_trait::async_trait;
 use parking_lot::Mutex;
 
-use limedl_core::error::{DownloadError, Result as CoreResult};
-use limedl_core::protocol::DownloadBackend;
-use limedl_core::types::{
+use limedl_types::error::{DownloadError, Result as CoreResult};
+use limedl_types::protocol::DownloadBackend;
+use limedl_types::types::{
     AppSettings, ChecksumMode, DownloadSnapshot, DownloadSummary, Priority, StartDownloadRequest,
     TaskId, TaskKind,
 };
@@ -273,7 +273,7 @@ impl RecordingBackend {
 }
 
 /// The wire form of a task id (`http:<uuid>`), which is what the UI records and
-/// what [`limedl_core::types::TaskId::from_wire_string`] accepts.
+/// what [`limedl_types::types::TaskId::from_wire_string`] accepts.
 pub(crate) fn wire(id: &TaskId) -> String {
     let raw = id.raw_id();
     match id.kind() {

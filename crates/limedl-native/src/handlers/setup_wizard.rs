@@ -10,8 +10,8 @@ use parking_lot::Mutex;
 use slint::{ComponentHandle, SharedString};
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::error::DownloadError;
-use limedl_core::types::{ColorMode, ThemeColor};
+use limedl_types::error::DownloadError;
+use limedl_types::types::{ColorMode, ThemeColor};
 
 use crate::bridge::TaskStore;
 use crate::bridge::update_app_settings_from_setup_form;

@@ -23,8 +23,8 @@ use slint::{ComponentHandle, SharedString};
 use tokio::sync::watch;
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::event_bus::EventBus;
-use limedl_core::types::{AppSettings, SortDirection};
+use limedl_types::event_bus::EventBus;
+use limedl_types::types::{AppSettings, SortDirection};
 
 use crate::bridge::TaskStore;
 use crate::context::AppContext;

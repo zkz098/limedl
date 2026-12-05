@@ -10,8 +10,8 @@
 //! assertions cover the handler wiring (`on_progress`, `on_updated`, …) and not
 //! just the store mutation behind it.
 
-use limedl_core::event_bus::DownloadEvent;
-use limedl_core::types::{DownloadProgress, DownloadState};
+use limedl_types::event_bus::DownloadEvent;
+use limedl_types::types::{DownloadProgress, DownloadState};
 
 use slint::Model;
 

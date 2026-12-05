@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use parking_lot::Mutex;
 
-use limedl_core::types::{MatchType, ReplacementMode, RewriteTarget, UrlRewriteRule};
+use limedl_types::types::{MatchType, ReplacementMode, RewriteTarget, UrlRewriteRule};
 
 use crate::MainWindow;
 use crate::bridge::TaskStore;

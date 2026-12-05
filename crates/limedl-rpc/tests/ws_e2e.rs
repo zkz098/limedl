@@ -6,8 +6,8 @@ use tempfile::TempDir;
 use tokio_tungstenite::connect_async;
 use tokio_tungstenite::tungstenite::Message;
 
-use limedl_core::types::Aria2RpcSettings;
 use limedl_rpc::Aria2RpcServer;
+use limedl_types::types::Aria2RpcSettings;
 
 /// Start an Aria2RpcServer on a random port, return the WebSocket URL
 /// and shutdown handle.

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use limedl_core::cdn::speed_test::SpeedTestResult;
-use limedl_core::types::*;
+use limedl_engine::cdn::speed_test::SpeedTestResult;
+use limedl_types::types::*;
 use slint::{Model, SharedString};
 
 use super::*;
@@ -186,7 +186,7 @@ fn sample_summary(
         cdn_accelerated: false,
         cdn_node_ip: None,
         created_at_ms: created,
-        priority: limedl_core::types::Priority::Normal,
+        priority: limedl_types::types::Priority::Normal,
         seed_count: None,
         leech_count: None,
         download_limit_bps: None,
@@ -215,12 +215,12 @@ fn test_column_visibility_and_sort_persistence() {
 
     // Sort key <-> list sort field round trip (all variants).
     for key in [
-        limedl_core::types::SortKey::AddedAt,
-        limedl_core::types::SortKey::Name,
-        limedl_core::types::SortKey::Size,
-        limedl_core::types::SortKey::Progress,
-        limedl_core::types::SortKey::Speed,
-        limedl_core::types::SortKey::State,
+        limedl_types::types::SortKey::AddedAt,
+        limedl_types::types::SortKey::Name,
+        limedl_types::types::SortKey::Size,
+        limedl_types::types::SortKey::Progress,
+        limedl_types::types::SortKey::Speed,
+        limedl_types::types::SortKey::State,
     ] {
         assert_eq!(field_to_sort_key(sort_key_to_field(key)), key);
     }
@@ -231,7 +231,7 @@ fn test_column_visibility_and_sort_persistence() {
     }
     assert_eq!(
         str_to_priority("bogus"),
-        limedl_core::types::Priority::Normal
+        limedl_types::types::Priority::Normal
     );
 }
 
@@ -327,12 +327,12 @@ fn test_speed_limit_schedule_parsing() {
 fn test_speed_limit_schedule_model_roundtrip() {
     let settings = AppSettings {
         speed_limit_schedule: vec![
-            limedl_core::types::SpeedLimitSlot {
+            limedl_types::types::SpeedLimitSlot {
                 start_hour: 1,
                 end_hour: 5,
                 limit_bps: 1024 * 1024,
             },
-            limedl_core::types::SpeedLimitSlot {
+            limedl_types::types::SpeedLimitSlot {
                 start_hour: 23,
                 end_hour: 2,
                 limit_bps: 0,
@@ -489,7 +489,7 @@ fn test_disk_type_override_rows_roundtrip_through_settings() {
     let nas = absolute_dir("limedl-nas");
     let vhd = absolute_dir("limedl-vhd");
     let settings = AppSettings {
-        io_baseline: limedl_core::types::IoBaselineSettings {
+        io_baseline: limedl_types::types::IoBaselineSettings {
             disk_type_overrides: [(vhd.clone(), DiskType::Ssd), (nas.clone(), DiskType::Hdd)]
                 .into_iter()
                 .collect(),
@@ -800,7 +800,7 @@ fn test_disk_types_and_io_status() {
         "No disk information detected"
     );
 
-    let io_status = limedl_core::services::IoStatusSnapshot {
+    let io_status = limedl_disk::services::IoStatusSnapshot {
         game_mode: false,
         buffer_usage_bytes: 1024 * 1024 * 64,
         buffer_limit_bytes: 1024 * 1024 * 1024,
@@ -1149,7 +1149,7 @@ fn test_indeterminate_task_state() {
 
 #[test]
 fn test_scheduler_expert_settings_roundtrip() {
-    use limedl_core::types::{ExpertSchedulerSettings, QueueSortStrategy};
+    use limedl_types::types::{ExpertSchedulerSettings, QueueSortStrategy};
 
     let mut settings = AppSettings::default();
     settings.scheduler.expert_mode = true;

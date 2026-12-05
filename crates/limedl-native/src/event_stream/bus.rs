@@ -9,8 +9,8 @@ use parking_lot::Mutex;
 use slint::SharedString;
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::event_bus::{DownloadEvent, EventReceiver};
-use limedl_core::types::{DownloadProgress, DownloadState, DownloadSummary, TaskId};
+use limedl_types::event_bus::{DownloadEvent, EventReceiver};
+use limedl_types::types::{DownloadProgress, DownloadState, DownloadSummary, TaskId};
 
 use crate::bridge::{TaskStore, summary_to_inspector_info};
 use crate::context::AppContext;

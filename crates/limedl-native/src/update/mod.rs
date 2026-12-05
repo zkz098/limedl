@@ -23,8 +23,8 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
-use limedl_core::http_client_factory::configure_client_builder;
-use limedl_core::types::AppSettings;
+use limedl_http::http_client_factory::configure_client_builder;
+use limedl_types::types::AppSettings;
 use sigilup::manifest::{FileEpochStore, KeyPinFile, semver};
 use sigilup::transport::ReqwestUpdater;
 use sigilup::{

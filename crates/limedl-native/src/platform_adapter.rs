@@ -160,7 +160,7 @@ fn open_dropped_files(
     ui_weak: &slint::Weak<MainWindow>,
     dispatcher: &std::sync::Arc<limedl_core::dispatcher::Dispatcher>,
     store: &std::sync::Arc<parking_lot::Mutex<crate::bridge::TaskStore>>,
-    entries_cache: &std::sync::Arc<parking_lot::Mutex<Vec<limedl_core::types::TorrentFileEntry>>>,
+    entries_cache: &std::sync::Arc<parking_lot::Mutex<Vec<limedl_types::types::TorrentFileEntry>>>,
     included_cache: &std::sync::Arc<parking_lot::Mutex<Vec<bool>>>,
 ) {
     use slint::SharedString;

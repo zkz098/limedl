@@ -2,7 +2,7 @@
 //! list and a pasted batch, plus the shared entry point every external caller
 //! (CLI argument, `limedl://` deep link, dropped file, clipboard monitor) uses.
 
-use limedl_core::types::ChecksumMode;
+use limedl_types::types::ChecksumMode;
 
 use slint::Model;
 

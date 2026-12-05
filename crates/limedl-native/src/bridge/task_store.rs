@@ -1,7 +1,7 @@
 use super::models::{SortField, state_rank, summary_to_task_item};
 use crate::TaskItem;
 use crate::i18n::Language;
-use limedl_core::types::{DownloadProgress, DownloadState, DownloadSummary};
+use limedl_types::types::{DownloadProgress, DownloadState, DownloadSummary};
 
 /// State store managing task collections, filtering, search, sorting, and multi-selection.
 pub struct TaskStore {

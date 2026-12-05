@@ -20,9 +20,6 @@ limedl-types = { path = "../limedl-types", default-features = false }
 limedl-disk = { path = "../limedl-disk", default-features = false }
 limedl-http = { path = "../limedl-http", default-features = false }
 limedl-engine = { path = "../limedl-engine", default-features = false }
-# The harness is test-only; the optional entry is what the `test-utils` feature
-# turns on, and the dev-dependency below is what `cfg(test)` alone gets.
-limedl-testkit = { path = "../limedl-testkit", optional = true }
 # `testing::make_manager` hands back a TempDir guard, and that module is
 # reachable from `--features test-utils` (not just `cfg(test)`), where
 # dev-dependencies are not linked.
@@ -41,7 +38,6 @@ parking_lot = { workspace = true }
 bt = ["dep:limedl-bt", "limedl-types/bt", "limedl-store/bt"]
 default = ["bt"]
 test-utils = [
-    "dep:limedl-testkit",
     "dep:tempfile",
     "limedl-disk/test-utils",
     "limedl-store/test-utils",

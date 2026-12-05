@@ -4,7 +4,7 @@
 //! the blast radius out of `TestUi::core` (which ids were named, and whether the
 //! file was touched) instead of trusting the resulting row count.
 
-use limedl_core::types::DownloadState;
+use limedl_types::types::DownloadState;
 
 use super::super::{Priority, http_task, http_wire, new_window};
 

@@ -1,4 +1,4 @@
-use limedl_core::types::CloseBehavior;
+use limedl_types::types::CloseBehavior;
 use slint::{CloseRequestResponse, ComponentHandle};
 
 use crate::context::AppContext;

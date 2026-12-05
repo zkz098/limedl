@@ -336,7 +336,7 @@ mod tests {
     use std::collections::{BTreeMap, HashMap};
     use std::path::{Path, PathBuf};
 
-    use limedl_core::types::AppSettings;
+    use limedl_types::types::AppSettings;
 
     use super::*;
     use crate::bridge::{app_settings_to_form, update_app_settings_from_form};

@@ -11,8 +11,8 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_core::error::Result as CoreResult;
-use limedl_core::types::{DownloadSummary, TaskId};
+use limedl_types::error::Result as CoreResult;
+use limedl_types::types::{DownloadSummary, TaskId};
 
 use crate::MainWindow;
 use crate::bridge::TaskStore;

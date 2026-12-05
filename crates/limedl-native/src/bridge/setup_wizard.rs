@@ -3,7 +3,7 @@ use super::forms::{
     theme_color_to_str,
 };
 use crate::i18n;
-use limedl_core::types::{
+use limedl_types::types::{
     AdaptiveProfile, AppSettings, AutomaticSchedulerSettings, ChunkSizeStrategy, ColorMode,
     ProxyMode, SchedulerMode, ThemeColor,
 };

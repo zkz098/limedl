@@ -9,77 +9,58 @@
 
 pub mod backend_registry;
 pub mod bootstrap;
-// `bt_backend` is a crate now; re-exporting it under the old module name keeps
-// `crate::bt_backend::{RqbitBtBackend, LazyBtBackend, info_hash_to_engine, …}`
-// resolving for the dispatcher, the Aria2 layer and the test tree.
 #[cfg(feature = "bt")]
-pub use limedl_bt as bt_backend;
+use limedl_bt as bt_backend;
 pub mod crash;
 pub mod dispatcher;
 pub mod logging;
 
-// Foundation modules, re-exported as modules (not as a glob of items): the
-// re-export has to preserve the *module* path, because the engine and the test
-// tree reach for `crate::<module>::Item` and not `crate::Item`.
-pub use limedl_types::{
-    aria2_cli, checksum, error, event_bus, manifest, platform, protocol, settings, slot_guard,
-    types, url_rewrite, url_utils,
-};
-pub use limedl_types::{internal_id_to_gid, lock, now_ms};
+// Crate-internal module aliases for `limedl-core` itself and its ~11.5k lines
+// of `src/tests/`. External crates depend on `limedl-types`, `limedl-disk`,
+// `limedl-store`, `limedl-http`, `limedl-engine`, and `limedl-bt` directly.
+#[cfg(all(test, feature = "bt"))]
+use limedl_types::lock;
+#[cfg(any(test, feature = "test-utils"))]
+use limedl_types::manifest;
+#[cfg(test)]
+use limedl_types::now_ms;
+use limedl_types::{checksum, error, event_bus, protocol, settings, types, url_rewrite};
 
-// Disk/I/O substrate. Re-exported as modules for the same reason as the
-// foundation layer: `crate::file_ops::…` / `crate::buffer_pool::…` keep
-// resolving for the facade and its test tree. `buffer_pool` is now
-// an ordinary public module instead of a `cfg(any(test, feature = "test-utils"))`
-// gate — a crate cannot hide a module from its own dependents.
-pub use limedl_disk::{buffer_pool, file_ops, io_scheduler, services};
+#[cfg(test)]
+use limedl_disk::{buffer_pool, io_scheduler};
+use limedl_disk::{file_ops, services};
 
-// Persistence. Same module-level re-export as the two layers below it.
-pub use limedl_store::{alt_svc, database};
+#[cfg(test)]
+use limedl_store::database;
 
-// HTTP transport policy: the client factory, the shared header/url helpers and
-// the rate limiter. Module re-exports, so `crate::http::identity_encoding` and
-// `crate::http_client_factory::…` keep resolving.
-pub use limedl_http::{http, http_client_factory, rate_limiter};
+use limedl_http::{http_client_factory, rate_limiter};
 
-// The engine: chunk executor, scheduler, CDN, mirror racing, manifest state
-// machine. Module re-exports again, so `crate::http_executor::…` and
-// `crate::scheduler::…` keep resolving for the facade and the test tree.
-pub use limedl_engine::{
-    aimd, cdn, context, download, http_executor, manager, metalink, persistence, retry, scheduler,
-    speed_tracker, task_lifecycle,
-};
+#[cfg(any(test, feature = "test-utils"))]
+use limedl_engine::{aimd, download};
+use limedl_engine::{cdn, context, manager};
+#[cfg(test)]
+use limedl_engine::{http_executor, metalink, persistence};
 
 /// Fixtures that need the manager facade (see the module docs).
 #[cfg(any(test, feature = "test-utils"))]
 pub mod testing;
 
-// The test harness is a crate now (`limedl-testkit`); re-exported under the old
-// module name so `crate::test_harness::TestServer` keeps resolving in the ~12k
-// lines of `src/tests/`. Optional in every sense: production builds do not get
-// it, and it is the only thing that would pull `axum` into this graph.
-#[cfg(any(test, feature = "test-utils"))]
-#[cfg_attr(not(test), allow(dead_code))]
-pub use limedl_testkit as test_harness;
+#[cfg(test)]
+use limedl_testkit as test_harness;
 
 pub use backend_registry::BackendRegistry;
-#[cfg(feature = "bt")]
-pub use bt_backend::{LazyBtBackend, RqbitBtBackend};
-pub use cdn::{CdnAccelerator, CdnService, CdnTestOutcome};
-pub use checksum::{calculate_checksum, calculate_checksum_with_progress};
-pub use context::SystemContext;
+#[cfg(all(test, feature = "bt"))]
+use bt_backend::RqbitBtBackend;
 pub use dispatcher::Dispatcher;
-pub use error::DownloadError;
-pub use event_bus::{DownloadEvent, EventBus, EventReceiver};
-pub use io_scheduler::DiskDeviceManager;
+#[cfg(test)]
+use event_bus::EventBus;
 pub use logging::init_logging;
-pub use manager::DownloadManager;
-pub use protocol::DownloadBackend;
-pub use rate_limiter::RateLimiter;
-pub use services::{ConcurrencyManager, DiskIoService, SettingsService};
-pub use settings::{normalize_tracker_list_lossy, normalize_tracker_list_url};
-pub use speed_tracker::SpeedTracker;
-pub use types::CloseBehavior;
+#[cfg(test)]
+use manager::DownloadManager;
+#[cfg(test)]
+use protocol::DownloadBackend;
+#[cfg(test)]
+use rate_limiter::RateLimiter;
 
 // The Aria2 JSON-RPC layer is `limedl-rpc` now, a crate *above* this one: it
 // speaks to the engine through `Dispatcher`/`SystemContext`, so the dependency

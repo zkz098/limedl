@@ -1,1 +1,1 @@
-pub use limedl_core::url_utils::*;
+pub use limedl_types::url_utils::*;

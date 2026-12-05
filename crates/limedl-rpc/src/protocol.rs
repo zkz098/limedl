@@ -12,7 +12,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 pub fn internal_id_to_gid(internal_id: &str) -> String {
-    limedl_core::internal_id_to_gid(internal_id)
+    limedl_types::internal_id_to_gid(internal_id)
 }
 
 /// Resolve a wire GID (or an unambiguous GID prefix) to a task.

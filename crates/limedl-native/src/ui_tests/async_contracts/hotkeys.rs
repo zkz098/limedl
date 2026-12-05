@@ -1,7 +1,7 @@
 //! Global list shortcuts (`Space`, `Delete`, `Shift+Delete`) and the modal
 //! guard that has to swallow them while a dialog is open.
 
-use limedl_core::types::DownloadState;
+use limedl_types::types::DownloadState;
 
 use super::super::{Key, http_task, http_wire, new_window};
 

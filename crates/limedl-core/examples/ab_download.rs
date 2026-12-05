@@ -13,10 +13,10 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, ValueEnum};
-use limedl_core::event_bus::EventBus;
-use limedl_core::manager::DownloadManager;
-use limedl_core::rate_limiter::RateLimiter;
-use limedl_core::types::{
+use limedl_engine::manager::DownloadManager;
+use limedl_http::rate_limiter::RateLimiter;
+use limedl_types::event_bus::EventBus;
+use limedl_types::types::{
     AdaptiveProfile, AppSettings, AutomaticSchedulerSettings, ChecksumMode, ChunkSizeStrategy,
     DownloadState, SchedulerMode, SchedulerSettings, StartDownloadRequest, ThreadMode,
     TraditionalSchedulerSettings,

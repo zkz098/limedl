@@ -1,4 +1,4 @@
-use limedl_core::types::{AppSettings, ExpertSchedulerSettings};
+use limedl_types::types::{AppSettings, ExpertSchedulerSettings};
 use slint::SharedString;
 
 use crate::SettingsFormData;

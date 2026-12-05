@@ -8,7 +8,7 @@ use super::{Language, format_disk_type_name, tr, tr_fmt};
 /// needed: `None` means the path is not usable as a key yet (blank, or not
 /// absolute), which the editor reports instead of a misleading "SSD".
 pub fn format_disk_override_detected(
-    media: Option<limedl_core::types::DiskType>,
+    media: Option<limedl_types::types::DiskType>,
     lang: Language,
 ) -> String {
     match media {

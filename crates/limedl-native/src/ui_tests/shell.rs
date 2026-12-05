@@ -5,7 +5,7 @@
 //! toolbar button wired to the wrong callback, a dialog whose `is_open` property
 //! nobody sets, a close button that calls the wrong handler.
 
-use limedl_core::types::DownloadState;
+use limedl_types::types::DownloadState;
 
 use crate::{ColorModePref, Theme, ThemeAccent};
 

@@ -6,7 +6,7 @@
 //! toggle without a live torrent. The invariant is what matters: a task whose
 //! files are all unchecked would download nothing.
 
-use limedl_core::types::DownloadState;
+use limedl_types::types::DownloadState;
 use slint::{Model, ModelRc, VecModel};
 
 use super::{Language, TestUi, http_task, http_wire, with_ui};

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use limedl_core::services::IoStatusSnapshot;
-use limedl_core::types::DiskType;
+use limedl_disk::services::IoStatusSnapshot;
+use limedl_types::types::DiskType;
 
 use crate::i18n::{self, Language};
 

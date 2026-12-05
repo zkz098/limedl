@@ -1,4 +1,4 @@
-use limedl_core::types::BtPieceInfo;
+use limedl_types::types::BtPieceInfo;
 use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
 
 use crate::i18n::{self, Language};

@@ -9,7 +9,7 @@
 use std::path::PathBuf;
 
 use clap::{Parser, ValueEnum};
-use limedl_core::types::LogLevel;
+use limedl_types::types::LogLevel;
 
 #[derive(Debug, Parser)]
 #[command(
