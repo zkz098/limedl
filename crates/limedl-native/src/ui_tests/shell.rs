@@ -149,6 +149,35 @@ fn startup_applies_the_persisted_view_preferences() {
 }
 
 #[test]
+fn incomplete_setup_opens_the_first_run_wizard_at_the_saved_step() {
+    let settings = AppSettings {
+        setup_completed: false,
+        last_setup_step: Some(3),
+        autostart: true,
+        ..Default::default()
+    };
+
+    with_settings(settings, |ui| {
+        assert!(
+            ui.window.get_show_setup_wizard(),
+            "first-run wizard must open on startup when setup_completed is false"
+        );
+        assert_eq!(ui.window.get_setup_start_step(), 3);
+        assert!(
+            ui.window.get_setup_form().autostart,
+            "setup form must be populated from initial settings"
+        );
+    });
+
+    with_ui(|ui| {
+        assert!(
+            !ui.window.get_show_setup_wizard(),
+            "completed setup must not open the first-run wizard on startup"
+        );
+    });
+}
+
+#[test]
 fn an_unset_download_directory_still_leaves_the_dialog_somewhere_to_put_files() {
     let mut settings = AppSettings::default();
     settings.download.default_download_dir = String::new();

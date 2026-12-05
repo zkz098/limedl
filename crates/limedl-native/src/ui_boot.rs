@@ -142,6 +142,19 @@ pub fn build_ui(inputs: UiBootInputs) -> anyhow::Result<UiState> {
     window.set_default_download_dir(SharedString::from(&default_download_dir));
     window.set_new_task_dir(SharedString::from(&default_download_dir));
     ui_sync::apply_view_preferences(&window, &settings);
+
+    // First-run setup wizard: populate the form and show it if the user has
+    // not completed setup yet (or resumes from an interrupted run).
+    window.set_setup_form(crate::bridge::app_settings_to_setup_form(
+        &settings, language,
+    ));
+    if !settings.setup_completed {
+        let start_step = settings.last_setup_step.unwrap_or(0).min(8) as i32;
+        window.set_setup_start_step(start_step);
+        window.set_show_setup_wizard(true);
+        tracing::info!("首次启动：显示设置向导 (从步骤 {start_step} 恢复)");
+    }
+
     // Arm or disarm sleep inhibition before the first download can start; the
     // lock itself is only taken once `refresh_ui` reports a running task.
     crate::POWER_GUARD.set_enabled(settings.power.prevent_sleep);

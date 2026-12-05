@@ -261,7 +261,10 @@ fn the_table_header_checkbox_reflects_the_selection_state() {
 
 #[test]
 fn column_visibility_reaches_the_table_headers() {
-    let mut settings = AppSettings::default();
+    let mut settings = AppSettings {
+        setup_completed: true,
+        ..Default::default()
+    };
     settings.appearance.visible_columns = vec!["size".into()];
 
     with_settings(settings, |ui| {

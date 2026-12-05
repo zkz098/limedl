@@ -121,9 +121,18 @@ fn init_platform_with_event_loop() {
 static EVENT_LOOP_PLATFORM_TAKEN: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
+/// Default settings for UI tests that exercise the main window rather than
+/// the first-run setup wizard.
+pub(crate) fn default_test_settings() -> AppSettings {
+    AppSettings {
+        setup_completed: true,
+        ..Default::default()
+    }
+}
+
 /// Build a window with default settings and run `body` (the common case).
 pub(crate) fn with_ui(body: impl FnOnce(&mut TestUi)) {
-    with_settings(AppSettings::default(), body);
+    with_settings(default_test_settings(), body);
 }
 
 /// An absolute directory path that is valid on this platform.
@@ -154,7 +163,7 @@ pub(crate) fn with_settings(settings: AppSettings, body: impl FnOnce(&mut TestUi
 /// language, and a test that flips it mid-flight must put it back, because
 /// `cargo test` runs sibling tests in one process (nextest does not).
 pub(crate) fn with_language(language: Language, body: impl FnOnce(&mut TestUi)) {
-    with_language_settings(AppSettings::default(), language, body);
+    with_language_settings(default_test_settings(), language, body);
 }
 
 fn with_language_settings(
@@ -187,7 +196,7 @@ pub(crate) fn with_ui_async(body: impl AsyncFnOnce(&mut TestUi)) {
     runtime.block_on(async {
         // No `enter()`: `block_on` already provides the runtime context, and
         // entering here would forbid `pump_until` from driving it.
-        let mut ui = TestUi::new(AppSettings::default(), Language::ZhCn);
+        let mut ui = TestUi::new(default_test_settings(), Language::ZhCn);
         body(&mut ui).await;
     });
 }
@@ -198,7 +207,7 @@ pub(crate) fn with_ui_async(body: impl AsyncFnOnce(&mut TestUi)) {
 /// each ask for their own window to stay independent. The language is the
 /// fixture's default, which also restores it for everything that runs afterwards.
 pub(crate) fn new_window() -> TestUi {
-    TestUi::new(AppSettings::default(), Language::ZhCn)
+    TestUi::new(default_test_settings(), Language::ZhCn)
 }
 
 fn current_thread_runtime() -> Runtime {
