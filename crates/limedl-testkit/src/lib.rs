@@ -98,6 +98,7 @@ impl TestServer {
             sha512_hash: sha512_hash.clone(),
             encoded_responses: Arc::new(AtomicUsize::new(0)),
             range_failure_served: AtomicBool::new(false),
+            shared_pacer: Arc::new(SharedPacer::new()),
         });
         let encoded_responses = state.encoded_responses.clone();
 
@@ -112,6 +113,14 @@ impl TestServer {
             .route(
                 "/file/range/bandwidth/{bps}",
                 get(serve_file_range_bandwidth),
+            )
+            .route(
+                "/file/range/shared-bandwidth/{bps}",
+                get(serve_file_range_shared_bandwidth),
+            )
+            .route(
+                "/file/range/jitter/{bps}/{delay_ms}/{jitter_ms}",
+                get(serve_file_range_jitter),
             )
             .route("/file/delayed/{ms}", get(serve_file_delayed))
             .route("/file/truncated/{bytes}", get(serve_file_truncated))
@@ -204,6 +213,26 @@ impl TestServer {
     /// transfer. The limit is per connection, so N chunk workers share N×`bps`.
     pub fn file_url_range_bandwidth(&self, bps: u64) -> String {
         format!("{}/file/range/bandwidth/{bps}", self.addr)
+    }
+
+    /// URL for a range-capable download whose **total** server egress across
+    /// all concurrent connections is capped at `bps` bytes/second.
+    ///
+    /// Unlike [`Self::file_url_range_bandwidth`] (which throttles each
+    /// connection independently), extra parallel connections share the same
+    /// bottleneck and cannot multiply total throughput.
+    pub fn file_url_range_shared_bandwidth(&self, bps: u64) -> String {
+        format!("{}/file/range/shared-bandwidth/{bps}", self.addr)
+    }
+
+    /// URL for a range-capable download with a shared `bps` bottleneck, a
+    /// base startup latency `delay_ms`, and random per-request jitter up to
+    /// `jitter_ms` milliseconds.
+    pub fn file_url_range_jitter(&self, bps: u64, delay_ms: u64, jitter_ms: u64) -> String {
+        format!(
+            "{}/file/range/jitter/{bps}/{delay_ms}/{jitter_ms}",
+            self.addr
+        )
     }
 
     /// URL for a range-capable file whose first request starting at or beyond
@@ -388,6 +417,8 @@ pub(crate) struct ServerState {
     pub(crate) encoded_responses: Arc<AtomicUsize>,
     /// Set once `/file/range/fail-once/{after}` has served its one 500.
     pub(crate) range_failure_served: AtomicBool,
+    /// Shared virtual-clock pacer for `/file/range/shared-bandwidth` and `/jitter`.
+    pub(crate) shared_pacer: Arc<SharedPacer>,
 }
 
 /// Generate `size` bytes of deterministic random content.

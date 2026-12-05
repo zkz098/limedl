@@ -76,6 +76,7 @@ tempfile = { workspace = true }
 futures-util = { workspace = true }
 rand = { workspace = true }
 divan = { workspace = true }
+clap = { workspace = true }
 # Randomized fault-matrix E2E tests (`src/tests/fault_schedule_tests.rs`).
 proptest = { workspace = true }
 async-trait = { workspace = true }
@@ -88,5 +89,10 @@ uuid = { workspace = true }
 
 [[bench]]
 name = "download_e2e"
+harness = false
+required-features = ["test-utils"]
+
+[[bench]]
+name = "scheduler_comparison"
 harness = false
 required-features = ["test-utils"]

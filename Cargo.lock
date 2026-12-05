@@ -4171,6 +4171,7 @@ dependencies = [
  "async-trait",
  "axum",
  "bytes",
+ "clap",
  "divan",
  "foldhash 0.2.0",
  "futures-util",

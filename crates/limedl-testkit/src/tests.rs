@@ -203,3 +203,55 @@ async fn stream_reset_endpoint_aborts_mid_stream() -> TestResult {
     );
     Ok(())
 }
+
+#[tokio::test]
+async fn shared_bandwidth_endpoint_caps_concurrent_connections() -> TestResult {
+    let server = TestServer::new(512 * 1024).await;
+    // 1 MiB/s total across two concurrent 256 KiB ranges → at least ~450 ms total.
+    let url = server.file_url_range_shared_bandwidth(1024 * 1024);
+    let client = reqwest::Client::builder().no_proxy().build()?;
+
+    let start = std::time::Instant::now();
+    let (r1, r2) = tokio::join!(
+        client
+            .get(&url)
+            .header(header::RANGE, "bytes=0-262143")
+            .send(),
+        client
+            .get(&url)
+            .header(header::RANGE, "bytes=262144-524287")
+            .send(),
+    );
+    let (b1, b2) = tokio::join!(r1?.bytes(), r2?.bytes());
+    let (b1, b2) = (b1?, b2?);
+    let elapsed = start.elapsed();
+
+    assert_eq!(b1.len() + b2.len(), 512 * 1024);
+    assert!(
+        elapsed >= Duration::from_millis(400),
+        "shared bandwidth must pace concurrent connections together (elapsed: {elapsed:?})"
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn jitter_endpoint_applies_startup_delay_and_range() -> TestResult {
+    let server = TestServer::new(64 * 1024).await;
+    let url = server.file_url_range_jitter(0, 40, 20);
+    let client = reqwest::Client::builder().no_proxy().build()?;
+
+    let start = std::time::Instant::now();
+    let resp = client
+        .get(&url)
+        .header(header::RANGE, "bytes=0-999")
+        .send()
+        .await?;
+    assert_eq!(resp.status(), StatusCode::PARTIAL_CONTENT);
+    let body = resp.bytes().await?;
+    assert_eq!(body.len(), 1000);
+    assert!(
+        start.elapsed() >= Duration::from_millis(35),
+        "jitter endpoint must respect base startup delay"
+    );
+    Ok(())
+}

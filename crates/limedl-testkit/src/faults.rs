@@ -10,10 +10,42 @@ use axum::{
 };
 use bytes::Bytes;
 use futures_util::stream;
-use tokio::time::sleep;
+use rand::RngExt;
+use tokio::sync::Mutex;
+use tokio::time::{Instant, sleep, sleep_until};
 
 use crate::ServerState;
 use crate::handlers::{add_checksum_headers, parse_byte_range, serve_file, usize_header_value};
+
+/// Virtual-clock bandwidth pacer shared across all concurrent connections.
+pub(crate) struct SharedPacer {
+    next_slot: Mutex<Instant>,
+}
+
+impl SharedPacer {
+    pub(crate) fn new() -> Self {
+        Self {
+            next_slot: Mutex::new(Instant::now()),
+        }
+    }
+
+    async fn pace(&self, bytes: usize, bps: u64) {
+        if bps == 0 || bytes == 0 {
+            return;
+        }
+        let slot = Duration::from_secs_f64(bytes as f64 / bps as f64);
+        let now = Instant::now();
+        let send_at = {
+            let mut guard = self.next_slot.lock().await;
+            let at = (*guard).max(now);
+            *guard = at + slot;
+            at
+        };
+        if send_at > now {
+            sleep_until(send_at).await;
+        }
+    }
+}
 
 // ---------------------------------------------------------------------------
 // GET /file/delayed/{ms}
@@ -198,39 +230,9 @@ pub(crate) async fn serve_file_range_bandwidth(
 ) -> impl IntoResponse {
     const CHUNK_SIZE: usize = 64 * 1024; // 64 KB
 
-    let data_len = state.data.len();
-    let mut resp_headers = HeaderMap::new();
-    resp_headers.insert(header::ACCEPT_RANGES, HeaderValue::from_static("bytes"));
-    resp_headers.insert(
-        header::CONTENT_DISPOSITION,
-        HeaderValue::from_static("attachment; filename*=UTF-8''test-file.bin"),
-    );
-    add_checksum_headers(&mut resp_headers, &state);
-
-    let (start, end, status) = match req_headers.get(header::RANGE).and_then(|v| v.to_str().ok()) {
-        None => (0, data_len.saturating_sub(1), StatusCode::OK),
-        Some(range_value) => {
-            let Some(range_str) = range_value.strip_prefix("bytes=") else {
-                return StatusCode::RANGE_NOT_SATISFIABLE.into_response();
-            };
-            let Some((start, end)) = parse_byte_range(range_str, data_len) else {
-                return StatusCode::RANGE_NOT_SATISFIABLE.into_response();
-            };
-            let content_range = format!("bytes {start}-{end}/{data_len}");
-            resp_headers.insert(
-                header::CONTENT_RANGE,
-                HeaderValue::from_str(&content_range).unwrap(),
-            );
-            (start, end, StatusCode::PARTIAL_CONTENT)
-        }
+    let Some((status, resp_headers, body)) = prepare_range_response(&state, &req_headers) else {
+        return StatusCode::RANGE_NOT_SATISFIABLE.into_response();
     };
-
-    let body = if data_len == 0 {
-        Vec::new()
-    } else {
-        state.data[start..=end].to_vec()
-    };
-    resp_headers.insert(header::CONTENT_LENGTH, usize_header_value(body.len()));
 
     let delay_per_chunk = if bps > 0 {
         Duration::from_nanos((CHUNK_SIZE as f64 / bps as f64 * 1_000_000_000.0) as u64)
@@ -252,6 +254,100 @@ pub(crate) async fn serve_file_range_bandwidth(
             Some((Ok::<Bytes, Infallible>(chunk), (data, end)))
         }
     });
+
+    (status, resp_headers, Body::from_stream(stream)).into_response()
+}
+
+fn prepare_range_response(
+    state: &ServerState,
+    req_headers: &HeaderMap,
+) -> Option<(StatusCode, HeaderMap, Vec<u8>)> {
+    let data_len = state.data.len();
+    let mut resp_headers = HeaderMap::new();
+    resp_headers.insert(header::ACCEPT_RANGES, HeaderValue::from_static("bytes"));
+    resp_headers.insert(
+        header::CONTENT_DISPOSITION,
+        HeaderValue::from_static("attachment; filename*=UTF-8''test-file.bin"),
+    );
+    add_checksum_headers(&mut resp_headers, state);
+
+    let (start, end, status) = match req_headers.get(header::RANGE).and_then(|v| v.to_str().ok()) {
+        None => (0, data_len.saturating_sub(1), StatusCode::OK),
+        Some(range_value) => {
+            let range_str = range_value.strip_prefix("bytes=")?;
+            let (start, end) = parse_byte_range(range_str, data_len)?;
+            let content_range = format!("bytes {start}-{end}/{data_len}");
+            resp_headers.insert(
+                header::CONTENT_RANGE,
+                HeaderValue::from_str(&content_range).unwrap(),
+            );
+            (start, end, StatusCode::PARTIAL_CONTENT)
+        }
+    };
+
+    let body = if data_len == 0 {
+        Vec::new()
+    } else {
+        state.data[start..=end].to_vec()
+    };
+    resp_headers.insert(header::CONTENT_LENGTH, usize_header_value(body.len()));
+    Some((status, resp_headers, body))
+}
+
+/// Range response sharing a global `bps` ceiling across all connections.
+pub(crate) async fn serve_file_range_shared_bandwidth(
+    State(state): State<Arc<ServerState>>,
+    Path(bps): Path<u64>,
+    req_headers: HeaderMap,
+) -> impl IntoResponse {
+    serve_range_shared(state, req_headers, bps, Duration::ZERO).await
+}
+
+/// Range response with shared `bps` ceiling, base `delay_ms`, and random
+/// per-request jitter up to `jitter_ms`.
+pub(crate) async fn serve_file_range_jitter(
+    State(state): State<Arc<ServerState>>,
+    Path((bps, delay_ms, jitter_ms)): Path<(u64, u64, u64)>,
+    req_headers: HeaderMap,
+) -> impl IntoResponse {
+    let extra = if jitter_ms > 0 {
+        rand::rng().random_range(0..=jitter_ms)
+    } else {
+        0
+    };
+    let startup = Duration::from_millis(delay_ms.saturating_add(extra));
+    serve_range_shared(state, req_headers, bps, startup).await
+}
+
+async fn serve_range_shared(
+    state: Arc<ServerState>,
+    req_headers: HeaderMap,
+    bps: u64,
+    startup_delay: Duration,
+) -> axum::response::Response {
+    const CHUNK_SIZE: usize = 64 * 1024;
+
+    if startup_delay > Duration::ZERO {
+        sleep(startup_delay).await;
+    }
+
+    let Some((status, resp_headers, body)) = prepare_range_response(&state, &req_headers) else {
+        return StatusCode::RANGE_NOT_SATISFIABLE.into_response();
+    };
+
+    let pacer = state.shared_pacer.clone();
+    let stream = stream::unfold(
+        (body, 0usize, pacer),
+        move |(data, offset, pacer)| async move {
+            if offset >= data.len() {
+                return None;
+            }
+            let end = (offset + CHUNK_SIZE).min(data.len());
+            let chunk = Bytes::copy_from_slice(&data[offset..end]);
+            pacer.pace(chunk.len(), bps).await;
+            Some((Ok::<Bytes, Infallible>(chunk), (data, end, pacer)))
+        },
+    );
 
     (status, resp_headers, Body::from_stream(stream)).into_response()
 }
