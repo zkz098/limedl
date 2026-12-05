@@ -1,7 +1,7 @@
-import { ScrollView } from "std-widgets.slint";
+import { ListView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { ContextMenuState, TaskItem } from "../types.slint";
-import { CustomCheckBox, IconButton } from "common.slint";
+import { CustomCheckBox, IconButton, TaskStyleHelpers } from "common.slint";
 import { MainActions } from "main/actions.slint";
 
 export component TaskTable inherits Rectangle {
@@ -41,41 +41,9 @@ export component TaskTable inherits Rectangle {
         root.compact ? 34px : 46px;
     }
 
-    pure function priority_color(code: string) -> color {
-        code == "high" ? Theme.cf87171 : (code == "low" ? Theme.c38bdf8 : Theme.c9ca3af);
-    }
-
-    pure function priority_bg(code: string) -> color {
-        code == "high" ? Theme.c3f1518 : (code == "low" ? Theme.c152c42 : Theme.c1e2229);
-    }
-
-    pure function file_type_icon(t: string) -> image {
-        t == "video" ? @image-url("../assets/icons/film-line.svg") : (
-            t == "audio" ? @image-url("../assets/icons/music-2-line.svg") : (
-                t == "archive" ? @image-url("../assets/icons/file-zip-line.svg") : (
-                    t == "document" ? @image-url("../assets/icons/file-text-line.svg") : (
-                        t == "installer" ? @image-url("../assets/icons/apps-line.svg") : (
-                            t == "image" ? @image-url("../assets/icons/image-line.svg") : @image-url("../assets/icons/file-line.svg")
-                        )
-                    )
-                )
-            )
-        )
-    }
-
-    pure function file_type_color(t: string) -> color {
-        t == "video" ? Theme.cc084fc : (
-            t == "audio" ? Theme.cf472b6 : (
-                t == "archive" ? Theme.cfbbf24 : (
-                    t == "document" ? Theme.c38bdf8 : (
-                        t == "installer" ? Theme.c34d399 : (
-                            t == "image" ? Theme.c22d3ee : Theme.c9ca3af
-                        )
-                    )
-                )
-            )
-        )
-    }
+    property <length> h_scroll_x: 0px;
+    property <length> max_h_scroll: max(0px, hdr_cols.preferred-width - hdr_clip.width);
+    property <length> effective_h_scroll: min(root.h_scroll_x, root.max_h_scroll);
 
     background: Theme.c0d0f12;
 
@@ -97,13 +65,16 @@ export component TaskTable inherits Rectangle {
             // pushing it out of reach: the row buttons have to stay clickable at
             // every window size (see `ui_tests/layout.rs`). 138px is the 120px
             // action column plus the row's right padding.
-            Rectangle {
+            hdr_clip := Rectangle {
                 x: 0;
                 width: max(0px, root.width - 138px);
                 height: parent.height;
                 clip: true;
 
-                HorizontalLayout {
+                hdr_cols := HorizontalLayout {
+                    x: -root.effective_h_scroll;
+                    width: max(parent.width, self.preferred-width);
+                    height: parent.height;
                     padding-left: 18px;
                     spacing: 10px;
 
@@ -372,15 +343,19 @@ export component TaskTable inherits Rectangle {
             }
         }
 
-        // Table Rows. The vertical scroller; the horizontal overflow is handled by
-        // the pinned action column instead (see the header above).
-        ScrollView {
-            VerticalLayout {
-                padding-bottom: root.selected_count > 0 ? 72px : 12px;
-                alignment: start;
-                spacing: 1px;
+        // Table Rows. Virtualized via ListView; horizontal overflow scrolls
+        // under the pinned action column via `effective_h_scroll`.
+        ListView {
+            vertical-stretch: 1;
 
-                for task[idx] in root.tasks : row_rect := Rectangle {
+            for task[idx] in root.tasks : Rectangle {
+                width: root.width;
+                height: root.row_height() + 1px + (idx == root.tasks.length - 1 ? (root.selected_count > 0 ? 72px : 12px) : 0px);
+
+                row_rect := Rectangle {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
                     height: root.row_height();
                     background: task.selected ? Theme.c1c2618 : (ta_row.has_hover ? Theme.c171a20 : (mod(idx, 2) == 0 ? Theme.c111419 : Theme.c0d0f12));
                     animate background { duration: 120ms; }
@@ -425,6 +400,9 @@ export component TaskTable inherits Rectangle {
                         clip: true;
 
                         HorizontalLayout {
+                            x: -root.effective_h_scroll;
+                            width: max(parent.width, hdr_cols.width);
+                            height: parent.height;
                             padding-left: 18px;
                             spacing: 10px;
 
@@ -476,8 +454,8 @@ export component TaskTable inherits Rectangle {
                                 VerticalLayout {
                                     alignment: center;
                                     Image {
-                                        source: root.file_type_icon(task.file_type);
-                                        colorize: root.file_type_color(task.file_type);
+                                        source: TaskStyleHelpers.file_type_icon(task.file_type);
+                                        colorize: TaskStyleHelpers.file_type_color(task.file_type);
                                         width: 14px;
                                         height: 14px;
                                         image-fit: contain;
@@ -660,8 +638,8 @@ export component TaskTable inherits Rectangle {
                                         prio := Rectangle {
                                             height: 20px;
                                             border-radius: 4px;
-                                            background: root.priority_bg(task.priority_code);
-                                            border-color: root.priority_color(task.priority_code);
+                                            background: TaskStyleHelpers.priority_bg(task.priority_code);
+                                            border-color: TaskStyleHelpers.priority_color(task.priority_code);
                                             border-width: 1px;
                                             HorizontalLayout {
                                                 padding-left: 6px;
@@ -669,7 +647,7 @@ export component TaskTable inherits Rectangle {
                                                 alignment: center;
                                                 Text {
                                                     text: task.priority_label;
-                                                    color: root.priority_color(task.priority_code);
+                                                    color: TaskStyleHelpers.priority_color(task.priority_code);
                                                     font-size: 11px;
                                                     font-weight: 700;
                                                     vertical-alignment: center;
@@ -722,28 +700,82 @@ export component TaskTable inherits Rectangle {
                                 spacing: 4px;
                                 alignment: start;
 
-                                if task.can_pause : ta_pause := IconButton {
+                                    if task.can_pause : ta_pause := IconButton {
                                         icon: @image-url("../assets/icons/pause-line.svg");
+                                        tooltip: @tr("Pause Task");
                                         clicked => { root.pause_task(task.id); }
                                     }
                                     if task.can_resume : ta_resume := IconButton {
                                         icon: @image-url("../assets/icons/play-line.svg");
+                                        tooltip: @tr("Resume Task");
                                         clicked => { root.resume_task(task.id); }
                                     }
                                     ta_explorer := IconButton {
                                         icon: @image-url("../assets/icons/folder-open-line.svg");
+                                        tooltip: @tr("Open Folder");
                                         clicked => { MainActions.open_task_explorer(task.id); }
                                     }
                                     ta_details := IconButton {
                                         icon: @image-url("../assets/icons/information-line.svg");
+                                        tooltip: @tr("View Details");
                                         clicked => { root.open_inspector(task.id); }
                                     }
                                     ta_remove := IconButton {
                                         icon: @image-url("../assets/icons/delete-bin-line.svg");
+                                        tooltip: @tr("Remove Record");
                                         clicked => { root.remove_task(task.id); }
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Horizontal scrollbar shown only when columns exceed available width
+        if root.max_h_scroll > 0px : Rectangle {
+            height: 10px;
+            background: Theme.c111419;
+
+            track := Rectangle {
+                x: 18px;
+                y: 2px;
+                width: max(40px, root.width - 156px);
+                height: 6px;
+                border-radius: 3px;
+                background: Theme.c1a1d23;
+
+                property <length> thumb_w: max(28px, parent.width * (hdr_clip.width / max(1px, hdr_cols.preferred-width)));
+                property <length> thumb_travel: max(1px, parent.width - thumb_w);
+
+                Rectangle {
+                    x: (root.effective_h_scroll / max(1px, root.max_h_scroll)) * track.thumb_travel;
+                    width: track.thumb_w;
+                    height: parent.height;
+                    border-radius: 3px;
+                    background: h_ta.has-hover || h_ta.pressed ? Theme.c84cc16 : Theme.c343c4a;
+                    animate background { duration: 120ms; }
+                }
+
+                h_ta := TouchArea {
+                    mouse-cursor: pointer;
+                    moved => {
+                        if self.pressed {
+                            root.h_scroll_x = clamp(
+                                ((self.mouse-x - track.thumb_w / 2) / track.thumb_travel) * root.max_h_scroll,
+                                0px,
+                                root.max_h_scroll,
+                            );
+                        }
+                    }
+                    pointer-event(event) => {
+                        if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
+                            root.h_scroll_x = clamp(
+                                ((self.mouse-x - track.thumb_w / 2) / track.thumb_travel) * root.max_h_scroll,
+                                0px,
+                                root.max_h_scroll,
+                            );
                         }
                     }
                 }

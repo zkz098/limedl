@@ -156,6 +156,11 @@ export component NewTaskDialog inherits Rectangle {
                             // `edited` (not `changed`) so the parser reacts to the
                             // user's paste, not to the URL a payload writes in.
                             edited(text) => { root.url_changed(text); }
+                            accepted => {
+                                if !root.batch_mode && root.new_task_url != "" {
+                                    root.submit(root.new_task_url, root.new_task_dir, root.new_task_filename);
+                                }
+                            }
                         }
 
                         // Feedback for a pasted `aria2c ...` command line.
@@ -191,6 +196,11 @@ export component NewTaskDialog inherits Rectangle {
                                 nt_checksum_input := CustomTextInput {
                                     text <=> root.new_task_checksum;
                                     placeholder: @tr("SHA-256, SHA-512, or BLAKE3 hash");
+                                    accepted => {
+                                        if !root.batch_mode && root.new_task_url != "" {
+                                            root.submit(root.new_task_url, root.new_task_dir, root.new_task_filename);
+                                        }
+                                    }
                                 }
                                 nt_probe_btn := SecondaryButton {
                                     text: @tr("Detect Checksum");
@@ -356,6 +366,11 @@ export component NewTaskDialog inherits Rectangle {
                             nt_dir_input := CustomTextInput {
                                 text <=> root.new_task_dir;
                                 placeholder: root.default_download_dir;
+                                accepted => {
+                                    if !root.batch_mode && root.new_task_url != "" {
+                                        root.submit(root.new_task_url, root.new_task_dir, root.new_task_filename);
+                                    }
+                                }
                             }
                             SecondaryButton {
                                 text: @tr("Browse...");

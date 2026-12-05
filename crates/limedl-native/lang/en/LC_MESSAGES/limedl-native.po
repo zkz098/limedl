@@ -2415,3 +2415,15 @@ msgstr "Corrupted task database was backed up to {}; task history has been reset
 
 msgid "An old SQLite task database was found at {}; it was not imported, so previous tasks will not appear. Downloaded files are untouched — delete the file if you no longer need it."
 msgstr "An old SQLite task database was found at {}; it was not imported, so previous tasks will not appear. Downloaded files are untouched — delete the file if you no longer need it."
+
+msgid "Collapse Sidebar"
+msgstr "Collapse Sidebar"
+
+msgid "Expand Sidebar"
+msgstr "Expand Sidebar"
+
+msgid "Ascending"
+msgstr "Ascending"
+
+msgid "Descending"
+msgstr "Descending"

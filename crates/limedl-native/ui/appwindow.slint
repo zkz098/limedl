@@ -23,7 +23,7 @@ import {
     DiskTypeOverrideItem, SpeedLimitSlotItem, Aria2ClientItem, ToastItem, UpdateState,
 } from "types.slint";
 
-import { CategoryButton, IconButton, PrimaryButton, SearchInput, SecondaryButton } from "components/common.slint";
+import { CategoryButton, IconButton, PrimaryButton, SearchInput, SecondaryButton, TooltipOverlay } from "components/common.slint";
 import { TaskTable } from "components/task_table.slint";
 import { ToastStack } from "components/toast_stack.slint";
 import { NewTaskDialog } from "components/new_task_dialog.slint";
@@ -43,10 +43,12 @@ export component MainWindow inherits Window {
     // collapse the toolbar's real minimum exceeds this floor, and a maximized
     // window cannot grow past the monitor work area, so the right-hand actions
     // clip with no horizontal scroll to reach them.
-    min-width: 1100px;
-    min-height: 660px;
+    min-width: 860px;
+    min-height: 560px;
     preferred-width: 1280px;
     preferred-height: 800px;
+    in-out property <bool> sidebar_collapsed: false;
+    property <bool> compact_sidebar: root.sidebar_collapsed || root.width < 980px;
     // NOTE: font-family in Slint is a SINGLE family name (no CSS fallback stacks).
     // MiSans VF is bundled via the import above, so this resolves on every platform.
     default-font-family: "MiSans VF";
@@ -128,29 +130,20 @@ export component MainWindow inherits Window {
     in property <bool> game_mode_active: false;
     in property <bool> overclock_mode_active: false;
     in-out property <bool> reset_confirm: false;
-    in-out property <UpdateState> update_state: {
-        phase: "idle", latest_version: "", notes: "", progress_percent: 0,
-        progress_label: "", error_text: "", install_kind: "portable",
-    };
-
+    in-out property <UpdateState> update_state: { phase: "idle", latest_version: "", notes: "", progress_percent: 0, progress_label: "", error_text: "", install_kind: "portable" };
     in property <bool> show_labs: false;
     in property <int> labs_tab: 0;
     in-out property <LabsFormData> labs_form;
     in property <[CdnCandidateItem]> cdn_candidates: [];
     in property <[UrlRewriteRuleItem]> rewrite_rules: [];
-
     in property <bool> show_setup_wizard: false;
     in property <int> setup_start_step: 0;
     in-out property <SetupFormData> setup_form;
-
     in-out property <[ToastItem]> toasts: [];
     in-out property <bool> background_menu_visible: false;
     in-out property <length> background_menu_x: 0px;
     in-out property <length> background_menu_y: 0px;
-    in-out property <ContextMenuState> context_menu_state: {
-        visible: false, x: 0px, y: 0px, task_id: "", task_name: "",
-        task_url: "", can_pause: false, can_resume: false, is_bt: false,
-    };
+    in-out property <ContextMenuState> context_menu_state: { visible: false, x: 0px, y: 0px, task_id: "", task_name: "", task_url: "", can_pause: false, can_resume: false, is_bt: false };
 
     in-out property <string> new_task_url: "";
     in-out property <string> new_task_dir: "";
@@ -280,61 +273,49 @@ export component MainWindow inherits Window {
 
         // Left Sidebar
         Rectangle {
-            width: 250px;
-            background: Theme.c12151a;
-            border-color: Theme.c20242d;
-            border-width: 1px;
-
+            width: root.compact_sidebar ? 68px : 250px;
+            animate width { duration: 160ms; easing: ease-out; }
+            background: Theme.c12151a; border-color: Theme.c20242d; border-width: 1px;
             ScrollView {
                 width: 100%; height: 100%;
-
+                content-width: self.visible-width;
                 VerticalLayout {
-                    padding-top: root.height < 660px ? 12px : 20px;
-                    padding-bottom: root.height < 660px ? 12px : 18px;
-                    padding-left: 16px;
-                    padding-right: 16px;
-                    spacing: root.height < 660px ? 10px : 18px;
-
-                    SidebarBrand {}
-
+                    padding-top: root.height <= 680px ? 12px : 20px;
+                    padding-bottom: root.height <= 680px ? 12px : 18px;
+                    padding-left: root.compact_sidebar ? 4px : 16px;
+                    padding-right: root.compact_sidebar ? 4px : 16px;
+                    spacing: root.height <= 680px ? 10px : 18px;
+                    HorizontalLayout {
+                        alignment: root.compact_sidebar ? center : space-between;
+                        SidebarBrand { compact: root.compact_sidebar; }
+                        if !root.compact_sidebar : CenterSlot {
+                            btn_sidebar_toggle := IconButton {
+                                icon: @image-url("assets/icons/arrow-down-s-line.svg");
+                                icon_rotation: 90deg;
+                                tooltip: @tr("Collapse Sidebar");
+                                text_color: Theme.c8b95a5;
+                                clicked => { root.sidebar_collapsed = true; }
+                            }
+                        }
+                    }
+                    if root.sidebar_collapsed && root.width >= 980px : HorizontalLayout {
+                        alignment: center;
+                        IconButton {
+                            icon: @image-url("assets/icons/arrow-down-s-line.svg");
+                            icon_rotation: -90deg;
+                            tooltip: @tr("Expand Sidebar");
+                            text_color: Theme.c8b95a5;
+                            clicked => { root.sidebar_collapsed = false; }
+                        }
+                    }
                     // Category List (`cat_*` ids are the stable handles for ui_tests)
                     VerticalLayout {
                         spacing: 6px;
-                        cat_all := CategoryButton {
-                            title: @tr("All Tasks");
-                            icon_source: @image-url("assets/icons/download-cloud-2-line.svg");
-                            count_text: root.count_all;
-                            active: root.active_category == 0;
-                            clicked => { root.select_category(0); }
-                        }
-                        cat_downloading := CategoryButton {
-                            title: @tr("Downloading");
-                            icon_source: @image-url("assets/icons/download-line.svg");
-                            count_text: root.count_downloading;
-                            active: root.active_category == 1;
-                            clicked => { root.select_category(1); }
-                        }
-                        cat_paused := CategoryButton {
-                            title: @tr("Paused");
-                            icon_source: @image-url("assets/icons/pause-circle-line.svg");
-                            count_text: root.count_paused;
-                            active: root.active_category == 2;
-                            clicked => { root.select_category(2); }
-                        }
-                        cat_completed := CategoryButton {
-                            title: @tr("Completed");
-                            icon_source: @image-url("assets/icons/checkbox-circle-line.svg");
-                            count_text: root.count_completed;
-                            active: root.active_category == 3;
-                            clicked => { root.select_category(3); }
-                        }
-                        cat_failed := CategoryButton {
-                            title: @tr("Failed / Error");
-                            icon_source: @image-url("assets/icons/error-warning-line.svg");
-                            count_text: root.count_failed;
-                            active: root.active_category == 4;
-                            clicked => { root.select_category(4); }
-                        }
+                        cat_all := CategoryButton { title: @tr("All Tasks"); icon_source: @image-url("assets/icons/download-cloud-2-line.svg"); count_text: root.count_all; active: root.active_category == 0; compact: root.compact_sidebar; clicked => { root.select_category(0); } }
+                        cat_downloading := CategoryButton { title: @tr("Downloading"); icon_source: @image-url("assets/icons/download-line.svg"); count_text: root.count_downloading; active: root.active_category == 1; compact: root.compact_sidebar; clicked => { root.select_category(1); } }
+                        cat_paused := CategoryButton { title: @tr("Paused"); icon_source: @image-url("assets/icons/pause-circle-line.svg"); count_text: root.count_paused; active: root.active_category == 2; compact: root.compact_sidebar; clicked => { root.select_category(2); } }
+                        cat_completed := CategoryButton { title: @tr("Completed"); icon_source: @image-url("assets/icons/checkbox-circle-line.svg"); count_text: root.count_completed; active: root.active_category == 3; compact: root.compact_sidebar; clicked => { root.select_category(3); } }
+                        cat_failed := CategoryButton { title: @tr("Failed / Error"); icon_source: @image-url("assets/icons/error-warning-line.svg"); count_text: root.count_failed; active: root.active_category == 4; compact: root.compact_sidebar; clicked => { root.select_category(4); } }
                     }
 
                     Rectangle {}
@@ -343,20 +324,23 @@ export component MainWindow inherits Window {
                         game_mode_active: root.game_mode_active;
                         overclock_mode_active: root.overclock_mode_active;
                         global_speed_text: root.global_speed_text;
+                        compact: root.compact_sidebar;
                     }
 
                     HorizontalLayout {
-                        spacing: 8px;
+                        spacing: root.compact_sidebar ? 4px : 8px;
                         ta_set := SidebarToolButton {
                             label: @tr("Settings");
                             icon: @image-url("assets/icons/settings-3-line.svg");
                             hover_accent: Theme.cffffff;
+                            compact: root.compact_sidebar;
                             clicked => { root.open_settings(); }
                         }
                         ta_lab := SidebarToolButton {
                             label: @tr("Labs");
                             icon: @image-url("assets/icons/flask-line.svg");
                             hover_accent: Theme.ca3e635;
+                            compact: root.compact_sidebar;
                             clicked => { root.open_labs(); }
                         }
                     }
@@ -402,6 +386,7 @@ export component MainWindow inherits Window {
                         CenterSlot {
                             btn_view_mode := IconButton {
                                 text: root.width >= 1360px ? (root.view_mode == 0 ? @tr("Table View") : @tr("Cards View")) : "";
+                                tooltip: root.view_mode == 0 ? @tr("Table View") : @tr("Cards View");
                                 icon: root.view_mode == 0 ? @image-url("assets/icons/file-list-line.svg") : @image-url("assets/icons/layout-grid-line.svg");
                                 text_color: Theme.ca3e635;
                                 clicked => { root.toggle_view_mode(); }
@@ -428,6 +413,7 @@ export component MainWindow inherits Window {
                             CenterSlot {
                                 btn_sort_order := IconButton {
                                     icon: root.sort_asc ? @image-url("assets/icons/sort-asc.svg") : @image-url("assets/icons/sort-desc.svg");
+                                    tooltip: root.sort_asc ? @tr("Ascending") : @tr("Descending");
                                     text_color: Theme.ca3e635;
                                     clicked => { root.toggle_sort_asc(); }
                                 }
@@ -520,17 +506,15 @@ export component MainWindow inherits Window {
                     }
                 }
 
-                if root.tasks.length > 0 && root.view_mode == 0 : ScrollView {
-                    content-y: 0;
-                    Rectangle {
-                        width: 100%; height: 100%;
-                        list_menu_ta := BackgroundMenuArea {
-                            open_menu(mx, my) => {
-                                root.background_menu_x = mx; root.background_menu_y = my; root.background_menu_visible = true;
-                            }
+                if root.tasks.length > 0 && root.view_mode == 0 : Rectangle {
+                    width: 100%; height: 100%;
+                    list_menu_ta := BackgroundMenuArea {
+                        open_menu(mx, my) => {
+                            root.background_menu_x = mx; root.background_menu_y = my; root.background_menu_visible = true;
                         }
                     }
                     TaskCardList {
+                        width: 100%; height: 100%;
                         tasks: root.tasks;
                         selected_count: root.selected_count;
                         compact_view: root.compact_view;
@@ -625,19 +609,26 @@ export component MainWindow inherits Window {
                             spacing: 8px;
                             alignment: end;
                             batch_pause_btn := SecondaryButton {
-                                text: @tr("Pause Selected"); icon: @image-url("assets/icons/pause-line.svg");
+                                text: root.width >= 960px ? @tr("Pause Selected") : "";
+                                tooltip: @tr("Pause Selected");
+                                icon: @image-url("assets/icons/pause-line.svg");
                                 clicked => { root.batch_pause(); }
                             }
                             batch_resume_btn := SecondaryButton {
-                                text: @tr("Resume Selected"); icon: @image-url("assets/icons/play-line.svg");
+                                text: root.width >= 960px ? @tr("Resume Selected") : "";
+                                tooltip: @tr("Resume Selected");
+                                icon: @image-url("assets/icons/play-line.svg");
                                 clicked => { root.batch_resume(); }
                             }
                             batch_remove_btn := SecondaryButton {
-                                text: @tr("Remove Records"); icon: @image-url("assets/icons/delete-bin-line.svg");
+                                text: root.width >= 960px ? @tr("Remove Records") : "";
+                                tooltip: @tr("Remove Records");
+                                icon: @image-url("assets/icons/delete-bin-line.svg");
                                 clicked => { root.batch_remove(false); }
                             }
                             batch_purge_btn := PrimaryButton {
                                 text: @tr("Delete Files"); icon: @image-url("assets/icons/delete-bin-6-line.svg");
+                                danger: true;
                                 clicked => { root.batch_remove(true); }
                             }
                         }
@@ -783,6 +774,8 @@ export component MainWindow inherits Window {
         set_language(idx) => { root.setup_set_language(idx); }
         set_appearance(cm, tc) => { root.setup_set_appearance(cm, tc); }
     }
+
+    TooltipOverlay {}
 
     ToastStack {
         toasts <=> root.toasts;

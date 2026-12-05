@@ -1,5 +1,101 @@
 import { Theme } from "../../theme.slint";
 
+export global TaskStyleHelpers {
+    public pure function priority_color(code: string) -> color {
+        code == "high" ? Theme.cf87171 : (code == "low" ? Theme.c38bdf8 : Theme.c9ca3af)
+    }
+
+    public pure function priority_bg(code: string) -> color {
+        code == "high" ? Theme.c3f1518 : (code == "low" ? Theme.c152c42 : Theme.c1e2229)
+    }
+
+    public pure function file_type_icon(t: string) -> image {
+        t == "video" ? @image-url("../../assets/icons/film-line.svg") : (
+            t == "audio" ? @image-url("../../assets/icons/music-2-line.svg") : (
+                t == "archive" ? @image-url("../../assets/icons/file-zip-line.svg") : (
+                    t == "document" ? @image-url("../../assets/icons/file-text-line.svg") : (
+                        t == "installer" ? @image-url("../../assets/icons/apps-line.svg") : (
+                            t == "image" ? @image-url("../../assets/icons/image-line.svg") : @image-url("../../assets/icons/file-line.svg")
+                        )
+                    )
+                )
+            )
+        )
+    }
+
+    public pure function file_type_color(t: string) -> color {
+        t == "video" ? Theme.cc084fc : (
+            t == "audio" ? Theme.cf472b6 : (
+                t == "archive" ? Theme.cfbbf24 : (
+                    t == "document" ? Theme.c38bdf8 : (
+                        t == "installer" ? Theme.c34d399 : (
+                            t == "image" ? Theme.c22d3ee : Theme.c9ca3af
+                        )
+                    )
+                )
+            )
+        )
+    }
+}
+
+export global TooltipState {
+    in-out property <bool> visible: false;
+    in-out property <string> text: "";
+    in-out property <length> anchor_x: 0px;
+    in-out property <length> anchor_y: 0px;
+    in-out property <length> anchor_w: 0px;
+    in-out property <length> anchor_h: 0px;
+
+    public function show(text: string, ax: length, ay: length, aw: length, ah: length) {
+        if text != "" {
+            self.text = text;
+            self.anchor_x = ax;
+            self.anchor_y = ay;
+            self.anchor_w = aw;
+            self.anchor_h = ah;
+            self.visible = true;
+        }
+    }
+
+    public function hide() {
+        self.visible = false;
+    }
+}
+
+export component TooltipOverlay inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    visible: TooltipState.visible;
+
+    property <length> tip_w: tip.preferred-width;
+    property <length> tip_h: tip.preferred-height;
+    property <bool> show_above: TooltipState.anchor_y + TooltipState.anchor_h + 8px + tip_h > root.height - 8px;
+
+    tip := Rectangle {
+        x: clamp(TooltipState.anchor_x + (TooltipState.anchor_w - self.width) / 2, 8px, max(8px, root.width - self.width - 8px));
+        y: root.show_above
+            ? max(8px, TooltipState.anchor_y - self.height - 6px)
+            : TooltipState.anchor_y + TooltipState.anchor_h + 6px;
+        width: tip_text.preferred-width + 18px;
+        height: 26px;
+        background: Theme.c181b22;
+        border-color: Theme.c343c4a;
+        border-width: 1px;
+        border-radius: 6px;
+        drop-shadow-blur: 10px;
+        drop-shadow-color: Theme.c000000cc;
+
+        tip_text := Text {
+            text: TooltipState.text;
+            color: Theme.cf3f4f6;
+            font-size: 11px;
+            font-weight: 500;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
 export component StatusBadge inherits Rectangle {
     in property <string> state_code;
     in property <string> state_label;
@@ -158,6 +254,7 @@ export component CategoryButton inherits Rectangle {
     in property <image> icon_source;
     in property <string> count_text: "0";
     in property <bool> active: false;
+    in property <bool> compact: false;
     callback clicked();
 
     background: root.active ? Theme.c232b1d : (ta.has_hover ? Theme.c171b21 : transparent);
@@ -167,17 +264,37 @@ export component CategoryButton inherits Rectangle {
 
     ta := TouchArea {
         clicked => { root.clicked(); }
+        changed has-hover => {
+            if !self.has-hover {
+                TooltipState.hide();
+            }
+        }
+    }
+
+    Timer {
+        interval: 380ms;
+        running: root.compact && ta.has-hover && !ta.pressed;
+        triggered => {
+            TooltipState.show(
+                root.title + " (" + root.count_text + ")",
+                root.absolute-position.x,
+                root.absolute-position.y,
+                root.width,
+                root.height,
+            );
+            self.running = false;
+        }
     }
 
     HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 12px;
-        spacing: 8px;
-        alignment: space-between;
+        padding-left: root.compact ? 0px : 12px;
+        padding-right: root.compact ? 0px : 12px;
+        spacing: root.compact ? 0px : 8px;
+        alignment: root.compact ? center : space-between;
 
         HorizontalLayout {
-            spacing: 8px;
-            alignment: start;
+            spacing: root.compact ? 0px : 8px;
+            alignment: root.compact ? center : start;
 
             VerticalLayout {
                 alignment: center;
@@ -190,7 +307,7 @@ export component CategoryButton inherits Rectangle {
                 }
             }
 
-            Text {
+            if !root.compact : Text {
                 text: root.title;
                 color: root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cf3f4f6 : Theme.c9ca3af);
                 font-size: 13px;
@@ -199,7 +316,7 @@ export component CategoryButton inherits Rectangle {
             }
         }
 
-        VerticalLayout {
+        if !root.compact : VerticalLayout {
             alignment: center;
             Rectangle {
                 // Active badge: accent-soft surface + accent-strong text (same

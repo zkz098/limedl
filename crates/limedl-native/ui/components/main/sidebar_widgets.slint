@@ -1,5 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { MainActions } from "actions.slint";
+import { TooltipState } from "../common.slint";
 
 /// Compact pill showing one BT runtime metric in the top toolbar
 /// (DHT node count / upload speed / connected peers).
@@ -41,8 +42,10 @@ export component BtStatPill inherits Rectangle {
 }
 
 export component SidebarBrand inherits HorizontalLayout {
-    spacing: 12px;
-    alignment: start;
+    in property <bool> compact: false;
+
+    spacing: root.compact ? 0px : 12px;
+    alignment: root.compact ? center : start;
 
     VerticalLayout {
         alignment: center;
@@ -54,7 +57,7 @@ export component SidebarBrand inherits HorizontalLayout {
         }
     }
 
-    VerticalLayout {
+    if !root.compact : VerticalLayout {
         alignment: center;
         spacing: 1px;
         Text {
@@ -76,6 +79,7 @@ export component SidebarQuickControls inherits VerticalLayout {
     in property <bool> game_mode_active: false;
     in property <bool> overclock_mode_active: false;
     in property <string> global_speed_text: "0 B/s";
+    in property <bool> compact: false;
 
     spacing: 12px;
 
@@ -89,17 +93,32 @@ export component SidebarQuickControls inherits VerticalLayout {
             border-radius: 6px;
             height: 36px;
 
-            TouchArea {
-                clicked => { MainActions.toggle_game_mode(); }
+            gm_ta := TouchArea {
+                clicked => {
+                    TooltipState.hide();
+                    MainActions.toggle_game_mode();
+                }
+                changed has-hover => {
+                    if !self.has-hover { TooltipState.hide(); }
+                }
+            }
+
+            Timer {
+                interval: 380ms;
+                running: root.compact && gm_ta.has-hover && !gm_ta.pressed;
+                triggered => {
+                    TooltipState.show(@tr("Game Mode"), parent.absolute-position.x, parent.absolute-position.y, parent.width, parent.height);
+                    self.running = false;
+                }
             }
 
             HorizontalLayout {
-                padding-left: 10px;
-                padding-right: 10px;
-                alignment: space-between;
+                padding-left: root.compact ? 0px : 10px;
+                padding-right: root.compact ? 0px : 10px;
+                alignment: root.compact ? center : space-between;
                 HorizontalLayout {
-                    spacing: 8px;
-                    alignment: start;
+                    spacing: root.compact ? 0px : 8px;
+                    alignment: root.compact ? center : start;
                     VerticalLayout {
                         alignment: center;
                         Image {
@@ -110,7 +129,7 @@ export component SidebarQuickControls inherits VerticalLayout {
                             image-fit: contain;
                         }
                     }
-                    Text {
+                    if !root.compact : Text {
                         text: @tr("Game Mode");
                         color: root.game_mode_active ? Theme.cf59e0b : Theme.c9ca3af;
                         font-size: 12px;
@@ -118,7 +137,7 @@ export component SidebarQuickControls inherits VerticalLayout {
                         vertical-alignment: center;
                     }
                 }
-                Text {
+                if !root.compact : Text {
                     text: root.game_mode_active ? "ON" : "OFF";
                     color: root.game_mode_active ? Theme.cfcd34d : Theme.c5d6778;
                     font-size: 11px;
@@ -135,17 +154,32 @@ export component SidebarQuickControls inherits VerticalLayout {
             border-radius: 6px;
             height: 36px;
 
-            TouchArea {
-                clicked => { MainActions.toggle_overclock_mode(); }
+            oc_ta := TouchArea {
+                clicked => {
+                    TooltipState.hide();
+                    MainActions.toggle_overclock_mode();
+                }
+                changed has-hover => {
+                    if !self.has-hover { TooltipState.hide(); }
+                }
+            }
+
+            Timer {
+                interval: 380ms;
+                running: root.compact && oc_ta.has-hover && !oc_ta.pressed;
+                triggered => {
+                    TooltipState.show(@tr("Overclock Mode"), parent.absolute-position.x, parent.absolute-position.y, parent.width, parent.height);
+                    self.running = false;
+                }
             }
 
             HorizontalLayout {
-                padding-left: 10px;
-                padding-right: 10px;
-                alignment: space-between;
+                padding-left: root.compact ? 0px : 10px;
+                padding-right: root.compact ? 0px : 10px;
+                alignment: root.compact ? center : space-between;
                 HorizontalLayout {
-                    spacing: 8px;
-                    alignment: start;
+                    spacing: root.compact ? 0px : 8px;
+                    alignment: root.compact ? center : start;
                     VerticalLayout {
                         alignment: center;
                         Image {
@@ -156,7 +190,7 @@ export component SidebarQuickControls inherits VerticalLayout {
                             image-fit: contain;
                         }
                     }
-                    Text {
+                    if !root.compact : Text {
                         text: @tr("Overclock Mode");
                         color: root.overclock_mode_active ? Theme.cec4899 : Theme.c9ca3af;
                         font-size: 12px;
@@ -164,7 +198,7 @@ export component SidebarQuickControls inherits VerticalLayout {
                         vertical-alignment: center;
                     }
                 }
-                Text {
+                if !root.compact : Text {
                     text: root.overclock_mode_active ? "ON" : "OFF";
                     color: root.overclock_mode_active ? Theme.cf472b6 : Theme.c5d6778;
                     font-size: 11px;
@@ -175,7 +209,7 @@ export component SidebarQuickControls inherits VerticalLayout {
         }
     }
 
-    Rectangle {
+    if !root.compact : Rectangle {
         background: Theme.c181b22;
         border-color: Theme.c252b36;
         border-width: 1px;
@@ -206,23 +240,44 @@ export component SidebarToolButton inherits Rectangle {
     in property <string> label;
     in property <image> icon;
     in property <color> hover_accent: Theme.cffffff;
+    in property <bool> compact: false;
     callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.label;
 
     background: ta.has_hover ? Theme.c222731 : Theme.c181b22;
     border-color: Theme.c252b36;
     border-width: 1px;
     border-radius: 6px;
     height: 36px;
+    horizontal-stretch: 1;
+    min-width: 28px;
 
     ta := TouchArea {
-        clicked => { root.clicked(); }
+        clicked => {
+            TooltipState.hide();
+            root.clicked();
+        }
+        changed has-hover => {
+            if !self.has-hover { TooltipState.hide(); }
+        }
+    }
+
+    Timer {
+        interval: 380ms;
+        running: root.compact && ta.has-hover && !ta.pressed;
+        triggered => {
+            TooltipState.show(root.label, root.absolute-position.x, root.absolute-position.y, root.width, root.height);
+            self.running = false;
+        }
     }
 
     HorizontalLayout {
-        padding-left: 10px;
-        padding-right: 10px;
+        padding-left: root.compact ? 0px : 10px;
+        padding-right: root.compact ? 0px : 10px;
         alignment: center;
-        spacing: 6px;
+        spacing: root.compact ? 0px : 6px;
 
         VerticalLayout {
             alignment: center;
@@ -235,7 +290,7 @@ export component SidebarToolButton inherits Rectangle {
             }
         }
 
-        Text {
+        if !root.compact : Text {
             text: root.label;
             color: ta.has_hover ? root.hover_accent : Theme.cd1d5db;
             font-size: 12px;

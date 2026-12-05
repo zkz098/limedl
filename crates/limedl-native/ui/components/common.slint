@@ -1,4 +1,5 @@
 import { Theme } from "../theme.slint";
+import { TooltipState } from "common/display.slint";
 
 export component RiIcon inherits Image {
     in property <image> icon_source;
@@ -14,6 +15,7 @@ export component RiIcon inherits Image {
 
 export component IconButton inherits Rectangle {
     in property <string> text: "";
+    in property <string> tooltip: "";
     in property <image> icon;
     in property <color> hover_color: Theme.c242932;
     in property <color> text_color: Theme.cd1d5db;
@@ -21,6 +23,9 @@ export component IconButton inherits Rectangle {
     in property <length> icon_size: 14px;
     in property <angle> icon_rotation: 0deg;
     callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.tooltip != "" ? root.tooltip : root.text;
 
     background: ta.has_hover ? (ta.pressed ? root.hover_color.darker(0.2) : root.hover_color) : transparent;
     animate background { duration: 120ms; }
@@ -30,7 +35,30 @@ export component IconButton inherits Rectangle {
 
     ta := TouchArea {
         mouse-cursor: pointer;
-        clicked => { root.clicked(); }
+        clicked => {
+            TooltipState.hide();
+            root.clicked();
+        }
+        changed has-hover => {
+            if !self.has-hover {
+                TooltipState.hide();
+            }
+        }
+    }
+
+    Timer {
+        interval: 380ms;
+        running: root.tooltip != "" && ta.has-hover && !ta.pressed;
+        triggered => {
+            TooltipState.show(
+                root.tooltip,
+                root.absolute-position.x,
+                root.absolute-position.y,
+                root.width,
+                root.height,
+            );
+            self.running = false;
+        }
     }
 
     HorizontalLayout {
@@ -66,6 +94,7 @@ export component PrimaryButton inherits Rectangle {
     in property <string> text;
     in property <image> icon;
     in property <bool> enabled: true;
+    in property <bool> danger: false;
     callback clicked();
 
     // Same convention as `ToggleSwitch` below: the custom controls announce
@@ -74,7 +103,9 @@ export component PrimaryButton inherits Rectangle {
     accessible-label: root.text;
     accessible-enabled: root.enabled;
 
-    background: !root.enabled ? Theme.c2a3322 : (ta.has_hover ? (ta.pressed ? Theme.c65a30d : Theme.ca3e635) : Theme.c84cc16);
+    background: root.danger
+        ? (!root.enabled ? Theme.c3b1216 : (ta.has_hover ? (ta.pressed ? Theme.cef4444.darker(0.2) : Theme.cef4444.brighter(0.12)) : Theme.cef4444))
+        : (!root.enabled ? Theme.c2a3322 : (ta.has_hover ? (ta.pressed ? Theme.c65a30d : Theme.ca3e635) : Theme.c84cc16));
     animate background { duration: 120ms; }
     border-radius: 6px;
     height: 32px;
@@ -96,7 +127,9 @@ export component PrimaryButton inherits Rectangle {
             alignment: center;
             Image {
                 source: root.icon;
-                colorize: !root.enabled ? Theme.c4d5c41 : Theme.c0b1104;
+                colorize: root.danger
+                    ? (!root.enabled ? Theme.cf87171 : Theme.cffffff)
+                    : (!root.enabled ? Theme.c4d5c41 : Theme.c0b1104);
                 width: 15px;
                 height: 15px;
                 image-fit: contain;
@@ -105,7 +138,9 @@ export component PrimaryButton inherits Rectangle {
 
         if root.text != "" : Text {
             text: root.text;
-            color: !root.enabled ? Theme.c4d5c41 : Theme.c0b1104;
+            color: root.danger
+                ? (!root.enabled ? Theme.cf87171 : Theme.cffffff)
+                : (!root.enabled ? Theme.c4d5c41 : Theme.c0b1104);
             font-size: 13px;
             font-weight: 700;
             vertical-alignment: center;
@@ -136,7 +171,30 @@ export component SecondaryButton inherits Rectangle {
     ta := TouchArea {
         enabled: root.enabled;
         mouse-cursor: root.enabled ? pointer : default;
-        clicked => { root.clicked(); }
+        clicked => {
+            TooltipState.hide();
+            root.clicked();
+        }
+        changed has-hover => {
+            if !self.has-hover {
+                TooltipState.hide();
+            }
+        }
+    }
+
+    Timer {
+        interval: 380ms;
+        running: root.tooltip != "" && ta.has-hover && !ta.pressed;
+        triggered => {
+            TooltipState.show(
+                root.tooltip,
+                root.absolute-position.x,
+                root.absolute-position.y,
+                root.width,
+                root.height,
+            );
+            self.running = false;
+        }
     }
 
     HorizontalLayout {
@@ -168,6 +226,7 @@ export component SecondaryButton inherits Rectangle {
 
 export component DangerButton inherits Rectangle {
     in property <string> text;
+    in property <string> tooltip: "";
     in property <image> icon;
     in property <bool> enabled: true;
     callback clicked();
@@ -187,7 +246,30 @@ export component DangerButton inherits Rectangle {
     ta := TouchArea {
         enabled: root.enabled;
         mouse-cursor: root.enabled ? pointer : default;
-        clicked => { root.clicked(); }
+        clicked => {
+            TooltipState.hide();
+            root.clicked();
+        }
+        changed has-hover => {
+            if !self.has-hover {
+                TooltipState.hide();
+            }
+        }
+    }
+
+    Timer {
+        interval: 380ms;
+        running: root.tooltip != "" && ta.has-hover && !ta.pressed;
+        triggered => {
+            TooltipState.show(
+                root.tooltip,
+                root.absolute-position.x,
+                root.absolute-position.y,
+                root.width,
+                root.height,
+            );
+            self.running = false;
+        }
     }
 
     HorizontalLayout {
@@ -549,4 +631,7 @@ export {
     WarningBanner,
     CategoryButton,
     CustomSelect,
+    TaskStyleHelpers,
+    TooltipState,
+    TooltipOverlay,
 } from "common/display.slint";

@@ -519,3 +519,22 @@ fn table_data_columns_do_not_overlap_action_buttons_at_preferred_size() {
         );
     });
 }
+
+#[test]
+fn compact_sidebar_fits_half_screen_and_narrow_viewports() {
+    with_ui(|ui| {
+        for (w, h) in [(860.0, 560.0), (960.0, 720.0)] {
+            ui.set_window_size(w, h);
+            for id in CHROME {
+                ui.assert_inside_window(id);
+            }
+            for id in [
+                "MainWindow::btn_pause_all",
+                "MainWindow::btn_resume_all",
+                "MainWindow::btn_clear_completed",
+            ] {
+                ui.assert_inside_window(id);
+            }
+        }
+    });
+}

@@ -25,12 +25,12 @@ pub fn start_clipboard_monitor(ctx: &AppContext) {
     let toast_queue = ctx.toast_queue.clone();
     let store = ctx.store.clone();
     tokio::spawn(async move {
-        let mut last_clipboard = String::new();
-        if let Ok(mut clipboard) = arboard::Clipboard::new()
-            && let Ok(text) = clipboard.get_text()
-        {
-            last_clipboard = text.trim().to_string();
-        }
+        let mut clipboard = arboard::Clipboard::new().ok();
+        let mut last_clipboard = clipboard
+            .as_mut()
+            .and_then(|cb| cb.get_text().ok())
+            .map(|text| text.trim().to_string())
+            .unwrap_or_default();
 
         let mut interval = tokio::time::interval(Duration::from_millis(1500));
         interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -58,10 +58,14 @@ pub fn start_clipboard_monitor(ctx: &AppContext) {
                 continue;
             }
 
-            let Ok(mut clipboard) = arboard::Clipboard::new() else {
+            if clipboard.is_none() {
+                clipboard = arboard::Clipboard::new().ok();
+            }
+            let Some(cb) = clipboard.as_mut() else {
                 continue;
             };
-            let Ok(text) = clipboard.get_text() else {
+            let Ok(text) = cb.get_text() else {
+                clipboard = None;
                 continue;
             };
             let text = text.trim().to_string();

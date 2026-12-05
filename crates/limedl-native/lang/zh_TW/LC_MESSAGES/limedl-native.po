@@ -2375,3 +2375,15 @@ msgstr "偵測到任務資料庫損毀，已備份至 {} 並重設任務歷史�
 
 msgid "An old SQLite task database was found at {}; it was not imported, so previous tasks will not appear. Downloaded files are untouched — delete the file if you no longer need it."
 msgstr "發現舊版 SQLite 任務資料庫（{}），未匯入，歷史任務不會顯示；已下載檔案不受影響。如不再需要，可刪除該檔案。"
+
+msgid "Collapse Sidebar"
+msgstr "摺疊側邊欄"
+
+msgid "Expand Sidebar"
+msgstr "展開側邊欄"
+
+msgid "Ascending"
+msgstr "升冪"
+
+msgid "Descending"
+msgstr "降冪"

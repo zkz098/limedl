@@ -1,6 +1,13 @@
+use std::cell::Cell;
 use std::collections::HashSet;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
+
+const DYNAMIC_RESORT_INTERVAL: Duration = Duration::from_millis(1000);
+
+thread_local! {
+    static LAST_DYNAMIC_RESORT: Cell<Option<Instant>> = const { Cell::new(None) };
+}
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
@@ -169,7 +176,12 @@ pub fn refresh_task_progress(ui: &MainWindow, store: &TaskStore, task_id: &str) 
                 store.sort_field_enum(),
                 SortField::Speed | SortField::Progress
             );
-            if is_dynamic_sort {
+            let should_resort = is_dynamic_sort
+                && LAST_DYNAMIC_RESORT.with(|last| {
+                    last.get()
+                        .is_none_or(|t| t.elapsed() >= DYNAMIC_RESORT_INTERVAL)
+                });
+            if should_resort {
                 refresh_ui(ui, store);
             } else {
                 let is_selected = store.is_selected(task_id);
@@ -192,6 +204,7 @@ pub fn refresh_task_progress(ui: &MainWindow, store: &TaskStore, task_id: &str) 
 }
 
 pub fn refresh_ui(ui: &MainWindow, store: &TaskStore) {
+    LAST_DYNAMIC_RESORT.with(|last| last.set(Some(Instant::now())));
     let (all, downloading, paused, completed, failed) = store.counts();
     POWER_GUARD.update(downloading);
     ui.set_count_all(SharedString::from(all.to_string()));
