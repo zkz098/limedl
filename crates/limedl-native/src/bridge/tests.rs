@@ -807,7 +807,6 @@ fn test_disk_types_and_io_status() {
         active_slots: 2,
         max_slots: 16,
         queued_count: 0,
-        degradation_count: 0,
         devices: Vec::new(),
     };
     let io_text = format_io_status(&io_status, Language::ZhCn);

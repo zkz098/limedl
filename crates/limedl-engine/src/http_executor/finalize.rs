@@ -51,97 +51,15 @@ impl HttpExecutor {
             )
         };
 
-        let checksum = match checksum_mode {
-            ChecksumMode::None => None,
-            _ if precomputed.is_some() => precomputed,
-            mode => {
-                let dl_id = managed.lock_core().manifest.id.clone();
-                let eb = dm.event_bus().clone();
-                let (prog_tx, mut prog_rx) = tokio::sync::mpsc::unbounded_channel::<(u64, u64)>();
-
-                let progress_worker = tokio::spawn(async move {
-                    let start = Instant::now();
-                    while let Some((processed, total)) = prog_rx.recv().await {
-                        let elapsed = start.elapsed().as_secs_f64();
-                        let speed = if elapsed > 0.05 {
-                            Some(processed as f64 / elapsed)
-                        } else {
-                            None
-                        };
-                        let eta = speed.and_then(|s| {
-                            if s > 0.0 {
-                                Some(((total.saturating_sub(processed)) as f64 / s) as u64)
-                            } else {
-                                None
-                            }
-                        });
-                        eb.publish(DownloadEvent::Progress {
-                            progress: DownloadProgress {
-                                id: dl_id.clone(),
-                                state: DownloadState::Verifying,
-                                downloaded_bytes: processed,
-                                total_bytes: Some(total),
-                                speed_bytes_per_second: speed,
-                                eta_seconds: eta,
-                                connection_count: 0,
-                                allocated_thread_count: Some(0),
-                                error: None,
-                                uploaded_bytes: None,
-                                upload_speed_bytes_per_second: None,
-                                peer_count: None,
-                                upload_status: None,
-                                degraded: false,
-                                disk_type: None,
-                                flushing: false,
-                            },
-                        });
-                    }
-                });
-
-                let hash_res = calculate_checksum_with_progress(
-                    temp_path.clone(),
-                    mode,
-                    move |done, total| {
-                        let _ = prog_tx.send((done, total));
-                    },
-                )
-                .await;
-
-                let _ = progress_worker.await;
-                Some(hash_res?)
-            }
-        };
+        let checksum =
+            compute_checksum_with_progress(&dm, &managed, &temp_path, checksum_mode, precomputed)
+                .await?;
 
         // Verify expected checksum if one was provided
         if let (Some(expected), Some(computed)) = (&expected_checksum, &checksum)
             && !expected.eq_ignore_ascii_case(computed)
         {
-            let error_msg = format!("Checksum mismatch: expected {expected}, got {computed}");
-            // Preserve the corrupt temp file for diagnosis instead of letting the
-            // downstream cleanup delete the only evidence of what went wrong. The
-            // renamed `{id}.part.corrupt` survives even if `cleanup_files` later
-            // removes the original temp path (which no longer exists after the
-            // rename).
-            let corrupt_path = temp_path.with_extension("part.corrupt");
-            match tokio::fs::rename(&temp_path, &corrupt_path).await {
-                Ok(_) => tracing::warn!(
-                    "checksum mismatch; preserved corrupt temp file at {}",
-                    corrupt_path.display()
-                ),
-                Err(e) => tracing::warn!(
-                    "failed to preserve corrupt temp file {}: {e}",
-                    temp_path.display()
-                ),
-            }
-            {
-                let mut core = managed.lock_core();
-                core.manifest.state = DownloadState::Failed;
-                core.manifest.error = Some(error_msg);
-                core.manifest.connection_count = 0;
-                core.manifest.allocated_thread_count = Some(0);
-                core.manifest.updated_at_ms = now_ms();
-            }
-            dm.persist(managed.clone()).await?;
+            handle_checksum_mismatch(&dm, &managed, &temp_path, expected, computed).await?;
             return Ok(RunOutcome::Finished);
         }
 
@@ -201,6 +119,103 @@ impl HttpExecutor {
 
         Ok(RunOutcome::Finished)
     }
+}
+
+async fn compute_checksum_with_progress(
+    dm: &DownloadManager,
+    managed: &ManagedDownload,
+    temp_path: &std::path::Path,
+    checksum_mode: ChecksumMode,
+    precomputed: Option<String>,
+) -> Result<Option<String>> {
+    if checksum_mode == ChecksumMode::None {
+        return Ok(None);
+    }
+    if precomputed.is_some() {
+        return Ok(precomputed);
+    }
+
+    let dl_id = managed.lock_core().manifest.id.clone();
+    let eb = dm.event_bus().clone();
+    let (prog_tx, mut prog_rx) = tokio::sync::mpsc::unbounded_channel::<(u64, u64)>();
+
+    let progress_worker = tokio::spawn(async move {
+        let start = Instant::now();
+        while let Some((processed, total)) = prog_rx.recv().await {
+            let elapsed = start.elapsed().as_secs_f64();
+            let speed = (elapsed > 0.05).then(|| processed as f64 / elapsed);
+            let eta = speed.and_then(|s| {
+                (s > 0.0).then(|| ((total.saturating_sub(processed)) as f64 / s) as u64)
+            });
+            eb.publish(DownloadEvent::Progress {
+                progress: DownloadProgress {
+                    id: dl_id.clone(),
+                    state: DownloadState::Verifying,
+                    downloaded_bytes: processed,
+                    total_bytes: Some(total),
+                    speed_bytes_per_second: speed,
+                    eta_seconds: eta,
+                    connection_count: 0,
+                    allocated_thread_count: Some(0),
+                    error: None,
+                    uploaded_bytes: None,
+                    upload_speed_bytes_per_second: None,
+                    peer_count: None,
+                    upload_status: None,
+                    degraded: false,
+                    disk_type: None,
+                    flushing: false,
+                },
+            });
+        }
+    });
+
+    let hash_res = calculate_checksum_with_progress(
+        temp_path.to_path_buf(),
+        checksum_mode,
+        move |done, total| {
+            let _ = prog_tx.send((done, total));
+        },
+    )
+    .await;
+
+    let _ = progress_worker.await;
+    Ok(Some(hash_res?))
+}
+
+async fn handle_checksum_mismatch(
+    dm: &DownloadManager,
+    managed: &Arc<ManagedDownload>,
+    temp_path: &std::path::Path,
+    expected: &str,
+    computed: &str,
+) -> Result<()> {
+    let error_msg = format!("Checksum mismatch: expected {expected}, got {computed}");
+    // Preserve the corrupt temp file for diagnosis instead of letting the
+    // downstream cleanup delete the only evidence of what went wrong. The
+    // renamed `{id}.part.corrupt` survives even if `cleanup_files` later
+    // removes the original temp path (which no longer exists after the
+    // rename).
+    let corrupt_path = temp_path.with_extension("part.corrupt");
+    match tokio::fs::rename(temp_path, &corrupt_path).await {
+        Ok(_) => tracing::warn!(
+            "checksum mismatch; preserved corrupt temp file at {}",
+            corrupt_path.display()
+        ),
+        Err(e) => tracing::warn!(
+            "failed to preserve corrupt temp file {}: {e}",
+            temp_path.display()
+        ),
+    }
+    {
+        let mut core = managed.lock_core();
+        core.manifest.state = DownloadState::Failed;
+        core.manifest.error = Some(error_msg);
+        core.manifest.connection_count = 0;
+        core.manifest.allocated_thread_count = Some(0);
+        core.manifest.updated_at_ms = now_ms();
+    }
+    dm.persist(managed.clone()).await
 }
 
 /// Refuse to publish a file whose chunks are not all on disk.

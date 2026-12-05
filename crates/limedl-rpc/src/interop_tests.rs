@@ -189,34 +189,6 @@ async fn interop_ariang_add_torrent_shape_keeps_options() {
     let _ = shutdown_tx.send(true);
 }
 
-/// The legacy `addTorrent([torrent, options])` shape (used by limedl's own
-/// tests) must keep working alongside the aria2/AriaNg shape.
-#[tokio::test(flavor = "multi_thread")]
-async fn interop_add_torrent_legacy_shape_keeps_options() {
-    let fixture = crate::bt_backend::fixtures::single_file_torrent_bytes();
-    let encoded = base64::engine::general_purpose::STANDARD.encode(&fixture);
-
-    let (rpc_url, shutdown_tx, _tmp, _core) = start_rpc_server().await;
-    let client = reqwest::Client::new();
-
-    let resp = rpc_call(
-        &client,
-        &rpc_url,
-        "aria2.addTorrent",
-        json!([encoded, {"pause": "true"}]),
-    )
-    .await;
-    let gid = resp["result"]
-        .as_str()
-        .unwrap_or_else(|| panic!("addTorrent failed: {resp}"))
-        .to_string();
-
-    wait_for_status(&client, &rpc_url, &gid, &["paused"]).await;
-
-    let _ = rpc_call(&client, &rpc_url, "aria2.remove", json!([gid])).await;
-    let _ = shutdown_tx.send(true);
-}
-
 /// AriaNg's `addUri([urls, options])` shape keeps `dir`/`out`.
 #[tokio::test(flavor = "multi_thread")]
 async fn interop_add_uri_shape_keeps_options() {

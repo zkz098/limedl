@@ -2364,17 +2364,11 @@ msgstr "limedl - 下載管理器"
 msgid "Failed to save settings"
 msgstr "儲存設定失敗"
 
-msgid "Legacy BitTorrent resume data was removed ({} files). Those tasks cannot be restored; downloaded files are kept. Please re-add the torrents."
-msgstr "已清理舊版 BT 引擎的續傳資料（{} 個檔案）。這些任務無法恢復，已下載的檔案會保留；請重新加入種子。"
-
 msgid "Changes apply to the BT session after restart."
 msgstr "變更將在 BT 會話重新啟動後生效。"
 
 msgid "Corrupted task database was backed up to {}; task history has been reset (downloaded files are untouched)."
 msgstr "偵測到任務資料庫損毀，已備份至 {} 並重設任務歷史（已下載檔案不受影響）。"
-
-msgid "An old SQLite task database was found at {}; it was not imported, so previous tasks will not appear. Downloaded files are untouched — delete the file if you no longer need it."
-msgstr "發現舊版 SQLite 任務資料庫（{}），未匯入，歷史任務不會顯示；已下載檔案不受影響。如不再需要，可刪除該檔案。"
 
 msgid "Collapse Sidebar"
 msgstr "摺疊側邊欄"

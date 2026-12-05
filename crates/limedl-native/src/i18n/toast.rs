@@ -30,25 +30,9 @@ pub fn format_toast_setup_finished(lang: Language) -> &'static str {
     tr("Setup completed", lang)
 }
 
-pub fn format_toast_legacy_bt_resume(count: usize, lang: Language) -> String {
-    tr_fmt(
-        "Legacy BitTorrent resume data was removed ({} files). Those tasks cannot be restored; downloaded files are kept. Please re-add the torrents.",
-        lang,
-        &[&count],
-    )
-}
-
 pub fn format_toast_quarantined_database(path: &str, lang: Language) -> String {
     tr_fmt(
         "Corrupted task database was backed up to {}; task history has been reset (downloaded files are untouched).",
-        lang,
-        &[&path],
-    )
-}
-
-pub fn format_toast_legacy_sqlite_database(path: &str, lang: Language) -> String {
-    tr_fmt(
-        "An old SQLite task database was found at {}; it was not imported, so previous tasks will not appear. Downloaded files are untouched — delete the file if you no longer need it.",
         lang,
         &[&path],
     )

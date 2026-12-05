@@ -2404,17 +2404,11 @@ msgstr "limedl - Download Manager"
 msgid "Failed to save settings"
 msgstr "Failed to save settings"
 
-msgid "Legacy BitTorrent resume data was removed ({} files). Those tasks cannot be restored; downloaded files are kept. Please re-add the torrents."
-msgstr "Legacy BitTorrent resume data was removed ({} files). Those tasks cannot be restored; downloaded files are kept. Please re-add the torrents."
-
 msgid "Changes apply to the BT session after restart."
 msgstr "Changes apply to the BT session after restart."
 
 msgid "Corrupted task database was backed up to {}; task history has been reset (downloaded files are untouched)."
 msgstr "Corrupted task database was backed up to {}; task history has been reset (downloaded files are untouched)."
-
-msgid "An old SQLite task database was found at {}; it was not imported, so previous tasks will not appear. Downloaded files are untouched — delete the file if you no longer need it."
-msgstr "An old SQLite task database was found at {}; it was not imported, so previous tasks will not appear. Downloaded files are untouched — delete the file if you no longer need it."
 
 msgid "Collapse Sidebar"
 msgstr "Collapse Sidebar"

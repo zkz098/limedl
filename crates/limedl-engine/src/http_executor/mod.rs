@@ -343,6 +343,7 @@ mod finalize;
 mod run;
 mod single;
 mod worker;
+mod worker_segment;
 
 #[cfg(any(test, feature = "test-utils"))]
 pub use worker::mark_chunk_released;

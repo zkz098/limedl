@@ -579,7 +579,6 @@ fn test_toast_formatters_are_localized_and_carry_details() {
         assert!(format_toast_settings_save_failed("disk full", lang).contains("disk full"));
         assert!(format_toast_settings_invalid("bad value", lang).contains("bad value"));
         assert!(!format_toast_setup_finished(lang).is_empty());
-        assert!(!format_toast_legacy_bt_resume(3, lang).is_empty());
         assert!(!format_toast_tracker_synced(2, lang).is_empty());
         assert!(format_toast_tracker_sync_failed("timeout", lang).contains("timeout"));
         assert!(!format_toast_link_copied(lang).is_empty());

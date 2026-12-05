@@ -10,39 +10,6 @@ pub(crate) fn idle_settle_elapsed(last_activity_ms: u64, now_ms: u64, settle_ms:
     now_ms.saturating_sub(last_activity_ms) >= settle_ms
 }
 
-/// Remove resume data left by the previous BitTorrent engine and return how
-/// many files were deleted.
-///
-/// irontide wrote `<state>/resume/torrents/<hex>.resume`; some older builds also
-/// left `.resume` files directly under `<state>/resume`. librqbit's JSON
-/// persistence only writes `session.json`, `<hash>.torrent` and `<hash>.bitv`
-/// there, so no live state uses the `.resume` extension.
-pub fn take_legacy_resume_files(state_dir: &std::path::Path) -> usize {
-    let resume_dir = state_dir.join("resume");
-    let removed =
-        remove_resume_files(&resume_dir) + remove_resume_files(&resume_dir.join("torrents"));
-    if removed > 0 {
-        tracing::warn!(
-            removed,
-            "removed resume files left by the previous BitTorrent engine; those tasks cannot be restored"
-        );
-    }
-    removed
-}
-
-fn remove_resume_files(dir: &std::path::Path) -> usize {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return 0;
-    };
-    entries
-        .flatten()
-        .filter(|entry| {
-            entry.path().extension().and_then(std::ffi::OsStr::to_str) == Some("resume")
-        })
-        .filter(|entry| std::fs::remove_file(entry.path()).is_ok())
-        .count()
-}
-
 #[cfg(all(test, limedl_loom))]
 mod loom_tests {
     use super::idle_settle_elapsed;

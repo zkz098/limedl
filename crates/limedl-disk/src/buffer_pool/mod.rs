@@ -314,12 +314,6 @@ impl BufferPool {
             .saturating_sub(available)
             .saturating_sub(self.active_slots())
     }
-
-    /// Degradation count — kept for API compatibility, always returns 0
-    /// because the new design never degrades (it backpressures instead).
-    pub fn degradation_count(&self) -> usize {
-        0
-    }
 }
 
 #[cfg(all(test, limedl_loom))]

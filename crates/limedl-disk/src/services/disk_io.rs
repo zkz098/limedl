@@ -114,7 +114,6 @@ impl DiskIoService {
             active_slots: pool.active_slots(),
             max_slots: pool.max_slots(),
             queued_count: pool.queued_count(),
-            degradation_count: pool.degradation_count(),
             devices,
         }
     }
@@ -149,6 +148,5 @@ pub struct IoStatusSnapshot {
     pub active_slots: u32,
     pub max_slots: u32,
     pub queued_count: u32,
-    pub degradation_count: usize,
     pub devices: Vec<DeviceMetric>,
 }

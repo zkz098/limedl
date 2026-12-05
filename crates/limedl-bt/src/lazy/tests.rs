@@ -281,29 +281,3 @@ async fn wait_for_warmup_does_not_start_the_engine() {
 
     backend.shutdown().await;
 }
-
-#[test]
-fn test_take_legacy_resume_files_covers_both_layouts() {
-    let tmp = tempfile::tempdir().unwrap();
-    let state_dir = tmp.path();
-    let resume_dir = state_dir.join("resume");
-    let torrents_dir = resume_dir.join("torrents");
-    std::fs::create_dir_all(&torrents_dir).unwrap();
-
-    let top_level = resume_dir.join("legacy_task.resume");
-    let nested = torrents_dir.join("deadbeef.resume");
-    let json_file = resume_dir.join("session.json");
-    let torrent_file = resume_dir.join("deadbeef.torrent");
-    std::fs::write(&top_level, b"legacy data").unwrap();
-    std::fs::write(&nested, b"legacy data").unwrap();
-    std::fs::write(&json_file, b"{}").unwrap();
-    std::fs::write(&torrent_file, b"torrent").unwrap();
-
-    assert_eq!(take_legacy_resume_files(state_dir), 2);
-    assert!(!top_level.exists(), "top-level .resume file must be pruned");
-    assert!(!nested.exists(), "torrents/ .resume file must be pruned");
-    assert!(json_file.exists(), "valid .json resume file must be kept");
-    assert!(torrent_file.exists(), "valid .torrent file must be kept");
-
-    assert_eq!(take_legacy_resume_files(state_dir), 0);
-}

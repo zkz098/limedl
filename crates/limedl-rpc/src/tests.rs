@@ -1278,16 +1278,6 @@ fn split_aria2_tail_ariang_add_torrent_shape() {
 }
 
 #[test]
-fn split_aria2_tail_legacy_add_torrent_shape() {
-    // limedl's own tests used to send `addTorrent(torrent, options)`.
-    let params = vec![json!("base64"), json!({"dir": "/tmp/x"})];
-    let (uris, options, position) = split_aria2_tail(&params, 1);
-    assert_eq!(uris, None);
-    assert_eq!(options.as_ref().unwrap()["dir"], "/tmp/x");
-    assert_eq!(position, None);
-}
-
-#[test]
 fn split_aria2_tail_add_uri_position() {
     // `addUri(uris, options, position)`.
     let params = vec![json!(["http://a"]), json!({"dir": "/tmp/x"}), json!(0)];

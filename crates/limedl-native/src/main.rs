@@ -170,19 +170,6 @@ async fn run() -> anyhow::Result<()> {
         ctx,
     } = ui;
 
-    // One-time notice for users caught by the irontide → librqbit switch: the
-    // old resume files were removed during bootstrap, and those tasks cannot be
-    // recreated. Say so instead of letting them disappear silently.
-    if core.legacy_bt_resume_files > 0 {
-        push_toast(
-            &ctx.ui_weak,
-            &ctx.toast_queue,
-            i18n::format_toast_legacy_bt_resume(core.legacy_bt_resume_files, initial_lang),
-            "warning",
-            Duration::from_secs(20),
-        );
-    }
-
     if let Some(quarantined) = &core.quarantined_db_path {
         push_toast(
             &ctx.ui_weak,
@@ -191,18 +178,6 @@ async fn run() -> anyhow::Result<()> {
                 &quarantined.display().to_string(),
                 initial_lang,
             ),
-            "warning",
-            Duration::from_secs(20),
-        );
-    }
-
-    // The redb store replaced SQLite in 0.7.0 without an importer: say so on
-    // the first launch after the upgrade instead of letting old tasks vanish.
-    if let Some(legacy) = &core.legacy_sqlite_db_path {
-        push_toast(
-            &ctx.ui_weak,
-            &ctx.toast_queue,
-            i18n::format_toast_legacy_sqlite_database(&legacy.display().to_string(), initial_lang),
             "warning",
             Duration::from_secs(20),
         );

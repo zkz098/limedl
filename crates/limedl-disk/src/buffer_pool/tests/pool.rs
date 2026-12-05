@@ -12,7 +12,6 @@ async fn test_pool_creation_defaults() {
     assert_eq!(pool.current_usage(), 0);
     assert_eq!(pool.active_slots(), 0);
     assert_eq!(pool.queued_count(), 0);
-    assert_eq!(pool.degradation_count(), 0);
 }
 
 #[tokio::test]

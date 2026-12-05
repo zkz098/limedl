@@ -16,7 +16,7 @@ pub mod snapshot;
 pub mod tests;
 pub mod uploads;
 
-pub use lazy::{LazyBtBackend, take_legacy_resume_files};
+pub use lazy::LazyBtBackend;
 
 use std::net::IpAddr;
 use std::path::PathBuf;

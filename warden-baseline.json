@@ -1,47 +1,4 @@
 {
   "version": 1,
-  "entries": {
-    "complexity:crates/limedl-engine/src/http_executor/chunked.rs:run_chunked": {
-      "rule_id": "warden/complexity",
-      "check": "complexity",
-      "file": "crates/limedl-engine/src/http_executor/chunked.rs",
-      "message": "crates/limedl-engine/src/http_executor/chunked.rs:82 - `run_chunked()` score: 29 (> 25)",
-      "max_value": 29
-    },
-    "complexity:crates/limedl-engine/src/http_executor/finalize.rs:finalize_download": {
-      "rule_id": "warden/complexity",
-      "check": "complexity",
-      "file": "crates/limedl-engine/src/http_executor/finalize.rs",
-      "message": "crates/limedl-engine/src/http_executor/finalize.rs:18 - `finalize_download()` score: 28 (> 25)",
-      "max_value": 28
-    },
-    "complexity:crates/limedl-engine/src/scheduler/mod.rs:order_and_rotate_candidates": {
-      "rule_id": "warden/complexity",
-      "check": "complexity",
-      "file": "crates/limedl-engine/src/scheduler/mod.rs",
-      "message": "crates/limedl-engine/src/scheduler/mod.rs:1063 - `order_and_rotate_candidates()` score: 26 (> 25)",
-      "max_value": 26
-    },
-    "file-length:crates/limedl-engine/src/http_executor/worker.rs": {
-      "rule_id": "warden/file-length",
-      "check": "file-length",
-      "file": "crates/limedl-engine/src/http_executor/worker.rs",
-      "message": "crates/limedl-engine/src/http_executor/worker.rs has 1012 physical lines (> 800)",
-      "max_value": 1012
-    },
-    "file-length:crates/limedl-engine/src/manager.rs": {
-      "rule_id": "warden/file-length",
-      "check": "file-length",
-      "file": "crates/limedl-engine/src/manager.rs",
-      "message": "crates/limedl-engine/src/manager.rs has 1328 physical lines (> 800)",
-      "max_value": 1328
-    },
-    "file-length:crates/limedl-engine/src/scheduler/mod.rs": {
-      "rule_id": "warden/file-length",
-      "check": "file-length",
-      "file": "crates/limedl-engine/src/scheduler/mod.rs",
-      "message": "crates/limedl-engine/src/scheduler/mod.rs has 1349 physical lines (> 800)",
-      "max_value": 1349
-    }
-  }
+  "entries": {}
 }

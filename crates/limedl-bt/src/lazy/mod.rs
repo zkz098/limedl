@@ -54,7 +54,6 @@ use librqbit::dht::Id20;
 use parking_lot::{Mutex, RwLock};
 
 use super::lazy_sync::idle_settle_elapsed;
-pub use super::lazy_sync::take_legacy_resume_files;
 use super::{RqbitBtBackend, info_hash_from_engine, info_hash_to_engine};
 use crate::database::Database;
 use crate::error::{DownloadError, Result};
@@ -584,7 +583,6 @@ impl LazyBtBackend {
 
     /// Create the BT session and its background loops.
     async fn create_engine(&self) -> Result<Arc<RqbitBtBackend>> {
-        take_legacy_resume_files(&self.state_dir);
         let settings = lock(&self.settings).clone();
         let engine = Arc::new(
             RqbitBtBackend::new(

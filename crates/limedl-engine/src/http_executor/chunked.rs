@@ -97,38 +97,9 @@ impl HttpExecutor {
 
         let settings = dm.settings_service().get().await;
         let (work_steal_min_split, tail_sprint_stall_limit, tail_sprint_min_split) =
-            if settings.scheduler.expert_mode {
-                let exp = &settings.scheduler.expert;
-                (
-                    exp.work_steal_min_split_size_mb * 1024 * 1024,
-                    Duration::from_secs(exp.tail_sprint_stall_window_secs),
-                    exp.tail_sprint_min_split_size_mb * 1024 * 1024,
-                )
-            } else {
-                (
-                    WORK_STEAL_MIN_SPLIT_SIZE,
-                    Duration::from_secs(TAIL_SPRINT_STALL_WINDOW_SECS),
-                    TAIL_SPRINT_MIN_SPLIT_SIZE,
-                )
-            };
-
-        let (primary_url, mirror_urls) = {
-            let core = managed.lock_core();
-            (
-                core.manifest.final_url.clone(),
-                core.manifest.mirror_urls.clone(),
-            )
-        };
-        let mirror_pool = if !mirror_urls.is_empty() {
-            Some(Arc::new(MirrorPool::from_urls(
-                &primary_url,
-                &mirror_urls,
-                MirrorScoringConfig::default(),
-                settings.scheduler.expert.max_connections_per_host,
-            )))
-        } else {
-            None
-        };
+            tail_sprint_config(&settings);
+        let mirror_pool =
+            build_mirror_pool(&managed, settings.scheduler.expert.max_connections_per_host);
 
         let claim_times = Arc::new(parking_lot::Mutex::new(std::collections::HashMap::new()));
 
@@ -175,17 +146,7 @@ impl HttpExecutor {
                 return Ok(outcome);
             }
 
-            let target_workers = {
-                let mut target = current_allocation(&managed);
-                let chunk_count = {
-                    let core = managed.lock_core();
-                    core.manifest.chunks.len()
-                };
-                if chunk_count > 0 {
-                    target = target.min(chunk_count);
-                }
-                target
-            };
+            let target_workers = effective_target_workers(&managed);
 
             // ── Honor a full demotion ────────────────────────────
             // A queued task (allocation 0) must actually release its
@@ -266,6 +227,54 @@ impl HttpExecutor {
                 }
             }
         }
+    }
+}
+
+fn tail_sprint_config(settings: &crate::types::AppSettings) -> (u64, Duration, u64) {
+    if settings.scheduler.expert_mode {
+        let exp = &settings.scheduler.expert;
+        (
+            exp.work_steal_min_split_size_mb * 1024 * 1024,
+            Duration::from_secs(exp.tail_sprint_stall_window_secs),
+            exp.tail_sprint_min_split_size_mb * 1024 * 1024,
+        )
+    } else {
+        (
+            WORK_STEAL_MIN_SPLIT_SIZE,
+            Duration::from_secs(TAIL_SPRINT_STALL_WINDOW_SECS),
+            TAIL_SPRINT_MIN_SPLIT_SIZE,
+        )
+    }
+}
+
+fn build_mirror_pool(
+    managed: &ManagedDownload,
+    max_connections_per_host: usize,
+) -> Option<Arc<MirrorPool>> {
+    let (primary_url, mirror_urls) = {
+        let core = managed.lock_core();
+        (
+            core.manifest.final_url.clone(),
+            core.manifest.mirror_urls.clone(),
+        )
+    };
+    (!mirror_urls.is_empty()).then(|| {
+        Arc::new(MirrorPool::from_urls(
+            &primary_url,
+            &mirror_urls,
+            MirrorScoringConfig::default(),
+            max_connections_per_host,
+        ))
+    })
+}
+
+fn effective_target_workers(managed: &Arc<ManagedDownload>) -> usize {
+    let target = current_allocation(managed);
+    let chunk_count = managed.lock_core().manifest.chunks.len();
+    if chunk_count > 0 {
+        target.min(chunk_count)
+    } else {
+        target
     }
 }
 

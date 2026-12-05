@@ -101,23 +101,6 @@ async fn test_flush_all_checks_degraded() {
 }
 
 #[tokio::test]
-async fn test_degradation_count_always_zero() {
-    let pool = Arc::new(BufferPool::new(1024, 128, 4, 1));
-    let (_dir, file) = temp_file();
-    let slot = pool.acquire_slot().await;
-    let buf = DownloadBuffer::new(pool.clone(), slot, file);
-
-    assert_eq!(pool.degradation_count(), 0);
-
-    if let BufferMode::Double { error_flag, .. } = &buf.mode {
-        error_flag.store(true, Ordering::Release);
-    }
-    assert!(buf.has_degraded());
-
-    assert_eq!(pool.degradation_count(), 0);
-}
-
-#[tokio::test]
 async fn test_degraded_flag_persists_after_chunk_failure() {
     let pool = Arc::new(BufferPool::new(1024, 128, 4, 1));
     let (_dir, file) = temp_file();
