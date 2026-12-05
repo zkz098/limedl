@@ -706,6 +706,138 @@ fn aimd_no_cascade_after_decrease() {
 }
 
 #[test]
+fn aimd_skips_short_interval_wakeup_without_resetting_sample() {
+    use std::time::{Duration, Instant};
+
+    let managed = make_managed_task(4, 4, crate::types::AdaptiveProfile::Balanced);
+    let settings = settings_automatic();
+    let adaptive_cap = 8;
+    let min_threads = 1;
+
+    let initial_sample_at = Instant::now() - Duration::from_millis(50);
+    {
+        let mut aimd = managed.lock_aimd();
+        aimd.last_throughput = Some(1000.0);
+        aimd.last_sample_at = Some(initial_sample_at);
+        aimd.last_sample_bytes = 2000;
+        let mut core = managed.lock_core();
+        // Same downloaded_bytes as last sample (e.g. batch not flushed yet).
+        core.manifest.downloaded_bytes = 2000;
+    }
+
+    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
+
+    {
+        let core = managed.lock_core();
+        assert_eq!(
+            core.manifest.desired_thread_count,
+            Some(4),
+            "short rebalance_notify wakeup must not trigger severe drop"
+        );
+        let aimd = managed.lock_aimd();
+        assert_eq!(aimd.last_sample_at, Some(initial_sample_at));
+        assert_eq!(aimd.last_sample_bytes, 2000);
+    }
+}
+
+#[test]
+fn aimd_at_min_threads_preserves_stable_cycles_on_jitter() {
+    use std::time::{Duration, Instant};
+
+    let managed = make_managed_task(1, 1, crate::types::AdaptiveProfile::Balanced);
+    let settings = settings_automatic();
+    let adaptive_cap = 8;
+    let min_threads = 1;
+
+    // Cycle 1: -25% jitter (750 B/s vs 1000 B/s) at 1 thread must not reset stable_cycles.
+    {
+        let mut aimd = managed.lock_aimd();
+        aimd.last_throughput = Some(1000.0);
+        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        aimd.last_sample_bytes = 0;
+        let mut core = managed.lock_core();
+        core.manifest.downloaded_bytes = 1500; // 750 B/s
+    }
+    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
+    {
+        let aimd = managed.lock_aimd();
+        assert_eq!(aimd.stable_cycles, 1);
+    }
+
+    // Cycle 2: steady 750 B/s reaches probe_stable_cycles=2 and probes up to 2 threads.
+    {
+        let mut aimd = managed.lock_aimd();
+        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        aimd.last_sample_bytes = 1500;
+        let mut core = managed.lock_core();
+        core.manifest.downloaded_bytes = 3000; // 750 B/s
+    }
+    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
+    {
+        let core = managed.lock_core();
+        assert_eq!(core.manifest.desired_thread_count, Some(2));
+        assert!(managed.lock_aimd().is_probing_up);
+    }
+}
+
+#[test]
+fn aimd_probe_arms_settling_while_waiting_for_allocation_and_rollback_preserves_target() {
+    use std::time::{Duration, Instant};
+
+    let managed = make_managed_task(2, 1, crate::types::AdaptiveProfile::Balanced);
+    let settings = settings_automatic();
+    let adaptive_cap = 8;
+    let min_threads = 1;
+
+    {
+        let mut aimd = managed.lock_aimd();
+        aimd.is_probing_up = true;
+        aimd.probe_pre_throughput = Some(1000.0);
+        aimd.probe_pre_threads = 1;
+        aimd.settling_until = None;
+        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        aimd.last_sample_bytes = 0;
+        let mut core = managed.lock_core();
+        core.manifest.downloaded_bytes = 2000;
+    }
+
+    // While allocated (1) != desired (2), probe waits and arms settling_until for warmup.
+    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
+    {
+        let aimd = managed.lock_aimd();
+        assert!(aimd.is_probing_up);
+        assert!(
+            aimd.settling_until.is_some(),
+            "settling_until must stay armed while waiting for allocation"
+        );
+    }
+
+    // Now simulate allocation caught up, settling expired, and 3rd failed probe triggers oscillation lock.
+    {
+        let mut aimd = managed.lock_aimd();
+        aimd.settling_until = None;
+        aimd.last_direction = Some(crate::aimd::Direction::Up);
+        aimd.oscillation_count = 2;
+        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        aimd.last_sample_bytes = 2000;
+        let mut core = managed.lock_core();
+        core.manifest.allocated_thread_count = Some(2);
+        core.manifest.downloaded_bytes = 4000; // 1000 B/s, no gain
+    }
+    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
+    {
+        let core = managed.lock_core();
+        assert_eq!(
+            core.manifest.desired_thread_count,
+            Some(1),
+            "oscillation lock on rollback must not overwrite rollback_target back to 2"
+        );
+        let aimd = managed.lock_aimd();
+        assert!(aimd.hysteresis_lock_until.is_some());
+    }
+}
+
+#[test]
 fn test_expert_queue_sort_strategies() {
     use crate::types::QueueSortStrategy;
 

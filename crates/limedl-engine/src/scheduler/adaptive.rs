@@ -149,6 +149,15 @@ pub(super) fn pin_overclock_targets<'a>(
     }
 }
 
+/// Minimum elapsed time between AIMD throughput samples.
+///
+/// `Scheduler::start_scheduler_loop` also wakes on `rebalance_notify`, which can
+/// fire milliseconds after a previous tick (before `MICRO_BATCH_MAX_INTERVAL`
+/// flushes `downloaded_bytes`). Skipping sub-threshold wakeups without resetting
+/// `last_sample_at` prevents spurious `0.0` throughput samples from triggering
+/// `is_severe_drop`.
+const MIN_AIMD_SAMPLE_INTERVAL: Duration = Duration::from_millis(500);
+
 /// Run one AIMD decision step for a single download.
 ///
 /// Takes the `core` lock first and the `aimd` lock second, matching every other
@@ -170,6 +179,11 @@ pub(super) fn update_one_adaptive(
 
     let mut aimd = managed.lock_aimd();
     let now = Instant::now();
+    if let Some(last_at) = aimd.last_sample_at
+        && now.duration_since(last_at) < MIN_AIMD_SAMPLE_INTERVAL
+    {
+        return;
+    }
     let throughput = aimd
         .sample_throughput(manifest.downloaded_bytes, now)
         .unwrap_or_else(|| {
@@ -180,7 +194,6 @@ pub(super) fn update_one_adaptive(
         });
 
     let current = manifest.desired_thread_count.unwrap_or(1).max(1);
-    let allocated = manifest.allocated_thread_count.unwrap_or(0);
     let profile = manifest
         .adaptive_profile_snapshot
         .unwrap_or(settings.scheduler.automatic.adaptive_profile);
@@ -203,44 +216,14 @@ pub(super) fn update_one_adaptive(
 
     // ── Probing verification: evaluate outcome of a previous upward probe ──
     if aimd.is_probing_up {
-        if allocated != current {
-            // Wait until the allocation catches up with the target
-            aimd.record_sample(throughput);
-            return;
-        }
-
-        let pre_throughput = aimd.probe_pre_throughput.unwrap_or(0.0);
-        let pre_threads = aimd.probe_pre_threads;
-        let improved =
-            pre_throughput > 0.0 && throughput >= pre_throughput * (1.0 + thresholds.increase);
-        aimd.is_probing_up = false;
-        aimd.probe_pre_throughput = None;
-
-        if improved {
-            // Probe succeeded: retain higher concurrency
-            aimd.last_throughput = Some(throughput);
-            aimd.stable_cycles = 0;
-            aimd.consecutive_bad_samples = 0;
-            aimd.recent_penalty = false;
-            aimd.record_sample(throughput);
-            track_direction(&mut aimd, Direction::Up);
-            check_oscillation(&mut aimd, manifest, current, min_threads, now, &thresholds);
-            return;
-        }
-
-        // Probe did not yield throughput gain: rollback to pre-probe threads
-        let rollback_target = pre_threads.max(min_threads);
-        manifest.desired_thread_count = Some(rollback_target);
-        manifest.updated_at_ms = now_ms();
-        aimd.cooldown_until = Some(now + thresholds.cooldown * 2);
-        aimd.settling_until = Some(now + thresholds.cooldown);
-        aimd.last_throughput = Some(pre_throughput.max(throughput));
-        aimd.stable_cycles = 0;
-        aimd.consecutive_bad_samples = 0;
-        aimd.recent_penalty = false;
-        aimd.record_sample(throughput);
-        track_direction(&mut aimd, Direction::Down);
-        check_oscillation(&mut aimd, manifest, current, min_threads, now, &thresholds);
+        evaluate_probing_up(
+            &mut aimd,
+            manifest,
+            min_threads,
+            now,
+            throughput,
+            &thresholds,
+        );
         return;
     }
 
@@ -258,16 +241,20 @@ pub(super) fn update_one_adaptive(
         2
     };
 
+    let effective_min = min_threads.max(1);
+    let can_decrease = current > effective_min;
     let degradation_confirmed = if throughput_drop {
         aimd.consecutive_bad_samples = aimd.consecutive_bad_samples.saturating_add(1);
-        aimd.stable_cycles = 0;
+        if can_decrease || throughput <= 0.0 {
+            aimd.stable_cycles = 0;
+        }
         is_severe_drop || aimd.consecutive_bad_samples >= needed_bad_samples || aimd.recent_penalty
     } else {
         aimd.consecutive_bad_samples = 0;
         false
     };
 
-    let should_decrease = current > 1
+    let should_decrease = can_decrease
         && match profile {
             AdaptiveProfile::Conservative => aimd.recent_penalty || degradation_confirmed,
             AdaptiveProfile::Balanced | AdaptiveProfile::Aggressive => degradation_confirmed,
@@ -306,6 +293,67 @@ pub(super) fn update_one_adaptive(
         track_direction(&mut aimd, Direction::Up);
         check_oscillation(&mut aimd, manifest, current, min_threads, now, &thresholds);
     }
+}
+
+/// Evaluate the outcome of an active upward probe once allocation has caught up
+/// and the warmup settling window has elapsed.
+fn evaluate_probing_up(
+    aimd: &mut AimdState,
+    manifest: &mut Manifest,
+    min_threads: usize,
+    now: Instant,
+    throughput: f64,
+    thresholds: &AdaptiveThresholds,
+) {
+    let current = manifest.desired_thread_count.unwrap_or(1).max(1);
+    let allocated = manifest.allocated_thread_count.unwrap_or(0);
+    if allocated != current {
+        // Wait until the allocation catches up with the target, and arm a
+        // settling window so newly spawned workers can warm up before evaluation.
+        aimd.settling_until = Some(now + thresholds.cooldown);
+        aimd.record_sample(throughput);
+        return;
+    }
+
+    let pre_throughput = aimd.probe_pre_throughput.unwrap_or(0.0);
+    let pre_threads = aimd.probe_pre_threads;
+    let improved =
+        pre_throughput > 0.0 && throughput >= pre_throughput * (1.0 + thresholds.increase);
+    aimd.is_probing_up = false;
+    aimd.probe_pre_throughput = None;
+
+    if improved {
+        // Probe succeeded: retain higher concurrency
+        aimd.last_throughput = Some(throughput);
+        aimd.stable_cycles = 0;
+        aimd.consecutive_bad_samples = 0;
+        aimd.recent_penalty = false;
+        aimd.record_sample(throughput);
+        track_direction(aimd, Direction::Up);
+        check_oscillation(aimd, manifest, current, min_threads, now, thresholds);
+        return;
+    }
+
+    // Probe did not yield throughput gain: rollback to pre-probe threads
+    let rollback_target = pre_threads.max(min_threads);
+    manifest.desired_thread_count = Some(rollback_target);
+    manifest.updated_at_ms = now_ms();
+    aimd.cooldown_until = Some(now + thresholds.cooldown * 2);
+    aimd.settling_until = Some(now + thresholds.cooldown);
+    aimd.last_throughput = Some(pre_throughput.max(throughput));
+    aimd.stable_cycles = 0;
+    aimd.consecutive_bad_samples = 0;
+    aimd.recent_penalty = false;
+    aimd.record_sample(throughput);
+    track_direction(aimd, Direction::Down);
+    check_oscillation(
+        aimd,
+        manifest,
+        rollback_target,
+        min_threads,
+        now,
+        thresholds,
+    );
 }
 
 /// While a penalty cooldown is active, clear the penalty flag and skip the
