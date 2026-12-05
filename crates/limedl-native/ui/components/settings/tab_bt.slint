@@ -33,7 +33,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Loads the BT engine only when there is work and unloads it once every task is paused. Seeding keeps it alive. Takes effect on the next settings save."); }
                     } }
-                Text { text: @tr("Do not start the BT engine at launch or while idle"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Do not start the BT engine at launch or while idle"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.bt_lightweight_mode;
@@ -50,7 +50,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("DHT discovers peers from the distributed network. Changes apply to the BT session after restart."); }
                     } }
-                Text { text: @tr("Discover peers via DHT when no trackers are available"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Discover peers via DHT when no trackers are available"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.dht_enabled;
@@ -224,7 +224,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("When either the uploaded amount or share ratio limit is reached, the matching BT task is paused."); }
                     } }
-                Text { text: @tr("Automatically pause seeding once upload limit or ratio target is reached"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Automatically pause seeding once upload limit or ratio target is reached"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.bt_pause_upload_when_limit;
@@ -262,7 +262,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Periodically identify peers that download from you without giving data back, then enforce the selected action."); }
                     } }
-                Text { text: @tr("Detect peers that download without uploading"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Detect peers that download without uploading"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.bt_anti_leech_enabled;
@@ -331,7 +331,7 @@ export component SettingsTabBt inherits ScrollView {
                             FormTip { text: @tr("Changes apply to the BT session after restart."); }
                         }
                     } }
-                Text { text: @tr("Load local blocklist filter file"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Load local blocklist filter file"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.bt_blocklist_enabled;
@@ -373,7 +373,7 @@ export component SettingsTabBt inherits ScrollView {
                     clicked => { root.fetch_trackers(root.settings_form.tracker_url); }
                 }
             }
-            Text { text: @tr("Synced trackers update bt.trackerList. Click Save to apply."); color: #6b7280; font-size: 11px; }
+            Text { text: @tr("Synced trackers update bt.trackerList. Click Save to apply."); color: Theme.text_dim; font-size: 11px; }
         }
     }
 }

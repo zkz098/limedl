@@ -34,7 +34,7 @@ export component SettingsTabIo inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("Game Mode"); color: Theme.cf59e0b; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Reduces buffer and IO frequency to minimize latency interference with 3D games"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Reduces buffer and IO frequency to minimize latency interference with 3D games"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.game_mode;
@@ -47,7 +47,7 @@ export component SettingsTabIo inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("Overclock Mode"); color: Theme.cec4899; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Aggressive multi-threading to push bandwidth to the hardware limit"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Aggressive multi-threading to push bandwidth to the hardware limit"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.overclock_mode;
@@ -133,7 +133,7 @@ export component SettingsTabIo inherits ScrollView {
                     Text { text: @tr("Directory Media Overrides"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
                     Text {
                         text: @tr("Force the buffer mode for one directory: a NAS share, a WSL path or a virtual disk. Everything inside it follows the longest matching entry.");
-                        color: #6b7280;
+                        color: Theme.text_dim;
                         font-size: 11px;
                         wrap: word-wrap;
                     }

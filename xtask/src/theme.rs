@@ -286,7 +286,33 @@ export global Theme {
         ));
     }
 
-    out.push_str("}\n");
+    out.push_str(
+        r#"
+    // Semantic token aliases for surfaces, borders, text, and status.
+    in property <color> bg_canvas: c0d0f12;
+    in property <color> bg_sidebar: c12151a;
+    in property <color> bg_surface: c13161b;
+    in property <color> bg_toolbar: c111419;
+    in property <color> bg_elevated: c181b22;
+    in property <color> bg_input: c14161b;
+    in property <color> bg_hover: c242932;
+    in property <color> border_subtle: c20242d;
+    in property <color> border_default: c2b313d;
+    in property <color> border_strong: c343c4a;
+    in property <color> text_primary: cf3f4f6;
+    in property <color> text_secondary: cd1d5db;
+    in property <color> text_muted: c9ca3af;
+    in property <color> text_dim: c6b7280;
+    in property <color> accent_primary: c84cc16;
+    in property <color> accent_hover: ca3e635;
+    in property <color> accent_pressed: c65a30d;
+    in property <color> status_success: c4ade80;
+    in property <color> status_info: c38bdf8;
+    in property <color> status_warning: cfacc15;
+    in property <color> status_danger: cef4444;
+}
+"#,
+    );
     out
 }
 

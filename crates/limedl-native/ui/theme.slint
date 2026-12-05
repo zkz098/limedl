@@ -261,4 +261,27 @@ export global Theme {
     in property <color> c4d5c41: dark ? (accent == ThemeAccent.Amber ? #92400e : accent == ThemeAccent.Sky ? #0369a1 : accent == ThemeAccent.Violet ? #6d28d9 : accent == ThemeAccent.Monochrome ? #71717a : #4d5c41) : (accent == ThemeAccent.Amber ? #d97706 : accent == ThemeAccent.Sky ? #0284c7 : accent == ThemeAccent.Violet ? #8b5cf6 : accent == ThemeAccent.Monochrome ? #a1a1aa : #9db876);
     /// brand accent (was dark #0b1104) — follows theme_color
     in property <color> c0b1104: dark ? (accent == ThemeAccent.Amber ? #0b1104 : accent == ThemeAccent.Sky ? #0b1104 : accent == ThemeAccent.Violet ? #ffffff : accent == ThemeAccent.Monochrome ? #000000 : #0b1104) : (accent == ThemeAccent.Amber ? #0b1104 : accent == ThemeAccent.Sky ? #0b1104 : accent == ThemeAccent.Violet ? #ffffff : accent == ThemeAccent.Monochrome ? #ffffff : #0b1104);
+
+    // Semantic token aliases for surfaces, borders, text, and status.
+    in property <color> bg_canvas: c0d0f12;
+    in property <color> bg_sidebar: c12151a;
+    in property <color> bg_surface: c13161b;
+    in property <color> bg_toolbar: c111419;
+    in property <color> bg_elevated: c181b22;
+    in property <color> bg_input: c14161b;
+    in property <color> bg_hover: c242932;
+    in property <color> border_subtle: c20242d;
+    in property <color> border_default: c2b313d;
+    in property <color> border_strong: c343c4a;
+    in property <color> text_primary: cf3f4f6;
+    in property <color> text_secondary: cd1d5db;
+    in property <color> text_muted: c9ca3af;
+    in property <color> text_dim: c6b7280;
+    in property <color> accent_primary: c84cc16;
+    in property <color> accent_hover: ca3e635;
+    in property <color> accent_pressed: c65a30d;
+    in property <color> status_success: c4ade80;
+    in property <color> status_info: c38bdf8;
+    in property <color> status_warning: cfacc15;
+    in property <color> status_danger: cef4444;
 }

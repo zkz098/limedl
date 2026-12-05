@@ -104,7 +104,7 @@ export component SettingsTabAppearance inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Show detailed fields like URL, checksum, threads in the download inspector."); }
                     } }
-                Text { text: @tr("Show download inspector and piece heatmap on the right"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Show download inspector and piece heatmap on the right"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.appearance_show_detail_info;
@@ -117,7 +117,7 @@ export component SettingsTabAppearance inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("Compact View"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Use denser rows in the download list (table and cards)"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Use denser rows in the download list (table and cards)"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.appearance_compact_view;
@@ -129,7 +129,7 @@ export component SettingsTabAppearance inherits ScrollView {
         VerticalLayout {
             spacing: 6px;
             Text { text: @tr("Table Columns"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
-            Text { text: @tr("Choose which columns the table view shows (the file name column is always visible)."); color: #6b7280; font-size: 11px; }
+            Text { text: @tr("Choose which columns the table view shows (the file name column is always visible)."); color: Theme.text_dim; font-size: 11px; }
 
             HorizontalLayout {
                 spacing: 18px;
@@ -159,7 +159,7 @@ export component SettingsTabAppearance inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Start Limedl automatically when you log in. The app will start minimized to the system tray."); }
                     } }
-                Text { text: @tr("Automatically launch limedl-native upon user login"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Automatically launch limedl-native upon user login"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.autostart;
@@ -175,7 +175,7 @@ export component SettingsTabAppearance inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Keep the system awake while a download is running, so a long transfer is not stalled by sleep. The screen may still turn off, and a manual sleep request is untouched. Turn this off to leave the system's power settings alone."); }
                     } }
-                Text { text: @tr("Inhibit system sleep only while downloads are active"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Inhibit system sleep only while downloads are active"); color: Theme.text_dim; font-size: 11px; }
             }
             prevent_sleep_toggle := ToggleSwitch {
                 checked: root.settings_form.prevent_sleep;
@@ -188,7 +188,7 @@ export component SettingsTabAppearance inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("System Notifications"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Show desktop notification on task completion/failure"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Show desktop notification on task completion/failure"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.notifications_enabled;

@@ -34,7 +34,7 @@ export component LabsCdnTab inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("CDN Smart Optimization"); color: Theme.ca3e635; font-size: 14px; font-weight: 700; }
-                Text { text: @tr("Selects optimal edge IPs to bypass DNS pollution and boost download speeds"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Selects optimal edge IPs to bypass DNS pollution and boost download speeds"); color: Theme.text_dim; font-size: 11px; }
             }
             ToneBadge {
                 text: root.labs_form.cdn_status_label;
@@ -52,7 +52,7 @@ export component LabsCdnTab inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("Enable CDN Optimization"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Automatically applies high-speed edge IPs when initiating HTTP downloads"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Automatically applies high-speed edge IPs when initiating HTTP downloads"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.labs_form.cdn_enabled;
@@ -175,7 +175,7 @@ export component LabsCdnTab inherits ScrollView {
 
         Text {
             text: @tr("Tip: Speedtest will consume approx 20-50MB traffic to measure candidate node throughput.");
-            color: #6b7280;
+            color: Theme.text_dim;
             font-size: 11px;
         }
 
@@ -248,7 +248,7 @@ export component LabsCdnTab inherits ScrollView {
                     }
                     Text {
                         text: "(" + @tr("Benchmark: ") + root.labs_form.cdn_default_node_text + ")";
-                        color: #6b7280;
+                        color: Theme.text_dim;
                         font-size: 11px;
                     }
                 }
@@ -275,11 +275,11 @@ export component LabsCdnTab inherits ScrollView {
                         padding-left: 8px;
                         padding-right: 8px;
                         height: 24px;
-                        Text { width: 180px; text: @tr("IP Address"); color: #6b7280; font-size: 11px; font-weight: 600; }
-                        Text { width: 120px; text: @tr("TCP Latency"); color: #6b7280; font-size: 11px; font-weight: 600; }
-                        Text { width: 140px; text: @tr("Bandwidth"); color: #6b7280; font-size: 11px; font-weight: 600; }
-                        Text { width: 100px; text: @tr("Status"); color: #6b7280; font-size: 11px; font-weight: 600; }
-                        Text { text: @tr("Action"); color: #6b7280; font-size: 11px; font-weight: 600; }
+                        Text { width: 180px; text: @tr("IP Address"); color: Theme.text_dim; font-size: 11px; font-weight: 600; }
+                        Text { width: 120px; text: @tr("TCP Latency"); color: Theme.text_dim; font-size: 11px; font-weight: 600; }
+                        Text { width: 140px; text: @tr("Bandwidth"); color: Theme.text_dim; font-size: 11px; font-weight: 600; }
+                        Text { width: 100px; text: @tr("Status"); color: Theme.text_dim; font-size: 11px; font-weight: 600; }
+                        Text { text: @tr("Action"); color: Theme.text_dim; font-size: 11px; font-weight: 600; }
                     }
 
                     Rectangle { height: 1px; background: Theme.c1f242e; }
@@ -310,7 +310,7 @@ export component LabsCdnTab inherits ScrollView {
                         Text {
                             width: 140px;
                             text: cand.throughput_text;
-                            color: cand.throughput_text != "-" ? Theme.c38bdf8 : #6b7280;
+                            color: cand.throughput_text != "-" ? Theme.c38bdf8 : Theme.text_dim;
                             font-size: 12px;
                             font-weight: 600;
                             vertical-alignment: center;
@@ -358,7 +358,7 @@ export component LabsCdnTab inherits ScrollView {
                     spacing: 10px;
                     VerticalLayout {
                         spacing: 4px;
-                        Text { text: @tr("Cloudflare Preset CIDRs:"); color: #6b7280; font-size: 11px; }
+                        Text { text: @tr("Cloudflare Preset CIDRs:"); color: Theme.text_dim; font-size: 11px; }
                         Text { text: root.labs_form.cdn_ranges_text; color: Theme.ca3e635; font-size: 11px; wrap: word-wrap; }
                     }
 

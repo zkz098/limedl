@@ -34,7 +34,7 @@ export component SettingsTabSchedule inherits ScrollView {
                     current-index <=> root.settings_form.scheduler_mode_idx;
                     height: 36px;
                 }
-            Text { text: @tr("automatic uses adaptive thread pool; traditional uses fixed concurrency"); color: #6b7280; font-size: 11px; }
+            Text { text: @tr("automatic uses adaptive thread pool; traditional uses fixed concurrency"); color: Theme.text_dim; font-size: 11px; }
         }
 
         HorizontalLayout {
@@ -105,7 +105,7 @@ export component SettingsTabSchedule inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("Tail Sprint"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Parallelize tail chunks to minimize finishing latency"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Parallelize tail chunks to minimize finishing latency"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.scheduler_tail_sprint;
@@ -118,7 +118,7 @@ export component SettingsTabSchedule inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("Connection Warmup"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Pre-establish multiple connections during handshake for faster warmup"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Pre-establish multiple connections during handshake for faster warmup"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.scheduler_connection_warmup;
@@ -134,7 +134,7 @@ export component SettingsTabSchedule inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("Speed Limit Schedule"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Apply a different global speed limit per time-of-day range (local time). No matching range means the global limit above applies."); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Apply a different global speed limit per time-of-day range (local time). No matching range means the global limit above applies."); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.speed_limit_slots.length > 0;
@@ -144,7 +144,7 @@ export component SettingsTabSchedule inherits ScrollView {
 
         if root.speed_limit_slots.length > 0 : VerticalLayout {
             spacing: 6px;
-            Text { text: @tr("Start / End (0-23 hours) and limit in KB/s (0 = unlimited)."); color: #6b7280; font-size: 11px; }
+            Text { text: @tr("Start / End (0-23 hours) and limit in KB/s (0 = unlimited)."); color: Theme.text_dim; font-size: 11px; }
 
             for slot[idx] in root.speed_limit_slots : Rectangle {
                 background: Theme.c14171d;

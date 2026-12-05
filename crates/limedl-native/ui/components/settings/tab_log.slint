@@ -28,7 +28,7 @@ export component SettingsTabLog inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("Enable File Logging"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Write logs to the specified filePath"); color: #6b7280; font-size: 11px; }
+                Text { text: @tr("Write logs to the specified filePath"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.settings_form.logging_enabled;

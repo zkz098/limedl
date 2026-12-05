@@ -96,6 +96,62 @@ export component TooltipOverlay inherits Rectangle {
     }
 }
 
+export component KindBadge inherits Rectangle {
+    in property <string> kind: "http";
+    in property <string> bt_label: "BT";
+    in property <string> http_label: "HTTP";
+    in property <length> badge_height: 20px;
+    in property <length> badge_radius: 4px;
+    in property <length> font_size: 10px;
+    in property <length> pad_x: 6px;
+
+    background: root.kind == "bt" ? Theme.c152c42 : Theme.c153920;
+    border-color: root.kind == "bt" ? Theme.c255078 : Theme.c276238;
+    border-width: 1px;
+    border-radius: root.badge_radius;
+    height: root.badge_height;
+
+    HorizontalLayout {
+        padding-left: root.pad_x;
+        padding-right: root.pad_x;
+        alignment: center;
+        Text {
+            text: root.kind == "bt" ? root.bt_label : root.http_label;
+            color: root.kind == "bt" ? Theme.c38bdf8 : Theme.c4ade80;
+            font-size: root.font_size;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component PriorityPill inherits Rectangle {
+    in property <string> priority_code: "normal";
+    in property <string> priority_label: "";
+    in property <length> pill_height: 18px;
+    in property <length> pill_radius: 4px;
+    in property <length> font_size: 10px;
+
+    height: root.pill_height;
+    border-radius: root.pill_radius;
+    background: TaskStyleHelpers.priority_bg(root.priority_code);
+    border-color: TaskStyleHelpers.priority_color(root.priority_code);
+    border-width: 1px;
+
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 6px;
+        alignment: center;
+        Text {
+            text: root.priority_label;
+            color: TaskStyleHelpers.priority_color(root.priority_code);
+            font-size: root.font_size;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+    }
+}
+
 export component StatusBadge inherits Rectangle {
     in property <string> state_code;
     in property <string> state_label;

@@ -43,7 +43,7 @@ export component LabsRewriteTab inherits VerticalLayout {
         VerticalLayout {
             spacing: 2px;
             Text { text: @tr("URL Mirror Rewrite & Dispatch"); color: Theme.ca3e635; font-size: 14px; font-weight: 700; }
-            Text { text: @tr("Automatically redirect GitHub, Hugging Face, etc. downloads to high-speed mirrors based on domains or regex"); color: #6b7280; font-size: 11px; }
+            Text { text: @tr("Automatically redirect GitHub, Hugging Face, etc. downloads to high-speed mirrors based on domains or regex"); color: Theme.text_dim; font-size: 11px; }
         }
         ToggleSwitch {
             checked: root.labs_form.url_rewrite_enabled;
@@ -98,7 +98,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                 spacing: 6px;
                 padding-top: 24px;
                 padding-bottom: 24px;
-                Text { text: @tr("No rewrite rules configured"); color: #6b7280; font-size: 13px; horizontal-alignment: center; }
+                Text { text: @tr("No rewrite rules configured"); color: Theme.text_dim; font-size: 13px; horizontal-alignment: center; }
                 Text { text: @tr("Click \"Import Presets\" or \"Add Rule\" above to configure"); color: Theme.c4b5563; font-size: 11px; horizontal-alignment: center; }
             }
 
@@ -440,7 +440,7 @@ export component LabsRewriteTab inherits VerticalLayout {
 
                         if root.labs_form.url_rewrite_test_matched_rule == "" : Text {
                             text: @tr("No rewrite rules matched. Original URL will be used.");
-                            color: #6b7280;
+                            color: Theme.text_dim;
                             font-size: 12px;
                         }
                     }

@@ -235,8 +235,8 @@ export component DangerButton inherits Rectangle {
     accessible-label: root.text;
     accessible-enabled: root.enabled;
 
-    background: !root.enabled ? Theme.c201315 : (ta.has_hover ? (ta.pressed ? Theme.c7f1d1d : #b91c1c) : Theme.c991b1b);
-    border-color: #dc2626;
+    background: !root.enabled ? Theme.c201315 : (ta.has_hover ? (ta.pressed ? Theme.c7f1d1d : Theme.c991b1b.brighter(0.15)) : Theme.c991b1b);
+    border-color: Theme.status_danger;
     animate background { duration: 120ms; }
     border-width: 1px;
     border-radius: 6px;
@@ -282,7 +282,7 @@ export component DangerButton inherits Rectangle {
             alignment: center;
             Image {
                 source: root.icon;
-                colorize: !root.enabled ? #6b7280 : #fecaca;
+                colorize: !root.enabled ? Theme.text_dim : Theme.c5c1f23;
                 width: 14px;
                 height: 14px;
                 image-fit: contain;
@@ -291,7 +291,7 @@ export component DangerButton inherits Rectangle {
 
         if root.text != "" : Text {
             text: root.text;
-            color: !root.enabled ? #6b7280 : #fef2f2;
+            color: !root.enabled ? Theme.text_dim : Theme.cffffff;
             font-size: 12px;
             font-weight: 600;
             vertical-alignment: center;
@@ -625,6 +625,8 @@ export component UnitInput inherits Rectangle {
 }
 
 export {
+    KindBadge,
+    PriorityPill,
     StatusBadge,
     ToneBadge,
     CodeChip,

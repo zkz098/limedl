@@ -1,6 +1,6 @@
 import { Theme } from "../theme.slint";
 import { TaskItem } from "../types.slint";
-import { CustomCheckBox, IconButton, StatusBadge } from "common.slint";
+import { CustomCheckBox, IconButton, KindBadge, PriorityPill, StatusBadge, TaskStyleHelpers } from "common.slint";
 
 export component TaskCard inherits Rectangle {
     in property <TaskItem> item;
@@ -24,42 +24,6 @@ export component TaskCard inherits Rectangle {
     border-width: 1px;
     border-radius: 8px;
     height: root.compact ? 86px : 108px;
-
-    pure function priority_color(code: string) -> color {
-        code == "high" ? Theme.cf87171 : (code == "low" ? Theme.c38bdf8 : Theme.c9ca3af);
-    }
-
-    pure function priority_bg(code: string) -> color {
-        code == "high" ? Theme.c3f1518 : (code == "low" ? Theme.c152c42 : Theme.c1e2229);
-    }
-
-    pure function file_type_icon(t: string) -> image {
-        t == "video" ? @image-url("../assets/icons/film-line.svg") : (
-            t == "audio" ? @image-url("../assets/icons/music-2-line.svg") : (
-                t == "archive" ? @image-url("../assets/icons/file-zip-line.svg") : (
-                    t == "document" ? @image-url("../assets/icons/file-text-line.svg") : (
-                        t == "installer" ? @image-url("../assets/icons/apps-line.svg") : (
-                            t == "image" ? @image-url("../assets/icons/image-line.svg") : @image-url("../assets/icons/file-line.svg")
-                        )
-                    )
-                )
-            )
-        )
-    }
-
-    pure function file_type_color(t: string) -> color {
-        t == "video" ? Theme.cc084fc : (
-            t == "audio" ? Theme.cf472b6 : (
-                t == "archive" ? Theme.cfbbf24 : (
-                    t == "document" ? Theme.c38bdf8 : (
-                        t == "installer" ? Theme.c34d399 : (
-                            t == "image" ? Theme.c22d3ee : Theme.c9ca3af
-                        )
-                    )
-                )
-            )
-        )
-    }
 
     pure function file_type_bg(t: string) -> color {
         t == "video" ? #3b076466 : (
@@ -139,25 +103,7 @@ export component TaskCard inherits Rectangle {
                     // Kind badge
                     VerticalLayout {
                         alignment: center;
-                        Rectangle {
-                            background: root.item.kind == "bt" ? Theme.c152c42 : Theme.c153920;
-                            border-color: root.item.kind == "bt" ? Theme.c255078 : Theme.c276238;
-                            border-width: 1px;
-                            border-radius: 4px;
-                            height: 20px;
-                            HorizontalLayout {
-                                padding-left: 6px;
-                                padding-right: 6px;
-                                alignment: center;
-                                Text {
-                                    text: root.item.kind == "bt" ? "BT" : "HTTP";
-                                    color: root.item.kind == "bt" ? Theme.c38bdf8 : Theme.c4ade80;
-                                    font-size: 10px;
-                                    font-weight: 700;
-                                    vertical-alignment: center;
-                                }
-                            }
-                        }
+                        KindBadge { kind: root.item.kind; }
                     }
 
                     // File Type Icon Badge
@@ -173,8 +119,8 @@ export component TaskCard inherits Rectangle {
                             Image {
                                 x: (parent.width - self.width) / 2;
                                 y: (parent.height - self.height) / 2;
-                                source: root.file_type_icon(root.item.file_type);
-                                colorize: root.file_type_color(root.item.file_type);
+                                source: TaskStyleHelpers.file_type_icon(root.item.file_type);
+                                colorize: TaskStyleHelpers.file_type_color(root.item.file_type);
                                 width: 12px;
                                 height: 12px;
                                 image-fit: contain;
@@ -201,24 +147,9 @@ export component TaskCard inherits Rectangle {
                     // the card row uncluttered)
                     if root.item.priority_code != "normal" : VerticalLayout {
                         alignment: center;
-                        Rectangle {
-                            height: 18px;
-                            border-radius: 4px;
-                            background: root.priority_bg(root.item.priority_code);
-                            border-color: root.priority_color(root.item.priority_code);
-                            border-width: 1px;
-                            HorizontalLayout {
-                                padding-left: 6px;
-                                padding-right: 6px;
-                                alignment: center;
-                                Text {
-                                    text: root.item.priority_label;
-                                    color: root.priority_color(root.item.priority_code);
-                                    font-size: 10px;
-                                    font-weight: 700;
-                                    vertical-alignment: center;
-                                }
-                            }
+                        PriorityPill {
+                            priority_code: root.item.priority_code;
+                            priority_label: root.item.priority_label;
                         }
                     }
                 }
@@ -315,7 +246,7 @@ export component TaskCard inherits Rectangle {
 
                     if root.item.downloaded_text != "" && root.item.state_code != "completed" : Text {
                         text: root.item.downloaded_text;
-                        color: #6b7280;
+                        color: Theme.text_dim;
                         font-size: 11px;
                         vertical-alignment: center;
                     }
@@ -329,7 +260,7 @@ export component TaskCard inherits Rectangle {
 
                     if root.item.seeds_text != "" : Text {
                         text: root.item.seeds_text;
-                        color: #6b7280;
+                        color: Theme.text_dim;
                         font-size: 11px;
                         vertical-alignment: center;
                     }

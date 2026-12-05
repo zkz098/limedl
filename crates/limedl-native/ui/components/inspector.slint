@@ -2,7 +2,7 @@ import { ScrollView } from "std-widgets.slint";
 
 import { Theme } from "../theme.slint";
 import { InspectorInfo, PeerItem, TrackerItem, TorrentFileItem } from "../types.slint";
-import { CustomCheckBox, IconButton, PrimaryButton, SecondaryButton, TabButton } from "common.slint";
+import { CustomCheckBox, IconButton, KindBadge, PrimaryButton, SecondaryButton, TabButton } from "common.slint";
 
 export component TaskInspector inherits Rectangle {
     in property <InspectorInfo> inspector_info;
@@ -65,24 +65,12 @@ export component TaskInspector inherits Rectangle {
                 HorizontalLayout {
                     spacing: 10px;
                     alignment: start;
-                    Rectangle {
-                        background: root.inspector_info.kind == "bt" ? Theme.c152c42 : Theme.c153920;
-                        border-color: root.inspector_info.kind == "bt" ? Theme.c255078 : Theme.c276238;
-                        border-width: 1px;
-                        border-radius: 4px;
-                        height: 22px;
-                        HorizontalLayout {
-                            padding-left: 8px;
-                            padding-right: 8px;
-                            alignment: center;
-                            Text {
-                                text: root.inspector_info.kind == "bt" ? "BitTorrent" : "HTTP";
-                                color: root.inspector_info.kind == "bt" ? Theme.c38bdf8 : Theme.c4ade80;
-                                font-size: 11px;
-                                font-weight: 700;
-                                vertical-alignment: center;
-                            }
-                        }
+                    KindBadge {
+                        kind: root.inspector_info.kind;
+                        bt_label: "BitTorrent";
+                        badge_height: 22px;
+                        font_size: 11px;
+                        pad_x: 8px;
                     }
 
                     Text {
@@ -166,27 +154,27 @@ export component TaskInspector inherits Rectangle {
                             spacing: 20px;
                             VerticalLayout {
                                 spacing: 4px;
-                                Text { text: @tr("Status"); color: #6b7280; font-size: 11px; }
+                                Text { text: @tr("Status"); color: Theme.text_dim; font-size: 11px; }
                                 Text { text: root.inspector_info.state_label; color: Theme.c84cc16; font-size: 14px; font-weight: 700; }
                             }
                             VerticalLayout {
                                 spacing: 4px;
-                                Text { text: @tr("Download Speed"); color: #6b7280; font-size: 11px; }
+                                Text { text: @tr("Download Speed"); color: Theme.text_dim; font-size: 11px; }
                                 Text { text: root.inspector_info.speed_text != "" ? root.inspector_info.speed_text : "0 B/s"; color: Theme.c4ade80; font-size: 14px; font-weight: 700; }
                             }
                             if root.inspector_info.upload_speed_text != "" : VerticalLayout {
                                 spacing: 4px;
-                                Text { text: @tr("Upload Speed"); color: #6b7280; font-size: 11px; }
+                                Text { text: @tr("Upload Speed"); color: Theme.text_dim; font-size: 11px; }
                                 Text { text: root.inspector_info.upload_speed_text; color: Theme.c38bdf8; font-size: 14px; font-weight: 700; }
                             }
                             VerticalLayout {
                                 spacing: 4px;
-                                Text { text: @tr("Downloaded / Total Size"); color: #6b7280; font-size: 11px; }
+                                Text { text: @tr("Downloaded / Total Size"); color: Theme.text_dim; font-size: 11px; }
                                 Text { text: root.inspector_info.downloaded_size_text + " / " + root.inspector_info.total_size_text; color: Theme.ce5e7eb; font-size: 13px; font-weight: 600; }
                             }
                             if root.inspector_info.eta_text != "" : VerticalLayout {
                                 spacing: 4px;
-                                Text { text: @tr("ETA"); color: #6b7280; font-size: 11px; }
+                                Text { text: @tr("ETA"); color: Theme.text_dim; font-size: 11px; }
                                 Text { text: root.inspector_info.eta_text; color: Theme.cfacc15; font-size: 13px; font-weight: 500; }
                             }
                         }
@@ -195,25 +183,25 @@ export component TaskInspector inherits Rectangle {
 
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Save Path:"); color: #6b7280; font-size: 11px; }
+                            Text { text: @tr("Save Path:"); color: Theme.text_dim; font-size: 11px; }
                             Text { text: root.inspector_info.destination_path; color: Theme.cd1d5db; font-size: 12px; }
                         }
 
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Source URL:"); color: #6b7280; font-size: 11px; }
+                            Text { text: @tr("Source URL:"); color: Theme.text_dim; font-size: 11px; }
                             Text { text: root.inspector_info.url; color: Theme.c9ca3af; font-size: 11px; overflow: elide; }
                         }
 
                         if root.inspector_info.threads_text != "" : VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Thread Mode:"); color: #6b7280; font-size: 11px; }
+                            Text { text: @tr("Thread Mode:"); color: Theme.text_dim; font-size: 11px; }
                             Text { text: root.inspector_info.threads_text; color: Theme.cd1d5db; font-size: 12px; }
                         }
 
                         if root.inspector_info.info_hash_text != "" : VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Info Hash:"); color: #6b7280; font-size: 11px; }
+                            Text { text: @tr("Info Hash:"); color: Theme.text_dim; font-size: 11px; }
                             Text { text: root.inspector_info.info_hash_text; color: Theme.c38bdf8; font-size: 11px; }
                         }
 
@@ -236,7 +224,7 @@ export component TaskInspector inherits Rectangle {
                             alignment: center;
                             padding-top: 40px;
                             padding-bottom: 40px;
-                            Text { text: @tr("No connected peers"); color: #6b7280; font-size: 13px; horizontal-alignment: center; }
+                            Text { text: @tr("No connected peers"); color: Theme.text_dim; font-size: 13px; horizontal-alignment: center; }
                         }
 
                         for peer in root.inspector_peers : Rectangle {
@@ -281,7 +269,7 @@ export component TaskInspector inherits Rectangle {
                             alignment: center;
                             padding-top: 40px;
                             padding-bottom: 40px;
-                            Text { text: @tr("No registered trackers"); color: #6b7280; font-size: 13px; horizontal-alignment: center; }
+                            Text { text: @tr("No registered trackers"); color: Theme.text_dim; font-size: 13px; horizontal-alignment: center; }
                         }
 
                         for tracker in root.inspector_trackers : Rectangle {
@@ -358,12 +346,12 @@ export component TaskInspector inherits Rectangle {
                             alignment: center;
                             padding-top: 40px;
                             padding-bottom: 40px;
-                            Text { text: @tr("Single file task or file list not yet parsed"); color: #6b7280; font-size: 13px; horizontal-alignment: center; }
+                            Text { text: @tr("Single file task or file list not yet parsed"); color: Theme.text_dim; font-size: 13px; horizontal-alignment: center; }
                         }
 
                         if root.inspector_files.length > 0 : Text {
                             text: @tr("Uncheck a file to skip it (at least one file must stay selected).");
-                            color: #6b7280;
+                            color: Theme.text_dim;
                             font-size: 11px;
                         }
 
