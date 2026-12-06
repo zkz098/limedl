@@ -303,9 +303,9 @@ mod imp {
 
 #[cfg(target_os = "linux")]
 mod imp {
-    use zbus::blocking::Connection;
+    use zbus::Connection;
     use zbus::proxy;
-    use zbus::zvariant::OwnedFd;
+    use zbus::wire::OwnedFd;
 
     /// "sleep" refuses suspend/hibernate requests, "idle" stops the machine from
     /// auto-suspending because nothing looks busy. Both are needed: desktops
@@ -328,13 +328,7 @@ mod imp {
     )]
     trait Manager {
         /// Returns the inhibition lock's pipe fd; see the module docs.
-        fn inhibit(
-            &self,
-            what: &str,
-            who: &str,
-            why: &str,
-            mode: &str,
-        ) -> zbus::Result<zbus::zvariant::OwnedFd>;
+        fn inhibit(&self, what: &str, who: &str, why: &str, mode: &str) -> zbus::Result<OwnedFd>;
     }
 
     #[derive(Debug)]
@@ -349,14 +343,19 @@ mod imp {
             // A fresh connection per acquire is deliberate: the lock's lifetime
             // is the fd's, so caching a connection would only add a way for a
             // stale connection to outlive the lock it made.
-            let connection =
-                Connection::system().map_err(|err| format!("system bus unavailable: {err}"))?;
-            let manager = ManagerProxyBlocking::new(&connection)
-                .map_err(|err| format!("logind proxy: {err}"))?;
-            let fd: OwnedFd = manager
-                .inhibit(WHAT, WHO, WHY, MODE)
-                .map_err(|err| format!("logind Inhibit: {err}"))?;
-            Ok(Self { _fd: fd })
+            zbus::block_on(async {
+                let connection = Connection::system()
+                    .await
+                    .map_err(|err| format!("system bus unavailable: {err}"))?;
+                let manager = ManagerProxy::new(&connection)
+                    .await
+                    .map_err(|err| format!("logind proxy: {err}"))?;
+                let fd: OwnedFd = manager
+                    .inhibit(WHAT, WHO, WHY, MODE)
+                    .await
+                    .map_err(|err| format!("logind Inhibit: {err}"))?;
+                Ok(Self { _fd: fd })
+            })
         }
     }
 

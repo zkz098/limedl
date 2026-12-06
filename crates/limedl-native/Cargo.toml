@@ -65,7 +65,7 @@ time = { workspace = true }
 # only, so that feature would cost a `libxdo-dev` build dependency for code
 # that is never reached. 0.26 moved `libappindicator` into the default set, so
 # it has to be switched off explicitly.
-tray-icon = { version = "0.26", default-features = false, features = ["ksni"] }
+tray-icon = { version = "0.28", default-features = false, features = ["ksni"] }
 # `muda` is a direct dependency (the tray menu items are built from it) AND a
 # transitive one through `tray-icon`. Features are unified across the whole
 # graph, so both crates have to agree on the backend: `tray-icon/ksni` turns on
@@ -77,7 +77,7 @@ tray-icon = { version = "0.26", default-features = false, features = ["ksni"] }
 # `muda::MenuEvent`. Slint's winit backend pulls its own `muda 0.19` for its
 # menu handling; that is a separate semver line in Cargo.lock and unrelated to
 # the tray (the tray types come from this 0.21 entry).
-muda = { version = "0.21", default-features = false, features = ["snapshot"] }
+muda = { version = "0.22", default-features = false, features = ["snapshot"] }
 notify-rust = "4"
 # rfd's build script panics when both of its Linux backends (`gtk3` and
 # `xdg-portal`) are enabled for the same target, so exactly one has to be picked.
@@ -111,7 +111,7 @@ notify-rust = "4"
 #
 # This only affects Linux (gtk/ashpd dependencies live under that target's cfg),
 # so Windows and macOS dependency graphs and behaviour are unchanged.
-rfd = { version = "0.17", default-features = false, features = ["xdg-portal", "wayland"] }
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal", "wayland"] }
 arboard = "3.7"
 # The tray icon is the only bitmap this crate decodes: a 32x32 RGBA PNG compiled
 # in with `include_bytes!` (`src/tray.rs`). `png` is the codec `image` already
@@ -167,9 +167,8 @@ windows-future = { version = "0.3", default-features = false, features = ["std"]
 #
 # - Linux: `org.freedesktop.login1.Manager.Inhibit` over the system D-Bus. zbus
 #   is already in every Linux build (its quiet StatusNotifierItem backend), and
-#   its default features are exactly what this needs: `blocking-api` for the
-#   `zbus::blocking` calls and `async-io` for the executor behind them (async-io
-#   runs its own little reactor, which is what makes a blocking call from the
+#   its default features provide `async-io` + `zbus::block_on` (async-io runs
+#   its own little reactor, which is what makes a blocking call from the
 #   Slint event-loop thread safe). Naming zbus directly keeps the version ours
 #   rather than an accident of tray-icon's feature set.
 # - macOS: the IOKit power-assertion API. `objc2-io-kit`/`objc2-core-foundation`
@@ -177,7 +176,7 @@ windows-future = { version = "0.3", default-features = false, features = ["std"]
 #   `pwr_mgt`/`CFString` features pull in exactly the assertion functions and
 #   string type this uses.
 [target.'cfg(target_os = "linux")'.dependencies]
-zbus = "5"
+zbus = "6"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2-core-foundation = { version = "0.3", features = ["CFString"] }

@@ -2,6 +2,7 @@ use super::super::chunk_repo::{decode_chunks, encode_chunks};
 use super::super::schema::{ACTIVE_DOWNLOADS, TERMINAL_DOWNLOADS};
 use super::*;
 use crate::alt_svc::AltSvcRecord;
+use redb::ReadableTable;
 
 #[test]
 fn active_and_terminal_tables_are_isolated() {
