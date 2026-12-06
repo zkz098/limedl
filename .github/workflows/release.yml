@@ -755,7 +755,7 @@ jobs:
 
       - name: Install sigilup CLI
         shell: bash
-        run: cargo install sigilup-cli --version 0.1.3 --locked
+        run: cargo install sigilup-cli --version 0.1.5 --locked
 
       - name: Download Windows desktop artifacts
         if: needs.build-native.result == 'success'
