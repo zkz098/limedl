@@ -21,6 +21,7 @@ pub mod fault;
 
 pub use batch::BatchWriteSink;
 pub use coalesce::{SyncMode, write_coalesced_entries};
+use coalesce::{sync_file_data, sync_parent_dir};
 
 pub fn open_download_file(path: &Path, total_size: Option<u64>) -> Result<File> {
     if let Some(parent) = path.parent() {
@@ -55,10 +56,14 @@ pub fn finalize_temp_file(temp_path: &Path, destination_path: &Path) -> Result<(
     }
 
     // Primary path: atomic rename (works on the same filesystem).
-    // rename is a metadata-only operation — no data copy, no sync_all needed.
-    // On same-volume moves this is O(1) and atomic on both POSIX and Windows.
+    // Flush file data to the storage device before making the file visible at
+    // `destination_path`, then sync the parent directory entry on Unix.
+    sync_file_data(temp_path)?;
     match std::fs::rename(temp_path, destination_path) {
-        Ok(()) => Ok(()),
+        Ok(()) => {
+            sync_parent_dir(destination_path);
+            Ok(())
+        }
         Err(e) if e.kind() == ErrorKind::CrossesDevices => {
             // Fallback: copy via staging path in destination_path's parent directory
             // when source and destination reside on different mount points / drive letters.
@@ -103,6 +108,7 @@ pub fn finalize_temp_file(temp_path: &Path, destination_path: &Path) -> Result<(
             }
 
             let _ = fs::remove_file(temp_path);
+            sync_parent_dir(destination_path);
             Ok(())
         }
         Err(e) => Err(e.into()),

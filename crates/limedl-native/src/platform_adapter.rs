@@ -1,4 +1,3 @@
-#[cfg(windows)]
 use crate::MainWindow;
 use crate::context::AppContext;
 use crate::handlers::new_task::open_new_task_with_payload;
@@ -43,7 +42,70 @@ pub fn setup_platform_integration(
     #[cfg(windows)]
     setup_windows_hooks(ctx);
 
+    #[cfg(not(windows))]
+    setup_winit_drop_hook(ctx);
+
     let _ = protocol::register_protocols();
+}
+
+#[cfg(not(windows))]
+fn setup_winit_drop_hook(ctx: &AppContext) {
+    use slint::ComponentHandle;
+    use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event::WindowEvent};
+    use std::cell::RefCell;
+    use std::rc::Rc;
+    use std::time::Duration;
+
+    let pending_files: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let flush_timer = Rc::new(slint::Timer::default());
+
+    let ui_weak = ctx.ui_weak.clone();
+    let dispatcher = ctx.dispatcher.clone();
+    let store = ctx.store.clone();
+    let entries_cache = ctx.new_task_torrent_entries.clone();
+    let included_cache = ctx.new_task_torrent_included.clone();
+
+    ctx.ui
+        .window()
+        .on_winit_window_event(move |_window, event| {
+            if let WindowEvent::DroppedFile(path) = event {
+                pending_files
+                    .borrow_mut()
+                    .push(path.to_string_lossy().into_owned());
+
+                let pending_for_timer = pending_files.clone();
+                let ui_weak_cb = ui_weak.clone();
+                let dispatcher_cb = dispatcher.clone();
+                let store_cb = store.clone();
+                let entries_cb = entries_cache.clone();
+                let included_cb = included_cache.clone();
+
+                // Winit delivers multi-file drops as consecutive `DroppedFile` events;
+                // coalesce them over a short 50ms window before opening the dialog.
+                flush_timer.start(
+                    slint::TimerMode::SingleShot,
+                    Duration::from_millis(50),
+                    move || {
+                        let files: Vec<String> = pending_for_timer.borrow_mut().drain(..).collect();
+                        if files.is_empty() {
+                            return;
+                        }
+                        if let Some(ui) = ui_weak_cb.upgrade() {
+                            restore_and_show_window(&ui, Some(&store_cb.lock()));
+                        }
+                        open_dropped_files(
+                            &files,
+                            &ui_weak_cb,
+                            &dispatcher_cb,
+                            &store_cb,
+                            &entries_cb,
+                            &included_cb,
+                        );
+                    },
+                );
+            }
+            EventResult::Propagate
+        });
 }
 
 #[cfg(windows)]
@@ -154,7 +216,6 @@ fn setup_windows_hooks(ctx: &AppContext) {
 /// Route a multi-file drop: one file opens directly, a sole `.torrent` or
 /// `.metalink`/`.meta4` among many opens that file, otherwise the whole list
 /// becomes a batch.
-#[cfg(windows)]
 fn open_dropped_files(
     files: &[String],
     ui_weak: &slint::Weak<MainWindow>,
@@ -223,7 +284,6 @@ fn open_dropped_files(
 }
 
 /// Return the file when exactly one entry matches one of `suffixes`.
-#[cfg(windows)]
 fn sole_file_with_suffix(files: &[String], suffixes: &[&str]) -> Option<String> {
     let matched: Vec<&String> = files
         .iter()

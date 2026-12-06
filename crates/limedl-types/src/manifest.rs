@@ -61,6 +61,96 @@ pub struct Manifest {
     pub chunks: Vec<ChunkManifest>,
 }
 
+/// Borrowing serializer view of [`Manifest`] that omits chunk progress without
+/// cloning the full struct before `serde_json` encoding.
+#[derive(Serialize)]
+pub struct ManifestHeaderRef<'a> {
+    pub id: &'a str,
+    pub url: &'a str,
+    pub final_url: &'a str,
+    pub user_agent: &'a str,
+    pub extra_headers: &'a [String],
+    pub destination_dir: &'a str,
+    pub file_name: &'a str,
+    pub file_name_locked: bool,
+    pub destination_path: &'a str,
+    pub temp_path: &'a str,
+    pub total_bytes: Option<u64>,
+    pub downloaded_bytes: u64,
+    pub supports_ranges: bool,
+    pub chunk_size: u64,
+    pub connection_count: usize,
+    pub thread_mode: ThreadMode,
+    pub requested_thread_count: Option<usize>,
+    pub desired_thread_count: Option<usize>,
+    pub allocated_thread_count: Option<usize>,
+    pub adaptive_profile_snapshot: Option<AdaptiveProfile>,
+    pub thread_note: Option<&'a str>,
+    pub etag: Option<&'a str>,
+    pub last_modified: Option<&'a str>,
+    pub state: DownloadState,
+    pub cdn_accelerated: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cdn_node_ip: Option<&'a str>,
+    pub checksum_mode: ChecksumMode,
+    pub checksum: Option<&'a str>,
+    pub expected_checksum: Option<&'a str>,
+    pub error: Option<&'a str>,
+    pub priority: Priority,
+    pub created_at_ms: u64,
+    pub updated_at_ms: u64,
+    pub mirror_url: Option<&'a str>,
+    pub mirror_urls: &'a [String],
+    pub current_mirror_index: usize,
+    pub chunks: &'static [ChunkManifest],
+}
+
+impl Manifest {
+    /// Borrow all header metadata with an empty `chunks` slice for zero-clone
+    /// database header serialization.
+    pub fn as_header_ref(&self) -> ManifestHeaderRef<'_> {
+        ManifestHeaderRef {
+            id: &self.id,
+            url: &self.url,
+            final_url: &self.final_url,
+            user_agent: &self.user_agent,
+            extra_headers: &self.extra_headers,
+            destination_dir: &self.destination_dir,
+            file_name: &self.file_name,
+            file_name_locked: self.file_name_locked,
+            destination_path: &self.destination_path,
+            temp_path: &self.temp_path,
+            total_bytes: self.total_bytes,
+            downloaded_bytes: self.downloaded_bytes,
+            supports_ranges: self.supports_ranges,
+            chunk_size: self.chunk_size,
+            connection_count: self.connection_count,
+            thread_mode: self.thread_mode,
+            requested_thread_count: self.requested_thread_count,
+            desired_thread_count: self.desired_thread_count,
+            allocated_thread_count: self.allocated_thread_count,
+            adaptive_profile_snapshot: self.adaptive_profile_snapshot,
+            thread_note: self.thread_note.as_deref(),
+            etag: self.etag.as_deref(),
+            last_modified: self.last_modified.as_deref(),
+            state: self.state,
+            cdn_accelerated: self.cdn_accelerated,
+            cdn_node_ip: self.cdn_node_ip.as_deref(),
+            checksum_mode: self.checksum_mode,
+            checksum: self.checksum.as_deref(),
+            expected_checksum: self.expected_checksum.as_deref(),
+            error: self.error.as_deref(),
+            priority: self.priority,
+            created_at_ms: self.created_at_ms,
+            updated_at_ms: self.updated_at_ms,
+            mirror_url: self.mirror_url.as_deref(),
+            mirror_urls: &self.mirror_urls,
+            current_mirror_index: self.current_mirror_index,
+            chunks: &[],
+        }
+    }
+}
+
 fn default_true() -> bool {
     true
 }
@@ -601,5 +691,20 @@ mod tests {
                 chunk.durable_bytes() >= chunk.byte_len()
             );
         }
+    }
+
+    #[test]
+    fn manifest_header_ref_matches_cloned_empty_chunks_json() {
+        let mut manifest =
+            manifest_with(plan_chunks(Some(8 * 1024 * 1024), true, CHUNK_SIZE), 1234);
+        manifest.cdn_node_ip = Some("198.51.100.1".to_string());
+        manifest.extra_headers = vec!["X-Test: 1".to_string()];
+
+        let mut cloned = manifest.clone();
+        cloned.chunks.clear();
+
+        let expected = serde_json::to_value(&cloned).unwrap();
+        let actual = serde_json::to_value(manifest.as_header_ref()).unwrap();
+        assert_eq!(actual, expected);
     }
 }

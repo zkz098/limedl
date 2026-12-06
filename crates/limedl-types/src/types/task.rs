@@ -44,13 +44,13 @@ pub enum TaskId {
 
 /// A 20-byte BitTorrent v1 info-hash (SHA-1 of the bencoded `info` dictionary).
 ///
-/// This is the foundation layer's own type on purpose. The BitTorrent engine's
-/// equivalent (`irontide::core::Id20`) used to be named here directly, which put
-/// the whole BT engine — 100+ crates of DHT/peer-wire/`aws-lc` — underneath
-/// `limedl-types`, i.e. underneath *every* limedl crate. The REST of the engine
-/// only ever needs the 20 bytes and the hex spelling, so that is all this type
-/// keeps; `bt_backend` converts at the one boundary that actually talks to the
-/// engine (see `bt_backend::info_hash` / `bt_backend::irontide_id`).
+/// This is the foundation layer's own type on purpose. Naming the BitTorrent
+/// engine's 20-byte hash type here directly would pull the whole BT engine —
+/// 100+ crates of DHT/peer-wire/`aws-lc` — underneath `limedl-types`, i.e.
+/// underneath *every* limedl crate. The rest of the engine only ever needs the
+/// 20 bytes and the hex spelling, so that is all this type keeps; `limedl-bt`
+/// converts at the one boundary that actually talks to the engine (see
+/// `limedl_bt::info_hash` / `limedl_bt::engine_id`).
 ///
 /// The orphan rule is why the conversion cannot be `impl From<Id20> for InfoHash`
 /// here: this crate must not name `Id20` at all.
@@ -170,6 +170,15 @@ impl TaskId {
             TaskId::Http(uuid) => uuid.to_string(),
             #[cfg(feature = "bt")]
             TaskId::Bt(info_hash) => info_hash.to_hex(),
+        }
+    }
+
+    /// Canonical wire string form: `"http:<uuid>"` or `"bt:<hex>"`.
+    pub fn wire_id(&self) -> String {
+        match self {
+            TaskId::Http(uuid) => format!("http:{uuid}"),
+            #[cfg(feature = "bt")]
+            TaskId::Bt(info_hash) => format!("bt:{}", info_hash.to_hex()),
         }
     }
 
@@ -437,10 +446,123 @@ pub struct DownloadSummary {
     pub download_limit_bps: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub upload_limit_bps: Option<u64>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub chunks: Vec<ChunkInfo>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mirror_url: Option<String>,
+}
+
+/// Protocol-specific borrowed view of HTTP download metrics/metadata.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HttpMetrics<'a> {
+    pub thread_mode: ThreadMode,
+    pub requested_thread_count: Option<usize>,
+    pub desired_thread_count: Option<usize>,
+    pub allocated_thread_count: Option<usize>,
+    pub adaptive_profile: Option<AdaptiveProfile>,
+    pub thread_note: Option<&'a str>,
+    pub expected_checksum: Option<&'a str>,
+    pub cdn_accelerated: bool,
+    pub cdn_node_ip: Option<&'a str>,
+    pub mirror_url: Option<&'a str>,
+}
+
+/// Protocol-specific borrowed view of BitTorrent swarm/transfer metrics.
+#[cfg(feature = "bt")]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BtMetrics<'a> {
+    pub info_hash: Option<&'a str>,
+    pub uploaded_bytes: Option<u64>,
+    pub upload_speed_bytes_per_second: Option<f64>,
+    pub peer_count: Option<usize>,
+    pub seed_count: Option<u64>,
+    pub leech_count: Option<u64>,
+    pub upload_status: Option<BtUploadStatus>,
+    pub download_limit_bps: Option<u64>,
+    pub upload_limit_bps: Option<u64>,
+    pub status_note: Option<&'a str>,
+}
+
+/// Protocol-discriminated view over a task's HTTP or BitTorrent fields.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum ProtocolMetrics<'a> {
+    Http(HttpMetrics<'a>),
+    #[cfg(feature = "bt")]
+    Bt(BtMetrics<'a>),
+}
+
+impl DownloadSnapshot {
+    /// Parse `self.id` into a typed [`TaskId`].
+    pub fn task_id(&self) -> Result<TaskId, DownloadError> {
+        TaskId::from_wire_string(&self.id)
+    }
+
+    /// Narrow the snapshot's protocol-specific fields by [`TaskKind`].
+    pub fn protocol_metrics(&self) -> ProtocolMetrics<'_> {
+        match self.kind {
+            TaskKind::Http => ProtocolMetrics::Http(HttpMetrics {
+                thread_mode: self.thread_mode,
+                requested_thread_count: self.requested_thread_count,
+                desired_thread_count: self.desired_thread_count,
+                allocated_thread_count: self.allocated_thread_count,
+                adaptive_profile: self.adaptive_profile,
+                thread_note: self.thread_note.as_deref(),
+                expected_checksum: self.expected_checksum.as_deref(),
+                cdn_accelerated: self.cdn_accelerated,
+                cdn_node_ip: self.cdn_node_ip.as_deref(),
+                mirror_url: self.mirror_url.as_deref(),
+            }),
+            #[cfg(feature = "bt")]
+            TaskKind::Bt => ProtocolMetrics::Bt(BtMetrics {
+                info_hash: self.info_hash.as_deref(),
+                uploaded_bytes: self.uploaded_bytes,
+                upload_speed_bytes_per_second: self.upload_speed_bytes_per_second,
+                peer_count: self.peer_count,
+                seed_count: self.seed_count,
+                leech_count: self.leech_count,
+                upload_status: self.upload_status,
+                download_limit_bps: self.download_limit_bps,
+                upload_limit_bps: self.upload_limit_bps,
+                status_note: self.thread_note.as_deref(),
+            }),
+        }
+    }
+}
+
+impl DownloadSummary {
+    /// Parse `self.id` into a typed [`TaskId`].
+    pub fn task_id(&self) -> Result<TaskId, DownloadError> {
+        TaskId::from_wire_string(&self.id)
+    }
+
+    /// Narrow the summary's protocol-specific fields by [`TaskKind`].
+    pub fn protocol_metrics(&self) -> ProtocolMetrics<'_> {
+        match self.kind {
+            TaskKind::Http => ProtocolMetrics::Http(HttpMetrics {
+                thread_mode: self.thread_mode,
+                requested_thread_count: self.requested_thread_count,
+                desired_thread_count: self.desired_thread_count,
+                allocated_thread_count: self.allocated_thread_count,
+                adaptive_profile: self.adaptive_profile,
+                thread_note: self.thread_note.as_deref(),
+                expected_checksum: self.expected_checksum.as_deref(),
+                cdn_accelerated: self.cdn_accelerated,
+                cdn_node_ip: self.cdn_node_ip.as_deref(),
+                mirror_url: self.mirror_url.as_deref(),
+            }),
+            #[cfg(feature = "bt")]
+            TaskKind::Bt => ProtocolMetrics::Bt(BtMetrics {
+                info_hash: self.info_hash.as_deref(),
+                uploaded_bytes: self.uploaded_bytes,
+                upload_speed_bytes_per_second: self.upload_speed_bytes_per_second,
+                peer_count: self.peer_count,
+                seed_count: self.seed_count,
+                leech_count: self.leech_count,
+                upload_status: self.upload_status,
+                download_limit_bps: self.download_limit_bps,
+                upload_limit_bps: self.upload_limit_bps,
+                status_note: self.thread_note.as_deref(),
+            }),
+        }
+    }
 }
 
 impl From<&DownloadSnapshot> for DownloadSummary {
@@ -478,7 +600,6 @@ impl From<&DownloadSnapshot> for DownloadSummary {
             leech_count: value.leech_count,
             download_limit_bps: value.download_limit_bps,
             upload_limit_bps: value.upload_limit_bps,
-            chunks: Vec::new(),
             mirror_url: value.mirror_url.clone(),
         }
     }
@@ -517,6 +638,13 @@ pub struct DownloadProgress {
     pub disk_type: Option<DiskType>,
     #[serde(default)]
     pub flushing: bool,
+}
+
+impl DownloadProgress {
+    /// Parse `self.id` into a typed [`TaskId`].
+    pub fn task_id(&self) -> Result<TaskId, DownloadError> {
+        TaskId::from_wire_string(&self.id)
+    }
 }
 
 impl From<&DownloadSnapshot> for DownloadProgress {

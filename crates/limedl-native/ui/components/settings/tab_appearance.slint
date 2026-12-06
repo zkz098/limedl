@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 
 import { Theme } from "../../theme.slint";
-import { SettingsFormData } from "../../types.slint";
+import { AppearanceFormData } from "../../types.slint";
 import {
     CustomSelect,
     ToggleSwitch,
@@ -10,7 +10,7 @@ import {
 import { ColumnCheck, FormTip } from "shared.slint";
 
 export component SettingsTabAppearance inherits ScrollView {
-    in-out property <SettingsFormData> settings_form;
+    in-out property <AppearanceFormData> form;
 
     VerticalLayout {
         // Top-align content: ScrollView stretches short content to fill
@@ -34,7 +34,7 @@ export component SettingsTabAppearance inherits ScrollView {
                 // bridge.rs `combo` canonical value arrays.
                 CustomSelect {
                     model: [@tr("Follow System"), @tr("Light"), @tr("Dark")];
-                    current-index <=> root.settings_form.appearance_color_mode_idx;
+                    current-index <=> root.form.appearance_color_mode_idx;
                     height: 36px;
                 }
             }
@@ -43,7 +43,7 @@ export component SettingsTabAppearance inherits ScrollView {
                 Text { text: @tr("Theme Color:"); color: Theme.c9ca3af; font-size: 12px; }
                 CustomSelect {
                     model: [@tr("Amber"), @tr("Sky Blue"), @tr("Lime"), @tr("Violet"), @tr("Monochrome")];
-                    current-index <=> root.settings_form.appearance_theme_color_idx;
+                    current-index <=> root.form.appearance_theme_color_idx;
                     height: 36px;
                 }
             }
@@ -59,7 +59,7 @@ export component SettingsTabAppearance inherits ScrollView {
                     } }
                 CustomSelect {
                     model: [@tr("Default"), @tr("Acrylic"), @tr("Frosted")];
-                    current-index <=> root.settings_form.appearance_background_opacity_idx;
+                    current-index <=> root.form.appearance_background_opacity_idx;
                     height: 36px;
                 }
             }
@@ -68,7 +68,7 @@ export component SettingsTabAppearance inherits ScrollView {
                 Text { text: @tr("UI Language:"); color: Theme.c9ca3af; font-size: 12px; }
                 CustomSelect {
                     model: [@tr("简体中文"), @tr("繁體中文"), @tr("English")];
-                    current-index <=> root.settings_form.appearance_language_idx;
+                    current-index <=> root.form.appearance_language_idx;
                     height: 36px;
                 }
             }
@@ -81,7 +81,7 @@ export component SettingsTabAppearance inherits ScrollView {
                 Text { text: @tr("Close Behavior:"); color: Theme.c9ca3af; font-size: 12px; }
                 CustomSelect {
                     model: [@tr("Minimize to Tray"), @tr("Exit")];
-                    current-index <=> root.settings_form.appearance_close_behavior_idx;
+                    current-index <=> root.form.appearance_close_behavior_idx;
                     height: 36px;
                 }
             }
@@ -89,7 +89,7 @@ export component SettingsTabAppearance inherits ScrollView {
                 spacing: 4px;
                 Text { text: @tr("Max In-Memory Records (10-10000):"); color: Theme.c9ca3af; font-size: 12px; }
                 UnitInput {
-                    text <=> root.settings_form.max_in_memory_downloads;
+                    text <=> root.form.max_in_memory_downloads;
                     placeholder: "200";
                     unit_text: @tr("items");
                 }
@@ -107,8 +107,8 @@ export component SettingsTabAppearance inherits ScrollView {
                 Text { text: @tr("Show download inspector and piece heatmap on the right"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.appearance_show_detail_info;
-                toggled => { root.settings_form.appearance_show_detail_info = !root.settings_form.appearance_show_detail_info; }
+                checked: root.form.appearance_show_detail_info;
+                toggled => { root.form.appearance_show_detail_info = !root.form.appearance_show_detail_info; }
             }
         }
 
@@ -120,8 +120,8 @@ export component SettingsTabAppearance inherits ScrollView {
                 Text { text: @tr("Use denser rows in the download list (table and cards)"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.appearance_compact_view;
-                toggled => { root.settings_form.appearance_compact_view = !root.settings_form.appearance_compact_view; }
+                checked: root.form.appearance_compact_view;
+                toggled => { root.form.appearance_compact_view = !root.form.appearance_compact_view; }
             }
         }
 
@@ -135,18 +135,18 @@ export component SettingsTabAppearance inherits ScrollView {
                 spacing: 18px;
                 VerticalLayout {
                     spacing: 6px;
-                    ColumnCheck { label: @tr("Size"); checked: root.settings_form.appearance_column_size; toggled => { root.settings_form.appearance_column_size = !root.settings_form.appearance_column_size; } }
-                    ColumnCheck { label: @tr("Downloaded"); checked: root.settings_form.appearance_column_downloaded; toggled => { root.settings_form.appearance_column_downloaded = !root.settings_form.appearance_column_downloaded; } }
-                    ColumnCheck { label: @tr("Status"); checked: root.settings_form.appearance_column_status; toggled => { root.settings_form.appearance_column_status = !root.settings_form.appearance_column_status; } }
-                    ColumnCheck { label: @tr("Progress"); checked: root.settings_form.appearance_column_progress; toggled => { root.settings_form.appearance_column_progress = !root.settings_form.appearance_column_progress; } }
-                    ColumnCheck { label: @tr("Speed"); checked: root.settings_form.appearance_column_speed; toggled => { root.settings_form.appearance_column_speed = !root.settings_form.appearance_column_speed; } }
+                    ColumnCheck { label: @tr("Size"); checked: root.form.appearance_column_size; toggled => { root.form.appearance_column_size = !root.form.appearance_column_size; } }
+                    ColumnCheck { label: @tr("Downloaded"); checked: root.form.appearance_column_downloaded; toggled => { root.form.appearance_column_downloaded = !root.form.appearance_column_downloaded; } }
+                    ColumnCheck { label: @tr("Status"); checked: root.form.appearance_column_status; toggled => { root.form.appearance_column_status = !root.form.appearance_column_status; } }
+                    ColumnCheck { label: @tr("Progress"); checked: root.form.appearance_column_progress; toggled => { root.form.appearance_column_progress = !root.form.appearance_column_progress; } }
+                    ColumnCheck { label: @tr("Speed"); checked: root.form.appearance_column_speed; toggled => { root.form.appearance_column_speed = !root.form.appearance_column_speed; } }
                 }
                 VerticalLayout {
                     spacing: 6px;
-                    ColumnCheck { label: @tr("Priority"); checked: root.settings_form.appearance_column_priority; toggled => { root.settings_form.appearance_column_priority = !root.settings_form.appearance_column_priority; } }
-                    ColumnCheck { label: @tr("Up Speed"); checked: root.settings_form.appearance_column_upload_speed; toggled => { root.settings_form.appearance_column_upload_speed = !root.settings_form.appearance_column_upload_speed; } }
-                    ColumnCheck { label: @tr("Seeds"); checked: root.settings_form.appearance_column_seeds; toggled => { root.settings_form.appearance_column_seeds = !root.settings_form.appearance_column_seeds; } }
-                    ColumnCheck { label: @tr("ETA"); checked: root.settings_form.appearance_column_eta; toggled => { root.settings_form.appearance_column_eta = !root.settings_form.appearance_column_eta; } }
+                    ColumnCheck { label: @tr("Priority"); checked: root.form.appearance_column_priority; toggled => { root.form.appearance_column_priority = !root.form.appearance_column_priority; } }
+                    ColumnCheck { label: @tr("Up Speed"); checked: root.form.appearance_column_upload_speed; toggled => { root.form.appearance_column_upload_speed = !root.form.appearance_column_upload_speed; } }
+                    ColumnCheck { label: @tr("Seeds"); checked: root.form.appearance_column_seeds; toggled => { root.form.appearance_column_seeds = !root.form.appearance_column_seeds; } }
+                    ColumnCheck { label: @tr("ETA"); checked: root.form.appearance_column_eta; toggled => { root.form.appearance_column_eta = !root.form.appearance_column_eta; } }
                 }
             }
         }
@@ -162,8 +162,8 @@ export component SettingsTabAppearance inherits ScrollView {
                 Text { text: @tr("Automatically launch limedl-native upon user login"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.autostart;
-                toggled => { root.settings_form.autostart = !root.settings_form.autostart; }
+                checked: root.form.autostart;
+                toggled => { root.form.autostart = !root.form.autostart; }
             }
         }
 
@@ -178,8 +178,8 @@ export component SettingsTabAppearance inherits ScrollView {
                 Text { text: @tr("Inhibit system sleep only while downloads are active"); color: Theme.text_dim; font-size: 11px; }
             }
             prevent_sleep_toggle := ToggleSwitch {
-                checked: root.settings_form.prevent_sleep;
-                toggled => { root.settings_form.prevent_sleep = !root.settings_form.prevent_sleep; }
+                checked: root.form.prevent_sleep;
+                toggled => { root.form.prevent_sleep = !root.form.prevent_sleep; }
             }
         }
 
@@ -191,8 +191,8 @@ export component SettingsTabAppearance inherits ScrollView {
                 Text { text: @tr("Show desktop notification on task completion/failure"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.notifications_enabled;
-                toggled => { root.settings_form.notifications_enabled = !root.settings_form.notifications_enabled; }
+                checked: root.form.notifications_enabled;
+                toggled => { root.form.notifications_enabled = !root.form.notifications_enabled; }
             }
         }
 
@@ -206,7 +206,7 @@ export component SettingsTabAppearance inherits ScrollView {
                 } }
             CustomSelect {
                     model: [@tr("No Action"), @tr("Open File"), @tr("Show in Explorer"), @tr("Open Download Directory")];
-                    current-index <=> root.settings_form.double_click_completed_idx;
+                    current-index <=> root.form.double_click_completed_idx;
                     height: 36px;
                 }
         }
@@ -218,7 +218,7 @@ export component SettingsTabAppearance inherits ScrollView {
                 } }
             CustomSelect {
                     model: [@tr("No Action"), @tr("Pause / Resume")];
-                    current-index <=> root.settings_form.double_click_uncompleted_idx;
+                    current-index <=> root.form.double_click_uncompleted_idx;
                     height: 36px;
                 }
         }

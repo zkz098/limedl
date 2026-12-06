@@ -1,0 +1,22 @@
+//! Shared tooltip bubble styled to match the application's theme.
+
+import { Theme } from "../../theme.slint";
+
+export component FormTip inherits Rectangle {
+    in property <string> text;
+    background: Theme.c111419;
+    border-width: 1px;
+    border-color: Theme.c2e3542;
+    border-radius: 8px;
+    max-width: 520px;
+    HorizontalLayout {
+        padding: 10px;
+        Text {
+            text: root.text;
+            wrap: word-wrap;
+            color: Theme.cf3f4f6;
+            font-size: 12px;
+            vertical-alignment: center;
+        }
+    }
+}

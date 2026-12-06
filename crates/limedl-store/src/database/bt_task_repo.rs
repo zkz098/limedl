@@ -1,6 +1,6 @@
 //! Persisted index of BitTorrent tasks in an isolated `redb` cache (`bt_tasks.redb`).
 //!
-//! The irontide session keeps the authoritative torrent state in its on-disk
+//! The librqbit session keeps the authoritative torrent state in its on-disk
 //! resume files, but those are only readable by a running engine. Lightweight
 //! BT mode keeps the engine unloaded while idle, so the desktop UI needs a
 //! cheap place to read BT rows from without paying for session startup.
@@ -11,6 +11,7 @@
 //! down.
 
 use std::cmp::Reverse;
+use std::collections::{HashMap, HashSet};
 
 use anyhow::{Context, Result};
 use redb::{ReadableTable, ReadableTableMetadata};
@@ -19,26 +20,66 @@ use super::connection::Database;
 use super::schema::BT_TASKS;
 use crate::types::DownloadSummary;
 
+fn bt_index_matches(db: &Database, desired: &HashMap<&str, Vec<u8>>) -> Result<bool> {
+    let tx = db.begin_bt_read()?;
+    let table = tx.open_table(BT_TASKS)?;
+    if table.len()? as usize != desired.len() {
+        return Ok(false);
+    }
+    for (id, bytes) in desired {
+        let Some(existing) = table.get(*id)? else {
+            return Ok(false);
+        };
+        if existing.value() != bytes.as_slice() {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
 impl Database {
-    /// Replace the whole BT task index with the engine's current view.
+    /// Replace the whole BT task index with the engine's current view using an
+    /// incremental diff (skipping the write transaction entirely when unchanged).
     pub fn replace_bt_tasks(&self, summaries: &[DownloadSummary]) -> Result<()> {
+        let mut desired: HashMap<&str, Vec<u8>> = HashMap::with_capacity(summaries.len());
+        for summary in summaries {
+            let json =
+                serde_json::to_vec(summary).context("failed to serialize BT task summary")?;
+            desired.insert(summary.id.as_str(), json);
+        }
+
+        if bt_index_matches(self, &desired)? {
+            return Ok(());
+        }
+
         let tx = self.begin_bt_write()?;
         {
             let mut table = tx.open_table(BT_TASKS)?;
-            let existing_keys: Vec<String> = table
-                .iter()?
-                .filter_map(|res| res.ok().map(|(k, _)| k.value().to_owned()))
-                .collect();
-            for key in existing_keys {
+            let mut stale_keys: Vec<String> = Vec::new();
+            let mut unchanged_keys: HashSet<String> = HashSet::new();
+
+            for entry in table.iter()? {
+                let (k, v) = entry?;
+                let key = k.value();
+                match desired.get(key) {
+                    Some(target_bytes) if v.value() == target_bytes.as_slice() => {
+                        unchanged_keys.insert(key.to_owned());
+                    }
+                    Some(_) => {}
+                    None => stale_keys.push(key.to_owned()),
+                }
+            }
+
+            for key in stale_keys {
                 let _ = table.remove(key.as_str())?;
             }
 
-            for summary in summaries {
-                let json =
-                    serde_json::to_vec(summary).context("failed to serialize BT task summary")?;
-                table
-                    .insert(summary.id.as_str(), json.as_slice())
-                    .context("failed to insert BT task index row")?;
+            for (id, json) in &desired {
+                if !unchanged_keys.contains(*id) {
+                    table
+                        .insert(*id, json.as_slice())
+                        .context("failed to insert BT task index row")?;
+                }
             }
         }
         tx.commit()

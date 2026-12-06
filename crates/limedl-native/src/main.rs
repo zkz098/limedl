@@ -127,10 +127,9 @@ async fn run() -> anyhow::Result<()> {
     let rpc_shutdown: Arc<Mutex<Option<watch::Sender<bool>>>> = Arc::new(Mutex::new(None));
     if initial_settings.aria2_rpc.enabled {
         let (tx, rx) = watch::channel(false);
-        let rpc_server = Aria2RpcServer::new(
-            core.registry.clone(),
+        let rpc_server = Aria2RpcServer::with_dispatcher(
+            (*core.dispatcher).clone(),
             &initial_settings.aria2_rpc,
-            core.event_bus.clone(),
         );
         tokio::spawn(async move {
             if let Err(e) = rpc_server.serve(rx).await {
@@ -228,7 +227,7 @@ async fn run() -> anyhow::Result<()> {
     event_stream::start_tray_event_loop(&ctx);
 
     // The BT engine starts in the background: `bootstrap()` no longer waits for
-    // the irontide session, so the initial task list above ran before the
+    // the librqbit session, so the initial task list above ran before the
     // session existed and the torrents restored from resume data only become
     // visible once it is up. Re-publish them as `Updated` events (insert or
     // update, so a row added by a callback in the meantime is never dropped).

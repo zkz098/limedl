@@ -97,7 +97,7 @@ impl TrayCtx {
                     update_tray_menu_and_tooltip(lang_code, speed_limit_active);
                     with_ui(&ui_weak, |ui| {
                         let mut form = ui.get_settings_form();
-                        form.global_speed_limit_kb = SharedString::from(limit_kb);
+                        form.download.global_speed_limit_kb = SharedString::from(limit_kb);
                         ui.set_settings_form(form);
                     });
                 });

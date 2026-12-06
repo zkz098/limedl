@@ -1,6 +1,6 @@
 import { Theme } from "../../theme.slint";
 import { MainActions } from "actions.slint";
-import { TooltipState } from "../common.slint";
+import { FormTip } from "../controls/tooltip.slint";
 
 /// Compact pill showing one BT runtime metric in the top toolbar
 /// (DHT node count / upload speed / connected peers).
@@ -95,21 +95,12 @@ export component SidebarQuickControls inherits VerticalLayout {
 
             gm_ta := TouchArea {
                 clicked => {
-                    TooltipState.hide();
                     MainActions.toggle_game_mode();
-                }
-                changed has-hover => {
-                    if !self.has-hover { TooltipState.hide(); }
                 }
             }
 
-            Timer {
-                interval: 380ms;
-                running: root.compact && gm_ta.has-hover && !gm_ta.pressed;
-                triggered => {
-                    TooltipState.show(@tr("Game Mode"), parent.absolute-position.x, parent.absolute-position.y, parent.width, parent.height);
-                    self.running = false;
-                }
+            if root.compact : Tooltip {
+                FormTip { text: @tr("Game Mode"); }
             }
 
             HorizontalLayout {
@@ -156,21 +147,12 @@ export component SidebarQuickControls inherits VerticalLayout {
 
             oc_ta := TouchArea {
                 clicked => {
-                    TooltipState.hide();
                     MainActions.toggle_overclock_mode();
-                }
-                changed has-hover => {
-                    if !self.has-hover { TooltipState.hide(); }
                 }
             }
 
-            Timer {
-                interval: 380ms;
-                running: root.compact && oc_ta.has-hover && !oc_ta.pressed;
-                triggered => {
-                    TooltipState.show(@tr("Overclock Mode"), parent.absolute-position.x, parent.absolute-position.y, parent.width, parent.height);
-                    self.running = false;
-                }
+            if root.compact : Tooltip {
+                FormTip { text: @tr("Overclock Mode"); }
             }
 
             HorizontalLayout {
@@ -256,21 +238,12 @@ export component SidebarToolButton inherits Rectangle {
 
     ta := TouchArea {
         clicked => {
-            TooltipState.hide();
             root.clicked();
-        }
-        changed has-hover => {
-            if !self.has-hover { TooltipState.hide(); }
         }
     }
 
-    Timer {
-        interval: 380ms;
-        running: root.compact && ta.has-hover && !ta.pressed;
-        triggered => {
-            TooltipState.show(root.label, root.absolute-position.x, root.absolute-position.y, root.width, root.height);
-            self.running = false;
-        }
+    if root.compact : Tooltip {
+        FormTip { text: root.label; }
     }
 
     HorizontalLayout {

@@ -24,9 +24,7 @@ pub fn download_state_to_text(state: &DownloadState) -> &'static str {
 }
 
 fn serialize_header(manifest: &Manifest) -> Result<Vec<u8>> {
-    let mut header = manifest.clone();
-    header.chunks.clear();
-    serde_json::to_vec(&header)
+    serde_json::to_vec(&manifest.as_header_ref())
         .with_context(|| format!("failed to serialize manifest {}", manifest.id))
 }
 

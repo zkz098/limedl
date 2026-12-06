@@ -70,7 +70,7 @@ fn flip_combo_index(index: i32) -> i32 {
 
 /// Declares the field table once and generates the accessors built on it.
 macro_rules! settings_form_fields {
-    ($( $kind:ident $field:ident $(($label:ident))? = $sentinel:tt ; )+) => {
+    ($( $kind:ident $group:ident . $field:ident $(($label:ident))? = $sentinel:tt ; )+) => {
         /// Field-table accessors; see the module documentation.
         pub(crate) struct FormFields;
 
@@ -84,15 +84,15 @@ macro_rules! settings_form_fields {
                 lang: Language,
             ) -> Result<(), String> {
                 $(
-                    settings_form_fields!(@validate form, lang, $kind $field $(($label))?);
+                    settings_form_fields!(@validate form, lang, $kind $group . $field $(($label))?);
                 )+
                 Ok(())
             }
 
-            /// Every field name, in table order.
+            /// Every `group.field` path, in table order.
             #[cfg(test)]
             pub(crate) fn names() -> &'static [&'static str] {
-                &[ $( stringify!($field), )+ ]
+                &[ $( concat!(stringify!($group), ".", stringify!($field)), )+ ]
             }
 
             /// A form whose round-trip fields all hold their sentinel value.
@@ -101,12 +101,12 @@ macro_rules! settings_form_fields {
             pub(crate) fn sentinel_form(base: &SettingsFormData) -> SettingsFormData {
                 let mut form = SettingsFormData::default();
                 $(
-                    settings_form_fields!(@sent form, base, $kind $field, $sentinel);
+                    settings_form_fields!(@sent form, base, $kind $group . $field, $sentinel);
                 )+
                 form
             }
 
-            /// Names of the round-trip fields whose value differs between the
+            /// Paths of the round-trip fields whose value differs between the
             /// two forms.
             #[cfg(test)]
             pub(crate) fn changed(
@@ -115,7 +115,7 @@ macro_rules! settings_form_fields {
             ) -> Vec<&'static str> {
                 let mut changed = Vec::new();
                 $(
-                    settings_form_fields!(@diff changed, base, other, $kind $field);
+                    settings_form_fields!(@diff changed, base, other, $kind $group . $field);
                 )+
                 changed
             }
@@ -123,212 +123,207 @@ macro_rules! settings_form_fields {
     };
 
     // ── @validate: one arm per numeric kind; everything else validates nothing ──
-    (@validate $form:ident, $lang:ident, u16 $field:ident ($label:ident)) => {
+    (@validate $form:ident, $lang:ident, u16 $group:ident . $field:ident ($label:ident)) => {
         check_parse::<u16>(
-            $form.$field.trim(),
+            $form.$group.$field.trim(),
             $lang,
             i18n::SettingsField::$label,
             i18n::format_validation_port,
         )?;
     };
-    (@validate $form:ident, $lang:ident, u32 $field:ident ($label:ident)) => {
+    (@validate $form:ident, $lang:ident, u32 $group:ident . $field:ident ($label:ident)) => {
         check_parse::<u32>(
-            $form.$field.trim(),
+            $form.$group.$field.trim(),
             $lang,
             i18n::SettingsField::$label,
             i18n::format_validation_integer,
         )?;
     };
-    (@validate $form:ident, $lang:ident, usize $field:ident ($label:ident)) => {
+    (@validate $form:ident, $lang:ident, usize $group:ident . $field:ident ($label:ident)) => {
         check_parse::<usize>(
-            $form.$field.trim(),
+            $form.$group.$field.trim(),
             $lang,
             i18n::SettingsField::$label,
             i18n::format_validation_integer,
         )?;
     };
-    (@validate $form:ident, $lang:ident, u64 $field:ident ($label:ident)) => {
+    (@validate $form:ident, $lang:ident, u64 $group:ident . $field:ident ($label:ident)) => {
         check_parse::<u64>(
-            $form.$field.trim(),
+            $form.$group.$field.trim(),
             $lang,
             i18n::SettingsField::$label,
             i18n::format_validation_number,
         )?;
     };
-    (@validate $form:ident, $lang:ident, f64 $field:ident ($label:ident)) => {
+    (@validate $form:ident, $lang:ident, f64 $group:ident . $field:ident ($label:ident)) => {
         check_parse::<f64>(
-            $form.$field.trim(),
+            $form.$group.$field.trim(),
             $lang,
             i18n::SettingsField::$label,
             i18n::format_validation_number,
         )?;
     };
-    (@validate $form:ident, $lang:ident, $kind:ident $field:ident) => {};
+    (@validate $form:ident, $lang:ident, $kind:ident $group:ident . $field:ident) => {};
 
     // ── @sent: write the sentinel, skipping runtime/derived rows ──
-    // `bool` and `idx` rows say `flip`: the value is the opposite of the
-    // rendered default, computed here because the table cannot name the base
-    // form (macro hygiene). The remaining kinds carry a bare string literal
-    // that is wrapped into a `SharedString` here.
-    (@sent $form:ident, $base:ident, display $field:ident, $sentinel:tt) => {};
-    (@sent $form:ident, $base:ident, bool $field:ident, flip) => {
-        $form.$field = !$base.$field;
+    (@sent $form:ident, $base:ident, display $group:ident . $field:ident, $sentinel:tt) => {};
+    (@sent $form:ident, $base:ident, bool $group:ident . $field:ident, flip) => {
+        $form.$group.$field = !$base.$group.$field;
     };
-    (@sent $form:ident, $base:ident, idx $field:ident, flip) => {
-        $form.$field = flip_combo_index($base.$field);
+    (@sent $form:ident, $base:ident, idx $group:ident . $field:ident, flip) => {
+        $form.$group.$field = flip_combo_index($base.$group.$field);
     };
-    (@sent $form:ident, $base:ident, $kind:ident $field:ident, $sentinel:tt) => {
-        $form.$field = SharedString::from($sentinel);
+    (@sent $form:ident, $base:ident, $kind:ident $group:ident . $field:ident, $sentinel:tt) => {
+        $form.$group.$field = SharedString::from($sentinel);
     };
 
     // ── @diff: compare the round-tripped fields ──
-    (@diff $changed:ident, $base:ident, $other:ident, display $field:ident) => {};
-    (@diff $changed:ident, $base:ident, $other:ident, $kind:ident $field:ident) => {
-        if $base.$field != $other.$field {
-            $changed.push(stringify!($field));
+    (@diff $changed:ident, $base:ident, $other:ident, display $group:ident . $field:ident) => {};
+    (@diff $changed:ident, $base:ident, $other:ident, $kind:ident $group:ident . $field:ident) => {
+        if $base.$group.$field != $other.$group.$field {
+            $changed.push(concat!(stringify!($group), ".", stringify!($field)));
         }
     };
 }
 
 settings_form_fields! {
     // ── 常规下载 ──
-    str   default_download_dir = "sentinel-download-dir";
-    usize max_parallel_tasks (MaxParallelTasks) = "13";
-    u64   global_speed_limit_kb (GlobalSpeedLimit) = "13";
-    u32   download_max_retries (MaxRetries) = "13";
-    idx   download_checksum_idx = flip;
-    bool  download_auto_detect_sha256 = flip;
-    str   download_user_agent = "sentinel-user-agent";
+    str   download.default_download_dir = "sentinel-download-dir";
+    usize download.max_parallel_tasks (MaxParallelTasks) = "13";
+    u64   download.global_speed_limit_kb (GlobalSpeedLimit) = "13";
+    u32   download.download_max_retries (MaxRetries) = "13";
+    idx   download.download_checksum_idx = flip;
+    bool  download.download_auto_detect_sha256 = flip;
+    str   download.download_user_agent = "sentinel-user-agent";
 
     // ── 外观 / 启动 ──
-    idx   appearance_color_mode_idx = flip;
-    idx   appearance_theme_color_idx = flip;
-    idx   appearance_background_opacity_idx = flip;
-    idx   appearance_language_idx = flip;
-    idx   appearance_close_behavior_idx = flip;
-    bool  appearance_show_detail_info = flip;
-    bool  appearance_compact_view = flip;
+    idx   appearance.appearance_color_mode_idx = flip;
+    idx   appearance.appearance_theme_color_idx = flip;
+    idx   appearance.appearance_background_opacity_idx = flip;
+    idx   appearance.appearance_language_idx = flip;
+    idx   appearance.appearance_close_behavior_idx = flip;
+    bool  appearance.appearance_show_detail_info = flip;
+    bool  appearance.appearance_compact_view = flip;
     // The file column is forced on by `from_form` (an all-false selection would
     // hide the task name), so it cannot round-trip; `visible_columns` as a whole
     // is still covered by the other nine columns.
-    display appearance_column_file = ();
-    bool  appearance_column_size = flip;
-    bool  appearance_column_downloaded = flip;
-    bool  appearance_column_status = flip;
-    bool  appearance_column_progress = flip;
-    bool  appearance_column_speed = flip;
-    bool  appearance_column_priority = flip;
-    bool  appearance_column_upload_speed = flip;
-    bool  appearance_column_seeds = flip;
-    bool  appearance_column_eta = flip;
-    bool  autostart = flip;
-    bool  prevent_sleep = flip;
-    bool  notifications_enabled = flip;
-    idx   double_click_completed_idx = flip;
-    idx   double_click_uncompleted_idx = flip;
+    display appearance.appearance_column_file = ();
+    bool  appearance.appearance_column_size = flip;
+    bool  appearance.appearance_column_downloaded = flip;
+    bool  appearance.appearance_column_status = flip;
+    bool  appearance.appearance_column_progress = flip;
+    bool  appearance.appearance_column_speed = flip;
+    bool  appearance.appearance_column_priority = flip;
+    bool  appearance.appearance_column_upload_speed = flip;
+    bool  appearance.appearance_column_seeds = flip;
+    bool  appearance.appearance_column_eta = flip;
+    bool  appearance.autostart = flip;
+    bool  appearance.prevent_sleep = flip;
+    bool  appearance.notifications_enabled = flip;
+    idx   appearance.double_click_completed_idx = flip;
+    idx   appearance.double_click_uncompleted_idx = flip;
+    usize appearance.max_in_memory_downloads (MaxInMemoryDownloads) = "50";
 
     // ── 代理 ──
-    idx   proxy_mode_idx = flip;
-    str   proxy_manual_url = "http://127.0.0.1:7890";
+    idx   proxy.proxy_mode_idx = flip;
+    str   proxy.proxy_manual_url = "http://127.0.0.1:7890";
 
     // ── 调度 ──
-    idx   scheduler_mode_idx = flip;
-    usize scheduler_max_parallel_threads (SchedulerMaxParallelThreads) = "13";
-    usize scheduler_max_threads_per_task (SchedulerMaxThreadsPerTask) = "13";
-    usize scheduler_min_threads_per_task (SchedulerMinThreadsPerTask) = "13";
-    idx   scheduler_adaptive_profile_idx = flip;
-    idx   scheduler_chunk_strategy_idx = flip;
-    bool  scheduler_tail_sprint = flip;
-    bool  scheduler_connection_warmup = flip;
-    bool  scheduler_expert_mode = flip;
+    idx   scheduler.scheduler_mode_idx = flip;
+    usize scheduler.scheduler_max_parallel_threads (SchedulerMaxParallelThreads) = "13";
+    usize scheduler.scheduler_max_threads_per_task (SchedulerMaxThreadsPerTask) = "13";
+    usize scheduler.scheduler_min_threads_per_task (SchedulerMinThreadsPerTask) = "13";
+    idx   scheduler.scheduler_adaptive_profile_idx = flip;
+    idx   scheduler.scheduler_chunk_strategy_idx = flip;
+    bool  scheduler.scheduler_tail_sprint = flip;
+    bool  scheduler.scheduler_connection_warmup = flip;
+    bool  scheduler.scheduler_expert_mode = flip;
     // Derived from the expert values by `to_form` and written by the dialog's
     // preset buttons, never by `from_form`: a display-only convenience.
-    display scheduler_expert_preset_idx = ();
-    u64   scheduler_tick_ms (SchedulerTickMs) = "13";
-    usize scheduler_max_connections_per_host (SchedulerMaxConnectionsPerHost) = "13";
-    idx   scheduler_queue_sort_strategy_idx = flip;
-    f64   scheduler_aimd_degrade_threshold (SchedulerAimdDegradeThreshold) = "0.31";
-    f64   scheduler_aimd_increase_threshold (SchedulerAimdIncreaseThreshold) = "0.31";
-    f64   scheduler_aimd_severe_drop_threshold (SchedulerAimdSevereDropThreshold) = "0.31";
-    u64   scheduler_aimd_cooldown_secs (SchedulerAimdCooldownSecs) = "13";
-    u32   scheduler_aimd_samples_needed (SchedulerAimdSamplesNeeded) = "13";
-    u32   scheduler_aimd_probe_stable_cycles (SchedulerAimdProbeStableCycles) = "13";
-    f64   scheduler_aimd_decrease_factor (SchedulerAimdDecreaseFactor) = "0.31";
-    f64   scheduler_aimd_step_ratio (SchedulerAimdStepRatio) = "0.31";
-    u32   scheduler_aimd_oscillation_threshold (SchedulerAimdOscillationThreshold) = "13";
-    u32   scheduler_aimd_hysteresis_multiplier (SchedulerAimdHysteresisMultiplier) = "13";
-    u64   scheduler_custom_chunk_size_mb (SchedulerCustomChunkSizeMb) = "13";
-    u64   scheduler_tail_sprint_stall_window_secs (SchedulerTailSprintStallWindowSecs) = "13";
-    u64   scheduler_tail_sprint_min_split_size_mb (SchedulerTailSprintMinSplitSizeMb) = "13";
-    u64   scheduler_work_steal_min_split_size_mb (SchedulerWorkStealMinSplitSizeMb) = "13";
-    u64   scheduler_connect_timeout_secs (SchedulerConnectTimeoutSecs) = "13";
-    u64   scheduler_read_timeout_secs (SchedulerReadTimeoutSecs) = "13";
-    usize scheduler_pool_max_idle_per_host (SchedulerPoolMaxIdlePerHost) = "13";
-    u64   scheduler_tcp_keepalive_secs (SchedulerTcpKeepaliveSecs) = "13";
-    u64   scheduler_retry_backoff_base_ms (SchedulerRetryBackoffBaseMs) = "13";
-    u64   scheduler_retry_backoff_max_ms (SchedulerRetryBackoffMaxMs) = "13";
-    u64   scheduler_retry_backoff_jitter_percent (SchedulerRetryBackoffJitterPercent) = "13";
+    display scheduler.scheduler_expert_preset_idx = ();
+    u64   scheduler.scheduler_tick_ms (SchedulerTickMs) = "13";
+    usize scheduler.scheduler_max_connections_per_host (SchedulerMaxConnectionsPerHost) = "13";
+    idx   scheduler.scheduler_queue_sort_strategy_idx = flip;
+    f64   scheduler.scheduler_aimd_degrade_threshold (SchedulerAimdDegradeThreshold) = "0.31";
+    f64   scheduler.scheduler_aimd_increase_threshold (SchedulerAimdIncreaseThreshold) = "0.31";
+    f64   scheduler.scheduler_aimd_severe_drop_threshold (SchedulerAimdSevereDropThreshold) = "0.31";
+    u64   scheduler.scheduler_aimd_cooldown_secs (SchedulerAimdCooldownSecs) = "13";
+    u32   scheduler.scheduler_aimd_samples_needed (SchedulerAimdSamplesNeeded) = "13";
+    u32   scheduler.scheduler_aimd_probe_stable_cycles (SchedulerAimdProbeStableCycles) = "13";
+    f64   scheduler.scheduler_aimd_decrease_factor (SchedulerAimdDecreaseFactor) = "0.31";
+    f64   scheduler.scheduler_aimd_step_ratio (SchedulerAimdStepRatio) = "0.31";
+    u32   scheduler.scheduler_aimd_oscillation_threshold (SchedulerAimdOscillationThreshold) = "13";
+    u32   scheduler.scheduler_aimd_hysteresis_multiplier (SchedulerAimdHysteresisMultiplier) = "13";
+    u64   scheduler.scheduler_custom_chunk_size_mb (SchedulerCustomChunkSizeMb) = "13";
+    u64   scheduler.scheduler_tail_sprint_stall_window_secs (SchedulerTailSprintStallWindowSecs) = "13";
+    u64   scheduler.scheduler_tail_sprint_min_split_size_mb (SchedulerTailSprintMinSplitSizeMb) = "13";
+    u64   scheduler.scheduler_work_steal_min_split_size_mb (SchedulerWorkStealMinSplitSizeMb) = "13";
+    u64   scheduler.scheduler_connect_timeout_secs (SchedulerConnectTimeoutSecs) = "13";
+    u64   scheduler.scheduler_read_timeout_secs (SchedulerReadTimeoutSecs) = "13";
+    usize scheduler.scheduler_pool_max_idle_per_host (SchedulerPoolMaxIdlePerHost) = "13";
+    u64   scheduler.scheduler_tcp_keepalive_secs (SchedulerTcpKeepaliveSecs) = "13";
+    u64   scheduler.scheduler_retry_backoff_base_ms (SchedulerRetryBackoffBaseMs) = "13";
+    u64   scheduler.scheduler_retry_backoff_max_ms (SchedulerRetryBackoffMaxMs) = "13";
+    u64   scheduler.scheduler_retry_backoff_jitter_percent (SchedulerRetryBackoffJitterPercent) = "13";
 
     // ── BT 网络（基础 + 进阶） ──
-    bool  bt_lightweight_mode = flip;
-    bool  dht_enabled = flip;
-    u16   listen_port (ListenPort) = "13";
-    u32   max_bt_connections (MaxPeersPerTorrent) = "13";
-    u32   bt_max_downloads (BtMaxDownloads) = "13";
-    str   tracker_url = "http://tracker.invalid/announce";
-    bool  bt_upnp_enabled = flip;
-    bool  bt_ipv6_enabled = flip;
-    bool  bt_utp_enabled = flip;
-    u64   bt_global_download_rate_limit_kb (BtGlobalDownloadRateLimit) = "13";
-    u64   bt_global_upload_rate_limit_kb (BtGlobalUploadRateLimit) = "13";
+    bool  bt.bt_lightweight_mode = flip;
+    bool  bt.dht_enabled = flip;
+    u16   bt.listen_port (ListenPort) = "13";
+    u32   bt.max_bt_connections (MaxPeersPerTorrent) = "13";
+    u32   bt.bt_max_downloads (BtMaxDownloads) = "13";
+    str   bt.tracker_url = "http://tracker.invalid/announce";
+    bool  bt.bt_upnp_enabled = flip;
+    bool  bt.bt_ipv6_enabled = flip;
+    bool  bt.bt_utp_enabled = flip;
+    u64   bt.bt_global_download_rate_limit_kb (BtGlobalDownloadRateLimit) = "13";
+    u64   bt.bt_global_upload_rate_limit_kb (BtGlobalUploadRateLimit) = "13";
 
     // ── BT 做种与反吸血 ──
-    bool  bt_pause_upload_when_limit = flip;
-    u64   bt_upload_limit_kb (BtUploadLimit) = "13";
-    f64   bt_upload_ratio_limit (BtUploadRatioLimit) = "13";
-    bool  bt_anti_leech_enabled = flip;
-    idx   bt_anti_leech_action_idx = flip;
-    u64   bt_anti_leech_grace_secs (BtAntiLeechGraceSecs) = "13";
+    bool  bt.bt_pause_upload_when_limit = flip;
+    u64   bt.bt_upload_limit_kb (BtUploadLimit) = "13";
+    f64   bt.bt_upload_ratio_limit (BtUploadRatioLimit) = "13";
+    bool  bt.bt_anti_leech_enabled = flip;
+    idx   bt.bt_anti_leech_action_idx = flip;
+    u64   bt.bt_anti_leech_grace_secs (BtAntiLeechGraceSecs) = "13";
     // Clamped to 0.0..=1.0 by `from_form`.
-    f64   bt_anti_leech_ratio (BtAntiLeechRatio) = "0.9";
-    u64   bt_anti_leech_ban_secs (BtAntiLeechBanSecs) = "13";
-    u32   bt_anti_leech_max_upload_slots (BtAntiLeechMaxUploadSlots) = "13";
-    bool  bt_blocklist_enabled = flip;
-    str   bt_blocklist_path = "sentinel-blocklist";
+    f64   bt.bt_anti_leech_ratio (BtAntiLeechRatio) = "0.9";
+    u64   bt.bt_anti_leech_ban_secs (BtAntiLeechBanSecs) = "13";
+    u32   bt.bt_anti_leech_max_upload_slots (BtAntiLeechMaxUploadSlots) = "13";
+    bool  bt.bt_blocklist_enabled = flip;
+    str   bt.bt_blocklist_path = "sentinel-blocklist";
 
     // ── IO 基线 ──
-    u64   io_buffer_limit_mb (IoBufferLimitMb) = "2001";
-    u64   io_game_mode_buffer_mb (IoGameModeBufferMb) = "2001";
-    u32   io_max_parallel_hdd (IoMaxParallelHdd) = "13";
-    u32   io_game_mode_max_parallel (IoGameModeMaxParallel) = "5";
-    bool  io_hdd_buffer_enabled = flip;
-    u64   io_ssd_write_combine_mb (IoSsdWriteCombineMb) = "2001";
+    u64   io.io_buffer_limit_mb (IoBufferLimitMb) = "2001";
+    u64   io.io_game_mode_buffer_mb (IoGameModeBufferMb) = "2001";
+    u32   io.io_max_parallel_hdd (IoMaxParallelHdd) = "13";
+    u32   io.io_game_mode_max_parallel (IoGameModeMaxParallel) = "5";
+    bool  io.io_hdd_buffer_enabled = flip;
+    u64   io.io_ssd_write_combine_mb (IoSsdWriteCombineMb) = "2001";
+    // ── 运行态只读展示（由 `to_form` 的入参填充，不落盘） ──
+    display io.game_mode = ();
+    display io.overclock_mode = ();
+    display io.io_status_text = ();
+    display io.disk_type_text = ();
 
     // ── 日志 ──
-    bool  logging_enabled = flip;
-    idx   logging_level_idx = flip;
-    str   logging_file_path = "sentinel-log-path";
-    u32   logging_retention_count (LoggingRetentionCount) = "13";
-    u32   logging_retention_days (LoggingRetentionDays) = "13";
+    bool  log.logging_enabled = flip;
+    idx   log.logging_level_idx = flip;
+    str   log.logging_file_path = "sentinel-log-path";
+    u32   log.logging_retention_count (LoggingRetentionCount) = "13";
+    u32   log.logging_retention_days (LoggingRetentionDays) = "13";
 
     // ── Aria2 RPC ──
-    bool  aria2_enabled = flip;
-    u16   aria2_port (Aria2Port) = "6801";
-    str   aria2_secret = "sentinel-secret";
-    idx   aria2_auth_mode_idx = flip;
+    bool  aria2.aria2_enabled = flip;
+    u16   aria2.aria2_port (Aria2Port) = "6801";
+    str   aria2.aria2_secret = "sentinel-secret";
+    idx   aria2.aria2_auth_mode_idx = flip;
 
-    // ── 运行态只读展示（由 `to_form` 的入参填充，不落盘） ──
-    display game_mode = ();
-    display overclock_mode = ();
-    display io_status_text = ();
-    display disk_type_text = ();
-
-    // ── 高级与关于 ──
-    usize max_in_memory_downloads (MaxInMemoryDownloads) = "50";
-    display app_version = ();
-    display engine_version = ();
-    display arch_info = ();
-    display graphics_renderer = ();
+    // ── 关于 ──
+    display about.app_version = ();
+    display about.engine_version = ();
+    display about.arch_info = ();
+    display about.graphics_renderer = ();
 }
 
 #[cfg(test)]
@@ -378,27 +373,40 @@ mod tests {
         "cdnAcceleration.lastError",
     ];
 
-    /// Field names declared by `export struct SettingsFormData` in
-    /// `ui/types.slint`, i.e. the contract the conversions must satisfy.
-    fn declared_form_fields() -> Vec<String> {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("ui/types.slint");
-        let source = std::fs::read_to_string(&path).expect("read ui/types.slint");
+    fn struct_fields(source: &str, struct_name: &str) -> Vec<(String, String)> {
+        let needle = format!("export struct {struct_name}");
         let start = source
-            .find("export struct SettingsFormData")
-            .expect("SettingsFormData declaration in ui/types.slint");
+            .find(&needle)
+            .unwrap_or_else(|| panic!("{needle} declaration in ui/types.slint"));
         let after_brace = &source[start..];
         let body = &after_brace[after_brace.find('{').expect("struct body") + 1..];
         let body = &body[..body.find("\n}").expect("struct end")];
 
         body.lines()
             .filter_map(|line| {
-                let line = line.trim();
-                if line.is_empty() || line.starts_with("//") {
+                let line = line.split("//").next().unwrap_or("").trim();
+                if line.is_empty() {
                     return None;
                 }
-                Some(line.split_once(':')?.0.trim().to_string())
+                let (name, rest) = line.split_once(':')?;
+                let ty = rest.trim().trim_end_matches(',').trim();
+                Some((name.trim().to_string(), ty.to_string()))
             })
             .collect()
+    }
+
+    /// `group.field` paths declared across the per-tab sub-structs referenced
+    /// by `export struct SettingsFormData` in `ui/types.slint`.
+    fn declared_form_fields() -> Vec<String> {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("ui/types.slint");
+        let source = std::fs::read_to_string(&path).expect("read ui/types.slint");
+        let mut out = Vec::new();
+        for (group, ty) in struct_fields(&source, "SettingsFormData") {
+            for (field, _) in struct_fields(&source, &ty) {
+                out.push(format!("{group}.{field}"));
+            }
+        }
+        out
     }
 
     /// Flatten a settings value into `dotted.path -> rendered value`, treating

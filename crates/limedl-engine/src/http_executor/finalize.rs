@@ -89,6 +89,7 @@ impl HttpExecutor {
             }
 
             ensure_core_fully_durable(&core)?;
+            ensure_single_stream_durable(&core, &temp_path)?;
             finalize_temp_file(&temp_path, &destination_path)?;
 
             core.manifest.state = DownloadState::Completed;
@@ -241,6 +242,30 @@ pub(super) fn ensure_core_fully_durable(core: &crate::download::DownloadCore) ->
         return Err(crate::error::DownloadError::Internal(format!(
             "{shortfall} byte(s) never reached the file (write buffer flush failed); \
              refusing to publish a truncated download"
+        )));
+    }
+    Ok(())
+}
+
+/// Refuse to publish a single-stream download whose temp file on disk is
+/// shorter than `total_bytes`.
+pub(super) fn ensure_single_stream_durable(
+    core: &crate::download::DownloadCore,
+    temp_path: &std::path::Path,
+) -> Result<()> {
+    if !core.manifest.chunks.is_empty() {
+        return Ok(());
+    }
+    let Some(total) = core.manifest.total_bytes else {
+        return Ok(());
+    };
+    let meta = std::fs::metadata(temp_path)
+        .map_err(|e| io_error_with_path(e, temp_path.to_string_lossy()))?;
+    if meta.len() < total {
+        return Err(crate::error::DownloadError::Internal(format!(
+            "single-stream temp file is truncated ({} < {total} bytes); \
+             refusing to publish a truncated download",
+            meta.len()
         )));
     }
     Ok(())

@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 
 import { Theme } from "../../theme.slint";
-import { SettingsFormData, DiskTypeOverrideItem } from "../../types.slint";
+import { IoFormData, DiskTypeOverrideItem } from "../../types.slint";
 import {
     CustomSelect,
     CustomTextInput,
@@ -13,7 +13,7 @@ import {
 import { FormTip } from "shared.slint";
 
 export component SettingsTabIo inherits ScrollView {
-    in-out property <SettingsFormData> settings_form;
+    in-out property <IoFormData> form;
     in-out property <[DiskTypeOverrideItem]> disk_type_overrides: [];
     callback toggle_game_mode();
     callback toggle_overclock_mode();
@@ -37,7 +37,7 @@ export component SettingsTabIo inherits ScrollView {
                 Text { text: @tr("Reduces buffer and IO frequency to minimize latency interference with 3D games"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.game_mode;
+                checked: root.form.game_mode;
                 toggled => { root.toggle_game_mode(); }
             }
         }
@@ -50,7 +50,7 @@ export component SettingsTabIo inherits ScrollView {
                 Text { text: @tr("Aggressive multi-threading to push bandwidth to the hardware limit"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.overclock_mode;
+                checked: root.form.overclock_mode;
                 toggled => { root.toggle_overclock_mode(); }
             }
         }
@@ -65,7 +65,7 @@ export component SettingsTabIo inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Maximum memory used to buffer HDD downloads. A larger buffer turns more random writes into sequential writes."); }
                     } }
-                UnitInput { text <=> root.settings_form.io_buffer_limit_mb; placeholder: "1024"; unit_text: "MB"; }
+                UnitInput { text <=> root.form.io_buffer_limit_mb; placeholder: "1024"; unit_text: "MB"; }
             }
             VerticalLayout {
                 spacing: 4px;
@@ -73,7 +73,7 @@ export component SettingsTabIo inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Buffer limit when game mode is active, reducing impact on gaming performance."); }
                     } }
-                UnitInput { text <=> root.settings_form.io_game_mode_buffer_mb; placeholder: "128"; unit_text: "MB"; }
+                UnitInput { text <=> root.form.io_game_mode_buffer_mb; placeholder: "128"; unit_text: "MB"; }
             }
         }
 
@@ -85,7 +85,7 @@ export component SettingsTabIo inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Maximum number of HDD downloads that can use the buffer simultaneously. Each gets an equal share of the buffer pool."); }
                     } }
-                UnitInput { text <=> root.settings_form.io_max_parallel_hdd; placeholder: "4"; unit_text: @tr("tasks"); }
+                UnitInput { text <=> root.form.io_max_parallel_hdd; placeholder: "4"; unit_text: @tr("tasks"); }
             }
             VerticalLayout {
                 spacing: 4px;
@@ -93,7 +93,7 @@ export component SettingsTabIo inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Maximum parallel HDD downloads when game mode is active."); }
                     } }
-                UnitInput { text <=> root.settings_form.io_game_mode_max_parallel; placeholder: "1"; unit_text: @tr("tasks"); }
+                UnitInput { text <=> root.form.io_game_mode_max_parallel; placeholder: "1"; unit_text: @tr("tasks"); }
             }
         }
 
@@ -107,14 +107,14 @@ export component SettingsTabIo inherits ScrollView {
                         FormTip { text: @tr("Enable double-buffer pool optimization for mechanical hard drives to improve write performance. Not needed for SSDs."); }
                     } }
                 ToggleSwitch {
-                    checked: root.settings_form.io_hdd_buffer_enabled;
-                    toggled => { root.settings_form.io_hdd_buffer_enabled = !root.settings_form.io_hdd_buffer_enabled; }
+                    checked: root.form.io_hdd_buffer_enabled;
+                    toggled => { root.form.io_hdd_buffer_enabled = !root.form.io_hdd_buffer_enabled; }
                 }
             }
             VerticalLayout {
                 spacing: 4px;
                 Text { text: @tr("SSD Write Combining (0=auto):"); color: Theme.c9ca3af; font-size: 12px; }
-                UnitInput { text <=> root.settings_form.io_ssd_write_combine_mb; placeholder: "0"; unit_text: "MB"; }
+                UnitInput { text <=> root.form.io_ssd_write_combine_mb; placeholder: "0"; unit_text: "MB"; }
             }
         }
 
@@ -220,7 +220,7 @@ export component SettingsTabIo inherits ScrollView {
                 }
                 Text { text: @tr("Disk Type Detection (SSD / HDD):"); color: Theme.c9ca3af; font-size: 12px; font-weight: 600; vertical-alignment: center; }
             }
-            Text { text: root.settings_form.disk_type_text; color: Theme.c38bdf8; font-size: 12px; wrap: word-wrap; }
+            Text { text: root.form.disk_type_text; color: Theme.c38bdf8; font-size: 12px; wrap: word-wrap; }
         }
 
         VerticalLayout {
@@ -239,7 +239,7 @@ export component SettingsTabIo inherits ScrollView {
                 }
                 Text { text: @tr("Buffer Pool Status:"); color: Theme.c9ca3af; font-size: 12px; font-weight: 600; vertical-alignment: center; }
             }
-            Text { text: root.settings_form.io_status_text; color: Theme.ca3e635; font-size: 12px; }
+            Text { text: root.form.io_status_text; color: Theme.ca3e635; font-size: 12px; }
         }
     }
 }

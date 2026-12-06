@@ -141,7 +141,6 @@ pub fn normalize_settings(settings: AppSettings) -> Result<AppSettings> {
     let io_baseline = IoBaselineSettings {
         buffer_limit_mb: settings.io_baseline.buffer_limit_mb.clamp(64, 32768),
         game_mode_buffer_mb: settings.io_baseline.game_mode_buffer_mb.clamp(16, 4096),
-        game_mode: settings.io_baseline.game_mode,
         max_parallel_hdd: settings.io_baseline.max_parallel_hdd.clamp(1, 16),
         game_mode_max_parallel: settings.io_baseline.game_mode_max_parallel.clamp(1, 4),
         disk_type_overrides: settings.io_baseline.disk_type_overrides,

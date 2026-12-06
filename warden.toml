@@ -47,8 +47,11 @@ locales = ["zh_CN", "zh_TW", "en"]
 source_dirs = ["crates/limedl-native/ui", "crates/limedl-native/src"]
 tr_macros = ["tr", "tr_fmt"]
 strict = false
+# `cargo-warden`'s placeholder scanner treats literal percentages like `50% of`
+# as C printf specifiers (`% o`), so curly-brace `{}` / `{N}` placeholders are
+# verified in `limedl_native::i18n::tests::catalog_placeholders_match_msgid_across_all_locales`.
 check_placeholders = false
-check_unused = false
+check_unused = true
 
 [complexity]
 max = 25

@@ -12,11 +12,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use async_trait::async_trait;
 use parking_lot::Mutex;
 
+use limedl_core::dispatcher::ShellOpener;
 use limedl_types::error::{DownloadError, Result as CoreResult};
-use limedl_types::protocol::DownloadBackend;
+use limedl_types::protocol::{DownloadBackend, TaskLocation};
 use limedl_types::types::{
     AppSettings, ChecksumMode, DownloadSnapshot, DownloadSummary, Priority, StartDownloadRequest,
-    TaskId, TaskKind,
+    TaskId,
 };
 
 /// The parts of a [`StartDownloadRequest`] the *dialog* is responsible for.
@@ -270,16 +271,50 @@ impl RecordingBackend {
             _ => None,
         })
     }
+
+    /// Shell-open recorder injected into `Dispatcher::with_shell_opener` so
+    /// UI tests record explorer/file/dir requests without launching OS apps.
+    pub fn shell_opener(self: &Arc<Self>) -> Arc<dyn ShellOpener> {
+        Arc::new(RecordingShellOpener {
+            backend: Arc::clone(self),
+        })
+    }
+}
+
+struct RecordingShellOpener {
+    backend: Arc<RecordingBackend>,
+}
+
+impl ShellOpener for RecordingShellOpener {
+    fn open_in_explorer(&self, task_id: &TaskId, _loc: &TaskLocation) -> CoreResult<()> {
+        self.backend
+            .calls
+            .lock()
+            .push(CoreCall::OpenInExplorer(wire(task_id)));
+        Ok(())
+    }
+
+    fn open_file(&self, task_id: &TaskId, _loc: &TaskLocation) -> CoreResult<()> {
+        self.backend
+            .calls
+            .lock()
+            .push(CoreCall::OpenFile(wire(task_id)));
+        Ok(())
+    }
+
+    fn open_dir(&self, task_id: &TaskId, _loc: &TaskLocation) -> CoreResult<()> {
+        self.backend
+            .calls
+            .lock()
+            .push(CoreCall::OpenDir(wire(task_id)));
+        Ok(())
+    }
 }
 
 /// The wire form of a task id (`http:<uuid>`), which is what the UI records and
 /// what [`limedl_types::types::TaskId::from_wire_string`] accepts.
 pub(crate) fn wire(id: &TaskId) -> String {
-    let raw = id.raw_id();
-    match id.kind() {
-        TaskKind::Http => format!("http:{raw}"),
-        _ => format!("bt:{raw}"),
-    }
+    id.wire_id()
 }
 
 #[async_trait]
@@ -324,21 +359,11 @@ impl DownloadBackend for RecordingBackend {
         self.record(CoreCall::Purge(wire(task_id)))
     }
 
-    async fn open_in_explorer(&self, task_id: &TaskId) -> CoreResult<()> {
-        self.calls
-            .lock()
-            .push(CoreCall::OpenInExplorer(wire(task_id)));
-        Ok(())
-    }
-
-    async fn open_file(&self, task_id: &TaskId) -> CoreResult<()> {
-        self.calls.lock().push(CoreCall::OpenFile(wire(task_id)));
-        Ok(())
-    }
-
-    async fn open_dir(&self, task_id: &TaskId) -> CoreResult<()> {
-        self.calls.lock().push(CoreCall::OpenDir(wire(task_id)));
-        Ok(())
+    async fn task_location(&self, _task_id: &TaskId) -> CoreResult<TaskLocation> {
+        Ok(TaskLocation {
+            destination_path: std::path::PathBuf::from("/tmp/recording/file.bin"),
+            destination_dir: std::path::PathBuf::from("/tmp/recording"),
+        })
     }
 
     async fn status(&self, task_id: &TaskId) -> CoreResult<DownloadSnapshot> {

@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 
 import { Theme } from "../../theme.slint";
-import { SettingsFormData, SpeedLimitSlotItem } from "../../types.slint";
+import { SchedulerFormData, SpeedLimitSlotItem } from "../../types.slint";
 import {
     CustomSelect,
     IconButton,
@@ -12,7 +12,7 @@ import {
 import { FormTip } from "shared.slint";
 
 export component SettingsTabSchedule inherits ScrollView {
-    in-out property <SettingsFormData> settings_form;
+    in-out property <SchedulerFormData> form;
     in-out property <[SpeedLimitSlotItem]> speed_limit_slots;
     callback schedule_set_enabled(bool);
     callback schedule_add();
@@ -31,7 +31,7 @@ export component SettingsTabSchedule inherits ScrollView {
             Text { text: @tr("Allocation Mode:"); color: Theme.c9ca3af; font-size: 12px; }
             CustomSelect {
                     model: [@tr("Automatic (adaptive)"), @tr("Traditional (fixed)")];
-                    current-index <=> root.settings_form.scheduler_mode_idx;
+                    current-index <=> root.form.scheduler_mode_idx;
                     height: 36px;
                 }
             Text { text: @tr("automatic uses adaptive thread pool; traditional uses fixed concurrency"); color: Theme.text_dim; font-size: 11px; }
@@ -43,7 +43,7 @@ export component SettingsTabSchedule inherits ScrollView {
                 spacing: 4px;
                 Text { text: @tr("Auto - Max Parallel Threads (1-128):"); color: Theme.c9ca3af; font-size: 12px; }
                 UnitInput {
-                    text <=> root.settings_form.scheduler_max_parallel_threads;
+                    text <=> root.form.scheduler_max_parallel_threads;
                     placeholder: "16";
                     unit_text: @tr("threads");
                 }
@@ -52,7 +52,7 @@ export component SettingsTabSchedule inherits ScrollView {
                 spacing: 4px;
                 Text { text: @tr("Max Threads per Task (1-64):"); color: Theme.c9ca3af; font-size: 12px; }
                 UnitInput {
-                    text <=> root.settings_form.scheduler_max_threads_per_task;
+                    text <=> root.form.scheduler_max_threads_per_task;
                     placeholder: "8";
                     unit_text: @tr("threads");
                 }
@@ -66,7 +66,7 @@ export component SettingsTabSchedule inherits ScrollView {
                     FormTip { text: @tr("Set to 0 to use 50% of the max thread count automatically. The adaptive algorithm never goes below this once reached."); }
                 } }
             UnitInput {
-                text <=> root.settings_form.scheduler_min_threads_per_task;
+                text <=> root.form.scheduler_min_threads_per_task;
                 placeholder: "0";
                 unit_text: @tr("threads");
             }
@@ -82,7 +82,7 @@ export component SettingsTabSchedule inherits ScrollView {
                     } }
                 CustomSelect {
                     model: [@tr("Conservative"), @tr("Balanced"), @tr("Aggressive")];
-                    current-index <=> root.settings_form.scheduler_adaptive_profile_idx;
+                    current-index <=> root.form.scheduler_adaptive_profile_idx;
                     height: 36px;
                 }
             }
@@ -94,7 +94,7 @@ export component SettingsTabSchedule inherits ScrollView {
                     } }
                 CustomSelect {
                     model: [@tr("Adaptive"), @tr("Fixed")];
-                    current-index <=> root.settings_form.scheduler_chunk_strategy_idx;
+                    current-index <=> root.form.scheduler_chunk_strategy_idx;
                     height: 36px;
                 }
             }
@@ -108,8 +108,8 @@ export component SettingsTabSchedule inherits ScrollView {
                 Text { text: @tr("Parallelize tail chunks to minimize finishing latency"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.scheduler_tail_sprint;
-                toggled => { root.settings_form.scheduler_tail_sprint = !root.settings_form.scheduler_tail_sprint; }
+                checked: root.form.scheduler_tail_sprint;
+                toggled => { root.form.scheduler_tail_sprint = !root.form.scheduler_tail_sprint; }
             }
         }
 
@@ -121,8 +121,8 @@ export component SettingsTabSchedule inherits ScrollView {
                 Text { text: @tr("Pre-establish multiple connections during handshake for faster warmup"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.scheduler_connection_warmup;
-                toggled => { root.settings_form.scheduler_connection_warmup = !root.settings_form.scheduler_connection_warmup; }
+                checked: root.form.scheduler_connection_warmup;
+                toggled => { root.form.scheduler_connection_warmup = !root.form.scheduler_connection_warmup; }
             }
         }
 
@@ -241,12 +241,12 @@ export component SettingsTabSchedule inherits ScrollView {
                 Text { text: @tr("Fine-tune internal scheduler loop, AIMD dynamic control, chunking, and network transport"); color: Theme.c6b7280; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.scheduler_expert_mode;
-                toggled => { root.settings_form.scheduler_expert_mode = !root.settings_form.scheduler_expert_mode; }
+                checked: root.form.scheduler_expert_mode;
+                toggled => { root.form.scheduler_expert_mode = !root.form.scheduler_expert_mode; }
             }
         }
 
-        if root.settings_form.scheduler_expert_mode : VerticalLayout {
+        if root.form.scheduler_expert_mode : VerticalLayout {
             spacing: 12px;
 
             // Preset selector
@@ -255,87 +255,87 @@ export component SettingsTabSchedule inherits ScrollView {
                 Text { text: @tr("Expert Configuration Preset:"); color: Theme.c9ca3af; font-size: 12px; }
                 CustomSelect {
                     model: [@tr("Custom"), @tr("LAN Ultra (High throughput)"), @tr("Stealth (Low profile)"), @tr("Lossy Network (Aggressive retry)")];
-                    current-index <=> root.settings_form.scheduler_expert_preset_idx;
+                    current-index <=> root.form.scheduler_expert_preset_idx;
                     height: 36px;
                     selected_index(idx) => {
                         if idx == 1 {
                             // LAN Ultra
-                            root.settings_form.scheduler_tick_ms = "50";
-                            root.settings_form.scheduler_max_connections_per_host = "32";
-                            root.settings_form.scheduler_queue_sort_strategy_idx = 1;
-                            root.settings_form.scheduler_aimd_degrade_threshold = "0.95";
-                            root.settings_form.scheduler_aimd_increase_threshold = "0.98";
-                            root.settings_form.scheduler_aimd_severe_drop_threshold = "0.70";
-                            root.settings_form.scheduler_aimd_cooldown_secs = "1";
-                            root.settings_form.scheduler_aimd_samples_needed = "1";
-                            root.settings_form.scheduler_aimd_probe_stable_cycles = "2";
-                            root.settings_form.scheduler_aimd_decrease_factor = "0.85";
-                            root.settings_form.scheduler_aimd_step_ratio = "0.50";
-                            root.settings_form.scheduler_aimd_oscillation_threshold = "5";
-                            root.settings_form.scheduler_aimd_hysteresis_multiplier = "1";
-                            root.settings_form.scheduler_custom_chunk_size_mb = "8";
-                            root.settings_form.scheduler_tail_sprint_stall_window_secs = "2";
-                            root.settings_form.scheduler_tail_sprint_min_split_size_mb = "2";
-                            root.settings_form.scheduler_work_steal_min_split_size_mb = "2";
-                            root.settings_form.scheduler_connect_timeout_secs = "5";
-                            root.settings_form.scheduler_read_timeout_secs = "10";
-                            root.settings_form.scheduler_pool_max_idle_per_host = "32";
-                            root.settings_form.scheduler_tcp_keepalive_secs = "30";
-                            root.settings_form.scheduler_retry_backoff_base_ms = "200";
-                            root.settings_form.scheduler_retry_backoff_max_ms = "2000";
-                            root.settings_form.scheduler_retry_backoff_jitter_percent = "10";
+                            root.form.scheduler_tick_ms = "50";
+                            root.form.scheduler_max_connections_per_host = "32";
+                            root.form.scheduler_queue_sort_strategy_idx = 1;
+                            root.form.scheduler_aimd_degrade_threshold = "0.95";
+                            root.form.scheduler_aimd_increase_threshold = "0.98";
+                            root.form.scheduler_aimd_severe_drop_threshold = "0.70";
+                            root.form.scheduler_aimd_cooldown_secs = "1";
+                            root.form.scheduler_aimd_samples_needed = "1";
+                            root.form.scheduler_aimd_probe_stable_cycles = "2";
+                            root.form.scheduler_aimd_decrease_factor = "0.85";
+                            root.form.scheduler_aimd_step_ratio = "0.50";
+                            root.form.scheduler_aimd_oscillation_threshold = "5";
+                            root.form.scheduler_aimd_hysteresis_multiplier = "1";
+                            root.form.scheduler_custom_chunk_size_mb = "8";
+                            root.form.scheduler_tail_sprint_stall_window_secs = "2";
+                            root.form.scheduler_tail_sprint_min_split_size_mb = "2";
+                            root.form.scheduler_work_steal_min_split_size_mb = "2";
+                            root.form.scheduler_connect_timeout_secs = "5";
+                            root.form.scheduler_read_timeout_secs = "10";
+                            root.form.scheduler_pool_max_idle_per_host = "32";
+                            root.form.scheduler_tcp_keepalive_secs = "30";
+                            root.form.scheduler_retry_backoff_base_ms = "200";
+                            root.form.scheduler_retry_backoff_max_ms = "2000";
+                            root.form.scheduler_retry_backoff_jitter_percent = "10";
                         } else if idx == 2 {
                             // Stealth
-                            root.settings_form.scheduler_tick_ms = "500";
-                            root.settings_form.scheduler_max_connections_per_host = "2";
-                            root.settings_form.scheduler_queue_sort_strategy_idx = 2;
-                            root.settings_form.scheduler_aimd_degrade_threshold = "0.80";
-                            root.settings_form.scheduler_aimd_increase_threshold = "0.90";
-                            root.settings_form.scheduler_aimd_severe_drop_threshold = "0.40";
-                            root.settings_form.scheduler_aimd_cooldown_secs = "10";
-                            root.settings_form.scheduler_aimd_samples_needed = "5";
-                            root.settings_form.scheduler_aimd_probe_stable_cycles = "8";
-                            root.settings_form.scheduler_aimd_decrease_factor = "0.50";
-                            root.settings_form.scheduler_aimd_step_ratio = "0.10";
-                            root.settings_form.scheduler_aimd_oscillation_threshold = "2";
-                            root.settings_form.scheduler_aimd_hysteresis_multiplier = "2";
-                            root.settings_form.scheduler_custom_chunk_size_mb = "1";
-                            root.settings_form.scheduler_tail_sprint_stall_window_secs = "10";
-                            root.settings_form.scheduler_tail_sprint_min_split_size_mb = "10";
-                            root.settings_form.scheduler_work_steal_min_split_size_mb = "10";
-                            root.settings_form.scheduler_connect_timeout_secs = "30";
-                            root.settings_form.scheduler_read_timeout_secs = "60";
-                            root.settings_form.scheduler_pool_max_idle_per_host = "2";
-                            root.settings_form.scheduler_tcp_keepalive_secs = "120";
-                            root.settings_form.scheduler_retry_backoff_base_ms = "2000";
-                            root.settings_form.scheduler_retry_backoff_max_ms = "30000";
-                            root.settings_form.scheduler_retry_backoff_jitter_percent = "30";
+                            root.form.scheduler_tick_ms = "500";
+                            root.form.scheduler_max_connections_per_host = "2";
+                            root.form.scheduler_queue_sort_strategy_idx = 2;
+                            root.form.scheduler_aimd_degrade_threshold = "0.80";
+                            root.form.scheduler_aimd_increase_threshold = "0.90";
+                            root.form.scheduler_aimd_severe_drop_threshold = "0.40";
+                            root.form.scheduler_aimd_cooldown_secs = "10";
+                            root.form.scheduler_aimd_samples_needed = "5";
+                            root.form.scheduler_aimd_probe_stable_cycles = "8";
+                            root.form.scheduler_aimd_decrease_factor = "0.50";
+                            root.form.scheduler_aimd_step_ratio = "0.10";
+                            root.form.scheduler_aimd_oscillation_threshold = "2";
+                            root.form.scheduler_aimd_hysteresis_multiplier = "2";
+                            root.form.scheduler_custom_chunk_size_mb = "1";
+                            root.form.scheduler_tail_sprint_stall_window_secs = "10";
+                            root.form.scheduler_tail_sprint_min_split_size_mb = "10";
+                            root.form.scheduler_work_steal_min_split_size_mb = "10";
+                            root.form.scheduler_connect_timeout_secs = "30";
+                            root.form.scheduler_read_timeout_secs = "60";
+                            root.form.scheduler_pool_max_idle_per_host = "2";
+                            root.form.scheduler_tcp_keepalive_secs = "120";
+                            root.form.scheduler_retry_backoff_base_ms = "2000";
+                            root.form.scheduler_retry_backoff_max_ms = "30000";
+                            root.form.scheduler_retry_backoff_jitter_percent = "30";
                         } else if idx == 3 {
                             // Lossy Network
-                            root.settings_form.scheduler_tick_ms = "200";
-                            root.settings_form.scheduler_max_connections_per_host = "8";
-                            root.settings_form.scheduler_queue_sort_strategy_idx = 0;
-                            root.settings_form.scheduler_aimd_degrade_threshold = "0.75";
-                            root.settings_form.scheduler_aimd_increase_threshold = "0.92";
-                            root.settings_form.scheduler_aimd_severe_drop_threshold = "0.30";
-                            root.settings_form.scheduler_aimd_cooldown_secs = "5";
-                            root.settings_form.scheduler_aimd_samples_needed = "4";
-                            root.settings_form.scheduler_aimd_probe_stable_cycles = "6";
-                            root.settings_form.scheduler_aimd_decrease_factor = "0.60";
-                            root.settings_form.scheduler_aimd_step_ratio = "0.15";
-                            root.settings_form.scheduler_aimd_oscillation_threshold = "4";
-                            root.settings_form.scheduler_aimd_hysteresis_multiplier = "2";
-                            root.settings_form.scheduler_custom_chunk_size_mb = "2";
-                            root.settings_form.scheduler_tail_sprint_stall_window_secs = "8";
-                            root.settings_form.scheduler_tail_sprint_min_split_size_mb = "5";
-                            root.settings_form.scheduler_work_steal_min_split_size_mb = "5";
-                            root.settings_form.scheduler_connect_timeout_secs = "15";
-                            root.settings_form.scheduler_read_timeout_secs = "45";
-                            root.settings_form.scheduler_pool_max_idle_per_host = "8";
-                            root.settings_form.scheduler_tcp_keepalive_secs = "45";
-                            root.settings_form.scheduler_retry_backoff_base_ms = "500";
-                            root.settings_form.scheduler_retry_backoff_max_ms = "10000";
-                            root.settings_form.scheduler_retry_backoff_jitter_percent = "25";
+                            root.form.scheduler_tick_ms = "200";
+                            root.form.scheduler_max_connections_per_host = "8";
+                            root.form.scheduler_queue_sort_strategy_idx = 0;
+                            root.form.scheduler_aimd_degrade_threshold = "0.75";
+                            root.form.scheduler_aimd_increase_threshold = "0.92";
+                            root.form.scheduler_aimd_severe_drop_threshold = "0.30";
+                            root.form.scheduler_aimd_cooldown_secs = "5";
+                            root.form.scheduler_aimd_samples_needed = "4";
+                            root.form.scheduler_aimd_probe_stable_cycles = "6";
+                            root.form.scheduler_aimd_decrease_factor = "0.60";
+                            root.form.scheduler_aimd_step_ratio = "0.15";
+                            root.form.scheduler_aimd_oscillation_threshold = "4";
+                            root.form.scheduler_aimd_hysteresis_multiplier = "2";
+                            root.form.scheduler_custom_chunk_size_mb = "2";
+                            root.form.scheduler_tail_sprint_stall_window_secs = "8";
+                            root.form.scheduler_tail_sprint_min_split_size_mb = "5";
+                            root.form.scheduler_work_steal_min_split_size_mb = "5";
+                            root.form.scheduler_connect_timeout_secs = "15";
+                            root.form.scheduler_read_timeout_secs = "45";
+                            root.form.scheduler_pool_max_idle_per_host = "8";
+                            root.form.scheduler_tcp_keepalive_secs = "45";
+                            root.form.scheduler_retry_backoff_base_ms = "500";
+                            root.form.scheduler_retry_backoff_max_ms = "10000";
+                            root.form.scheduler_retry_backoff_jitter_percent = "25";
                         }
                     }
                 }
@@ -364,10 +364,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_tick_ms;
+                                text <=> root.form.scheduler_tick_ms;
                                 placeholder: "100";
                                 unit_text: "ms";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -378,10 +378,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_max_connections_per_host;
+                                text <=> root.form.scheduler_max_connections_per_host;
                                 placeholder: "16";
                                 unit_text: @tr("conns");
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
@@ -395,9 +395,9 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         CustomSelect {
                             model: [@tr("Priority First"), @tr("Shortest Job First"), @tr("FIFO (First In First Out)")];
-                            current-index <=> root.settings_form.scheduler_queue_sort_strategy_idx;
+                            current-index <=> root.form.scheduler_queue_sort_strategy_idx;
                             height: 36px;
-                            selected_index(_i) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                            selected_index(_i) => { root.form.scheduler_expert_preset_idx = 0; }
                         }
                     }
                 }
@@ -425,10 +425,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_aimd_degrade_threshold;
+                                text <=> root.form.scheduler_aimd_degrade_threshold;
                                 placeholder: "0.90";
                                 unit_text: "ratio";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -439,10 +439,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_aimd_increase_threshold;
+                                text <=> root.form.scheduler_aimd_increase_threshold;
                                 placeholder: "0.95";
                                 unit_text: "ratio";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
@@ -457,10 +457,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_aimd_severe_drop_threshold;
+                                text <=> root.form.scheduler_aimd_severe_drop_threshold;
                                 placeholder: "0.60";
                                 unit_text: "ratio";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -471,10 +471,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_aimd_cooldown_secs;
+                                text <=> root.form.scheduler_aimd_cooldown_secs;
                                 placeholder: "3";
                                 unit_text: "s";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
@@ -489,10 +489,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_aimd_samples_needed;
+                                text <=> root.form.scheduler_aimd_samples_needed;
                                 placeholder: "2";
                                 unit_text: @tr("samples");
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -503,10 +503,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_aimd_probe_stable_cycles;
+                                text <=> root.form.scheduler_aimd_probe_stable_cycles;
                                 placeholder: "4";
                                 unit_text: @tr("cycles");
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
@@ -521,10 +521,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_aimd_decrease_factor;
+                                text <=> root.form.scheduler_aimd_decrease_factor;
                                 placeholder: "0.75";
                                 unit_text: "mult";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -535,10 +535,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_aimd_step_ratio;
+                                text <=> root.form.scheduler_aimd_step_ratio;
                                 placeholder: "0.25";
                                 unit_text: "ratio";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
@@ -553,10 +553,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_aimd_oscillation_threshold;
+                                text <=> root.form.scheduler_aimd_oscillation_threshold;
                                 placeholder: "3";
                                 unit_text: @tr("reversals");
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -567,10 +567,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_aimd_hysteresis_multiplier;
+                                text <=> root.form.scheduler_aimd_hysteresis_multiplier;
                                 placeholder: "2";
                                 unit_text: "x";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
@@ -599,10 +599,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_custom_chunk_size_mb;
+                                text <=> root.form.scheduler_custom_chunk_size_mb;
                                 placeholder: "0";
                                 unit_text: "MB";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -613,10 +613,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_tail_sprint_stall_window_secs;
+                                text <=> root.form.scheduler_tail_sprint_stall_window_secs;
                                 placeholder: "4";
                                 unit_text: "s";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
@@ -631,10 +631,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_tail_sprint_min_split_size_mb;
+                                text <=> root.form.scheduler_tail_sprint_min_split_size_mb;
                                 placeholder: "4";
                                 unit_text: "MB";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -645,10 +645,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_work_steal_min_split_size_mb;
+                                text <=> root.form.scheduler_work_steal_min_split_size_mb;
                                 placeholder: "4";
                                 unit_text: "MB";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
@@ -677,10 +677,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_connect_timeout_secs;
+                                text <=> root.form.scheduler_connect_timeout_secs;
                                 placeholder: "10";
                                 unit_text: "s";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -691,10 +691,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_read_timeout_secs;
+                                text <=> root.form.scheduler_read_timeout_secs;
                                 placeholder: "30";
                                 unit_text: "s";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
@@ -709,10 +709,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_pool_max_idle_per_host;
+                                text <=> root.form.scheduler_pool_max_idle_per_host;
                                 placeholder: "16";
                                 unit_text: @tr("conns");
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -723,10 +723,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_tcp_keepalive_secs;
+                                text <=> root.form.scheduler_tcp_keepalive_secs;
                                 placeholder: "60";
                                 unit_text: "s";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
@@ -741,10 +741,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_retry_backoff_base_ms;
+                                text <=> root.form.scheduler_retry_backoff_base_ms;
                                 placeholder: "1000";
                                 unit_text: "ms";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -755,10 +755,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_retry_backoff_max_ms;
+                                text <=> root.form.scheduler_retry_backoff_max_ms;
                                 placeholder: "16000";
                                 unit_text: "ms";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
@@ -769,10 +769,10 @@ export component SettingsTabSchedule inherits ScrollView {
                                 }
                             }
                             UnitInput {
-                                text <=> root.settings_form.scheduler_retry_backoff_jitter_percent;
+                                text <=> root.form.scheduler_retry_backoff_jitter_percent;
                                 placeholder: "20";
                                 unit_text: "%";
-                                edited(_v) => { root.settings_form.scheduler_expert_preset_idx = 0; }
+                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }

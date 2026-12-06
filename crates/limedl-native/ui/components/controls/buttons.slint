@@ -1,0 +1,304 @@
+//! Reusable button and icon controls.
+
+import { Theme } from "../../theme.slint";
+import { FormTip } from "tooltip.slint";
+
+export component RiIcon inherits Image {
+    in property <image> icon_source;
+    in property <color> icon_color: Theme.cd1d5db;
+    in property <length> icon_size: 16px;
+
+    source: root.icon_source;
+    colorize: root.icon_color;
+    width: root.icon_size;
+    height: root.icon_size;
+    image-fit: contain;
+}
+
+export component IconButton inherits Rectangle {
+    in property <string> text: "";
+    in property <string> tooltip: "";
+    in property <image> icon;
+    in property <color> hover_color: Theme.c242932;
+    in property <color> text_color: Theme.cd1d5db;
+    in property <length> font_size: 12px;
+    in property <length> icon_size: 14px;
+    in property <angle> icon_rotation: 0deg;
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.tooltip != "" ? root.tooltip : root.text;
+
+    background: ta.has_hover ? (ta.pressed ? root.hover_color.darker(0.2) : root.hover_color) : transparent;
+    animate background { duration: 120ms; }
+    border-radius: 6px;
+    height: 28px;
+    min-width: 28px;
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+
+    if root.tooltip != "" : Tooltip {
+        FormTip { text: root.tooltip; }
+    }
+
+    HorizontalLayout {
+        padding-left: root.text != "" ? 8px : 6px;
+        padding-right: root.text != "" ? 8px : 6px;
+        spacing: root.text != "" && root.icon.width > 0 ? 4px : 0px;
+        alignment: center;
+
+        if root.icon.width > 0 : VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                colorize: ta.has_hover ? Theme.cffffff : root.text_color;
+                width: root.icon_size;
+                height: root.icon_size;
+                transform-rotation: root.icon_rotation;
+                animate transform-rotation { duration: 180ms; easing: ease-out; }
+                image-fit: contain;
+            }
+        }
+
+        if root.text != "" : Text {
+            text: root.text;
+            color: ta.has_hover ? Theme.cffffff : root.text_color;
+            font-size: root.font_size;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component PrimaryButton inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> enabled: true;
+    in property <bool> danger: false;
+    callback clicked();
+
+    // Same convention as `ToggleSwitch`: custom controls announce
+    // themselves, so assistive tech (and the UI tests) can read the label.
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+
+    background: root.danger
+        ? (!root.enabled ? Theme.c3b1216 : (ta.has_hover ? (ta.pressed ? Theme.cef4444.darker(0.2) : Theme.cef4444.brighter(0.12)) : Theme.cef4444))
+        : (!root.enabled ? Theme.c2a3322 : (ta.has_hover ? (ta.pressed ? Theme.c65a30d : Theme.ca3e635) : Theme.c84cc16));
+    animate background { duration: 120ms; }
+    border-radius: 6px;
+    height: 32px;
+    min-width: root.text != "" ? 80px : 32px;
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: root.text != "" ? 12px : 8px;
+        padding-right: root.text != "" ? 12px : 8px;
+        spacing: root.text != "" && root.icon.width > 0 ? 6px : 0px;
+        alignment: center;
+
+        if root.icon.width > 0 : VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                colorize: root.danger
+                    ? (!root.enabled ? Theme.cf87171 : Theme.cffffff)
+                    : (!root.enabled ? Theme.c4d5c41 : Theme.c0b1104);
+                width: 15px;
+                height: 15px;
+                image-fit: contain;
+            }
+        }
+
+        if root.text != "" : Text {
+            text: root.text;
+            color: root.danger
+                ? (!root.enabled ? Theme.cf87171 : Theme.cffffff)
+                : (!root.enabled ? Theme.c4d5c41 : Theme.c0b1104);
+            font-size: 13px;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component SecondaryButton inherits Rectangle {
+    in property <string> text;
+    in property <string> tooltip: "";
+    in property <image> icon;
+    in property <bool> active: false;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.tooltip != "" ? root.tooltip : root.text;
+    accessible-enabled: root.enabled;
+
+    background: !root.enabled ? Theme.c15181e : (root.active ? Theme.c26331a : (ta.has_hover ? (ta.pressed ? Theme.c20242c : Theme.c252b34) : Theme.c1a1d23));
+    border-color: !root.enabled ? Theme.c252a34 : (root.active ? Theme.c84cc16 : Theme.c323844);
+    animate background, border-color { duration: 120ms; }
+    border-width: 1px;
+    border-radius: 6px;
+    height: 32px;
+    min-width: root.text != "" ? 60px : 32px;
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.clicked();
+        }
+    }
+
+    if root.tooltip != "" : Tooltip {
+        FormTip { text: root.tooltip; }
+    }
+
+    HorizontalLayout {
+        padding-left: root.text != "" ? 10px : 8px;
+        padding-right: root.text != "" ? 10px : 8px;
+        spacing: root.text != "" && root.icon.width > 0 ? 5px : 0px;
+        alignment: center;
+
+        if root.icon.width > 0 : VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                colorize: !root.enabled ? Theme.c4b5563 : (root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cffffff : Theme.cd1d5db));
+                width: 14px;
+                height: 14px;
+                image-fit: contain;
+            }
+        }
+
+        if root.text != "" : Text {
+            text: root.text;
+            color: !root.enabled ? Theme.c4b5563 : (root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cffffff : Theme.ce5e7eb));
+            font-size: 12px;
+            font-weight: root.active ? 600 : 500;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component DangerButton inherits Rectangle {
+    in property <string> text;
+    in property <string> tooltip: "";
+    in property <image> icon;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.tooltip != "" ? root.tooltip : root.text;
+    accessible-enabled: root.enabled;
+
+    background: !root.enabled ? Theme.c201315 : (ta.has_hover ? (ta.pressed ? Theme.c7f1d1d : Theme.c991b1b.brighter(0.15)) : Theme.c991b1b);
+    border-color: Theme.status_danger;
+    animate background { duration: 120ms; }
+    border-width: 1px;
+    border-radius: 6px;
+    height: 32px;
+    min-width: root.text != "" ? 60px : 32px;
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.clicked();
+        }
+    }
+
+    if root.tooltip != "" : Tooltip {
+        FormTip { text: root.tooltip; }
+    }
+
+    HorizontalLayout {
+        padding-left: root.text != "" ? 10px : 8px;
+        padding-right: root.text != "" ? 10px : 8px;
+        spacing: root.text != "" && root.icon.width > 0 ? 5px : 0px;
+        alignment: center;
+
+        if root.icon.width > 0 : VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                colorize: !root.enabled ? Theme.text_dim : Theme.c5c1f23;
+                width: 14px;
+                height: 14px;
+                image-fit: contain;
+            }
+        }
+
+        if root.text != "" : Text {
+            text: root.text;
+            color: !root.enabled ? Theme.text_dim : Theme.cffffff;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component TabButton inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> active: false;
+    callback clicked();
+
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-checked: root.active;
+
+    background: root.active ? Theme.c232b1d : (ta.has_hover ? Theme.c1a1e25 : transparent);
+    animate background { duration: 120ms; }
+    border-radius: 6px;
+    height: 34px;
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 6px;
+        alignment: center;
+
+        if root.icon.width > 0 : VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                colorize: root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cf3f4f6 : Theme.c8b95a5);
+                width: 15px;
+                height: 15px;
+                image-fit: contain;
+            }
+        }
+
+        Text {
+            text: root.text;
+            color: root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cf3f4f6 : Theme.c9ca3af);
+            font-size: 12px;
+            font-weight: root.active ? 600 : 400;
+            vertical-alignment: center;
+        }
+    }
+
+    if root.active : Rectangle {
+        y: parent.height - 2px;
+        height: 2px;
+        background: Theme.c84cc16;
+        border-radius: 1px;
+    }
+}

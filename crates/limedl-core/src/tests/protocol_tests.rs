@@ -438,8 +438,8 @@ async fn bt_contract_shutdown() -> TestResult {
 /// Start a magnet download and cancel it.
 ///
 /// The magnet does **not** need metadata resolution for cancel to work —
-/// irontide accepts `remove_torrent` on pending magnets.  However the
-/// test still takes ~3 s for the irontide alert bridge to settle.
+/// librqbit accepts torrent deletion on pending magnets.  However the
+/// test still takes ~3 s for the BT alert bridge to settle.
 #[cfg(feature = "bt")]
 #[tokio::test(flavor = "multi_thread")]
 async fn bt_contract_start_magnet_and_cancel() -> TestResult {

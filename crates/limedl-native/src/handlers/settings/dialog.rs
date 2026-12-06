@@ -251,7 +251,7 @@ pub fn register(ctx: &AppContext) {
                 &ui_weak,
                 |dispatcher| dispatcher.toggle_game_mode(None),
                 |ui, value| ui.set_game_mode_active(value),
-                |form, value| form.game_mode = value,
+                |form, value| form.io.game_mode = value,
             );
         });
     }
@@ -268,7 +268,7 @@ pub fn register(ctx: &AppContext) {
                     &ui_weak,
                     |dispatcher| dispatcher.toggle_overclock_mode(None),
                     |ui, value| ui.set_overclock_mode_active(value),
-                    |form, value| form.overclock_mode = value,
+                    |form, value| form.io.overclock_mode = value,
                 );
             });
     }

@@ -17,13 +17,13 @@ use limedl_types::types::{
 };
 
 use crate::bridge::{
-    Aria2ClientText, DiskTypeOverrideText, SortField, SpeedLimitSlotText, TaskStore,
+    Aria2ClientText, DiskTypeOverrideText, KeyedModel, SortField, SpeedLimitSlotText, TaskStore,
     app_settings_to_form, app_settings_to_labs_form, aria2_clients_from_settings,
     aria2_clients_to_slint, cdn_candidates_to_slint, column_is_visible,
     disk_override_rows_from_settings, disk_override_rows_to_slint, evaluate_url_rewrite,
     field_to_sort_key, format_disk_types_map, format_io_status, format_speed, index_is_hdd,
-    speed_limit_slots_from_settings, speed_limit_slots_to_slint, summary_to_task_item,
-    url_rewrite_rules_to_slint,
+    reconcile_or_init, speed_limit_slots_from_settings, speed_limit_slots_to_slint,
+    summary_to_task_item, url_rewrite_rules_to_slint,
 };
 use crate::i18n::{self, Language};
 use crate::{
@@ -165,16 +165,18 @@ pub fn refresh_task_progress(ui: &MainWindow, store: &TaskStore, task_id: &str) 
     let matches = store.task_matches(&summary);
 
     let model = ui.get_tasks();
-    let Some(model) = model.as_any().downcast_ref::<VecModel<TaskItem>>() else {
+    let Some(model) = model
+        .as_any()
+        .downcast_ref::<KeyedModel<SharedString, TaskItem>>()
+    else {
         refresh_ui(ui, store);
         return;
     };
 
-    let existing_idx = (0..model.row_count())
-        .find(|&i| model.row_data(i).is_some_and(|r| r.id.as_str() == task_id));
+    let present = model.contains_key(task_id);
 
-    match (matches, existing_idx) {
-        (true, Some(idx)) => {
+    match (matches, present) {
+        (true, true) => {
             let is_dynamic_sort = matches!(
                 store.sort_field_enum(),
                 SortField::Speed | SortField::Progress
@@ -189,20 +191,13 @@ pub fn refresh_task_progress(ui: &MainWindow, store: &TaskStore, task_id: &str) 
             } else {
                 let is_selected = store.is_selected(task_id);
                 let new_item = summary_to_task_item(&summary, is_selected, store.language());
-                if let Some(existing) = model.row_data(idx)
-                    && existing != new_item
-                {
-                    model.set_row_data(idx, new_item);
-                }
+                model.update_by_key(task_id, new_item);
             }
         }
-        (true, None) => {
+        (true, false) | (false, true) => {
             refresh_ui(ui, store);
         }
-        (false, Some(_)) => {
-            refresh_ui(ui, store);
-        }
-        (false, None) => {}
+        (false, false) => {}
     }
 }
 
@@ -231,84 +226,17 @@ pub fn refresh_ui(ui: &MainWindow, store: &TaskStore) {
     apply_tasks(ui, items);
 }
 
-/// Reconcile `items` in-place into the `tasks` model rather than replacing the `VecModel`.
+/// Reconcile `items` in-place into the `tasks` [`KeyedModel`].
 ///
-/// Replacing the `VecModel` causes Slint to destroy and recreate every row component
-/// in `TaskTable` and `TaskCard`, which resets hover state (`has_hover`), loses internal
-/// double-click tracking timestamps in `TouchArea`, and breaks active pointer grabs
-/// (which abruptly dismisses the right-click context menu if a progress event arrives
-/// before button release).
+/// Replacing the model instance causes Slint to destroy and recreate every row
+/// component in `TaskTable` and `TaskCard`, which resets hover state (`has_hover`),
+/// loses internal double-click tracking timestamps in `TouchArea`, and breaks
+/// active pointer grabs (which abruptly dismisses the right-click context menu
+/// if a progress event arrives before button release).
 pub(crate) fn apply_tasks(ui: &MainWindow, items: Vec<TaskItem>) {
-    let model = ui.get_tasks();
-    let Some(model) = model.as_any().downcast_ref::<VecModel<TaskItem>>() else {
-        ui.set_tasks(Rc::new(VecModel::from(items)).into());
-        return;
-    };
-
-    if try_update_tasks_in_place(model, &items) {
-        return;
-    }
-
-    remove_stale_task_rows(model, &items);
-    reconcile_task_order(model, items);
-}
-
-fn try_update_tasks_in_place(model: &VecModel<TaskItem>, items: &[TaskItem]) -> bool {
-    let same_order = model.row_count() == items.len()
-        && (0..items.len()).all(|i| {
-            model
-                .row_data(i)
-                .is_some_and(|m| m.id.as_str() == items[i].id.as_str())
-        });
-    if !same_order {
-        return false;
-    }
-    for (row, item) in items.iter().enumerate() {
-        if let Some(existing) = model.row_data(row)
-            && &existing != item
-        {
-            model.set_row_data(row, item.clone());
-        }
-    }
-    true
-}
-
-fn remove_stale_task_rows(model: &VecModel<TaskItem>, items: &[TaskItem]) {
-    let target_ids: foldhash::HashSet<&str> = items.iter().map(|item| item.id.as_str()).collect();
-    let mut row = 0;
-    while row < model.row_count() {
-        let keep = model
-            .row_data(row)
-            .is_some_and(|m| target_ids.contains(m.id.as_str()));
-        if keep {
-            row += 1;
-        } else {
-            model.remove(row);
-        }
-    }
-}
-
-fn reconcile_task_order(model: &VecModel<TaskItem>, items: Vec<TaskItem>) {
-    let target_len = items.len();
-    for (target_idx, item) in items.into_iter().enumerate() {
-        if let Some(existing) = model.row_data(target_idx)
-            && existing.id == item.id
-        {
-            if existing != item {
-                model.set_row_data(target_idx, item);
-            }
-            continue;
-        }
-        let found = ((target_idx + 1)..model.row_count())
-            .find(|&j| model.row_data(j).is_some_and(|m| m.id == item.id));
-        if let Some(j) = found {
-            model.remove(j);
-        }
-        model.insert(target_idx, item);
-    }
-
-    while model.row_count() > target_len {
-        model.remove(model.row_count() - 1);
+    if let Some(new_model) = reconcile_or_init(&ui.get_tasks(), |t: &TaskItem| t.id.clone(), items)
+    {
+        ui.set_tasks(new_model);
     }
 }
 

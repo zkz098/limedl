@@ -3,7 +3,7 @@
 //! They live outside `tests/` because two consumers need the same bytes: this
 //! crate's own backend tests, and `limedl-rpc`'s cross-stack `bootstrap()` e2e
 //! tests (which assert the info-hash the Aria2 layer reports). Sharing them here
-//! is what keeps `irontide` named in exactly one `Cargo.toml` — the alternative
+//! is what keeps `librqbit` named in exactly one `Cargo.toml` — the alternative
 //! was a dev-dependency from the engine on this crate, which would have dragged
 //! the BT engine into `limedl-core --no-default-features --all-targets`.
 
@@ -14,7 +14,7 @@ use std::path::PathBuf;
 ///
 /// The 20-byte piece hash is all zeros on purpose: parsing only needs the
 /// shape. Nothing in these tests verifies payload hashes — the files are never
-/// downloaded — and this mirrors the minimal fixture irontide's own tests use.
+/// downloaded — and this mirrors the minimal fixture used in the BT tests.
 pub fn multi_file_torrent_bytes() -> Vec<u8> {
     let mut bytes = Vec::new();
     bytes.extend_from_slice(b"d4:infod5:filesl");

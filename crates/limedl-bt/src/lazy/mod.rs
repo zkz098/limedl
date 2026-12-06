@@ -108,7 +108,7 @@ fn is_unfinished_state(state: DownloadState) -> bool {
 /// BitTorrent backend with a lazily started, restartable engine.
 ///
 /// Registered in `BackendRegistry` as the `TaskKind::Bt` backend; `bootstrap()`
-/// returns while the irontide session is still being created in the background.
+/// returns while the librqbit session is still being created in the background.
 pub struct LazyBtBackend {
     /// Latest settings snapshot — also the launch configuration for the engine.
     settings: Mutex<AppSettings>,
@@ -148,6 +148,10 @@ pub struct LazyBtBackend {
     index_task: Mutex<Option<tokio::task::JoinHandle<()>>>,
     /// Background task that unloads the engine once it is idle in lightweight mode.
     idle_task: Mutex<Option<tokio::task::JoinHandle<()>>>,
+    /// Immediate signal fired when `apply_settings(&self)` switches out of
+    /// lightweight mode so warm-up starts right away instead of waiting for
+    /// the next 5s index-sync tick.
+    eager_wakeup: Arc<tokio::sync::Notify>,
 }
 
 impl LazyBtBackend {
@@ -178,6 +182,7 @@ impl LazyBtBackend {
             last_activity_ms: AtomicU64::new(now_ms()),
             index_task: Mutex::new(None),
             idle_task: Mutex::new(None),
+            eager_wakeup: Arc::new(tokio::sync::Notify::new()),
         }
     }
 
@@ -214,19 +219,18 @@ impl LazyBtBackend {
             return;
         }
         let weak = Arc::downgrade(self);
+        let eager_wakeup = Arc::clone(&self.eager_wakeup);
         *slot = Some(tokio::spawn(async move {
             let mut interval = tokio::time::interval(INDEX_SYNC_INTERVAL);
             interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             loop {
-                interval.tick().await;
+                tokio::select! {
+                    _ = interval.tick() => {}
+                    _ = eager_wakeup.notified() => {}
+                }
                 let Some(this) = weak.upgrade() else {
                     break;
                 };
-                // Self-heal eager mode: leaving lightweight mode at runtime
-                // asks for an always-on engine, and `apply_settings(&self)`
-                // cannot spawn the warm-up because it only holds `&self`.
-                // A cached startup error deliberately blocks the retry, matching
-                // the "no silent retry after a failed session" contract.
                 if !this.lightweight_mode() && !this.is_ready() && this.startup_error().is_none() {
                     this.spawn_startup();
                 }
@@ -434,11 +438,11 @@ impl LazyBtBackend {
             engine.apply_settings(settings);
         }
 
-        // Leaving lightweight mode means "always-on": the index-sync loop
-        // notices and warms the engine up (it owns an `Arc<Self>`, which
-        // `apply_settings` does not). Entering lightweight mode needs no action
-        // — the idle supervisor unloads the session on its next tick when there
-        // is no work.
+        // Leaving lightweight mode means "always-on": wake the index-sync loop
+        // immediately so warm-up starts without waiting up to 5 seconds.
+        if !settings.bt.lightweight_mode && !self.is_ready() && self.startup_error().is_none() {
+            self.eager_wakeup.notify_one();
+        }
     }
 
     /// Graceful shutdown. Safe to call before the engine was ever created: the

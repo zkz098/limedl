@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 
 import { Theme } from "../../theme.slint";
-import { SettingsFormData, Aria2ClientItem } from "../../types.slint";
+import { Aria2FormData, Aria2ClientItem } from "../../types.slint";
 import {
     CustomSelect,
     CustomTextInput,
@@ -12,7 +12,7 @@ import {
 import { FormTip } from "shared.slint";
 
 export component SettingsTabAria2 inherits ScrollView {
-    in-out property <SettingsFormData> settings_form;
+    in-out property <Aria2FormData> form;
     // Per-client token rows (same contract as the schedule / media-override
     // editors: the model is authoritative until Save).
     in-out property <[Aria2ClientItem]> aria2_clients: [];
@@ -42,8 +42,8 @@ export component SettingsTabAria2 inherits ScrollView {
                 Text { text: @tr("Off by default. Set a secret before enabling it — otherwise any local program can control downloads through this endpoint."); color: Theme.ca3e635; font-size: 11px; wrap: word-wrap; }
             }
             ToggleSwitch {
-                checked: root.settings_form.aria2_enabled;
-                toggled => { root.settings_form.aria2_enabled = !root.settings_form.aria2_enabled; }
+                checked: root.form.aria2_enabled;
+                toggled => { root.form.aria2_enabled = !root.form.aria2_enabled; }
             }
         }
 
@@ -54,7 +54,7 @@ export component SettingsTabAria2 inherits ScrollView {
                     FormTip { text: @tr("Default 6800. Make sure the port is available."); }
                 } }
             UnitInput {
-                text <=> root.settings_form.aria2_port;
+                text <=> root.form.aria2_port;
                 placeholder: "6800";
                 unit_text: @tr("port");
             }
@@ -71,26 +71,26 @@ export component SettingsTabAria2 inherits ScrollView {
                 } }
             ta_auth_mode := CustomSelect {
                 model: [@tr("Single Secret"), @tr("Per-client Tokens")];
-                current-index <=> root.settings_form.aria2_auth_mode_idx;
+                current-index <=> root.form.aria2_auth_mode_idx;
                 height: 36px;
             }
         }
 
         // ── Single secret ──
-        if root.settings_form.aria2_auth_mode_idx == 0 : VerticalLayout {
+        if root.form.aria2_auth_mode_idx == 0 : VerticalLayout {
             spacing: 4px;
             Text { text: @tr("RPC Secret (empty for no authentication):"); color: Theme.c9ca3af; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Leave empty to allow connections without a secret. If set, configure the same token in your browser extension."); }
                 } }
             CustomTextInput {
-                text <=> root.settings_form.aria2_secret;
+                text <=> root.form.aria2_secret;
                 placeholder: @tr("Leave empty for no secret");
             }
         }
 
         // ── Per-client tokens ──
-        if root.settings_form.aria2_auth_mode_idx == 1 : VerticalLayout {
+        if root.form.aria2_auth_mode_idx == 1 : VerticalLayout {
             spacing: 8px;
 
             HorizontalLayout {

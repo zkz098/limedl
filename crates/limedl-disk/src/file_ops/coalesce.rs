@@ -7,12 +7,14 @@
 //! `buffer_pool` depended on `io_scheduler` for device metrics — a cycle the
 //! module-boundary guard rejects.
 
-use std::fs::File;
+use std::fs::{File, OpenOptions};
+use std::io::ErrorKind;
+use std::path::Path;
 
 use bytes::Bytes;
 
-use super::{write_all_at, write_all_vectored_at};
-use crate::error::DownloadError;
+use super::{io_error_with_path, write_all_at, write_all_vectored_at};
+use crate::error::{DownloadError, Result as DiskResult};
 
 /// Write sync policy for IoWorker batch processing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,4 +65,38 @@ pub fn write_coalesced_entries(file: &File, entries: &[(u64, Bytes)]) -> Result<
         idx = next_idx;
     }
     Ok(())
+}
+
+/// Flush modified file data of `path` to disk before atomic rename.
+pub(super) fn sync_file_data(path: &Path) -> DiskResult<()> {
+    let file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(path)
+        .or_else(|_| File::open(path))
+        .map_err(|e| io_error_with_path(e, path.to_string_lossy()))?;
+    if let Err(err) = file.sync_data() {
+        // Read-only handles on Windows or virtual filesystems may reject
+        // FlushFileBuffers/fsync with PermissionDenied or InvalidInput.
+        if !matches!(
+            err.kind(),
+            ErrorKind::PermissionDenied | ErrorKind::InvalidInput | ErrorKind::Unsupported
+        ) {
+            return Err(io_error_with_path(err, path.to_string_lossy()));
+        }
+    }
+    Ok(())
+}
+
+/// Best-effort directory entry fsync on Unix after rename.
+pub(super) fn sync_parent_dir(path: &Path) {
+    #[cfg(unix)]
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+        && let Ok(dir) = File::open(parent)
+    {
+        let _ = dir.sync_all();
+    }
+    #[cfg(not(unix))]
+    let _ = path;
 }

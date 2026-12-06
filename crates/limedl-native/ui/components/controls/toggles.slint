@@ -1,0 +1,107 @@
+//! Toggle controls: checkbox and switch with keyboard navigation and accessibility roles.
+
+import { Theme } from "../../theme.slint";
+
+export component CustomCheckBox inherits Rectangle {
+    in property <bool> checked: false;
+    callback toggled();
+    callback shift_toggled();
+
+    // The check mark below is hand-drawn, so neither a screen reader nor the UI
+    // tests can read the state back without this: the accessibility tree is the
+    // only place a drawn checkbox exposes "am I checked".
+    accessible-role: checkbox;
+    accessible-checked: root.checked;
+
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: root.checked ? Theme.c84cc16 : (ta.has_hover ? Theme.c242932 : Theme.c15181d);
+    border-color: root.checked ? Theme.c84cc16 : (fs.has-focus ? Theme.ca3e635 : Theme.c3f4756);
+    animate background, border-color { duration: 120ms; }
+    border-width: 1px;
+
+    property <bool> shift_held: false;
+
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                if event.modifiers.shift {
+                    root.shift_toggled();
+                } else {
+                    root.toggled();
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+
+    ta := TouchArea {
+        pointer-event(event) => {
+            if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
+                shift_held = event.modifiers.shift;
+            }
+        }
+        clicked => {
+            if shift_held {
+                root.shift_toggled();
+            } else {
+                root.toggled();
+            }
+        }
+    }
+
+    if root.checked : check_mark := Text {
+        text: "✓";
+        color: Theme.c0b1104;
+        font-size: 12px;
+        font-weight: 800;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+}
+
+export component ToggleSwitch inherits Rectangle {
+    in property <bool> checked: false;
+    callback toggled();
+
+    accessible-role: switch;
+    accessible-checked: root.checked;
+
+    width: 42px;
+    height: 22px;
+    border-radius: 11px;
+    background: root.checked ? Theme.c84cc16 : Theme.c252b34;
+    border-width: fs.has-focus ? 1px : 0px;
+    border-color: Theme.ca3e635;
+    animate background { duration: 150ms; easing: ease-in-out; }
+
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.toggled();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    ta := TouchArea {
+        clicked => { root.toggled(); }
+    }
+
+    Rectangle {
+        x: root.checked ? parent.width - self.width - 3px : 3px;
+        y: 3px;
+        width: ta.pressed ? 19px : 16px;
+        height: 16px;
+        border-radius: 8px;
+        background: root.checked ? Theme.c0b1104 : Theme.c9ca3af;
+        animate x, width, background { duration: 150ms; easing: ease-out; }
+    }
+}

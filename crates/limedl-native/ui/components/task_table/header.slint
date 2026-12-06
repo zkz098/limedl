@@ -1,0 +1,43 @@
+//! Shared header cell helpers for `TaskTable`.
+
+import { Theme } from "../../theme.slint";
+
+export component SortableHeaderLabel inherits HorizontalLayout {
+    in property <string> label;
+    in property <bool> active: false;
+    in property <bool> sort_asc: false;
+
+    spacing: 4px;
+    alignment: start;
+
+    Text {
+        text: root.label;
+        color: root.active ? Theme.ca3e635 : Theme.text_dim;
+        font-size: 11px;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+
+    if root.active : VerticalLayout {
+        alignment: center;
+        Image {
+            source: root.sort_asc ? @image-url("../../assets/icons/sort-asc.svg") : @image-url("../../assets/icons/sort-desc.svg");
+            colorize: Theme.ca3e635;
+            width: 12px;
+            height: 12px;
+            image-fit: contain;
+        }
+    }
+}
+
+export component StaticHeaderCell inherits Rectangle {
+    in property <string> label;
+
+    Text {
+        text: root.label;
+        color: Theme.text_dim;
+        font-size: 11px;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+}

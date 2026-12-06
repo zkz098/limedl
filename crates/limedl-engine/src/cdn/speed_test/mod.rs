@@ -108,6 +108,42 @@ pub struct DefaultNodeResult {
     pub error: Option<String>,
 }
 
+/// Strategy trait for executing CDN candidate speed tests and baseline
+/// default-node probes. Production uses [`DefaultSpeedTestRunner`]; tests can
+/// inject a hermetic implementation without touching the public internet.
+#[async_trait::async_trait]
+pub trait CdnSpeedTestRunner: Send + Sync {
+    async fn run_speed_test(
+        &self,
+        ips: &[IpAddr],
+        config: &SpeedTestConfig,
+        settings: &AppSettings,
+        progress: Option<ProgressFn>,
+    ) -> Vec<SpeedTestResult>;
+
+    async fn measure_default_node(&self, settings: &AppSettings) -> DefaultNodeResult;
+}
+
+/// Production speed-test runner backed by live TCP screening and HTTP throughput probes.
+pub struct DefaultSpeedTestRunner;
+
+#[async_trait::async_trait]
+impl CdnSpeedTestRunner for DefaultSpeedTestRunner {
+    async fn run_speed_test(
+        &self,
+        ips: &[IpAddr],
+        config: &SpeedTestConfig,
+        settings: &AppSettings,
+        progress: Option<ProgressFn>,
+    ) -> Vec<SpeedTestResult> {
+        run_speed_test(ips, config, settings, progress).await
+    }
+
+    async fn measure_default_node(&self, settings: &AppSettings) -> DefaultNodeResult {
+        measure_default_node(settings).await
+    }
+}
+
 /// Measure the default DNS-resolved node for `speed.cloudflare.com`.
 ///
 /// Resolves the hostname via standard DNS (no IP override), measures TCP latency

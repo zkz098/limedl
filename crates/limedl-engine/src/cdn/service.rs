@@ -1,7 +1,7 @@
-//! `CdnService` — unified CDN accelerator service for the desktop client and NAS.
+//! `CdnService` — unified CDN accelerator service for the desktop client and headless daemon.
 //!
 //! Wraps [`CdnAccelerator`] and provides a stable API consumed by both
-//! `crates/limedl-native/src/main.rs` (desktop) and `rpc.rs` (WebSocket server).
+//! `crates/limedl-native` (desktop) and `crates/limedl-server` (headless daemon).
 //! This replaces direct `state.cdn_accelerator` access with a single
 //! service abstraction.
 
@@ -26,7 +26,7 @@ pub struct CdnTestOutcome {
 }
 
 /// Unified service that wraps [`CdnAccelerator`] and provides a consistent API
-/// for both the Slint desktop client and the NAS WebSocket frontend.
+/// for both the Slint desktop client and headless/RPC frontends.
 ///
 /// All methods delegate to the inner [`CdnAccelerator`] directly. The
 /// `monitor_test` method additionally publishes progress/completion events
@@ -145,7 +145,7 @@ impl CdnService {
     /// Publishes [`DownloadEvent::CdnProgress`] during testing and
     /// [`DownloadEvent::CdnComplete`] when the test finishes (Ready or Error).
     ///
-    /// This is the shared monitoring loop used by both the desktop and NAS handlers.
+    /// This is the shared monitoring loop used by frontend handlers.
     /// Returns the final [`CdnTestOutcome`] for settings persistence by the caller.
     pub async fn monitor_test(self: &Arc<Self>, event_bus: Arc<EventBus>) -> CdnTestOutcome {
         let mut was_testing = false;

@@ -76,7 +76,7 @@ async fn spawn_rpc_server_with_settings(
     drop(probe);
 
     let settings = Aria2RpcSettings { port, ..settings };
-    let rpc = Aria2RpcServer::new(core.registry.clone(), &settings, core.event_bus.clone());
+    let rpc = Aria2RpcServer::with_dispatcher((*core.dispatcher).clone(), &settings);
 
     let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
     tokio::spawn(async move {
@@ -2480,4 +2480,59 @@ async fn e2e_add_metalink_creates_downloads_and_reports_status() {
 
     let _ = rpc_call(&client, &rpc_url, "aria2.remove", serde_json::json!([gid])).await;
     let _ = shutdown_tx.send(true);
+}
+
+/// `changeGlobalOption` must go through `Dispatcher::save_settings_with` so
+/// changes persist to `SettingsService`, propagate to `ConcurrencyManager`,
+/// and broadcast BT options (`enable-dht`, `bt-max-peers`, `seed-ratio`,
+/// `max-overall-upload-limit`) to `LazyBtBackend`.
+#[tokio::test(flavor = "multi_thread")]
+async fn aria2_change_global_option_persists_and_syncs_bt_and_concurrency() {
+    use std::sync::atomic::Ordering;
+
+    let (rpc_url, shutdown_tx, _tmp, core) = start_rpc_server().await;
+    let client = reqwest::Client::new();
+
+    let resp = rpc_call(
+        &client,
+        &rpc_url,
+        "aria2.changeGlobalOption",
+        serde_json::json!([{
+            "max-concurrent-downloads": "7",
+            "enable-dht": "false",
+            "bt-max-peers": "123",
+            "seed-ratio": "2.5",
+            "max-overall-upload-limit": "65536",
+            "bt-tracker": "udp://tracker.example:80/announce",
+            "listen-port": "51413"
+        }]),
+    )
+    .await;
+    assert_eq!(resp["result"], "OK", "changeGlobalOption failed: {resp}");
+
+    // 1. SettingsService (single source of truth) reflects all options.
+    let saved = core.dispatcher.get_settings().await.expect("get_settings");
+    assert!(!saved.bt.dht_enabled);
+    assert_eq!(saved.bt.max_peers_per_torrent, 123);
+    assert!((saved.bt.upload_ratio_limit - 2.5).abs() < f64::EPSILON);
+    assert_eq!(saved.bt.global_upload_rate_limit, 65536);
+    assert_eq!(saved.bt.tracker_list, "udp://tracker.example:80/announce");
+    assert_eq!(saved.bt.listen_port, Some(51413));
+
+    // 2. LazyBtBackend received the broadcast settings.
+    let bt_settings = core.bt_backend.bt_settings();
+    assert!(!bt_settings.dht_enabled);
+    assert_eq!(bt_settings.max_peers_per_torrent, 123);
+    assert!((bt_settings.upload_ratio_limit - 2.5).abs() < f64::EPSILON);
+    assert_eq!(bt_settings.global_upload_rate_limit, 65536);
+    assert_eq!(bt_settings.listen_port, Some(51413));
+
+    // 3. ConcurrencyManager limits were synced too.
+    assert_eq!(
+        core.concurrency.max_concurrent_http.load(Ordering::Acquire),
+        7
+    );
+
+    let _ = shutdown_tx.send(true);
+    core.registry.shutdown_all().await;
 }

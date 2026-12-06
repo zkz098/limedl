@@ -89,7 +89,7 @@ pub fn register(ctx: &AppContext) {
                 &store,
                 i18n::pick_download_dir_title,
                 None,
-                |form, path| form.default_download_dir = SharedString::from(path),
+                |form, path| form.download.default_download_dir = SharedString::from(path),
             );
         });
     }
@@ -103,7 +103,7 @@ pub fn register(ctx: &AppContext) {
                 &store,
                 i18n::pick_log_dir_title,
                 Some("limedl.log"),
-                |form, path| form.logging_file_path = SharedString::from(path),
+                |form, path| form.log.logging_file_path = SharedString::from(path),
             );
         });
     }
@@ -156,7 +156,7 @@ fn fetch_trackers_remote(
                 let _ = slint::invoke_from_event_loop(move || {
                     with_ui(&ui_weak, |ui| {
                         let mut form = ui.get_settings_form();
-                        form.tracker_url = SharedString::from(&url);
+                        form.bt.tracker_url = SharedString::from(&url);
                         ui.set_settings_form(form);
                     });
                 });

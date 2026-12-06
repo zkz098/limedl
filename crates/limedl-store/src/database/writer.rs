@@ -1,14 +1,17 @@
 //! Single-writer persistence actor for `core_db` (`downloads.redb`).
 //!
 //! All mutating operations on `ACTIVE_DOWNLOADS`, `TERMINAL_DOWNLOADS`, and
-//! `CHUNK_PROGRESS` are serialized onto one dedicated OS writer thread via an
-//! unbounded MPSC channel. On each wakeup the actor drains all queued commands,
+//! `CHUNK_PROGRESS` are serialized onto one dedicated OS writer thread via a
+//! bounded MPSC channel. On each wakeup the actor drains all queued commands,
 //! coalesces multiple progress snapshots targeting the same `download_id`, and
-//! commits them in a single `redb` write transaction.
+//! commits them in a single `redb` write transaction. Periodic durable
+//! checkpoints (`Durability::Immediate`) bound progress loss on abrupt crash.
 
 use std::collections::{BTreeMap, HashMap};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use parking_lot::Mutex;
@@ -82,28 +85,71 @@ pub(crate) enum WriteCommand {
     },
 }
 
+/// Bounded capacity for the database writer command queue.
+const WRITE_QUEUE_CAPACITY: usize = 4096;
+/// Maximum interval between durable (`Durability::Immediate`) checkpoints
+/// when non-durable (`Durability::None`) progress commits have occurred.
+const CHECKPOINT_INTERVAL: Duration = Duration::from_secs(5);
+/// Maximum number of non-durable progress commits before forcing a durable checkpoint.
+const CHECKPOINT_COMMIT_THRESHOLD: usize = 50;
+
 pub(crate) struct WriteActorHandle {
-    tx: mpsc::Sender<WriteCommand>,
+    tx: mpsc::SyncSender<WriteCommand>,
     thread: Mutex<Option<JoinHandle<()>>>,
+    alive: Arc<AtomicBool>,
+}
+
+struct AliveGuard(Arc<AtomicBool>);
+
+impl Drop for AliveGuard {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Release);
+    }
 }
 
 impl WriteActorHandle {
     pub(crate) fn spawn(core_db: Arc<redb::Database>) -> Result<Self> {
-        let (tx, rx) = mpsc::channel::<WriteCommand>();
+        let (tx, rx) = mpsc::sync_channel::<WriteCommand>(WRITE_QUEUE_CAPACITY);
+        let alive = Arc::new(AtomicBool::new(true));
+        let thread_alive = Arc::clone(&alive);
         let thread = std::thread::Builder::new()
             .name("limedl-db-writer".to_string())
-            .spawn(move || run_writer_loop(&core_db, rx))
+            .spawn(move || {
+                let _guard = AliveGuard(thread_alive);
+                run_writer_loop(&core_db, rx);
+            })
             .context("failed to spawn database writer thread")?;
         Ok(Self {
             tx,
             thread: Mutex::new(Some(thread)),
+            alive,
         })
     }
 
+    pub(crate) fn is_alive(&self) -> bool {
+        self.alive.load(Ordering::Acquire)
+    }
+
     pub(crate) fn send(&self, cmd: WriteCommand) -> Result<()> {
-        self.tx
-            .send(cmd)
-            .map_err(|_| anyhow::anyhow!("database writer actor has stopped"))
+        match &cmd {
+            WriteCommand::Progress { .. } | WriteCommand::ProgressBatch { .. } => {
+                match self.tx.try_send(cmd) {
+                    Ok(()) => Ok(()),
+                    Err(mpsc::TrySendError::Full(_)) => {
+                        anyhow::bail!(
+                            "database write queue is full ({WRITE_QUEUE_CAPACITY} pending)"
+                        )
+                    }
+                    Err(mpsc::TrySendError::Disconnected(_)) => {
+                        anyhow::bail!("database writer actor has stopped")
+                    }
+                }
+            }
+            _ => self
+                .tx
+                .send(cmd)
+                .map_err(|_| anyhow::anyhow!("database writer actor has stopped")),
+        }
     }
 
     pub(crate) fn shutdown(&self) -> Result<()> {
@@ -229,72 +275,153 @@ fn flush_durable_barrier(core_db: &redb::Database) -> Result<()> {
     Ok(())
 }
 
-fn run_writer_loop(core_db: &redb::Database, rx: mpsc::Receiver<WriteCommand>) {
-    let mut pending_progress: HashMap<String, ProgressBatchEntry> = HashMap::new();
-    let mut progress_replies: Vec<ReplyChannel> = Vec::new();
+struct WriterState<'a> {
+    core_db: &'a redb::Database,
+    pending_progress: HashMap<String, ProgressBatchEntry>,
+    progress_replies: Vec<ReplyChannel>,
+    last_durable_commit: Instant,
+    unflushed_progress_commits: usize,
+    saw_durable_lifecycle_commit: bool,
+}
 
-    while let Ok(first) = rx.recv() {
-        let mut batch = vec![first];
-        while let Ok(cmd) = rx.try_recv() {
-            batch.push(cmd);
+impl<'a> WriterState<'a> {
+    fn new(core_db: &'a redb::Database) -> Self {
+        Self {
+            core_db,
+            pending_progress: HashMap::new(),
+            progress_replies: Vec::new(),
+            last_durable_commit: Instant::now(),
+            unflushed_progress_commits: 0,
+            saw_durable_lifecycle_commit: false,
         }
-
-        for cmd in batch {
-            match cmd {
-                WriteCommand::Progress { entry, reply } => {
-                    coalesce_progress(&mut pending_progress, entry);
-                    if let Some(r) = reply {
-                        progress_replies.push(r);
-                    }
-                }
-                WriteCommand::ProgressBatch { entries, reply } => {
-                    for entry in entries {
-                        coalesce_progress(&mut pending_progress, entry);
-                    }
-                    if let Some(r) = reply {
-                        progress_replies.push(r);
-                    }
-                }
-                WriteCommand::InsertDownload { manifest, reply } => {
-                    pending_progress.remove(&manifest.id);
-                    flush_coalesced_progress(core_db, &mut pending_progress, &mut progress_replies);
-                    let res = apply_insert_download(core_db, &manifest);
-                    reply.send(res);
-                }
-                #[cfg(test)]
-                WriteCommand::UpdateDownload { manifest, reply } => {
-                    pending_progress.remove(&manifest.id);
-                    flush_coalesced_progress(core_db, &mut pending_progress, &mut progress_replies);
-                    let res = apply_update_download(core_db, &manifest);
-                    reply.send(res);
-                }
-                WriteCommand::DeleteDownload { id, reply } => {
-                    pending_progress.remove(&id);
-                    flush_coalesced_progress(core_db, &mut pending_progress, &mut progress_replies);
-                    let res = apply_delete_download(core_db, &id);
-                    reply.send(res);
-                }
-                WriteCommand::SetPriority {
-                    id,
-                    priority,
-                    reply,
-                } => {
-                    flush_coalesced_progress(core_db, &mut pending_progress, &mut progress_replies);
-                    let res = apply_set_priority(core_db, &id, priority);
-                    reply.send(res);
-                }
-                WriteCommand::Shutdown { reply } => {
-                    flush_coalesced_progress(core_db, &mut pending_progress, &mut progress_replies);
-                    let res = flush_durable_barrier(core_db);
-                    reply.send(res);
-                    return;
-                }
-            }
-        }
-
-        flush_coalesced_progress(core_db, &mut pending_progress, &mut progress_replies);
     }
 
-    flush_coalesced_progress(core_db, &mut pending_progress, &mut progress_replies);
+    fn flush_pending(&mut self) {
+        if !self.pending_progress.is_empty() {
+            flush_coalesced_progress(
+                self.core_db,
+                &mut self.pending_progress,
+                &mut self.progress_replies,
+            );
+            self.unflushed_progress_commits += 1;
+        } else {
+            for r in self.progress_replies.drain(..) {
+                r.send(Ok(()));
+            }
+        }
+    }
+
+    fn run_durable_barrier(&mut self) {
+        if let Err(err) = flush_durable_barrier(self.core_db) {
+            tracing::error!("periodic database checkpoint failed: {err:#}");
+        } else {
+            self.unflushed_progress_commits = 0;
+            self.last_durable_commit = Instant::now();
+        }
+    }
+
+    fn maybe_checkpoint(&mut self) {
+        if self.saw_durable_lifecycle_commit {
+            self.unflushed_progress_commits = 0;
+            self.last_durable_commit = Instant::now();
+            self.saw_durable_lifecycle_commit = false;
+            return;
+        }
+        let threshold_hit = self.unflushed_progress_commits >= CHECKPOINT_COMMIT_THRESHOLD;
+        let interval_hit = self.unflushed_progress_commits > 0
+            && self.last_durable_commit.elapsed() >= CHECKPOINT_INTERVAL;
+        if threshold_hit || interval_hit {
+            self.run_durable_barrier();
+        }
+    }
+
+    /// Returns `true` when the writer loop should exit (`Shutdown`).
+    fn handle_command(&mut self, cmd: WriteCommand) -> bool {
+        match cmd {
+            WriteCommand::Progress { entry, reply } => {
+                coalesce_progress(&mut self.pending_progress, entry);
+                if let Some(r) = reply {
+                    self.progress_replies.push(r);
+                }
+            }
+            WriteCommand::ProgressBatch { entries, reply } => {
+                for entry in entries {
+                    coalesce_progress(&mut self.pending_progress, entry);
+                }
+                if let Some(r) = reply {
+                    self.progress_replies.push(r);
+                }
+            }
+            WriteCommand::InsertDownload { manifest, reply } => {
+                self.pending_progress.remove(&manifest.id);
+                self.flush_pending();
+                let res = apply_insert_download(self.core_db, &manifest);
+                self.saw_durable_lifecycle_commit |= res.is_ok();
+                reply.send(res);
+            }
+            #[cfg(test)]
+            WriteCommand::UpdateDownload { manifest, reply } => {
+                self.pending_progress.remove(&manifest.id);
+                self.flush_pending();
+                let res = apply_update_download(self.core_db, &manifest);
+                self.saw_durable_lifecycle_commit |= res.is_ok();
+                reply.send(res);
+            }
+            WriteCommand::DeleteDownload { id, reply } => {
+                self.pending_progress.remove(&id);
+                self.flush_pending();
+                let res = apply_delete_download(self.core_db, &id);
+                self.saw_durable_lifecycle_commit |= res.is_ok();
+                reply.send(res);
+            }
+            WriteCommand::SetPriority {
+                id,
+                priority,
+                reply,
+            } => {
+                self.flush_pending();
+                let res = apply_set_priority(self.core_db, &id, priority);
+                self.saw_durable_lifecycle_commit |= res.is_ok();
+                reply.send(res);
+            }
+            WriteCommand::Shutdown { reply } => {
+                self.flush_pending();
+                let res = flush_durable_barrier(self.core_db);
+                reply.send(res);
+                return true;
+            }
+        }
+        false
+    }
+}
+
+fn run_writer_loop(core_db: &redb::Database, rx: mpsc::Receiver<WriteCommand>) {
+    let mut state = WriterState::new(core_db);
+
+    loop {
+        let first = match rx.recv_timeout(CHECKPOINT_INTERVAL) {
+            Ok(cmd) => cmd,
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                if state.unflushed_progress_commits > 0 {
+                    state.run_durable_barrier();
+                }
+                continue;
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+        };
+
+        if state.handle_command(first) {
+            return;
+        }
+        while let Ok(cmd) = rx.try_recv() {
+            if state.handle_command(cmd) {
+                return;
+            }
+        }
+        state.flush_pending();
+        state.maybe_checkpoint();
+    }
+
+    state.flush_pending();
     let _ = flush_durable_barrier(core_db);
 }

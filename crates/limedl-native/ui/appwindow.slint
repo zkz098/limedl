@@ -23,7 +23,7 @@ import {
     DiskTypeOverrideItem, SpeedLimitSlotItem, Aria2ClientItem, ToastItem, UpdateState,
 } from "types.slint";
 
-import { CategoryButton, IconButton, PrimaryButton, SearchInput, SecondaryButton, TooltipOverlay } from "components/common.slint";
+import { CategoryButton, IconButton, PrimaryButton, SearchInput, SecondaryButton } from "components/common.slint";
 import { TaskTable } from "components/task_table.slint";
 import { ToastStack } from "components/toast_stack.slint";
 import { NewTaskDialog } from "components/new_task_dialog.slint";
@@ -775,8 +775,6 @@ export component MainWindow inherits Window {
         set_language(idx) => { root.setup_set_language(idx); }
         set_appearance(cm, tc) => { root.setup_set_appearance(cm, tc); }
     }
-
-    TooltipOverlay {}
 
     ToastStack {
         toasts <=> root.toasts;

@@ -38,6 +38,7 @@ slint = { workspace = true, features = [
   "raw-window-handle-06",
   "renderer-femtovg",
   "renderer-software",
+  "unstable-winit-030",
 ] }
 raw-window-handle = "0.6"
 # `signal` is Unix-only in practice (the `cfg(unix)` SIGTERM/SIGINT watcher in

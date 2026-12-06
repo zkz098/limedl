@@ -1,0 +1,127 @@
+//! Shared row cell components for `TaskTable`.
+
+import { Theme } from "../../theme.slint";
+import { TaskItem } from "../../types.slint";
+import { KindBadge, TaskStyleHelpers } from "../common.slint";
+
+export component TaskFileCell inherits HorizontalLayout {
+    in property <TaskItem> task;
+
+    spacing: 8px;
+    alignment: start;
+
+    VerticalLayout {
+        alignment: center;
+        KindBadge {
+            kind: root.task.kind;
+            badge_height: 18px;
+            badge_radius: 3px;
+            font_size: 9px;
+            pad_x: 4px;
+        }
+    }
+
+    VerticalLayout {
+        alignment: center;
+        Image {
+            source: TaskStyleHelpers.file_type_icon(root.task.file_type);
+            colorize: TaskStyleHelpers.file_type_color(root.task.file_type);
+            width: 14px;
+            height: 14px;
+            image-fit: contain;
+        }
+    }
+
+    Text {
+        text: root.task.file_name;
+        color: root.task.selected ? Theme.ca3e635 : Theme.cf3f4f6;
+        font-size: 13px;
+        font-weight: 500;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+}
+
+export component TaskProgressCell inherits Rectangle {
+    in property <TaskItem> task;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 3px;
+
+        HorizontalLayout {
+            alignment: space-between;
+            Text {
+                text: Math.round(root.task.progress * 100) + "%";
+                color: Theme.cf3f4f6;
+                font-size: 10px;
+                font-weight: 600;
+            }
+        }
+
+        Rectangle {
+            height: 5px;
+            background: root.task.is_indeterminate ? Theme.c26331a : Theme.c20242d;
+            border-radius: 2px;
+            clip: true;
+
+            if !root.task.is_indeterminate : Rectangle {
+                x: 0;
+                y: 0;
+                width: parent.width * max(0.0, min(1.0, root.task.progress));
+                height: parent.height;
+                border-radius: 2px;
+                background: root.task.is_completed ? Theme.c38bdf8
+                          : root.task.is_failed ? Theme.cf87171
+                          : (root.task.state_code == "verifying" ? Theme.cf59e0b : Theme.c84cc16);
+                animate width { duration: 250ms; easing: ease-out; }
+
+                // Soft highlight at leading edge when actively downloading
+                if root.task.state_code == "downloading" && root.task.progress > 0.02 && root.task.progress < 0.99 : Rectangle {
+                    x: parent.width - 6px;
+                    y: 0px;
+                    width: 6px;
+                    height: parent.height;
+                    background: #ffffff55;
+                    border-radius: 2px;
+                }
+            }
+
+            if root.task.is_indeterminate : Rectangle {
+                property <length> beam_width: max(40px, parent.width * 0.35);
+                x: -beam_width + (mod(animation-tick(), 1500ms) / 1500ms) * (parent.width + beam_width);
+                y: 0px;
+                width: beam_width;
+                height: parent.height;
+                background: @linear-gradient(90deg,
+                    Theme.c84cc16.transparentize(1.0) 0%,
+                    Theme.c84cc16.transparentize(0.2) 25%,
+                    Theme.ca3e635 45%,
+                    Theme.cffffff.transparentize(0.1) 50%,
+                    Theme.ca3e635 55%,
+                    Theme.c84cc16.transparentize(0.2) 75%,
+                    Theme.c84cc16.transparentize(1.0) 100%
+                );
+                border-radius: 2px;
+            }
+        }
+    }
+}
+
+export component TaskTextCell inherits Rectangle {
+    in property <string> text;
+    in property <color> text_color: Theme.c9ca3af;
+    in property <length> font_size: 12px;
+    in property <int> font_weight: 400;
+
+    VerticalLayout {
+        alignment: center;
+        Text {
+            text: root.text;
+            color: root.text_color;
+            font-size: root.font_size;
+            font-weight: root.font_weight;
+            vertical-alignment: center;
+        }
+    }
+}

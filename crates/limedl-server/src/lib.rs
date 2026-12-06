@@ -103,7 +103,7 @@ pub async fn run_with(config: Config, shutdown: impl Future<Output = ()>) -> any
     rpc_settings.allow_any_origin |= rpc.allow_any_origin;
     rpc_settings.cors_allowed_origins.extend(rpc.extra_origins);
 
-    let server = Aria2RpcServer::new(core.registry.clone(), &rpc_settings, core.event_bus.clone());
+    let server = Aria2RpcServer::with_dispatcher((*core.dispatcher).clone(), &rpc_settings);
     let shutdown_notify = server.shutdown_notify();
     let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
 

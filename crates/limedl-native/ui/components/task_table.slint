@@ -1,18 +1,17 @@
-import { ListView } from "std-widgets.slint";
+import { ListView, ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { ContextMenuState, TaskItem } from "../types.slint";
-import { CustomCheckBox, IconButton, KindBadge, PriorityPill, TaskStyleHelpers } from "common.slint";
+import { CustomCheckBox, IconButton, PriorityPill } from "common.slint";
 import { MainActions } from "main/actions.slint";
+import { SortableHeaderLabel, StaticHeaderCell } from "task_table/header.slint";
+import { TaskFileCell, TaskProgressCell, TaskTextCell } from "task_table/row.slint";
 
 export component TaskTable inherits Rectangle {
     in property <[TaskItem]> tasks: [];
     in property <int> sort_field: 0; // 0: Time, 1: Size, 2: Speed, 3: Progress, 4: Name, 5: State
     in property <bool> sort_asc: false;
     in property <int> selected_count: 0;
-    // Compact density (Appearance → compact view): shorter rows, no badge row.
     in property <bool> compact: false;
-    // Column visibility (Appearance → table columns). The file column is always
-    // shown; `file` is kept as a property so it can be persisted uniformly.
     in property <bool> column_file: true;
     in property <bool> column_size: true;
     in property <bool> column_downloaded: true;
@@ -41,9 +40,8 @@ export component TaskTable inherits Rectangle {
         root.compact ? 34px : 46px;
     }
 
-    property <length> h_scroll_x: 0px;
     property <length> max_h_scroll: max(0px, hdr_cols.preferred-width - hdr_clip.width);
-    property <length> effective_h_scroll: min(root.h_scroll_x, root.max_h_scroll);
+    property <length> effective_h_scroll: root.max_h_scroll > 0px ? clamp(-h_bar.content-x, 0px, root.max_h_scroll) : 0px;
 
     background: Theme.c0d0f12;
 
@@ -53,18 +51,13 @@ export component TaskTable inherits Rectangle {
             height: 42px;
             background: Theme.c13161b;
 
-            // Bottom border line
             Rectangle {
                 y: parent.height - 1px;
                 height: 1px;
                 background: Theme.c22262f;
             }
 
-            // The columns are wider than the window at any supported width, so the
-            // data columns are clipped behind the pinned action column instead of
-            // pushing it out of reach: the row buttons have to stay clickable at
-            // every window size (see `ui_tests/layout.rs`). 138px is the 120px
-            // action column plus the row's right padding.
+            // Clip data columns behind the pinned action column so row action buttons stay reachable.
             hdr_clip := Rectangle {
                 x: 0;
                 width: max(0px, root.width - 138px);
@@ -78,7 +71,6 @@ export component TaskTable inherits Rectangle {
                     padding-left: 18px;
                     spacing: 10px;
 
-                    // Checkbox column header
                     Rectangle {
                         width: 36px;
                         VerticalLayout {
@@ -99,74 +91,22 @@ export component TaskTable inherits Rectangle {
                         }
                     }
 
-                    // File Name Column
                     Rectangle {
                         horizontal-stretch: 1;
-                        // Narrow enough that the default column set plus the pinned action
-                        // column fit the declared minimum window width; it still stretches
-                        // whenever there is room, so wide windows are unaffected.
                         min-width: 140px;
-                        hdr_file := TouchArea {
-                            clicked => { root.header_sort_clicked(4); }
-                        }
-                        HorizontalLayout {
-                            spacing: 4px;
-                            alignment: start;
-                            Text {
-                                text: @tr("File Name");
-                                color: root.sort_field == 4 ? Theme.ca3e635 : Theme.text_dim;
-                                font-size: 11px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                            if root.sort_field == 4 : VerticalLayout {
-                                alignment: center;
-                                Image {
-                                    source: root.sort_asc ? @image-url("../assets/icons/sort-asc.svg") : @image-url("../assets/icons/sort-desc.svg");
-                                    colorize: Theme.ca3e635;
-                                    width: 12px;
-                                    height: 12px;
-                                    image-fit: contain;
-                                }
-                            }
-                        }
+                        hdr_file := TouchArea { clicked => { root.header_sort_clicked(4); } }
+                        SortableHeaderLabel { label: @tr("File Name"); active: root.sort_field == 4; sort_asc: root.sort_asc; }
                     }
 
-                    // Status Column
                     if root.column_status : Rectangle {
                         width: 90px;
-                        hdr_status := TouchArea {
-                            clicked => { root.header_sort_clicked(5); }
-                        }
-                        HorizontalLayout {
-                            spacing: 4px;
-                            alignment: start;
-                            Text {
-                                text: @tr("Status");
-                                color: root.sort_field == 5 ? Theme.ca3e635 : Theme.text_dim;
-                                font-size: 11px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                            if root.sort_field == 5 : VerticalLayout {
-                                alignment: center;
-                                Image {
-                                    source: root.sort_asc ? @image-url("../assets/icons/sort-asc.svg") : @image-url("../assets/icons/sort-desc.svg");
-                                    colorize: Theme.ca3e635;
-                                    width: 12px;
-                                    height: 12px;
-                                    image-fit: contain;
-                                }
-                            }
-                        }
+                        hdr_status := TouchArea { clicked => { root.header_sort_clicked(5); } }
+                        SortableHeaderLabel { label: @tr("Status"); active: root.sort_field == 5; sort_asc: root.sort_asc; }
                     }
 
-                    // Progress Column
                     if root.column_progress : Rectangle {
                         width: 160px;
-                        hdr_progress := TouchArea {
-                            clicked => { root.header_sort_clicked(3); }
-                        }
+                        hdr_progress := TouchArea { clicked => { root.header_sort_clicked(3); } }
                         HorizontalLayout {
                             spacing: 4px;
                             alignment: start;
@@ -190,161 +130,43 @@ export component TaskTable inherits Rectangle {
                         }
                     }
 
-                    // Size Column
                     if root.column_size : Rectangle {
                         width: 90px;
-                        hdr_size := TouchArea {
-                            clicked => { root.header_sort_clicked(1); }
-                        }
-                        HorizontalLayout {
-                            spacing: 4px;
-                            alignment: start;
-                            Text {
-                                text: @tr("Size");
-                                color: root.sort_field == 1 ? Theme.ca3e635 : Theme.text_dim;
-                                font-size: 11px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                            if root.sort_field == 1 : VerticalLayout {
-                                alignment: center;
-                                Image {
-                                    source: root.sort_asc ? @image-url("../assets/icons/sort-asc.svg") : @image-url("../assets/icons/sort-desc.svg");
-                                    colorize: Theme.ca3e635;
-                                    width: 12px;
-                                    height: 12px;
-                                    image-fit: contain;
-                                }
-                            }
-                        }
+                        hdr_size := TouchArea { clicked => { root.header_sort_clicked(1); } }
+                        SortableHeaderLabel { label: @tr("Size"); active: root.sort_field == 1; sort_asc: root.sort_asc; }
                     }
 
-                    // Downloaded Column
-                    if root.column_downloaded : Rectangle {
-                        width: 100px;
-                        Text {
-                            text: @tr("Downloaded");
-                            color: Theme.text_dim;
-                            font-size: 11px;
-                            font-weight: 600;
-                            vertical-alignment: center;
-                        }
-                    }
+                    if root.column_downloaded : StaticHeaderCell { width: 100px; label: @tr("Downloaded"); }
 
-                    // Speed Column
                     if root.column_speed : Rectangle {
                         width: 100px;
-                        hdr_speed := TouchArea {
-                            clicked => { root.header_sort_clicked(2); }
-                        }
-                        HorizontalLayout {
-                            spacing: 4px;
-                            alignment: start;
-                            Text {
-                                text: @tr("Speed");
-                                color: root.sort_field == 2 ? Theme.ca3e635 : Theme.text_dim;
-                                font-size: 11px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                            if root.sort_field == 2 : VerticalLayout {
-                                alignment: center;
-                                Image {
-                                    source: root.sort_asc ? @image-url("../assets/icons/sort-asc.svg") : @image-url("../assets/icons/sort-desc.svg");
-                                    colorize: Theme.ca3e635;
-                                    width: 12px;
-                                    height: 12px;
-                                    image-fit: contain;
-                                }
-                            }
-                        }
+                        hdr_speed := TouchArea { clicked => { root.header_sort_clicked(2); } }
+                        SortableHeaderLabel { label: @tr("Speed"); active: root.sort_field == 2; sort_asc: root.sort_asc; }
                     }
 
-                    // Upload Speed Column (BT only)
-                    if root.column_upload_speed : Rectangle {
-                        width: 100px;
-                        Text {
-                            text: @tr("Up Speed");
-                            color: Theme.text_dim;
-                            font-size: 11px;
-                            font-weight: 600;
-                            vertical-alignment: center;
-                        }
-                    }
+                    if root.column_upload_speed : StaticHeaderCell { width: 100px; label: @tr("Up Speed"); }
 
-                    // Seeds Column (BT only)
-                    if root.column_seeds : Rectangle {
-                        width: 70px;
-                        Text {
-                            text: @tr("Seeds");
-                            color: Theme.text_dim;
-                            font-size: 11px;
-                            font-weight: 600;
-                            vertical-alignment: center;
-                        }
-                    }
+                    if root.column_seeds : StaticHeaderCell { width: 70px; label: @tr("Seeds"); }
 
-                    // Priority Column
-                    if root.column_priority : hdr_priority_col := Rectangle {
-                        width: 75px;
-                        Text {
-                            text: @tr("Priority");
-                            color: Theme.text_dim;
-                            font-size: 11px;
-                            font-weight: 600;
-                            vertical-alignment: center;
-                        }
-                    }
+                    if root.column_priority : hdr_priority_col := StaticHeaderCell { width: 75px; label: @tr("Priority"); }
 
-                    // ETA Column
                     if root.column_eta : Rectangle {
                         width: 85px;
-                        hdr_eta := TouchArea {
-                            clicked => { root.header_sort_clicked(0); }
-                        }
-                        HorizontalLayout {
-                            spacing: 4px;
-                            alignment: start;
-                            Text {
-                                text: @tr("ETA");
-                                color: root.sort_field == 0 ? Theme.ca3e635 : Theme.text_dim;
-                                font-size: 11px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                            if root.sort_field == 0 : VerticalLayout {
-                                alignment: center;
-                                Image {
-                                    source: root.sort_asc ? @image-url("../assets/icons/sort-asc.svg") : @image-url("../assets/icons/sort-desc.svg");
-                                    colorize: Theme.ca3e635;
-                                    width: 12px;
-                                    height: 12px;
-                                    image-fit: contain;
-                                }
-                            }
-                        }
+                        hdr_eta := TouchArea { clicked => { root.header_sort_clicked(0); } }
+                        SortableHeaderLabel { label: @tr("ETA"); active: root.sort_field == 0; sort_asc: root.sort_asc; }
                     }
                 }
             }
 
-            // Actions column: pinned to the right edge, *outside* the clipped data
-            // columns, so the label stays above its buttons at every window width.
             Rectangle {
                 x: max(0px, root.width - 138px);
                 width: 120px;
                 height: parent.height;
-                Text {
-                    text: @tr("Actions");
-                    color: Theme.text_dim;
-                    font-size: 11px;
-                    font-weight: 600;
-                    vertical-alignment: center;
-                }
+                StaticHeaderCell { label: @tr("Actions"); }
             }
         }
 
-        // Table Rows. Virtualized via ListView; horizontal overflow scrolls
-        // under the pinned action column via `effective_h_scroll`.
+        // Table Rows. Virtualized via ListView; horizontal overflow scrolls via `effective_h_scroll`.
         ListView {
             vertical-stretch: 1;
 
@@ -391,8 +213,6 @@ export component TaskTable inherits Rectangle {
                         }
                     }
 
-                    // Same split as the header: the data columns are clipped, the
-                    // per-row buttons stay pinned to the right edge (see the header).
                     Rectangle {
                         x: 0;
                         width: max(0px, root.width - 138px);
@@ -406,7 +226,6 @@ export component TaskTable inherits Rectangle {
                             padding-left: 18px;
                             spacing: 10px;
 
-                            // Checkbox
                             Rectangle {
                                 width: 36px;
                                 VerticalLayout {
@@ -419,204 +238,56 @@ export component TaskTable inherits Rectangle {
                                 }
                             }
 
-                            // File Name + Kind
-                            HorizontalLayout {
+                            TaskFileCell {
                                 horizontal-stretch: 1;
-                                // See the header: narrow enough to keep the default column
-                                // set and the pinned action column inside the minimum window.
                                 min-width: 140px;
-                                spacing: 8px;
-                                alignment: start;
-
-                                VerticalLayout {
-                                    alignment: center;
-                                    KindBadge {
-                                        kind: task.kind;
-                                        badge_height: 18px;
-                                        badge_radius: 3px;
-                                        font_size: 9px;
-                                        pad_x: 4px;
-                                    }
-                                }
-
-                                VerticalLayout {
-                                    alignment: center;
-                                    Image {
-                                        source: TaskStyleHelpers.file_type_icon(task.file_type);
-                                        colorize: TaskStyleHelpers.file_type_color(task.file_type);
-                                        width: 14px;
-                                        height: 14px;
-                                        image-fit: contain;
-                                    }
-                                }
-
-                                Text {
-                                    text: task.file_name;
-                                    color: task.selected ? Theme.ca3e635 : Theme.cf3f4f6;
-                                    font-size: 13px;
-                                    font-weight: 500;
-                                    overflow: elide;
-                                    vertical-alignment: center;
-                                }
+                                task: task;
                             }
 
-                            // Status
-                            if root.column_status : Rectangle {
+                            if root.column_status : TaskTextCell {
                                 width: 90px;
-                                VerticalLayout {
-                                    alignment: center;
-                                    Text {
-                                        text: task.state_label;
-                                        color: task.state_code == "downloading" ? Theme.c4ade80
-                                             : task.state_code == "paused" ? Theme.cfacc15
-                                             : task.state_code == "completed" ? Theme.c38bdf8
-                                             : task.state_code == "error" ? Theme.cf87171
-                                             : Theme.c9ca3af;
-                                        font-size: 11px;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
-                                    }
-                                }
+                                text: task.state_label;
+                                font_size: 11px;
+                                font_weight: 600;
+                                text_color: task.state_code == "downloading" ? Theme.c4ade80
+                                    : task.state_code == "paused" ? Theme.cfacc15
+                                    : task.state_code == "completed" ? Theme.c38bdf8
+                                    : task.state_code == "error" ? Theme.cf87171
+                                    : Theme.c9ca3af;
                             }
 
-                            // Progress bar + percentage
-                            if root.column_progress : Rectangle {
-                                width: 160px;
-                                VerticalLayout {
-                                    alignment: center;
-                                    spacing: 3px;
+                            if root.column_progress : TaskProgressCell { width: 160px; task: task; }
 
-                                    HorizontalLayout {
-                                        alignment: space-between;
-                                        Text {
-                                            text: Math.round(task.progress * 100) + "%";
-                                            color: Theme.cf3f4f6;
-                                            font-size: 10px;
-                                            font-weight: 600;
-                                        }
-                                    }
-
-                                    Rectangle {
-                                        height: 5px;
-                                        background: task.is_indeterminate ? Theme.c26331a : Theme.c20242d;
-                                        border-radius: 2px;
-                                        clip: true;
-
-                                        if !task.is_indeterminate : Rectangle {
-                                            x: 0;
-                                            y: 0;
-                                            width: parent.width * max(0.0, min(1.0, task.progress));
-                                            height: parent.height;
-                                            border-radius: 2px;
-                                            background: task.is_completed ? Theme.c38bdf8
-                                                      : task.is_failed ? Theme.cf87171
-                                                      : (task.state_code == "verifying" ? Theme.cf59e0b : Theme.c84cc16);
-                                            animate width { duration: 250ms; easing: ease-out; }
-
-                                            // Soft highlight at leading edge when actively downloading
-                                            if task.state_code == "downloading" && task.progress > 0.02 && task.progress < 0.99 : Rectangle {
-                                                x: parent.width - 6px;
-                                                y: 0px;
-                                                width: 6px;
-                                                height: parent.height;
-                                                background: #ffffff55;
-                                                border-radius: 2px;
-                                            }
-                                        }
-
-                                        if task.is_indeterminate : Rectangle {
-                                            property <length> beam_width: max(40px, parent.width * 0.35);
-                                            x: -beam_width + (mod(animation-tick(), 1500ms) / 1500ms) * (parent.width + beam_width);
-                                            y: 0px;
-                                            width: beam_width;
-                                            height: parent.height;
-                                            background: @linear-gradient(90deg,
-                                                Theme.c84cc16.transparentize(1.0) 0%,
-                                                Theme.c84cc16.transparentize(0.2) 25%,
-                                                Theme.ca3e635 45%,
-                                                Theme.cffffff.transparentize(0.1) 50%,
-                                                Theme.ca3e635 55%,
-                                                Theme.c84cc16.transparentize(0.2) 75%,
-                                                Theme.c84cc16.transparentize(1.0) 100%
-                                            );
-                                            border-radius: 2px;
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Size
-                            if root.column_size : Rectangle {
+                            if root.column_size : TaskTextCell {
                                 width: 90px;
-                                VerticalLayout {
-                                    alignment: center;
-                                    Text {
-                                        text: task.size_text;
-                                        color: Theme.cd1d5db;
-                                        font-size: 11px;
-                                        vertical-alignment: center;
-                                    }
-                                }
+                                text: task.size_text;
+                                font_size: 11px;
+                                text_color: Theme.cd1d5db;
                             }
 
-                            // Downloaded
-                            if root.column_downloaded : Rectangle {
+                            if root.column_downloaded : TaskTextCell {
                                 width: 100px;
-                                VerticalLayout {
-                                    alignment: center;
-                                    Text {
-                                        text: task.downloaded_text;
-                                        color: Theme.c9ca3af;
-                                        font-size: 12px;
-                                        vertical-alignment: center;
-                                    }
-                                }
+                                text: task.downloaded_text;
                             }
 
-                            // Speed
-                            if root.column_speed : Rectangle {
+                            if root.column_speed : TaskTextCell {
                                 width: 100px;
-                                VerticalLayout {
-                                    alignment: center;
-                                    Text {
-                                        text: task.speed_text != "" ? task.speed_text : "-";
-                                        color: task.speed_text != "" && task.speed_text != "0 B/s" ? Theme.c4ade80 : Theme.text_dim;
-                                        font-size: 12px;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
-                                    }
-                                }
+                                text: task.speed_text != "" ? task.speed_text : "-";
+                                font_weight: 600;
+                                text_color: task.speed_text != "" && task.speed_text != "0 B/s" ? Theme.c4ade80 : Theme.text_dim;
                             }
 
-                            // Upload Speed (BT)
-                            if root.column_upload_speed : Rectangle {
+                            if root.column_upload_speed : TaskTextCell {
                                 width: 100px;
-                                VerticalLayout {
-                                    alignment: center;
-                                    Text {
-                                        text: task.kind == "bt" && task.upload_speed_text != "" ? task.upload_speed_text : "-";
-                                        color: Theme.c38bdf8;
-                                        font-size: 12px;
-                                        vertical-alignment: center;
-                                    }
-                                }
+                                text: task.kind == "bt" && task.upload_speed_text != "" ? task.upload_speed_text : "-";
+                                text_color: Theme.c38bdf8;
                             }
 
-                            // Seeds (BT)
-                            if root.column_seeds : Rectangle {
+                            if root.column_seeds : TaskTextCell {
                                 width: 70px;
-                                VerticalLayout {
-                                    alignment: center;
-                                    Text {
-                                        text: task.kind == "bt" ? task.seeds_text : "-";
-                                        color: Theme.c9ca3af;
-                                        font-size: 12px;
-                                        vertical-alignment: center;
-                                    }
-                                }
+                                text: task.kind == "bt" ? task.seeds_text : "-";
                             }
 
-                            // Priority (click opens the priority popup)
                             if root.column_priority : Rectangle {
                                 width: 75px;
                                 VerticalLayout {
@@ -632,8 +303,6 @@ export component TaskTable inherits Rectangle {
                                             prio_ta := TouchArea {
                                                 mouse-cursor: pointer;
                                                 clicked => {
-                                                    // absolute-position is window-relative, which is
-                                                    // exactly what the popup overlay expects.
                                                     root.show_priority_menu(
                                                         task,
                                                         prio.absolute-position.x,
@@ -646,26 +315,15 @@ export component TaskTable inherits Rectangle {
                                 }
                             }
 
-                            // ETA
-                            if root.column_eta : Rectangle {
+                            if root.column_eta : TaskTextCell {
                                 width: 85px;
-                                VerticalLayout {
-                                    alignment: center;
-                                    Text {
-                                        text: task.eta_text != "" ? task.eta_text : "-";
-                                        color: Theme.cfacc15;
-                                        font-size: 12px;
-                                        vertical-alignment: center;
-                                    }
-                                }
+                                text: task.eta_text != "" ? task.eta_text : "-";
+                                text_color: Theme.cfacc15;
                             }
-
                         }
                     }
 
-                    // Actions: pinned to the right edge and declared *outside* the
-                    // clipped data columns, so the row buttons stay reachable at every
-                    // window width.
+                    // Actions: pinned to the right edge outside clipped data columns.
                     Rectangle {
                         x: max(0px, root.width - 138px);
                         width: 120px;
@@ -676,31 +334,30 @@ export component TaskTable inherits Rectangle {
                                 spacing: 4px;
                                 alignment: start;
 
-                                    if task.can_pause : ta_pause := IconButton {
-                                        icon: @image-url("../assets/icons/pause-line.svg");
-                                        tooltip: @tr("Pause Task");
-                                        clicked => { root.pause_task(task.id); }
-                                    }
-                                    if task.can_resume : ta_resume := IconButton {
-                                        icon: @image-url("../assets/icons/play-line.svg");
-                                        tooltip: @tr("Resume Task");
-                                        clicked => { root.resume_task(task.id); }
-                                    }
-                                    ta_explorer := IconButton {
-                                        icon: @image-url("../assets/icons/folder-open-line.svg");
-                                        tooltip: @tr("Open Folder");
-                                        clicked => { MainActions.open_task_explorer(task.id); }
-                                    }
-                                    ta_details := IconButton {
-                                        icon: @image-url("../assets/icons/information-line.svg");
-                                        tooltip: @tr("View Details");
-                                        clicked => { root.open_inspector(task.id); }
-                                    }
-                                    ta_remove := IconButton {
-                                        icon: @image-url("../assets/icons/delete-bin-line.svg");
-                                        tooltip: @tr("Remove Record");
-                                        clicked => { root.remove_task(task.id); }
-                                    }
+                                if task.can_pause : ta_pause := IconButton {
+                                    icon: @image-url("../assets/icons/pause-line.svg");
+                                    tooltip: @tr("Pause Task");
+                                    clicked => { root.pause_task(task.id); }
+                                }
+                                if task.can_resume : ta_resume := IconButton {
+                                    icon: @image-url("../assets/icons/play-line.svg");
+                                    tooltip: @tr("Resume Task");
+                                    clicked => { root.resume_task(task.id); }
+                                }
+                                ta_explorer := IconButton {
+                                    icon: @image-url("../assets/icons/folder-open-line.svg");
+                                    tooltip: @tr("Open Folder");
+                                    clicked => { MainActions.open_task_explorer(task.id); }
+                                }
+                                ta_details := IconButton {
+                                    icon: @image-url("../assets/icons/information-line.svg");
+                                    tooltip: @tr("View Details");
+                                    clicked => { root.open_inspector(task.id); }
+                                }
+                                ta_remove := IconButton {
+                                    icon: @image-url("../assets/icons/delete-bin-line.svg");
+                                    tooltip: @tr("Remove Record");
+                                    clicked => { root.remove_task(task.id); }
                                 }
                             }
                         }
@@ -709,52 +366,19 @@ export component TaskTable inherits Rectangle {
             }
         }
 
-        // Horizontal scrollbar shown only when columns exceed available width
-        if root.max_h_scroll > 0px : Rectangle {
-            height: 10px;
-            background: Theme.c111419;
-
-            track := Rectangle {
-                x: 18px;
-                y: 2px;
-                width: max(40px, root.width - 156px);
-                height: 6px;
-                border-radius: 3px;
-                background: Theme.c1a1d23;
-
-                property <length> thumb_w: max(28px, parent.width * (hdr_clip.width / max(1px, hdr_cols.preferred-width)));
-                property <length> thumb_travel: max(1px, parent.width - thumb_w);
-
-                Rectangle {
-                    x: (root.effective_h_scroll / max(1px, root.max_h_scroll)) * track.thumb_travel;
-                    width: track.thumb_w;
-                    height: parent.height;
-                    border-radius: 3px;
-                    background: h_ta.has-hover || h_ta.pressed ? Theme.c84cc16 : Theme.c343c4a;
-                    animate background { duration: 120ms; }
-                }
-
-                h_ta := TouchArea {
-                    mouse-cursor: pointer;
-                    moved => {
-                        if self.pressed {
-                            root.h_scroll_x = clamp(
-                                ((self.mouse-x - track.thumb_w / 2) / track.thumb_travel) * root.max_h_scroll,
-                                0px,
-                                root.max_h_scroll,
-                            );
-                        }
-                    }
-                    pointer-event(event) => {
-                        if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
-                            root.h_scroll_x = clamp(
-                                ((self.mouse-x - track.thumb_w / 2) / track.thumb_travel) * root.max_h_scroll,
-                                0px,
-                                root.max_h_scroll,
-                            );
-                        }
-                    }
-                }
+        // Native horizontal ScrollView bar shown only when columns exceed available width
+        HorizontalLayout {
+            height: root.max_h_scroll > 0px ? 16px : 0px;
+            visible: root.max_h_scroll > 0px;
+            padding-right: 138px;
+            h_bar := ScrollView {
+                width: max(0px, root.width - 138px);
+                height: root.max_h_scroll > 0px ? 16px : 0px;
+                content-width: hdr_cols.preferred-width;
+                content-height: 1px;
+                horizontal-scrollbar-policy: ScrollBarPolicy.always-on;
+                vertical-scrollbar-policy: ScrollBarPolicy.always-off;
             }
         }
     }
+}

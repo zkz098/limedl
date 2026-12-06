@@ -3,9 +3,12 @@ use limedl_types::types::{
     DoubleClickOnCompleted, DoubleClickOnUncompleted, SchedulerMode, ThemeColor,
 };
 
-use crate::SettingsFormData;
 use crate::bridge::models::COLUMN_KEYS;
 use crate::i18n::{self, Language};
+use crate::{
+    AppearanceFormData, Aria2FormData, BtFormData, DownloadFormData, IoFormData, LogFormData,
+    ProxyFormData, SchedulerFormData, SettingsFormData,
+};
 
 use super::FormFields;
 use super::combo;
@@ -27,15 +30,14 @@ pub fn update_app_settings_from_form(
     lang: Language,
 ) -> Result<(), String> {
     validate_form(form, lang)?;
-    apply_download(settings, form);
-    apply_appearance(settings, form);
-    apply_proxy(settings, form);
-    apply_schedule(settings, form);
-    apply_bt(settings, form);
-    apply_io(settings, form);
-    apply_log(settings, form);
-    apply_aria2(settings, form);
-    apply_advanced(settings, form);
+    apply_download(settings, &form.download);
+    apply_appearance(settings, &form.appearance);
+    apply_proxy(settings, &form.proxy);
+    apply_schedule(settings, &form.scheduler);
+    apply_bt(settings, &form.bt);
+    apply_io(settings, &form.io);
+    apply_log(settings, &form.log);
+    apply_aria2(settings, &form.aria2);
     Ok(())
 }
 
@@ -48,15 +50,15 @@ fn validate_form(form: &SettingsFormData, lang: Language) -> Result<(), String> 
     FormFields::validate(form, lang)?;
 
     // 代理：若为 manual 则必须提供合法 URL，留空会在 normalize 阶段报错，这里提前给出更友好的提示
-    if combo::value_at(combo::PROXY_MODES, form.proxy_mode_idx) == "manual"
-        && form.proxy_manual_url.trim().is_empty()
+    if combo::value_at(combo::PROXY_MODES, form.proxy.proxy_mode_idx) == "manual"
+        && form.proxy.proxy_manual_url.trim().is_empty()
     {
         return Err(i18n::format_proxy_url_required(lang));
     }
     Ok(())
 }
 
-fn apply_download(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_download(settings: &mut AppSettings, form: &DownloadFormData) {
     // ── 下载 ──
     let dir = form.default_download_dir.trim();
     if !dir.is_empty() {
@@ -85,7 +87,7 @@ fn apply_download(settings: &mut AppSettings, form: &SettingsFormData) {
     }
 }
 
-fn apply_appearance(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_appearance(settings: &mut AppSettings, form: &AppearanceFormData) {
     // ── 外观 / 启动 ──
     match combo::value_at(combo::COLOR_MODES, form.appearance_color_mode_idx) {
         "light" => settings.appearance.color_mode = ColorMode::Light,
@@ -159,9 +161,14 @@ fn apply_appearance(settings: &mut AppSettings, form: &SettingsFormData) {
         }
         _ => settings.double_click.on_uncompleted = DoubleClickOnUncompleted::None,
     }
+    if let Ok(v) = form.max_in_memory_downloads.trim().parse::<usize>()
+        && v > 0
+    {
+        settings.max_in_memory_downloads = v.clamp(10, 10000);
+    }
 }
 
-fn apply_proxy(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_proxy(settings: &mut AppSettings, form: &ProxyFormData) {
     // ── 代理 ──
     if let Some(m) = str_to_proxy_mode(combo::value_at(combo::PROXY_MODES, form.proxy_mode_idx)) {
         settings.proxy.mode = m;
@@ -169,7 +176,7 @@ fn apply_proxy(settings: &mut AppSettings, form: &SettingsFormData) {
     settings.proxy.manual_url = form.proxy_manual_url.trim().to_string();
 }
 
-fn apply_schedule(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_schedule(settings: &mut AppSettings, form: &SchedulerFormData) {
     apply_scheduler_mode_and_strategy(settings, form);
     apply_scheduler_timing(settings, form);
     apply_scheduler_aimd(settings, form);
@@ -177,7 +184,7 @@ fn apply_schedule(settings: &mut AppSettings, form: &SettingsFormData) {
 
 /// Scheduler mode, the per-mode thread counts, the strategy pickers and the
 /// expert toggle.
-fn apply_scheduler_mode_and_strategy(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_scheduler_mode_and_strategy(settings: &mut AppSettings, form: &SchedulerFormData) {
     // ── 调度 ──
     if let Some(m) = match combo::value_at(combo::SCHEDULER_MODES, form.scheduler_mode_idx) {
         "traditional" => Some(SchedulerMode::Traditional),
@@ -225,7 +232,7 @@ fn apply_scheduler_mode_and_strategy(settings: &mut AppSettings, form: &Settings
 }
 
 /// Expert-panel timing, connection and retry numerics.
-fn apply_scheduler_timing(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_scheduler_timing(settings: &mut AppSettings, form: &SchedulerFormData) {
     let expert = &mut settings.scheduler.expert;
     if let Some(v) = parse_u64(&form.scheduler_tick_ms) {
         expert.scheduler_tick_ms = v;
@@ -269,7 +276,7 @@ fn apply_scheduler_timing(settings: &mut AppSettings, form: &SettingsFormData) {
 }
 
 /// Expert-panel AIMD tuning numerics.
-fn apply_scheduler_aimd(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_scheduler_aimd(settings: &mut AppSettings, form: &SchedulerFormData) {
     let expert = &mut settings.scheduler.expert;
     if let Some(v) = parse_f64(&form.scheduler_aimd_degrade_threshold) {
         expert.aimd_degrade_threshold = v;
@@ -303,7 +310,7 @@ fn apply_scheduler_aimd(settings: &mut AppSettings, form: &SettingsFormData) {
     }
 }
 
-fn apply_bt(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_bt(settings: &mut AppSettings, form: &BtFormData) {
     apply_bt_network(settings, form);
     apply_bt_limits(settings, form);
     apply_bt_anti_leech(settings, form);
@@ -311,7 +318,7 @@ fn apply_bt(settings: &mut AppSettings, form: &SettingsFormData) {
 }
 
 /// DHT, listen port, tracker, transport toggles and encryption/prealloc modes.
-fn apply_bt_network(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_bt_network(settings: &mut AppSettings, form: &BtFormData) {
     // ── BT ──
     settings.bt.lightweight_mode = form.bt_lightweight_mode;
     settings.bt.dht_enabled = form.dht_enabled;
@@ -332,7 +339,7 @@ fn apply_bt_network(settings: &mut AppSettings, form: &SettingsFormData) {
 }
 
 /// Task/connection/bandwidth caps and the remaining transfer toggles.
-fn apply_bt_limits(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_bt_limits(settings: &mut AppSettings, form: &BtFormData) {
     if let Some(v) = parse_positive_u32(&form.bt_max_downloads) {
         settings.bt.max_downloads = v.clamp(1, 1000);
     }
@@ -352,7 +359,7 @@ fn apply_bt_limits(settings: &mut AppSettings, form: &SettingsFormData) {
 }
 
 /// Anti-leech policy (action, grace/ban windows, ratio and slot cap).
-fn apply_bt_anti_leech(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_bt_anti_leech(settings: &mut AppSettings, form: &BtFormData) {
     settings.bt.anti_leech_enabled = form.bt_anti_leech_enabled;
     match combo::value_at(combo::ANTI_LEECH_ACTIONS, form.bt_anti_leech_action_idx) {
         "limit_slots" => settings.bt.anti_leech_action = BtAntiLeechAction::LimitSlots,
@@ -373,7 +380,7 @@ fn apply_bt_anti_leech(settings: &mut AppSettings, form: &SettingsFormData) {
 }
 
 /// Blocklist configuration.
-fn apply_bt_advanced(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_bt_advanced(settings: &mut AppSettings, form: &BtFormData) {
     settings.bt.blocklist_enabled = form.bt_blocklist_enabled;
     settings.bt.blocklist_path = form.bt_blocklist_path.trim().to_string();
 }
@@ -413,7 +420,7 @@ fn parse_kib(raw: &str) -> Option<u64> {
     parse_u64(raw).map(|v| v * 1024)
 }
 
-fn apply_io(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_io(settings: &mut AppSettings, form: &IoFormData) {
     // ── IO 基线 ──
     if let Ok(v) = form.io_buffer_limit_mb.trim().parse::<u64>() {
         settings.io_baseline.buffer_limit_mb = v.clamp(64, 32768);
@@ -433,7 +440,7 @@ fn apply_io(settings: &mut AppSettings, form: &SettingsFormData) {
     }
 }
 
-fn apply_log(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_log(settings: &mut AppSettings, form: &LogFormData) {
     // ── 日志 ──
     settings.logging.enabled = form.logging_enabled;
     if let Some(l) = str_to_log_level(combo::value_at(combo::LOG_LEVELS, form.logging_level_idx)) {
@@ -454,7 +461,7 @@ fn apply_log(settings: &mut AppSettings, form: &SettingsFormData) {
     }
 }
 
-fn apply_aria2(settings: &mut AppSettings, form: &SettingsFormData) {
+fn apply_aria2(settings: &mut AppSettings, form: &Aria2FormData) {
     // ── Aria2 ──
     settings.aria2_rpc.enabled = form.aria2_enabled;
     if let Ok(v) = form.aria2_port.trim().parse::<u16>()
@@ -473,13 +480,4 @@ fn apply_aria2(settings: &mut AppSettings, form: &SettingsFormData) {
         form.aria2_auth_mode_idx,
     ))
     .unwrap_or_default();
-}
-
-fn apply_advanced(settings: &mut AppSettings, form: &SettingsFormData) {
-    // ── 高级 ──
-    if let Ok(v) = form.max_in_memory_downloads.trim().parse::<usize>()
-        && v > 0
-    {
-        settings.max_in_memory_downloads = v.clamp(10, 10000);
-    }
 }

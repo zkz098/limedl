@@ -209,9 +209,10 @@ async fn check_disk_space_periodically(
             let msg = format!("Insufficient disk space: {remaining} bytes remaining");
             {
                 let mut core = managed.lock_core();
-                core.manifest.state = DownloadState::Failed;
+                core.manifest.state = DownloadState::Paused;
                 core.manifest.error = Some(msg);
                 core.manifest.connection_count = 0;
+                core.manifest.allocated_thread_count = Some(0);
                 core.manifest.updated_at_ms = now_ms();
             }
             dm.event_bus().publish(DownloadEvent::Warning {

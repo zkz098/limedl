@@ -181,6 +181,8 @@ pub struct DownloadBuffer {
     flush_sink: Option<FlushSink>,
     /// Durable-progress notification, shared with every flush path.
     flush_observer: Option<FlushObserver>,
+    /// Set alongside `error_flag` when a background flush fails due to `StorageFull` (`ENOSPC`).
+    bg_storage_full: Arc<AtomicBool>,
 }
 
 impl DownloadBuffer {
@@ -214,6 +216,7 @@ impl DownloadBuffer {
                 path: file_path,
             }),
             flush_observer,
+            bg_storage_full: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -239,6 +242,7 @@ impl DownloadBuffer {
             },
             flush_sink: None,
             flush_observer: None,
+            bg_storage_full: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -269,6 +273,7 @@ impl DownloadBuffer {
                 path: file_path,
             }),
             flush_observer,
+            bg_storage_full: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -356,9 +361,7 @@ impl DownloadBuffer {
             // I/O. Without this check, the chunk worker would keep downloading
             // data that will ultimately fail checksum — wasted bandwidth.
             if check_bg_error(halves.error_flag) {
-                return Err(DownloadError::Internal(
-                    "background buffer flush failed".into(),
-                ));
+                return Err(self.bg_flush_error());
             }
 
             // Fast path — check capacity and insert atomically under `state` lock.
@@ -408,9 +411,7 @@ impl DownloadBuffer {
             if let Some(h) = prev_handle {
                 let _ = h.await;
                 if check_bg_error(halves.error_flag) {
-                    return Err(DownloadError::Internal(
-                        "background buffer flush failed".into(),
-                    ));
+                    return Err(self.bg_flush_error());
                 }
             }
 
@@ -429,6 +430,7 @@ impl DownloadBuffer {
                 &cfg,
                 halves.file,
                 halves.error_flag,
+                &self.bg_storage_full,
                 halves.notify,
                 old_entries,
             );
@@ -542,9 +544,7 @@ impl DownloadBuffer {
         if let Some(h) = handle {
             let _ = h.await;
             if check_bg_error(error_flag) {
-                return Err(DownloadError::Internal(
-                    "background buffer flush failed".into(),
-                ));
+                return Err(self.bg_flush_error());
             }
         }
 
@@ -574,12 +574,24 @@ impl DownloadBuffer {
 
         // 3. Check error flag one more time.
         if check_bg_error(error_flag) {
-            return Err(DownloadError::Internal(
-                "background buffer flush failed".into(),
-            ));
+            return Err(self.bg_flush_error());
         }
 
         Ok(())
+    }
+
+    fn bg_flush_error(&self) -> DownloadError {
+        if self
+            .bg_storage_full
+            .load(std::sync::atomic::Ordering::Acquire)
+        {
+            DownloadError::InsufficientDiskSpace {
+                available: 0,
+                required: 0,
+            }
+        } else {
+            DownloadError::Internal("background buffer flush failed".into())
+        }
     }
 
     /// Wait for any in-progress background flush to complete, discarding its result.
@@ -613,12 +625,16 @@ impl DownloadBuffer {
             } => {
                 state.lock().clear(Some(pool));
                 clear_bg_error(error_flag);
+                self.bg_storage_full
+                    .store(false, std::sync::atomic::Ordering::Release);
             }
             BufferMode::LocalPingPong {
                 state, error_flag, ..
             } => {
                 state.lock().clear(None);
                 clear_bg_error(error_flag);
+                self.bg_storage_full
+                    .store(false, std::sync::atomic::Ordering::Release);
             }
         }
     }

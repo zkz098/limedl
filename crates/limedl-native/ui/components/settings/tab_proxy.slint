@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 
 import { Theme } from "../../theme.slint";
-import { SettingsFormData } from "../../types.slint";
+import { ProxyFormData } from "../../types.slint";
 import {
     CustomSelect,
     CustomTextInput,
@@ -9,7 +9,7 @@ import {
 import { FormTip } from "shared.slint";
 
 export component SettingsTabProxy inherits ScrollView {
-    in-out property <SettingsFormData> settings_form;
+    in-out property <ProxyFormData> form;
 
     VerticalLayout {
         alignment: start;
@@ -26,7 +26,7 @@ export component SettingsTabProxy inherits ScrollView {
                 } }
             CustomSelect {
                     model: [@tr("Disabled"), @tr("System Proxy"), @tr("Manual")];
-                    current-index <=> root.settings_form.proxy_mode_idx;
+                    current-index <=> root.form.proxy_mode_idx;
                     height: 36px;
                 }
             Text { text: @tr("system follows OS proxy; manual requires proxy URL below"); color: Theme.text_dim; font-size: 11px; }
@@ -36,7 +36,7 @@ export component SettingsTabProxy inherits ScrollView {
             spacing: 4px;
             Text { text: @tr("Manual Proxy URL:"); color: Theme.c9ca3af; font-size: 12px; }
             CustomTextInput {
-                text <=> root.settings_form.proxy_manual_url;
+                text <=> root.form.proxy_manual_url;
                 placeholder: "http://127.0.0.1:7890";
             }
         }

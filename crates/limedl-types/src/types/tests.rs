@@ -300,3 +300,119 @@ fn aria2_rpc_is_disabled_by_default() {
     let parsed: AppSettings = serde_json::from_str(r#"{"aria2Rpc": {}}"#).unwrap();
     assert!(!parsed.aria2_rpc.enabled);
 }
+
+#[test]
+fn task_id_wire_id_roundtrips_and_summary_exposes_protocol_metrics() {
+    let uuid = uuid::Uuid::from_u128(42);
+    let http_id = TaskId::Http(uuid);
+    assert_eq!(http_id.wire_id(), format!("http:{uuid}"));
+    assert_eq!(
+        TaskId::from_wire_string(&http_id.wire_id()).unwrap(),
+        http_id
+    );
+
+    let summary = DownloadSummary {
+        id: http_id.wire_id(),
+        kind: TaskKind::Http,
+        state: DownloadState::Downloading,
+        url: "https://example.com/a.bin".into(),
+        file_name: "a.bin".into(),
+        destination_path: "/tmp/a.bin".into(),
+        total_bytes: Some(1024),
+        downloaded_bytes: 512,
+        connection_count: 4,
+        thread_mode: ThreadMode::Adaptive,
+        requested_thread_count: Some(8),
+        desired_thread_count: Some(4),
+        allocated_thread_count: Some(4),
+        adaptive_profile: Some(AdaptiveProfile::Balanced),
+        thread_note: None,
+        speed_bytes_per_second: Some(1024.0),
+        eta_seconds: Some(1),
+        uploaded_bytes: None,
+        upload_speed_bytes_per_second: None,
+        peer_count: None,
+        upload_status: None,
+        info_hash: None,
+        expected_checksum: Some("abc".into()),
+        error: None,
+        cdn_accelerated: true,
+        cdn_node_ip: Some("198.51.100.1".into()),
+        created_at_ms: 1,
+        priority: Priority::High,
+        seed_count: None,
+        leech_count: None,
+        download_limit_bps: None,
+        upload_limit_bps: None,
+        mirror_url: Some("https://mirror.example.com/a.bin".into()),
+    };
+    assert_eq!(summary.task_id().unwrap(), http_id);
+    match summary.protocol_metrics() {
+        ProtocolMetrics::Http(http) => {
+            assert_eq!(http.thread_mode, ThreadMode::Adaptive);
+            assert_eq!(http.allocated_thread_count, Some(4));
+            assert!(http.cdn_accelerated);
+            assert_eq!(http.cdn_node_ip, Some("198.51.100.1"));
+            assert_eq!(http.expected_checksum, Some("abc"));
+            assert_eq!(http.mirror_url, Some("https://mirror.example.com/a.bin"));
+        }
+        #[cfg(feature = "bt")]
+        ProtocolMetrics::Bt(_) => panic!("expected Http metrics"),
+    }
+}
+
+#[cfg(feature = "bt")]
+#[test]
+fn bt_task_id_wire_id_and_protocol_metrics_roundtrip() {
+    let hash = InfoHash::from_hex(&"ab".repeat(20)).unwrap();
+    let bt_id = TaskId::Bt(hash);
+    assert_eq!(bt_id.wire_id(), format!("bt:{}", "ab".repeat(20)));
+    assert_eq!(TaskId::from_wire_string(&bt_id.wire_id()).unwrap(), bt_id);
+
+    let summary = DownloadSummary {
+        id: bt_id.wire_id(),
+        kind: TaskKind::Bt,
+        state: DownloadState::Downloading,
+        url: "magnet:?xt=urn:btih:abab".into(),
+        file_name: "iso".into(),
+        destination_path: "/tmp/iso".into(),
+        total_bytes: Some(2048),
+        downloaded_bytes: 1024,
+        connection_count: 5,
+        thread_mode: ThreadMode::Fixed,
+        requested_thread_count: None,
+        desired_thread_count: None,
+        allocated_thread_count: None,
+        adaptive_profile: None,
+        thread_note: None,
+        speed_bytes_per_second: Some(500.0),
+        eta_seconds: Some(2),
+        uploaded_bytes: Some(256),
+        upload_speed_bytes_per_second: Some(128.0),
+        peer_count: Some(5),
+        upload_status: Some(BtUploadStatus::Uploading),
+        info_hash: Some("ab".repeat(20)),
+        expected_checksum: None,
+        error: None,
+        cdn_accelerated: false,
+        cdn_node_ip: None,
+        created_at_ms: 2,
+        priority: Priority::Normal,
+        seed_count: Some(3),
+        leech_count: Some(2),
+        download_limit_bps: Some(1000),
+        upload_limit_bps: Some(500),
+        mirror_url: None,
+    };
+    assert_eq!(summary.task_id().unwrap(), bt_id);
+    match summary.protocol_metrics() {
+        ProtocolMetrics::Bt(bt) => {
+            assert_eq!(bt.peer_count, Some(5));
+            assert_eq!(bt.seed_count, Some(3));
+            assert_eq!(bt.leech_count, Some(2));
+            assert_eq!(bt.uploaded_bytes, Some(256));
+            assert_eq!(bt.upload_limit_bps, Some(500));
+        }
+        ProtocolMetrics::Http(_) => panic!("expected Bt metrics"),
+    }
+}

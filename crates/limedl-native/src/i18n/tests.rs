@@ -612,3 +612,49 @@ fn test_toast_formatters_are_localized_and_carry_details() {
         assert!(format_toast_integrity_failed("corrupt", lang).contains("corrupt"));
     }
 }
+
+/// Extract `{}` and `{N}` placeholders from a translation string, treating
+/// escaped `{{` / `}}` as literal braces.
+fn extract_curly_placeholders(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let bytes = s.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'{' {
+            if i + 1 < bytes.len() && bytes[i + 1] == b'{' {
+                i += 2;
+                continue;
+            }
+            if let Some(rel_end) = s[i + 1..].find('}') {
+                let inner = &s[i + 1..i + 1 + rel_end];
+                if inner.is_empty() || inner.bytes().all(|b| b.is_ascii_digit()) {
+                    out.push(format!("{{{inner}}}"));
+                    i += rel_end + 2;
+                    continue;
+                }
+            }
+        } else if bytes[i] == b'}' && i + 1 < bytes.len() && bytes[i + 1] == b'}' {
+            i += 2;
+            continue;
+        }
+        i += 1;
+    }
+    out
+}
+
+#[test]
+fn catalog_placeholders_match_msgid_across_all_locales() {
+    for entry in super::catalog::CATALOG {
+        let mut expected = extract_curly_placeholders(entry.msgid);
+        expected.sort();
+        for (col, translation) in entry.translations.iter().enumerate() {
+            let mut actual = extract_curly_placeholders(translation);
+            actual.sort();
+            assert_eq!(
+                actual, expected,
+                "placeholder mismatch in column {col} for msgid {:?}: translation={:?}",
+                entry.msgid, translation
+            );
+        }
+    }
+}

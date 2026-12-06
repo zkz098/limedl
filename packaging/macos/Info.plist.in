@@ -48,5 +48,24 @@
     <string>Copyright (c) 2026 zkz098</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.zkz20.limedl.magnet</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>magnet</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.zkz20.limedl.protocol</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>limedl</string>
+            </array>
+        </dict>
+    </array>
 </dict>
 </plist>

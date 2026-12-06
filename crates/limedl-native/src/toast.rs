@@ -1,12 +1,11 @@
-use std::collections::HashSet;
-use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use parking_lot::Mutex;
-use slint::{Model, SharedString, VecModel};
+use slint::SharedString;
 
+use crate::bridge::reconcile_or_init;
 use crate::{MainWindow, ToastItem};
 
 /// How long a dismissed toast stays in the queue (and therefore in the Slint
@@ -55,35 +54,10 @@ pub fn sync_toasts(ui_weak: &slint::Weak<MainWindow>, queue: &ToastQueue) {
     });
 }
 
-/// Diff `items` into the live `toasts` model, reusing rows whose id survives.
+/// Diff `items` into the live `toasts` [`crate::bridge::KeyedModel`], reusing rows whose id survives.
 pub(crate) fn apply_toasts(ui: &MainWindow, items: Vec<ToastItem>) {
-    let model = ui.get_toasts();
-    let Some(model) = model.as_any().downcast_ref::<VecModel<ToastItem>>() else {
-        // The property's default value is a `SharedVectorModel`, so the first
-        // sync lands here; after that the property holds our `VecModel`.
-        ui.set_toasts(Rc::new(VecModel::from(items)).into());
-        return;
-    };
-
-    let live_ids: HashSet<i32> = items.iter().map(|item| item.id).collect();
-    let mut row = 0;
-    while row < model.row_count() {
-        if live_ids.contains(&model.row_data(row).unwrap().id) {
-            row += 1;
-        } else {
-            model.remove(row);
-        }
-    }
-
-    for (row, item) in items.into_iter().enumerate() {
-        match model.row_data(row) {
-            Some(existing) if existing.id == item.id => {
-                if existing != item {
-                    model.set_row_data(row, item);
-                }
-            }
-            _ => model.insert(row, item),
-        }
+    if let Some(new_model) = reconcile_or_init(&ui.get_toasts(), |t: &ToastItem| t.id, items) {
+        ui.set_toasts(new_model);
     }
 }
 

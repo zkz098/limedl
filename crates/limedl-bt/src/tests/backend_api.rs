@@ -269,19 +269,19 @@ async fn backend_shutdown_while_active() {
 }
 
 #[tokio::test]
-async fn backend_open_in_explorer_returns_not_found_for_wrong_variant() {
+async fn backend_task_location_returns_not_found_for_wrong_variant() {
     let (_tmp, backend) = make_backend().await;
     let fake_id = TaskId::Http(uuid::Uuid::nil());
-    let result = DownloadBackend::open_in_explorer(&backend, &fake_id).await;
+    let result = DownloadBackend::task_location(&backend, &fake_id).await;
     assert!(result.is_err(), "expected error for wrong TaskId variant");
     backend.shutdown().await;
 }
 
 #[tokio::test]
-async fn backend_open_in_explorer_returns_error_for_unknown_id() {
+async fn backend_task_location_returns_error_for_unknown_id() {
     let (_tmp, backend) = make_backend().await;
     let fake_id = TaskId::Bt(crate::types::InfoHash::from([0u8; 20]));
-    let result = DownloadBackend::open_in_explorer(&backend, &fake_id).await;
+    let result = DownloadBackend::task_location(&backend, &fake_id).await;
     assert!(result.is_err(), "expected error for unknown info hash");
     backend.shutdown().await;
 }
@@ -384,17 +384,16 @@ async fn backend_pending_magnet_status_pause_resume_and_open_file() {
         .expect("resume pending");
     assert_eq!(resumed.state, DownloadState::Queued);
 
-    // The pending destination is the download directory itself, so opening it
-    // as a single file must be rejected before any OS handler runs.
-    let error = DownloadBackend::open_file(&backend, &task_id)
+    // The pending destination is the download directory itself (`destination_path == destination_dir`).
+    let loc = DownloadBackend::task_location(&backend, &task_id)
         .await
-        .expect_err("a directory cannot be opened as a single file");
-    match error {
-        crate::error::DownloadError::Io(error) => {
-            assert_eq!(error.kind(), std::io::ErrorKind::InvalidInput)
-        }
-        other => panic!("expected an InvalidInput I/O error, got {other:?}"),
-    }
+        .expect("task_location for pending magnet");
+    assert!(
+        loc.destination_path.is_dir(),
+        "pending magnet destination must point to the download directory: {:?}",
+        loc.destination_path
+    );
+    assert_eq!(loc.destination_path, loc.destination_dir);
 
     backend.shutdown().await;
 }

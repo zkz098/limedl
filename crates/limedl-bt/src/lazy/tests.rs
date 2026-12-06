@@ -65,7 +65,6 @@ fn sample_summary(id: &str, state: DownloadState) -> DownloadSummary {
         leech_count: Some(2),
         download_limit_bps: None,
         upload_limit_bps: None,
-        chunks: Vec::new(),
         mirror_url: None,
     }
 }
@@ -278,6 +277,35 @@ async fn wait_for_warmup_does_not_start_the_engine() {
 
     backend.spawn_startup();
     assert!(backend.wait_for_warmup().await);
+
+    backend.shutdown().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn apply_settings_leaving_lightweight_mode_wakes_startup_promptly() {
+    let mut settings = offline_settings();
+    settings.bt.lightweight_mode = true;
+    let (_tmp, backend) = make_backend(&settings);
+    backend.spawn_index_sync_loop();
+    // Consume the initial immediate tick while still in lightweight mode so
+    // the loop is parked waiting on the next 5s tick or `eager_wakeup`.
+    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    assert!(!backend.is_ready());
+
+    settings.bt.lightweight_mode = false;
+    backend.apply_settings(&settings);
+
+    // Warm-up must begin immediately (< 2s) instead of waiting 5s for the tick.
+    let started = tokio::time::timeout(std::time::Duration::from_secs(2), async {
+        while !backend.is_ready() {
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+    })
+    .await;
+    assert!(
+        started.is_ok(),
+        "leaving lightweight mode must trigger immediate warm-up"
+    );
 
     backend.shutdown().await;
 }

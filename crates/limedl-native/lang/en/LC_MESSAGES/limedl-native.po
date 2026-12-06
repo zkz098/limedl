@@ -2421,3 +2421,9 @@ msgstr "Ascending"
 
 msgid "Descending"
 msgstr "Descending"
+
+msgid "Cut"
+msgstr "Cut"
+
+msgid "Paste"
+msgstr "Paste"

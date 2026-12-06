@@ -122,11 +122,8 @@ impl SettingsSync {
         }
 
         let (tx, rx) = watch::channel(false);
-        let rpc_server = Aria2RpcServer::new(
-            self.dispatcher.registry().clone(),
-            &saved.aria2_rpc,
-            self.dispatcher.event_bus().clone(),
-        );
+        let rpc_server =
+            Aria2RpcServer::with_dispatcher((*self.dispatcher).clone(), &saved.aria2_rpc);
         let port = saved.aria2_rpc.port;
         tokio::spawn(async move {
             if let Err(err) = rpc_server.serve(rx).await {

@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 
 import { Theme } from "../../theme.slint";
-import { SettingsFormData } from "../../types.slint";
+import { DownloadFormData } from "../../types.slint";
 import {
     CustomSelect,
     CustomTextInput,
@@ -12,7 +12,7 @@ import {
 import { FormTip } from "shared.slint";
 
 export component SettingsTabDownload inherits ScrollView {
-    in-out property <SettingsFormData> settings_form;
+    in-out property <DownloadFormData> form;
     callback pick_default_folder;
 
     VerticalLayout {
@@ -32,7 +32,7 @@ export component SettingsTabDownload inherits ScrollView {
                 spacing: 8px;
                 CustomTextInput {
                     horizontal-stretch: 1;
-                    text <=> root.settings_form.default_download_dir;
+                    text <=> root.form.default_download_dir;
                     placeholder: "/downloads";
                 }
                 SecondaryButton {
@@ -50,7 +50,7 @@ export component SettingsTabDownload inherits ScrollView {
                 spacing: 4px;
                 Text { text: @tr("Max Concurrent Tasks (traditional):"); color: Theme.c9ca3af; font-size: 12px; }
                 UnitInput {
-                    text <=> root.settings_form.max_parallel_tasks;
+                    text <=> root.form.max_parallel_tasks;
                     placeholder: "3";
                     unit_text: @tr("tasks");
                 }
@@ -59,7 +59,7 @@ export component SettingsTabDownload inherits ScrollView {
                 spacing: 4px;
                 Text { text: @tr("Max Retries (0-100):"); color: Theme.c9ca3af; font-size: 12px; }
                 UnitInput {
-                    text <=> root.settings_form.download_max_retries;
+                    text <=> root.form.download_max_retries;
                     placeholder: "5";
                     unit_text: @tr("times");
                 }
@@ -76,7 +76,7 @@ export component SettingsTabDownload inherits ScrollView {
                     } }
                 CustomSelect {
                     model: [@tr("BLAKE3"), @tr("SHA-256"), @tr("SHA-512"), @tr("None (skip)")];
-                    current-index <=> root.settings_form.download_checksum_idx;
+                    current-index <=> root.form.download_checksum_idx;
                     height: 36px;
                 }
             }
@@ -88,8 +88,8 @@ export component SettingsTabDownload inherits ScrollView {
                         FormTip { text: @tr("Automatically probe for matching .sha256 or parent SHA256SUMS files when downloading HTTP links, and verify after completion."); }
                     } }
                 ToggleSwitch {
-                    checked: root.settings_form.download_auto_detect_sha256;
-                    toggled => { root.settings_form.download_auto_detect_sha256 = !root.settings_form.download_auto_detect_sha256; }
+                    checked: root.form.download_auto_detect_sha256;
+                    toggled => { root.form.download_auto_detect_sha256 = !root.form.download_auto_detect_sha256; }
                 }
             }
         }
@@ -101,7 +101,7 @@ export component SettingsTabDownload inherits ScrollView {
                     FormTip { text: @tr("New HTTP tasks prefill this UA, and each task can override it."); }
                 } }
             CustomTextInput {
-                text <=> root.settings_form.download_user_agent;
+                text <=> root.form.download_user_agent;
                 placeholder: "Mozilla/5.0 ... Chrome/154.0.0.0";
             }
         }
@@ -113,7 +113,7 @@ export component SettingsTabDownload inherits ScrollView {
                     FormTip { text: @tr("Limit total download speed across all active tasks. 0 means unlimited."); }
                 } }
             UnitInput {
-                text <=> root.settings_form.global_speed_limit_kb;
+                text <=> root.form.global_speed_limit_kb;
                 placeholder: "0";
                 unit_text: "KB/s";
             }

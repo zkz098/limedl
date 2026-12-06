@@ -5,6 +5,7 @@ pub mod bt_task_repo;
 pub mod chunk_repo;
 pub mod connection;
 pub mod manifest_repo;
+pub(crate) mod migration;
 pub mod schema;
 pub(crate) mod writer;
 

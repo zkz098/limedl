@@ -209,23 +209,23 @@ export component SettingsDialog inherits Rectangle {
                 border-width: 1px;
                 // ── Tab 0: 外观 / 启动 ──
                 if root.settings_tab == 0 : SettingsTabAppearance {
-                    settings_form <=> root.settings_form;
+                    form <=> root.settings_form.appearance;
                 }
 
                 // ── Tab 1: 下载 ──
                 if root.settings_tab == 1 : SettingsTabDownload {
-                    settings_form <=> root.settings_form;
+                    form <=> root.settings_form.download;
                     pick_default_folder => { MainActions.pick_default_folder(); }
                 }
 
                 // ── Tab 2: 代理 ──
                 if root.settings_tab == 2 : SettingsTabProxy {
-                    settings_form <=> root.settings_form;
+                    form <=> root.settings_form.proxy;
                 }
 
                 // ── Tab 3: 调度 ──
                 if root.settings_tab == 3 : SettingsTabSchedule {
-                    settings_form <=> root.settings_form;
+                    form <=> root.settings_form.scheduler;
                     speed_limit_slots <=> root.speed_limit_slots;
                     schedule_set_enabled(enabled) => { root.schedule_set_enabled(enabled); }
                     schedule_add => { root.schedule_add(); }
@@ -235,14 +235,14 @@ export component SettingsDialog inherits Rectangle {
 
                 // ── Tab 4: BT 网络 ──
                 if root.settings_tab == 4 : SettingsTabBt {
-                    settings_form <=> root.settings_form;
+                    form <=> root.settings_form.bt;
                     bt_show_advanced <=> root.bt_show_advanced;
                     fetch_trackers(url) => { MainActions.fetch_trackers_remote(url); }
                 }
 
                 // ── Tab 5: IO 实验室 ──
                 if root.settings_tab == 5 : SettingsTabIo {
-                    settings_form <=> root.settings_form;
+                    form <=> root.settings_form.io;
                     disk_type_overrides <=> root.disk_type_overrides;
                     toggle_game_mode => { MainActions.toggle_game_mode(); }
                     toggle_overclock_mode => { MainActions.toggle_overclock_mode(); }
@@ -254,14 +254,14 @@ export component SettingsDialog inherits Rectangle {
 
                 // ── Tab 6: 日志 ──
                 if root.settings_tab == 6 : SettingsTabLog {
-                    settings_form <=> root.settings_form;
+                    form <=> root.settings_form.log;
                     pick_log_folder => { MainActions.pick_log_folder(); }
                     open_log_folder => { MainActions.open_log_folder(); }
                 }
 
                 // ── Tab 7: Aria2 RPC ──
                 if root.settings_tab == 7 : SettingsTabAria2 {
-                    settings_form <=> root.settings_form;
+                    form <=> root.settings_form.aria2;
                     aria2_clients <=> root.aria2_clients;
                     aria2_client_add => { root.aria2_client_add(); }
                     aria2_client_remove(index) => { root.aria2_client_remove(index); }
@@ -272,7 +272,7 @@ export component SettingsDialog inherits Rectangle {
 
                 // ── Tab 8: 关于 ──
                 if root.settings_tab == 8 : SettingsTabAbout {
-                    settings_form <=> root.settings_form;
+                    form <=> root.settings_form.about;
                     update_state <=> root.update_state;
                     reset_confirm <=> root.reset_confirm;
                     check_updates => { MainActions.check_for_updates(); }

@@ -2,7 +2,7 @@ use async_trait::async_trait;
 
 use super::{LazyBtBackend, info_hash_from_engine, info_hash_to_engine};
 use crate::error::{DownloadError, Result};
-use crate::protocol::DownloadBackend;
+use crate::protocol::{DownloadBackend, TaskLocation};
 use crate::types::{AppSettings, DownloadSnapshot, DownloadSummary, StartDownloadRequest, TaskId};
 
 #[async_trait]
@@ -80,33 +80,13 @@ impl DownloadBackend for LazyBtBackend {
         Ok(snapshot)
     }
 
-    async fn open_in_explorer(&self, task_id: &TaskId) -> Result<()> {
+    async fn task_location(&self, task_id: &TaskId) -> Result<TaskLocation> {
         let TaskId::Bt(info_hash) = *task_id else {
             return Err(DownloadError::NotFound);
         };
         self.engine()
             .await?
-            .open_in_explorer(info_hash_to_engine(&info_hash))
-            .await
-    }
-
-    async fn open_file(&self, task_id: &TaskId) -> Result<()> {
-        let TaskId::Bt(info_hash) = *task_id else {
-            return Err(DownloadError::NotFound);
-        };
-        self.engine()
-            .await?
-            .open_file(info_hash_to_engine(&info_hash))
-            .await
-    }
-
-    async fn open_dir(&self, task_id: &TaskId) -> Result<()> {
-        let TaskId::Bt(info_hash) = *task_id else {
-            return Err(DownloadError::NotFound);
-        };
-        self.engine()
-            .await?
-            .open_dir(info_hash_to_engine(&info_hash))
+            .task_location(info_hash_to_engine(&info_hash))
             .await
     }
 

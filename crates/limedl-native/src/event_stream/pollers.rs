@@ -1,16 +1,16 @@
 //! Periodic background pollers: the clipboard monitor, the BT runtime status
 //! pills and the inspector (peers / trackers / piece map / files).
 
-use std::rc::Rc;
+use std::cell::RefCell;
 use std::time::Duration;
 
-use slint::{SharedString, VecModel};
+use slint::{ComponentHandle, SharedString};
 
 use limedl_types::types::TaskId;
 
 use crate::bridge::{
-    ClipboardPayload, file_status_to_item, format_speed, generate_piece_map_image,
-    parse_clipboard_download_text, peer_info_to_item, summary_to_inspector_info,
+    ClipboardPayload, PieceMapCache, PieceMapPalette, file_status_to_item, format_speed,
+    parse_clipboard_download_text, peer_info_to_item, reconcile_or_init, summary_to_inspector_info,
     tracker_info_to_item,
 };
 use crate::context::AppContext;
@@ -198,81 +198,8 @@ fn spawn_inspector_poller(ctx: &AppContext) {
                 }
             }
 
-            if !platform_win::is_window_visible() {
-                continue;
-            }
-
-            let current_id = active_inspector_id.lock().clone();
-            let Some(task_id_str) = current_id else {
-                tokio::select! {
-                    _ = interval.tick() => {}
-                    res = vis_rx.changed() => {
-                        if res.is_err() {
-                            return;
-                        }
-                    }
-                }
-                continue;
-            };
-            let Ok(task_id) = TaskId::from_wire_string(&task_id_str) else {
-                tokio::select! {
-                    _ = interval.tick() => {}
-                    res = vis_rx.changed() => {
-                        if res.is_err() {
-                            return;
-                        }
-                    }
-                }
-                continue;
-            };
-            let summary = store.lock().get_summary(&task_id_str);
-            let Some(summary) = summary else {
-                tokio::select! {
-                    _ = interval.tick() => {}
-                    res = vis_rx.changed() => {
-                        if res.is_err() {
-                            return;
-                        }
-                    }
-                }
-                continue;
-            };
-
-            let lang = store.lock().language();
-            if summary.kind == limedl_types::types::TaskKind::Bt {
-                let peers = dispatcher.bt_get_peers(&task_id).unwrap_or_default();
-                let trackers = dispatcher.bt_get_trackers(&task_id).unwrap_or_default();
-                let pieces = dispatcher.bt_get_pieces(&task_id).unwrap_or_default();
-                let files = dispatcher.bt_get_files(&task_id).unwrap_or_default();
-
-                let peer_items: Vec<PeerItem> = peers.iter().map(peer_info_to_item).collect();
-                let tracker_items: Vec<TrackerItem> =
-                    trackers.iter().map(tracker_info_to_item).collect();
-                let file_items: Vec<TorrentFileItem> =
-                    files.iter().map(file_status_to_item).collect();
-                let inspector_info = summary_to_inspector_info(&summary, lang);
-
-                let ui_weak = ui_weak.clone();
-                let _ = slint::invoke_from_event_loop(move || {
-                    if let Some(ui) = ui_weak.upgrade() {
-                        let (piece_map_image, piece_count_text) =
-                            generate_piece_map_image(&pieces, lang);
-                        ui.set_inspector_info(inspector_info);
-                        ui.set_inspector_peers(Rc::new(VecModel::from(peer_items)).into());
-                        ui.set_inspector_trackers(Rc::new(VecModel::from(tracker_items)).into());
-                        ui.set_inspector_piece_map(piece_map_image);
-                        ui.set_inspector_pieces_count_text(SharedString::from(piece_count_text));
-                        ui.set_inspector_files(Rc::new(VecModel::from(file_items)).into());
-                    }
-                });
-            } else {
-                let inspector_info = summary_to_inspector_info(&summary, lang);
-                let ui_weak = ui_weak.clone();
-                let _ = slint::invoke_from_event_loop(move || {
-                    if let Some(ui) = ui_weak.upgrade() {
-                        ui.set_inspector_info(inspector_info);
-                    }
-                });
+            if platform_win::is_window_visible() {
+                poll_inspector_once(&ui_weak, &dispatcher, &active_inspector_id, &store);
             }
 
             tokio::select! {
@@ -285,4 +212,111 @@ fn spawn_inspector_poller(ctx: &AppContext) {
             }
         }
     });
+}
+
+fn poll_inspector_once(
+    ui_weak: &slint::Weak<crate::MainWindow>,
+    dispatcher: &limedl_core::dispatcher::Dispatcher,
+    active_inspector_id: &parking_lot::Mutex<Option<String>>,
+    store: &parking_lot::Mutex<crate::bridge::TaskStore>,
+) {
+    let Some(task_id_str) = active_inspector_id.lock().clone() else {
+        return;
+    };
+    let Ok(task_id) = TaskId::from_wire_string(&task_id_str) else {
+        return;
+    };
+    let (summary, lang) = {
+        let guard = store.lock();
+        (guard.get_summary(&task_id_str), guard.language())
+    };
+    let Some(summary) = summary else {
+        return;
+    };
+
+    let inspector_info = summary_to_inspector_info(&summary, lang);
+    if summary.kind != limedl_types::types::TaskKind::Bt {
+        let ui_weak = ui_weak.clone();
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_inspector_info(inspector_info);
+            }
+        });
+        return;
+    }
+
+    let peers = dispatcher.bt_get_peers(&task_id).unwrap_or_default();
+    let trackers = dispatcher.bt_get_trackers(&task_id).unwrap_or_default();
+    let pieces = dispatcher.bt_get_pieces(&task_id).unwrap_or_default();
+    let files = dispatcher.bt_get_files(&task_id).unwrap_or_default();
+
+    let peer_items: Vec<PeerItem> = peers.iter().map(peer_info_to_item).collect();
+    let tracker_items: Vec<TrackerItem> = trackers.iter().map(tracker_info_to_item).collect();
+    let file_items: Vec<TorrentFileItem> = files.iter().map(file_status_to_item).collect();
+
+    let ui_weak = ui_weak.clone();
+    let _ = slint::invoke_from_event_loop(move || {
+        if let Some(ui) = ui_weak.upgrade() {
+            apply_bt_inspector_snapshot(
+                &ui,
+                &task_id_str,
+                inspector_info,
+                peer_items,
+                tracker_items,
+                &pieces,
+                file_items,
+                lang,
+            );
+        }
+    });
+}
+
+#[allow(clippy::too_many_arguments)]
+fn apply_bt_inspector_snapshot(
+    ui: &crate::MainWindow,
+    task_id: &str,
+    inspector_info: crate::InspectorInfo,
+    peer_items: Vec<PeerItem>,
+    tracker_items: Vec<TrackerItem>,
+    pieces: &[limedl_types::types::BtPieceInfo],
+    file_items: Vec<TorrentFileItem>,
+    lang: crate::i18n::Language,
+) {
+    thread_local! {
+        static PIECE_MAP_CACHE: RefCell<PieceMapCache> = RefCell::new(PieceMapCache::default());
+    }
+
+    let palette = PieceMapPalette::from_theme(&ui.global::<crate::Theme>());
+    let updated_piece_map = PIECE_MAP_CACHE.with(|cache| {
+        cache
+            .borrow_mut()
+            .update_if_changed(task_id, pieces, lang, palette)
+    });
+
+    ui.set_inspector_info(inspector_info);
+    if let Some(new_peers) = reconcile_or_init(
+        &ui.get_inspector_peers(),
+        |p: &PeerItem| p.address.clone(),
+        peer_items,
+    ) {
+        ui.set_inspector_peers(new_peers);
+    }
+    if let Some(new_trackers) = reconcile_or_init(
+        &ui.get_inspector_trackers(),
+        |t: &TrackerItem| t.url.clone(),
+        tracker_items,
+    ) {
+        ui.set_inspector_trackers(new_trackers);
+    }
+    if let Some((piece_map_image, piece_count_text)) = updated_piece_map {
+        ui.set_inspector_piece_map(piece_map_image);
+        ui.set_inspector_pieces_count_text(SharedString::from(piece_count_text));
+    }
+    if let Some(new_files) = reconcile_or_init(
+        &ui.get_inspector_files(),
+        |f: &TorrentFileItem| f.index,
+        file_items,
+    ) {
+        ui.set_inspector_files(new_files);
+    }
 }

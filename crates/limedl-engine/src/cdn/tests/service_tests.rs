@@ -25,6 +25,10 @@ use crate::cdn::accelerator::{AccelState, CdnAccelerator};
 use crate::cdn::ip_ranges::CdnIpCache;
 use crate::cdn::provider::{CdnProvider, CdnProviderKind};
 use crate::cdn::service::CdnService;
+use crate::cdn::speed_test::{
+    CdnSpeedTestRunner, CdnTestPhase, DefaultNodeResult, ProgressFn, SpeedTestConfig,
+    SpeedTestResult,
+};
 use crate::event_bus::{DownloadEvent, EventBus};
 use crate::types::AppSettings;
 
@@ -279,5 +283,214 @@ async fn monitor_test_emits_complete_on_error() -> TestResult {
     );
 
     let _outcome = monitor_handle.await?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Hermetic end-to-end tests using injectable CdnProvider + CdnSpeedTestRunner
+// ---------------------------------------------------------------------------
+
+struct StaticTestProvider {
+    cidrs: &'static [&'static str],
+}
+
+#[async_trait::async_trait]
+impl CdnProvider for StaticTestProvider {
+    fn kind(&self) -> CdnProviderKind {
+        CdnProviderKind::Custom
+    }
+
+    fn name(&self) -> &str {
+        "StaticTest"
+    }
+
+    fn default_test_url(&self) -> &str {
+        "https://speed.example.test/payload"
+    }
+
+    fn fallback_ipv4_cidrs(&self) -> &'static [&'static str] {
+        self.cidrs
+    }
+
+    fn fallback_ipv6_cidrs(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    async fn fetch_ip_ranges(&self, _cancel: CancellationToken) -> CdnIpCache {
+        self.fallback_cache()
+    }
+}
+
+struct StubSpeedTestRunner {
+    candidates: Vec<SpeedTestResult>,
+    default_node: DefaultNodeResult,
+    emit_phases: bool,
+}
+
+#[async_trait::async_trait]
+impl CdnSpeedTestRunner for StubSpeedTestRunner {
+    async fn run_speed_test(
+        &self,
+        _ips: &[IpAddr],
+        _config: &SpeedTestConfig,
+        _settings: &AppSettings,
+        progress: Option<ProgressFn>,
+    ) -> Vec<SpeedTestResult> {
+        if self.emit_phases
+            && let Some(cb) = progress
+        {
+            cb(CdnTestPhase::Screening, 1, 2);
+            tokio::time::sleep(Duration::from_millis(600)).await;
+            cb(CdnTestPhase::MeasuringThroughput, 1, 1);
+            tokio::time::sleep(Duration::from_millis(600)).await;
+        }
+        self.candidates.clone()
+    }
+
+    async fn measure_default_node(&self, _settings: &AppSettings) -> DefaultNodeResult {
+        self.default_node.clone()
+    }
+}
+
+#[tokio::test]
+async fn hermetic_full_speed_test_pipeline_reaches_ready_with_phases() -> TestResult {
+    let event_bus = Arc::new(EventBus::new(1024));
+    let mut rx = event_bus.subscribe();
+
+    let best_ip = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 10));
+    let provider = Arc::new(StaticTestProvider {
+        cidrs: &["198.51.100.0/24"],
+    });
+    let runner = Arc::new(StubSpeedTestRunner {
+        candidates: vec![SpeedTestResult {
+            ip: best_ip,
+            tcp_latency_ms: 12.5,
+            throughput_mbps: Some(85.0),
+            error: None,
+        }],
+        default_node: DefaultNodeResult {
+            ip: Some("203.0.113.5".to_string()),
+            tcp_latency_ms: 40.0,
+            throughput_mbps: Some(25.0),
+            error: None,
+        },
+        emit_phases: true,
+    });
+
+    let cdn = Arc::new(CdnService::from_accelerator(Arc::new(
+        CdnAccelerator::with_provider_and_runner(provider, runner),
+    )));
+
+    cdn.start_test(AppSettings::default()).await?;
+    let outcome = cdn.monitor_test(Arc::clone(&event_bus)).await;
+
+    assert_eq!(outcome.state, AccelState::Ready);
+    assert_eq!(outcome.active_ip, Some(best_ip));
+    assert_eq!(outcome.active_speed_mbps, Some(85.0));
+
+    let mut phases = Vec::new();
+    let mut completed = None;
+    while let Ok(ev) = rx.try_recv() {
+        match ev {
+            DownloadEvent::CdnProgress { phase, .. } => phases.push(phase),
+            DownloadEvent::CdnComplete {
+                state,
+                active_ip,
+                active_speed_mbps,
+            } => completed = Some((state, active_ip, active_speed_mbps)),
+            _ => {}
+        }
+    }
+
+    assert!(
+        phases.contains(&"screening".to_string())
+            || phases.contains(&"measuringThroughput".to_string()),
+        "expected speed test progress phases, got {phases:?}"
+    );
+    assert_eq!(
+        completed,
+        Some(("Ready".to_string(), Some(best_ip.to_string()), Some(85.0)))
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn hermetic_fallback_error_when_default_node_is_faster() -> TestResult {
+    let event_bus = Arc::new(EventBus::new(1024));
+    let provider = Arc::new(StaticTestProvider {
+        cidrs: &["198.51.100.0/24"],
+    });
+    let runner = Arc::new(StubSpeedTestRunner {
+        candidates: vec![SpeedTestResult {
+            ip: IpAddr::V4(Ipv4Addr::new(198, 51, 100, 20)),
+            tcp_latency_ms: 20.0,
+            throughput_mbps: Some(10.0),
+            error: None,
+        }],
+        default_node: DefaultNodeResult {
+            ip: Some("203.0.113.5".to_string()),
+            tcp_latency_ms: 15.0,
+            throughput_mbps: Some(50.0),
+            error: None,
+        },
+        emit_phases: false,
+    });
+
+    let cdn = Arc::new(CdnService::from_accelerator(Arc::new(
+        CdnAccelerator::with_provider_and_runner(provider, runner),
+    )));
+    cdn.start_test(AppSettings::default()).await?;
+    let outcome = cdn.monitor_test(event_bus).await;
+
+    match outcome.state {
+        AccelState::Error(msg) => {
+            assert!(
+                msg.contains("not faster than default node"),
+                "unexpected fallback error: {msg}"
+            );
+        }
+        other => panic!("expected Error fallback state, got {other:?}"),
+    }
+    assert!(outcome.active_ip.is_none());
+    Ok(())
+}
+
+#[tokio::test]
+async fn hermetic_private_ip_default_node_aborts_for_tun_proxy() -> TestResult {
+    let event_bus = Arc::new(EventBus::new(1024));
+    let provider = Arc::new(StaticTestProvider {
+        cidrs: &["198.51.100.0/24"],
+    });
+    let runner = Arc::new(StubSpeedTestRunner {
+        candidates: vec![SpeedTestResult {
+            ip: IpAddr::V4(Ipv4Addr::new(198, 51, 100, 30)),
+            tcp_latency_ms: 10.0,
+            throughput_mbps: Some(100.0),
+            error: None,
+        }],
+        default_node: DefaultNodeResult {
+            ip: Some("10.0.0.1".to_string()),
+            tcp_latency_ms: 1.0,
+            throughput_mbps: Some(1.0),
+            error: None,
+        },
+        emit_phases: false,
+    });
+
+    let cdn = Arc::new(CdnService::from_accelerator(Arc::new(
+        CdnAccelerator::with_provider_and_runner(provider, runner),
+    )));
+    cdn.start_test(AppSettings::default()).await?;
+    let outcome = cdn.monitor_test(event_bus).await;
+
+    match outcome.state {
+        AccelState::Error(msg) => {
+            assert!(
+                msg.contains("private IP"),
+                "expected private IP TUN proxy warning, got: {msg}"
+            );
+        }
+        other => panic!("expected Error state for private IP, got {other:?}"),
+    }
     Ok(())
 }

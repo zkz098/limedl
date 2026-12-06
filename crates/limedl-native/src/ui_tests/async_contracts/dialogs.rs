@@ -18,8 +18,8 @@ pub(super) async fn a_rejected_save_keeps_the_dialog_open() {
     // Proxy set to "manual" with no URL: the form validator rejects it before the
     // core is even asked.
     let mut form = ui.window.get_settings_form();
-    form.proxy_mode_idx = 2;
-    form.proxy_manual_url = "".into();
+    form.proxy.proxy_mode_idx = 2;
+    form.proxy.proxy_manual_url = "".into();
     ui.window.set_settings_form(form);
 
     ui.window
@@ -139,7 +139,7 @@ pub(super) async fn saving_aria2_clients_persists_hashes_not_plaintext() {
 
     // Switch the dialog to per-client mode.
     let mut form = ui.window.get_settings_form();
-    form.aria2_auth_mode_idx = 1;
+    form.aria2.aria2_auth_mode_idx = 1;
     ui.window.set_settings_form(form);
 
     ui.window.invoke_aria2_client_add();
@@ -227,12 +227,12 @@ pub(super) async fn saving_settings_persists_the_edited_form() {
     // the form → settings → engine path.
     let mut form = ui.window.get_settings_form();
     let saved_dir = absolute_dir("limedl-saved");
-    form.default_download_dir = saved_dir.clone().into();
+    form.download.default_download_dir = saved_dir.clone().into();
     // Appearance is the one section whose effect is a *global* instead of a
     // dialog property: the saved mode and accent are what the whole UI is
     // painted with, so they get asserted below.
-    form.appearance_color_mode_idx = 2; // combo::COLOR_MODES = system / light / dark
-    form.appearance_theme_color_idx = 0; // combo::THEME_COLORS = amber / sky / lime / violet / monochrome
+    form.appearance.appearance_color_mode_idx = 2; // combo::COLOR_MODES = system / light / dark
+    form.appearance.appearance_theme_color_idx = 0; // combo::THEME_COLORS = amber / sky / lime / violet / monochrome
     ui.window.set_settings_form(form);
 
     ui.click("SettingsDialog::save_btn");

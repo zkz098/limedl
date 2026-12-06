@@ -80,7 +80,10 @@ impl DownloadBackend for MockBackend {
     async fn purge(&self, _: &TaskId) -> Result<DownloadSnapshot, DownloadError> {
         unimplemented!()
     }
-    async fn open_in_explorer(&self, _: &TaskId) -> Result<(), DownloadError> {
+    async fn task_location(
+        &self,
+        _: &TaskId,
+    ) -> Result<crate::protocol::TaskLocation, DownloadError> {
         unimplemented!()
     }
     async fn status(&self, _: &TaskId) -> Result<DownloadSnapshot, DownloadError> {
@@ -126,7 +129,10 @@ impl DownloadBackend for OtherMock {
     async fn purge(&self, _: &TaskId) -> Result<DownloadSnapshot, DownloadError> {
         unimplemented!()
     }
-    async fn open_in_explorer(&self, _: &TaskId) -> Result<(), DownloadError> {
+    async fn task_location(
+        &self,
+        _: &TaskId,
+    ) -> Result<crate::protocol::TaskLocation, DownloadError> {
         unimplemented!()
     }
     async fn status(&self, _: &TaskId) -> Result<DownloadSnapshot, DownloadError> {
@@ -190,7 +196,6 @@ fn make_summary(created_at_ms: u64) -> DownloadSummary {
         leech_count: None,
         download_limit_bps: None,
         upload_limit_bps: None,
-        chunks: vec![],
         mirror_url: None,
     }
 }

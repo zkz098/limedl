@@ -191,7 +191,6 @@ fn sample_summary(
         leech_count: None,
         download_limit_bps: None,
         upload_limit_bps: None,
-        chunks: Vec::new(),
         mirror_url: None,
     }
 }
@@ -241,14 +240,14 @@ fn test_prevent_sleep_roundtrip_through_form() {
     settings.power.prevent_sleep = false;
     let form = app_settings_to_form(&settings, false, false, "", "", Language::EnUs);
     assert!(
-        !form.prevent_sleep,
+        !form.appearance.prevent_sleep,
         "the checkbox must show the persisted value"
     );
 
     // ...and saving the form is what writes it back.
     let mut target = AppSettings::default();
     let mut edited = form;
-    edited.prevent_sleep = true;
+    edited.appearance.prevent_sleep = true;
     update_app_settings_from_form(&mut target, &edited, Language::EnUs).unwrap();
     assert!(target.power.prevent_sleep);
 }
@@ -259,16 +258,16 @@ fn test_view_preference_roundtrip_through_form() {
     settings.appearance.compact_view = true;
     settings.appearance.visible_columns = vec!["file".to_string(), "seeds".to_string()];
     let form = app_settings_to_form(&settings, false, false, "", "", Language::EnUs);
-    assert!(form.appearance_compact_view);
-    assert!(form.appearance_column_seeds);
-    assert!(!form.appearance_column_eta);
+    assert!(form.appearance.appearance_compact_view);
+    assert!(form.appearance.appearance_column_seeds);
+    assert!(!form.appearance.appearance_column_eta);
 
     // Saving from the form round-trips the same selection (canonical order,
     // file always present).
     let mut target = AppSettings::default();
     let mut edited = form;
-    edited.appearance_column_eta = true;
-    edited.appearance_column_seeds = false;
+    edited.appearance.appearance_column_eta = true;
+    edited.appearance.appearance_column_seeds = false;
     update_app_settings_from_form(&mut target, &edited, Language::EnUs).unwrap();
     assert!(target.appearance.compact_view);
     assert_eq!(
@@ -582,9 +581,89 @@ fn test_piece_map_generation() {
         },
     ];
 
-    let (_img, text) = generate_piece_map_image(&pieces, Language::ZhCn);
+    let (_img, text) =
+        generate_piece_map_image(&pieces, Language::ZhCn, PieceMapPalette::default());
     assert!(text.contains("3 / 4"));
     assert!(text.contains("75.0%"));
+}
+
+#[test]
+fn test_piece_map_respects_custom_theme_palette() {
+    use slint::Rgba8Pixel;
+
+    let palette = PieceMapPalette {
+        bg: Rgba8Pixel {
+            r: 233,
+            g: 235,
+            b: 239,
+            a: 255,
+        },
+        completed: Rgba8Pixel {
+            r: 2,
+            g: 132,
+            b: 199,
+            a: 255,
+        },
+        pending: Rgba8Pixel {
+            r: 229,
+            g: 232,
+            b: 237,
+            a: 255,
+        },
+    };
+    let pieces = vec![
+        BtPieceInfo {
+            index: 0,
+            completed: true,
+        },
+        BtPieceInfo {
+            index: 1,
+            completed: false,
+        },
+    ];
+
+    let (img, _text) = generate_piece_map_image(&pieces, Language::EnUs, palette);
+    let buf = img.to_rgba8().expect("rgba8 pixel buffer");
+    let pixels = buf.as_slice();
+    // With cell_size = 3 and padding = 1 (<= 4000 pieces):
+    // Cell 0 occupies x=0..2 (completed), x=2 is padding (bg), cell 1 starts at x=3 (pending).
+    assert_eq!(pixels[0], palette.completed);
+    assert_eq!(pixels[2], palette.bg);
+    assert_eq!(pixels[3], palette.pending);
+}
+
+#[test]
+fn test_piece_map_large_torrent_uses_1px_cells_and_cache_skips_unchanged() {
+    let pieces: Vec<BtPieceInfo> = (0..4096)
+        .map(|index| BtPieceInfo {
+            index,
+            completed: index % 2 == 0,
+        })
+        .collect();
+    let palette = PieceMapPalette::default();
+    let (img, _text) = generate_piece_map_image(&pieces, Language::EnUs, palette);
+    let size = img.size();
+    assert_eq!(size.width, 64);
+    assert_eq!(size.height, 64);
+
+    let mut cache = PieceMapCache::default();
+    assert!(
+        cache
+            .update_if_changed("bt:1", &pieces, Language::EnUs, palette)
+            .is_some()
+    );
+    assert!(
+        cache
+            .update_if_changed("bt:1", &pieces, Language::EnUs, palette)
+            .is_none(),
+        "identical pieces and palette should hit cache"
+    );
+    assert!(
+        cache
+            .update_if_changed("bt:2", &pieces, Language::EnUs, palette)
+            .is_some(),
+        "task id change must invalidate cache"
+    );
 }
 
 #[test]
@@ -661,14 +740,17 @@ fn test_settings_conversion() {
     settings.bt.listen_port = Some(6882);
 
     let form = app_settings_to_form(&settings, true, false, "IO OK", "D: SSD", Language::ZhCn);
-    assert_eq!(form.default_download_dir.as_str(), "/custom/downloads");
-    assert_eq!(form.max_parallel_tasks.as_str(), "5");
-    assert_eq!(form.global_speed_limit_kb.as_str(), "500");
-    assert!(form.dht_enabled);
-    assert!(form.bt_lightweight_mode);
-    assert_eq!(form.listen_port.as_str(), "6882");
-    assert!(form.game_mode);
-    assert!(!form.overclock_mode);
+    assert_eq!(
+        form.download.default_download_dir.as_str(),
+        "/custom/downloads"
+    );
+    assert_eq!(form.download.max_parallel_tasks.as_str(), "5");
+    assert_eq!(form.download.global_speed_limit_kb.as_str(), "500");
+    assert!(form.bt.dht_enabled);
+    assert!(form.bt.bt_lightweight_mode);
+    assert_eq!(form.bt.listen_port.as_str(), "6882");
+    assert!(form.io.game_mode);
+    assert!(!form.io.overclock_mode);
 
     let mut updated = AppSettings::default();
     update_app_settings_from_form(&mut updated, &form, Language::ZhCn)
@@ -1158,13 +1240,13 @@ fn test_scheduler_expert_settings_roundtrip() {
     settings.scheduler.expert.queue_sort_strategy = QueueSortStrategy::ShortestJobFirst;
 
     let form = app_settings_to_form(&settings, false, false, "", "", Language::EnUs);
-    assert!(form.scheduler_expert_mode);
-    assert_eq!(form.scheduler_tick_ms, "75");
+    assert!(form.scheduler.scheduler_expert_mode);
+    assert_eq!(form.scheduler.scheduler_tick_ms, "75");
 
     let mut target = AppSettings::default();
     let mut edited = form;
-    edited.scheduler_tick_ms = slint::SharedString::from("60");
-    edited.scheduler_aimd_decrease_factor = slint::SharedString::from("0.88");
+    edited.scheduler.scheduler_tick_ms = slint::SharedString::from("60");
+    edited.scheduler.scheduler_aimd_decrease_factor = slint::SharedString::from("0.88");
     update_app_settings_from_form(&mut target, &edited, Language::EnUs).unwrap();
     assert!(target.scheduler.expert_mode);
     assert_eq!(target.scheduler.expert.scheduler_tick_ms, 60);
@@ -1175,6 +1257,6 @@ fn test_scheduler_expert_settings_roundtrip() {
     );
 
     // Validation rejects malformed input
-    edited.scheduler_tick_ms = slint::SharedString::from("invalid_number");
+    edited.scheduler.scheduler_tick_ms = slint::SharedString::from("invalid_number");
     assert!(update_app_settings_from_form(&mut target, &edited, Language::EnUs).is_err());
 }

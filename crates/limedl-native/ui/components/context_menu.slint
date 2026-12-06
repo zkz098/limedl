@@ -73,16 +73,11 @@ export component ContextMenu inherits Rectangle {
     callback remove_task(string);
     callback purge_task(string);
 
-    // Click outside overlay to dismiss
-    Rectangle {
-        width: 10000px;
-        height: 10000px;
-        x: -5000px;
-        y: -5000px;
-        background: transparent;
-        TouchArea {
-            clicked => { root.close(); }
-        }
+    // Full-window backdrop dismisses on click outside the card
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => { root.close(); }
     }
 
     // Popup card positioned at (menu_state.x, menu_state.y)
@@ -90,8 +85,8 @@ export component ContextMenu inherits Rectangle {
     // it a Rectangle carrying a layout and no explicit `height` inherits the
     // parent (window) height, so the menu would fill the whole screen.
     menu_box := Rectangle {
-        x: min(root.menu_state.x, parent.width - self.width - 10px);
-        y: min(root.menu_state.y, parent.height - self.height - 10px);
+        x: max(8px, min(root.menu_state.x, parent.width - self.width - 10px));
+        y: max(8px, min(root.menu_state.y, parent.height - self.height - 10px));
         width: 220px;
         height: self.preferred-height;
         clip: true;

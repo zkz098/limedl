@@ -12,8 +12,8 @@ use crate::cdn::ip_ranges::CdnIpCache;
 use crate::cdn::provider::{CdnProvider, CloudflareProvider};
 use crate::cdn::resolver::{build_accelerated_client, is_private_ip};
 use crate::cdn::speed_test::{
-    CdnTestPhase, DefaultNodeResult, SpeedTestConfig, SpeedTestResult, measure_default_node,
-    run_speed_test,
+    CdnSpeedTestRunner, CdnTestPhase, DefaultNodeResult, DefaultSpeedTestRunner, SpeedTestConfig,
+    SpeedTestResult,
 };
 use crate::types::AppSettings;
 
@@ -100,6 +100,8 @@ pub struct CdnAccelerator {
     ip_cache: RwLock<Option<CdnIpCache>>,
     /// Active CDN Provider (defaults to Cloudflare).
     provider: RwLock<Arc<dyn CdnProvider>>,
+    /// Injectable speed-test strategy (defaults to live network probing).
+    speed_test_runner: Arc<dyn CdnSpeedTestRunner>,
     /// Whether the provider was explicitly injected via [`Self::with_provider`]
     /// and should not be overwritten from `AppSettings` during `start_test`.
     custom_provider: bool,
@@ -121,6 +123,14 @@ impl CdnAccelerator {
 
     /// Create a new accelerator with a specific [`CdnProvider`].
     pub fn with_provider(provider: Arc<dyn CdnProvider>) -> Self {
+        Self::with_provider_and_runner(provider, Arc::new(DefaultSpeedTestRunner))
+    }
+
+    /// Create a new accelerator with explicit [`CdnProvider`] and [`CdnSpeedTestRunner`] strategies.
+    pub fn with_provider_and_runner(
+        provider: Arc<dyn CdnProvider>,
+        speed_test_runner: Arc<dyn CdnSpeedTestRunner>,
+    ) -> Self {
         Self {
             state: RwLock::new(AccelState::Idle),
             active_ip: RwLock::new(None),
@@ -132,6 +142,7 @@ impl CdnAccelerator {
             default_node: RwLock::new(None),
             ip_cache: RwLock::new(None),
             provider: RwLock::new(provider),
+            speed_test_runner,
             custom_provider: true,
         }
     }
@@ -245,8 +256,13 @@ impl CdnAccelerator {
                 }
                 r = async {
                     tokio::join!(
-                        run_speed_test(&ips, &config, &settings, Some(progress_cb)),
-                        measure_default_node(&settings),
+                        this.speed_test_runner.run_speed_test(
+                            &ips,
+                            &config,
+                            &settings,
+                            Some(progress_cb),
+                        ),
+                        this.speed_test_runner.measure_default_node(&settings),
                     )
                 } => r,
             };

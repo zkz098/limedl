@@ -505,9 +505,6 @@ pub struct IoBaselineSettings {
     /// Default: 128 MiB.
     #[serde(default = "default_game_mode_buffer_mb")]
     pub game_mode_buffer_mb: u64,
-    /// Whether game/performance mode is currently active (runtime-only, never persisted).
-    #[serde(default, skip)]
-    pub game_mode: bool,
     /// Maximum number of parallel HDD download buffers (slots).
     /// Default: 4. User can adjust.
     #[serde(default = "default_max_parallel_hdd")]
@@ -540,7 +537,6 @@ impl Default for IoBaselineSettings {
         Self {
             buffer_limit_mb: default_buffer_limit_mb(),
             game_mode_buffer_mb: default_game_mode_buffer_mb(),
-            game_mode: false,
             max_parallel_hdd: default_max_parallel_hdd(),
             game_mode_max_parallel: default_game_mode_max_parallel(),
             disk_type_overrides: foldhash::HashMap::default(),

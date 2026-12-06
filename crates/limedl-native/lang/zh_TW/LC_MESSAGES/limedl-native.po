@@ -2381,3 +2381,9 @@ msgstr "升冪"
 
 msgid "Descending"
 msgstr "降冪"
+
+msgid "Cut"
+msgstr "剪下"
+
+msgid "Paste"
+msgstr "貼上"

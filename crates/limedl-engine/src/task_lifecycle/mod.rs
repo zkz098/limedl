@@ -173,6 +173,24 @@ impl TaskLifecycle {
                         managed.stop_notify.notify_waiters();
                         return;
                     }
+                    Err(error) if error.is_storage_full() => {
+                        crate::download::reset_received_to_durable(&managed);
+                        let download_id = {
+                            let mut core = managed.lock_core();
+                            core.manifest.state = DownloadState::Paused;
+                            core.manifest.error = Some(error.to_string());
+                            core.manifest.connection_count = 0;
+                            core.manifest.allocated_thread_count = Some(0);
+                            core.manifest.updated_at_ms = now_ms();
+                            core.manifest.id.clone()
+                        };
+                        manager.event_bus().publish(DownloadEvent::Warning {
+                            id: download_id,
+                            message: "disk full".into(),
+                        });
+                        manager.emit_single_summary(&managed);
+                        break;
+                    }
                     Err(error) => {
                         let is_network = is_network_error(&error);
                         let has_more = index + 1 < urls_to_try.len();

@@ -178,8 +178,7 @@ export struct Aria2ClientItem {
     created_text: string, // formatted creation time (display only)
 }
 
-export struct SettingsFormData {
-    // ── 常规下载 ──
+export struct DownloadFormData {
     default_download_dir: string,
     max_parallel_tasks: string,
     global_speed_limit_kb: string,
@@ -187,7 +186,9 @@ export struct SettingsFormData {
     download_checksum_idx: int, // index into bridge.rs combo::CHECKSUMS (blake3/sha256/sha512/none)
     download_auto_detect_sha256: bool,
     download_user_agent: string,
-    // ── 外观 / 启动 ──
+}
+
+export struct AppearanceFormData {
     appearance_color_mode_idx: int, // index into combo::COLOR_MODES (system/light/dark)
     appearance_theme_color_idx: int, // index into combo::THEME_COLORS (amber/sky/lime/violet/monochrome)
     appearance_background_opacity_idx: int, // index into combo::OPACITY_PRESETS (default/acrylic/frosted)
@@ -212,10 +213,15 @@ export struct SettingsFormData {
     notifications_enabled: bool,
     double_click_completed_idx: int, // index into combo::DOUBLE_CLICK_COMPLETED
     double_click_uncompleted_idx: int, // index into combo::DOUBLE_CLICK_UNCOMPLETED
-    // ── 代理 ──
+    max_in_memory_downloads: string,
+}
+
+export struct ProxyFormData {
     proxy_mode_idx: int, // index into combo::PROXY_MODES (disabled/system/manual)
     proxy_manual_url: string,
-    // ── 调度 ──
+}
+
+export struct SchedulerFormData {
     scheduler_mode_idx: int, // index into combo::SCHEDULER_MODES (automatic/traditional)
     scheduler_max_parallel_threads: string,
     scheduler_max_threads_per_task: string,
@@ -250,7 +256,9 @@ export struct SettingsFormData {
     scheduler_retry_backoff_base_ms: string,
     scheduler_retry_backoff_max_ms: string,
     scheduler_retry_backoff_jitter_percent: string,
-    // ── BT 网络（基础 + 进阶） ──
+}
+
+export struct BtFormData {
     bt_lightweight_mode: bool,
     bt_max_downloads: string,
     dht_enabled: bool,
@@ -274,36 +282,55 @@ export struct SettingsFormData {
     bt_anti_leech_max_upload_slots: string,
     bt_blocklist_enabled: bool,
     bt_blocklist_path: string,
-    // ── IO 基线 ──
+}
+
+export struct IoFormData {
     io_buffer_limit_mb: string,
     io_game_mode_buffer_mb: string,
     io_max_parallel_hdd: string,
     io_game_mode_max_parallel: string,
     io_hdd_buffer_enabled: bool,
     io_ssd_write_combine_mb: string,
-    // ── 日志 ──
+    // 运行态只读展示（不落盘）
+    game_mode: bool,
+    overclock_mode: bool,
+    io_status_text: string,
+    disk_type_text: string,
+}
+
+export struct LogFormData {
     logging_enabled: bool,
     logging_level_idx: int, // index into combo::LOG_LEVELS (trace/debug/info/warn/error)
     logging_file_path: string,
     logging_retention_count: string,
     logging_retention_days: string,
-    // ── Aria2 RPC ──
+}
+
+export struct Aria2FormData {
     aria2_enabled: bool,
     aria2_port: string,
     aria2_secret: string,
     aria2_auth_mode_idx: int, // index into combo::ARIA2_AUTH_MODES (single/per_client)
-    // ── 运行态只读展示（不落盘） ──
-    game_mode: bool,
-    overclock_mode: bool,
-    io_status_text: string,
-    disk_type_text: string,
-    // ── 高级与关于 ──
-    max_in_memory_downloads: string,
+}
+
+export struct AboutFormData {
     app_version: string,
     engine_version: string,
     arch_info: string,
     // Renderer name for the About tab's core-tech line, from `src/renderer.rs`.
     graphics_renderer: string,
+}
+
+export struct SettingsFormData {
+    download: DownloadFormData,
+    appearance: AppearanceFormData,
+    proxy: ProxyFormData,
+    scheduler: SchedulerFormData,
+    bt: BtFormData,
+    io: IoFormData,
+    log: LogFormData,
+    aria2: Aria2FormData,
+    about: AboutFormData,
 }
 
 /// One in-app toast notification (rendered by ToastStack, dismissed by Rust

@@ -710,3 +710,75 @@ async fn dispatcher_bt_facade_reaches_a_registered_backend() -> TestResult {
 
     Ok(())
 }
+
+/// Saving updated proxy settings via `Dispatcher::save_settings_with` must
+/// rebuild `Dispatcher::http_client` immediately so subsequent HTTP calls
+/// (like `fetch_tracker_list`) pick up the new proxy without a restart.
+#[tokio::test(flavor = "multi_thread")]
+async fn dispatcher_save_settings_hot_reloads_http_client_proxy() -> TestResult {
+    use crate::types::ProxyMode;
+
+    let tmp = tempdir()?;
+    let core = crate::bootstrap::bootstrap(tmp.path().join("state")).await?;
+
+    // Stand up a local HTTP server acting as a minimal HTTP proxy for plain HTTP URLs.
+    let app =
+        axum::Router::new().fallback(|| async { "udp://proxied.tracker.example:80/announce\n" });
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let proxy_addr = listener.local_addr()?;
+    tokio::spawn(async move {
+        let _ = axum::serve(listener, app).await;
+    });
+
+    // Reserve an unused port so direct requests fail immediately with connection refused
+    // without touching external DNS.
+    let dead_probe = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let dead_port = dead_probe.local_addr()?.port();
+    drop(dead_probe);
+    let target_url = format!("http://127.0.0.1:{dead_port}/trackers.txt");
+
+    // 1. Direct (ProxyMode::Disabled): target is unreachable.
+    assert!(
+        core.dispatcher
+            .fetch_tracker_list(&target_url)
+            .await
+            .is_err(),
+        "direct request to closed port must fail before enabling proxy"
+    );
+
+    // 2. Enable manual proxy pointing to our local proxy server.
+    core.dispatcher
+        .save_settings_with(|s| {
+            s.proxy.mode = ProxyMode::Manual;
+            s.proxy.manual_url = format!("http://{proxy_addr}");
+            Ok(())
+        })
+        .await?;
+
+    let proxied = core.dispatcher.fetch_tracker_list(&target_url).await?;
+    assert_eq!(
+        proxied,
+        vec!["udp://proxied.tracker.example:80/announce".to_string()],
+        "Dispatcher::http_client must route through newly saved manual proxy"
+    );
+
+    // 3. Disable proxy again: rebuilt client must stop using the proxy.
+    core.dispatcher
+        .save_settings_with(|s| {
+            s.proxy.mode = ProxyMode::Disabled;
+            s.proxy.manual_url.clear();
+            Ok(())
+        })
+        .await?;
+
+    assert!(
+        core.dispatcher
+            .fetch_tracker_list(&target_url)
+            .await
+            .is_err(),
+        "Dispatcher::http_client must stop routing through proxy after disabling it"
+    );
+
+    core.registry.shutdown_all().await;
+    Ok(())
+}

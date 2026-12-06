@@ -55,11 +55,13 @@ pub(super) fn spawn_background_flush(
     cfg: &PingPongCfg<'_>,
     file: &Arc<File>,
     error_flag: &Arc<AtomicBool>,
+    storage_full_flag: &Arc<AtomicBool>,
     notify: &Arc<Notify>,
     entries: Vec<(u64, Bytes)>,
 ) -> JoinHandle<()> {
     let bg_file = file.clone();
     let bg_error = Arc::clone(error_flag);
+    let bg_storage_full = Arc::clone(storage_full_flag);
     let bg_notify = notify.clone();
     let bg_sync = cfg.bg_sync;
     let bg_fsync = cfg.bg_fsync;
@@ -77,6 +79,9 @@ pub(super) fn spawn_background_flush(
             {
                 Ok(()) => notify_flushed(bg_observer.as_ref(), &ranges),
                 Err(e) => {
+                    if e.is_storage_full() {
+                        bg_storage_full.store(true, std::sync::atomic::Ordering::Release);
+                    }
                     set_bg_error(&bg_error);
                     tracing::error!("background {label} buffer flush failed (device queue): {e}");
                 }
@@ -97,6 +102,9 @@ pub(super) fn spawn_background_flush(
             match result {
                 Ok(Ok(())) => {
                     if bg_fsync && let Err(e) = bg_file.sync_data() {
+                        if e.kind() == std::io::ErrorKind::StorageFull {
+                            bg_storage_full.store(true, std::sync::atomic::Ordering::Release);
+                        }
                         set_bg_error(&bg_error);
                         tracing::error!("background {label} buffer flush fsync failed: {e}");
                     }
@@ -106,6 +114,9 @@ pub(super) fn spawn_background_flush(
                     notify_flushed(bg_observer.as_ref(), &ranges);
                 }
                 Ok(Err(e)) => {
+                    if e.is_storage_full() {
+                        bg_storage_full.store(true, std::sync::atomic::Ordering::Release);
+                    }
                     set_bg_error(&bg_error);
                     tracing::error!("background {label} buffer flush failed: {e}");
                 }

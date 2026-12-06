@@ -250,13 +250,19 @@ pub(super) fn aria2_global_options(
 }
 
 pub async fn handle_get_global_option(ctx: &RpcContext) -> Result<Value, JsonRpcError> {
-    let dm = ctx
-        .http()
-        .ok_or_else(|| make_error(ERR_INTERNAL, "HTTP backend not available"))?;
-    let settings = dm
-        .settings()
-        .await
-        .map_err(|e| make_error(ERR_INTERNAL, e.to_string()))?;
+    let settings = if ctx.dispatcher.settings_service().is_some() {
+        ctx.dispatcher
+            .get_settings()
+            .await
+            .map_err(|e| make_error(ERR_INTERNAL, e.to_string()))?
+    } else {
+        let dm = ctx
+            .http()
+            .ok_or_else(|| make_error(ERR_INTERNAL, "HTTP backend not available"))?;
+        dm.settings()
+            .await
+            .map_err(|e| make_error(ERR_INTERNAL, e.to_string()))?
+    };
 
     Ok(Value::Object(aria2_global_options(&settings)))
 }
@@ -270,23 +276,48 @@ pub async fn handle_change_global_option(
         .and_then(|v| v.as_object())
         .ok_or_else(|| make_error(ERR_INVALID_PARAMS, "Missing options object"))?;
 
-    let dm = ctx
-        .http()
-        .ok_or_else(|| make_error(ERR_INTERNAL, "HTTP backend not available"))?;
-    let mut settings = dm
-        .settings()
-        .await
-        .map_err(|e| make_error(ERR_INTERNAL, e.to_string()))?;
+    if ctx.dispatcher.settings_service().is_some() {
+        let mut validation_err: Option<JsonRpcError> = None;
+        let result = ctx
+            .dispatcher
+            .save_settings_with(|settings| {
+                for (key, value) in options {
+                    if let Some(raw) = value.as_str()
+                        && let Err(rpc_err) = apply_global_option(settings, key, raw)
+                    {
+                        let msg = rpc_err.message.clone();
+                        validation_err = Some(rpc_err);
+                        return Err(limedl_types::error::DownloadError::InvalidResponse(msg));
+                    }
+                }
+                Ok(())
+            })
+            .await;
 
-    for (key, value) in options {
-        if let Some(raw) = value.as_str() {
-            apply_global_option(&mut settings, key, raw)?;
+        if let Some(rpc_err) = validation_err {
+            return Err(rpc_err);
         }
-    }
+        result.map_err(|e| make_error(ERR_INTERNAL, e.to_string()))?;
+    } else {
+        let dm = ctx
+            .http()
+            .ok_or_else(|| make_error(ERR_INTERNAL, "HTTP backend not available"))?;
+        let mut settings = dm
+            .settings()
+            .await
+            .map_err(|e| make_error(ERR_INTERNAL, e.to_string()))?;
 
-    dm.apply_settings(settings)
-        .await
-        .map_err(|e| make_error(ERR_INTERNAL, e.to_string()))?;
+        for (key, value) in options {
+            if let Some(raw) = value.as_str() {
+                apply_global_option(&mut settings, key, raw)?;
+            }
+        }
+
+        ctx.registry
+            .update_all_settings(&settings)
+            .await
+            .map_err(|e| make_error(ERR_INTERNAL, e.to_string()))?;
+    }
 
     Ok(Value::String("OK".to_string()))
 }

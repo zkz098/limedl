@@ -296,6 +296,24 @@ fn finalize_refuses_a_download_with_unflushed_bytes() {
     );
 }
 
+#[test]
+fn finalize_refuses_truncated_single_stream_temp_file() {
+    let dir = std::env::temp_dir().join(format!("limedl_finalize_test_{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let temp_path = dir.join("single.part");
+    std::fs::write(&temp_path, b"short").unwrap();
+
+    let mut manifest = make_test_manifest(Vec::new());
+    manifest.total_bytes = Some(100);
+    manifest.temp_path = temp_path.to_string_lossy().to_string();
+    let core = crate::download::DownloadCore::new(manifest);
+
+    let err = super::finalize::ensure_single_stream_durable(&core, &temp_path)
+        .expect_err("truncated single-stream temp file must be refused");
+    assert!(err.to_string().contains("truncated"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[tokio::test]
 async fn probe_with_client_directly() {
     let server = limedl_testkit::TestServer::new(1024).await;

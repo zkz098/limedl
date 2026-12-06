@@ -34,12 +34,15 @@ pub struct CoreSystems {
     pub concurrency: Arc<ConcurrencyManager>,
     /// Path where a corrupted `downloads.redb` was backed up during startup, if any.
     pub quarantined_db_path: Option<PathBuf>,
+    /// `true` if a `session.dirty` marker from a previous unclean exit was present at startup.
+    pub unclean_shutdown_detected: bool,
 }
 
 /// Initialize all core subsystems in the correct order.
 /// This is the SINGLE canonical initialization sequence used by both
 /// the desktop client and NAS server targets.
 pub async fn bootstrap(state_dir: PathBuf) -> Result<CoreSystems> {
+    let unclean_shutdown_detected = crate::shutdown_marker::check_and_mark_session(&state_dir);
     let context = Arc::new(SystemContext::new(state_dir.clone())?);
     let settings = context.settings_service.get_blocking();
 
@@ -97,17 +100,7 @@ pub async fn bootstrap(state_dir: PathBuf) -> Result<CoreSystems> {
     // Dispatcher-side HTTP calls (tracker-list fetch, checksum probing) must
     // follow the same proxy / UA configuration as the download engine; a bare
     // `Client::builder()` here silently bypassed `settings.proxy`.
-    let http_client = crate::http_client_factory::configure_client_builder(
-        reqwest::Client::builder(),
-        &settings,
-    )?
-    .redirect(reqwest::redirect::Policy::limited(5))
-    .timeout(std::time::Duration::from_secs(15))
-    .user_agent(concat!("limedl/", env!("CARGO_PKG_VERSION")))
-    .build()
-    .map_err(|e| {
-        crate::error::DownloadError::Internal(format!("Failed to build HTTP client: {e}"))
-    })?;
+    let http_client = crate::dispatcher::build_dispatcher_http_client(&settings)?;
 
     let dispatcher = Arc::new(Dispatcher::full(
         registry.clone(),
@@ -134,5 +127,6 @@ pub async fn bootstrap(state_dir: PathBuf) -> Result<CoreSystems> {
         disk_io_service: context.disk_io.clone(),
         concurrency: context.concurrency.clone(),
         quarantined_db_path: context.db.quarantined_path().map(PathBuf::from),
+        unclean_shutdown_detected,
     })
 }

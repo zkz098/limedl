@@ -53,21 +53,19 @@ export component PriorityMenu inherits Rectangle {
     callback pick(string, string); // task_id, priority code
 
     if root.is_open : Rectangle {
-        // Click outside overlay to dismiss
-        Rectangle {
-            width: 10000px;
-            height: 10000px;
-            x: -5000px;
-            y: -5000px;
-            background: transparent;
-            TouchArea {
-                clicked => { root.close(); }
-            }
+        width: 100%;
+        height: 100%;
+
+        // Full-window backdrop dismisses on click outside the card
+        TouchArea {
+            width: 100%;
+            height: 100%;
+            clicked => { root.close(); }
         }
 
         menu_box := Rectangle {
-            x: min(root.menu_x, parent.width - self.width - 10px);
-            y: min(root.menu_y, parent.height - self.height - 10px);
+            x: max(8px, min(root.menu_x, parent.width - self.width - 10px));
+            y: max(8px, min(root.menu_y, parent.height - self.height - 10px));
             width: 160px;
             height: self.preferred-height;
             clip: true;

@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 
 import { Theme } from "../../theme.slint";
-import { SettingsFormData } from "../../types.slint";
+import { LogFormData } from "../../types.slint";
 import {
     CustomSelect,
     CustomTextInput,
@@ -12,7 +12,7 @@ import {
 import { FormTip } from "shared.slint";
 
 export component SettingsTabLog inherits ScrollView {
-    in-out property <SettingsFormData> settings_form;
+    in-out property <LogFormData> form;
     callback pick_log_folder();
     callback open_log_folder();
 
@@ -31,8 +31,8 @@ export component SettingsTabLog inherits ScrollView {
                 Text { text: @tr("Write logs to the specified filePath"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.logging_enabled;
-                toggled => { root.settings_form.logging_enabled = !root.settings_form.logging_enabled; }
+                checked: root.form.logging_enabled;
+                toggled => { root.form.logging_enabled = !root.form.logging_enabled; }
             }
         }
 
@@ -41,7 +41,7 @@ export component SettingsTabLog inherits ScrollView {
             Text { text: @tr("Log Level:"); color: Theme.c9ca3af; font-size: 12px; }
             CustomSelect {
                     model: [@tr("Trace"), @tr("Debug"), @tr("Info"), @tr("Warn"), @tr("Error")];
-                    current-index <=> root.settings_form.logging_level_idx;
+                    current-index <=> root.form.logging_level_idx;
                     height: 36px;
                 }
         }
@@ -56,7 +56,7 @@ export component SettingsTabLog inherits ScrollView {
                 spacing: 8px;
                 CustomTextInput {
                     horizontal-stretch: 1;
-                    text <=> root.settings_form.logging_file_path;
+                    text <=> root.form.logging_file_path;
                     placeholder: @tr("Leave empty for system default, e.g. D:\\limedl\\logs\\limedl.log");
                 }
                 SecondaryButton {
@@ -79,12 +79,12 @@ export component SettingsTabLog inherits ScrollView {
             VerticalLayout {
                 spacing: 4px;
                 Text { text: @tr("Retention Files (empty for unlimited):"); color: Theme.c9ca3af; font-size: 12px; }
-                UnitInput { text <=> root.settings_form.logging_retention_count; placeholder: @tr("Unlimited"); unit_text: @tr("files"); }
+                UnitInput { text <=> root.form.logging_retention_count; placeholder: @tr("Unlimited"); unit_text: @tr("files"); }
             }
             VerticalLayout {
                 spacing: 4px;
                 Text { text: @tr("Retention Days (empty for unlimited):"); color: Theme.c9ca3af; font-size: 12px; }
-                UnitInput { text <=> root.settings_form.logging_retention_days; placeholder: @tr("Unlimited"); unit_text: @tr("days"); }
+                UnitInput { text <=> root.form.logging_retention_days; placeholder: @tr("Unlimited"); unit_text: @tr("days"); }
             }
         }
     }

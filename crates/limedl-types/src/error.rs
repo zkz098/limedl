@@ -89,6 +89,15 @@ impl DownloadError {
             _ => "unknown",
         }
     }
+
+    /// Returns `true` when the error indicates the destination volume is out of space (`ENOSPC`).
+    pub fn is_storage_full(&self) -> bool {
+        match self {
+            Self::InsufficientDiskSpace { .. } => true,
+            Self::Io(e) => e.kind() == std::io::ErrorKind::StorageFull,
+            _ => false,
+        }
+    }
 }
 
 /// Convert an `std::io::Error` to `DownloadError`, distinguishing PermissionDenied.

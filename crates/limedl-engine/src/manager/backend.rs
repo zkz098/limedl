@@ -309,25 +309,11 @@ impl DownloadBackend for DownloadManager {
         DownloadManager::purge(self, &uuid.to_string()).await
     }
 
-    async fn open_in_explorer(&self, task_id: &TaskId) -> Result<()> {
+    async fn task_location(&self, task_id: &TaskId) -> Result<crate::protocol::TaskLocation> {
         let Some(uuid) = task_id.as_http() else {
             return Err(DownloadError::NotFound);
         };
-        DownloadManager::open_in_explorer(self, &uuid.to_string()).await
-    }
-
-    async fn open_file(&self, task_id: &TaskId) -> Result<()> {
-        let Some(uuid) = task_id.as_http() else {
-            return Err(DownloadError::NotFound);
-        };
-        DownloadManager::open_file(self, &uuid.to_string()).await
-    }
-
-    async fn open_dir(&self, task_id: &TaskId) -> Result<()> {
-        let Some(uuid) = task_id.as_http() else {
-            return Err(DownloadError::NotFound);
-        };
-        DownloadManager::open_dir(self, &uuid.to_string()).await
+        DownloadManager::task_location(self, &uuid.to_string()).await
     }
 
     async fn status(&self, task_id: &TaskId) -> Result<DownloadSnapshot> {
@@ -387,6 +373,17 @@ impl DownloadBackend for DownloadManager {
         // ── WAL checkpoint: truncate WAL file on clean shutdown ──────
         if let Err(e) = self.db.shutdown_async().await {
             tracing::warn!("Failed to checkpoint database WAL on shutdown: {:#}", e);
+        }
+
+        // Clear the session dirty marker only after buffers and DB WAL are flushed.
+        let marker = self.dirs.state_dir.join("session.dirty");
+        if let Err(e) = std::fs::remove_file(&marker)
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            tracing::warn!(
+                marker = %marker.display(),
+                "Failed to remove session dirty marker on clean shutdown: {e}"
+            );
         }
     }
 }

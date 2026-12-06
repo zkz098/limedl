@@ -134,9 +134,18 @@ impl Aria2RpcServer {
         settings: &Aria2RpcSettings,
         event_bus: Arc<EventBus>,
     ) -> Self {
-        let auth = AuthConfig::from_settings(settings);
+        let dispatcher = Dispatcher::new(registry, event_bus);
+        Self::with_dispatcher(dispatcher, settings)
+    }
 
-        let dispatcher = Dispatcher::new(registry.clone(), event_bus.clone());
+    /// Construct an RPC server wired to a fully-initialized [`Dispatcher`]
+    /// (with `SettingsService`, `ConcurrencyManager`, `DiskIoService`, etc.)
+    /// so `aria2.changeGlobalOption` persists and broadcasts across all
+    /// backends and shared services.
+    pub fn with_dispatcher(dispatcher: Dispatcher, settings: &Aria2RpcSettings) -> Self {
+        let auth = AuthConfig::from_settings(settings);
+        let registry = dispatcher.registry().clone();
+        let event_bus = dispatcher.event_bus().clone();
         let (shutdown_tx, _) = tokio::sync::watch::channel(false);
         let ctx = Arc::new(RpcContext {
             registry,

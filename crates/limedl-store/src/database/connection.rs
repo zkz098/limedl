@@ -1,15 +1,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use anyhow::{Context, Result, bail};
-use redb::{
-    DatabaseError, ReadTransaction, ReadableDatabase, ReadableTable, StorageError, WriteTransaction,
-};
+use anyhow::{Context, Result};
+use redb::{DatabaseError, ReadTransaction, ReadableDatabase, StorageError, WriteTransaction};
 
-use super::schema::{
-    ACTIVE_DOWNLOADS, ALT_SVC_CACHE, BT_TASKS, CHUNK_PROGRESS, META, SCHEMA_VERSION,
-    TERMINAL_DOWNLOADS,
-};
+use super::migration::init_and_migrate_core_schema;
+use super::schema::{ALT_SVC_CACHE, BT_TASKS};
 use super::writer::WriteActorHandle;
 
 /// Persistent store backed by `redb`.
@@ -40,7 +36,7 @@ impl Database {
         }
 
         let (core_db, quarantined_path) = open_or_quarantine_core(path)?;
-        init_core_tables(&core_db)?;
+        init_and_migrate_core_schema(&core_db, Some(path))?;
 
         let (bt_path, alt_svc_path) = cache_paths_for(path);
         let bt_db = open_or_reset_cache(&bt_path)?;
@@ -67,7 +63,7 @@ impl Database {
         let core_db = redb::Database::builder()
             .create_with_backend(redb::backends::InMemoryBackend::new())
             .context("failed to create in-memory core database")?;
-        init_core_tables(&core_db)?;
+        init_and_migrate_core_schema(&core_db, None)?;
 
         let bt_db = redb::Database::builder()
             .create_with_backend(redb::backends::InMemoryBackend::new())
@@ -99,6 +95,11 @@ impl Database {
 
     pub(crate) fn writer(&self) -> &WriteActorHandle {
         &self.writer
+    }
+
+    /// Return `true` while the background `downloads.redb` writer thread is alive.
+    pub fn is_writer_alive(&self) -> bool {
+        self.writer.is_alive()
     }
 
     pub(crate) fn begin_read(&self) -> Result<ReadTransaction> {
@@ -154,30 +155,6 @@ impl Database {
     pub async fn shutdown_async(self: &Arc<Self>) -> Result<()> {
         self.run_blocking(Database::shutdown).await
     }
-}
-
-fn init_core_tables(db: &redb::Database) -> Result<()> {
-    let tx = db
-        .begin_write()
-        .context("failed to begin core table init")?;
-    {
-        let mut meta = tx.open_table(META)?;
-        if let Some(existing) = meta.get("schema_version")? {
-            let version = existing.value();
-            if version != SCHEMA_VERSION {
-                bail!(
-                    "unsupported downloads.redb schema version {version} (expected {SCHEMA_VERSION})"
-                );
-            }
-        } else {
-            meta.insert("schema_version", SCHEMA_VERSION)?;
-        }
-        let _ = tx.open_table(ACTIVE_DOWNLOADS)?;
-        let _ = tx.open_table(TERMINAL_DOWNLOADS)?;
-        let _ = tx.open_table(CHUNK_PROGRESS)?;
-    }
-    tx.commit().context("failed to commit core table init")?;
-    Ok(())
 }
 
 fn init_bt_tables(db: &redb::Database) -> Result<()> {

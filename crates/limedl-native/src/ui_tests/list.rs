@@ -424,15 +424,15 @@ fn tasks_model_reconciles_in_place_preserving_instance_and_updating_data() {
         let after_progress_model = ui.window.get_tasks();
         let initial_vec = initial_model
             .as_any()
-            .downcast_ref::<slint::VecModel<crate::TaskItem>>()
+            .downcast_ref::<crate::bridge::KeyedModel<slint::SharedString, crate::TaskItem>>()
             .unwrap();
         let after_vec = after_progress_model
             .as_any()
-            .downcast_ref::<slint::VecModel<crate::TaskItem>>()
+            .downcast_ref::<crate::bridge::KeyedModel<slint::SharedString, crate::TaskItem>>()
             .unwrap();
         assert!(
             std::ptr::eq(initial_vec, after_vec),
-            "reconciliation must preserve the in-place VecModel instance pointer"
+            "reconciliation must preserve the in-place KeyedModel instance pointer"
         );
         let row0 = after_progress_model.row_data(0).unwrap();
         assert_eq!(row0.id, http_wire(1));
@@ -449,7 +449,7 @@ fn tasks_model_reconciles_in_place_preserving_instance_and_updating_data() {
         let after_remove_model = ui.window.get_tasks();
         let after_remove_vec = after_remove_model
             .as_any()
-            .downcast_ref::<slint::VecModel<crate::TaskItem>>()
+            .downcast_ref::<crate::bridge::KeyedModel<slint::SharedString, crate::TaskItem>>()
             .unwrap();
         assert!(std::ptr::eq(initial_vec, after_remove_vec));
     });
@@ -493,11 +493,11 @@ fn refresh_task_progress_updates_single_row_in_place() {
         let after_model = ui.window.get_tasks();
         let initial_vec = initial_model
             .as_any()
-            .downcast_ref::<slint::VecModel<crate::TaskItem>>()
+            .downcast_ref::<crate::bridge::KeyedModel<slint::SharedString, crate::TaskItem>>()
             .unwrap();
         let after_vec = after_model
             .as_any()
-            .downcast_ref::<slint::VecModel<crate::TaskItem>>()
+            .downcast_ref::<crate::bridge::KeyedModel<slint::SharedString, crate::TaskItem>>()
             .unwrap();
         assert!(std::ptr::eq(initial_vec, after_vec));
         assert_eq!(after_model.row_count(), 2);

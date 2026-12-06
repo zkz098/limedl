@@ -129,6 +129,7 @@ impl DownloadManager {
     /// Spawn workers for any downloads recovered in an active state from a
     /// previous crashed session (which have `runtime == None` after `load_downloads_from_db`).
     pub async fn resume_recovered_downloads(&self) {
+        self.spawn_orphan_cleanup().await;
         let recovered: Vec<Arc<ManagedDownload>> = {
             let downloads = self.downloads.read().await;
             downloads

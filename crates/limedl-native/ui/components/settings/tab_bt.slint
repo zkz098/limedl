@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 
 import { Theme } from "../../theme.slint";
-import { SettingsFormData } from "../../types.slint";
+import { BtFormData } from "../../types.slint";
 import {
     CustomSelect,
     CustomTextInput,
@@ -13,7 +13,7 @@ import {
 import { FormTip } from "shared.slint";
 
 export component SettingsTabBt inherits ScrollView {
-    in-out property <SettingsFormData> settings_form;
+    in-out property <BtFormData> form;
     in-out property <bool> bt_show_advanced: false;
     callback fetch_trackers(string);
 
@@ -36,8 +36,8 @@ export component SettingsTabBt inherits ScrollView {
                 Text { text: @tr("Do not start the BT engine at launch or while idle"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.bt_lightweight_mode;
-                toggled => { root.settings_form.bt_lightweight_mode = !root.settings_form.bt_lightweight_mode; }
+                checked: root.form.bt_lightweight_mode;
+                toggled => { root.form.bt_lightweight_mode = !root.form.bt_lightweight_mode; }
             }
         }
 
@@ -53,8 +53,8 @@ export component SettingsTabBt inherits ScrollView {
                 Text { text: @tr("Discover peers via DHT when no trackers are available"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.dht_enabled;
-                toggled => { root.settings_form.dht_enabled = !root.settings_form.dht_enabled; }
+                checked: root.form.dht_enabled;
+                toggled => { root.form.dht_enabled = !root.form.dht_enabled; }
             }
         }
         HorizontalLayout {
@@ -70,7 +70,7 @@ export component SettingsTabBt inherits ScrollView {
                         }
                     } }
                 UnitInput {
-                    text <=> root.settings_form.listen_port;
+                    text <=> root.form.listen_port;
                     placeholder: @tr("Random");
                     unit_text: @tr("port");
                 }
@@ -86,7 +86,7 @@ export component SettingsTabBt inherits ScrollView {
                         }
                     } }
                 UnitInput {
-                    text <=> root.settings_form.max_bt_connections;
+                    text <=> root.form.max_bt_connections;
                     placeholder: "128";
                     unit_text: @tr("peers");
                 }
@@ -98,7 +98,7 @@ export component SettingsTabBt inherits ScrollView {
                         FormTip { text: @tr("Maximum number of auto-managed active downloads"); }
                     } }
                 UnitInput {
-                    text <=> root.settings_form.bt_max_downloads;
+                    text <=> root.form.bt_max_downloads;
                     placeholder: "5";
                     unit_text: @tr("tasks");
                 }
@@ -117,8 +117,8 @@ export component SettingsTabBt inherits ScrollView {
                         FormTip { text: @tr("Changes apply to the BT session after restart."); }
                     } }
                 ToggleSwitch {
-                    checked: root.settings_form.bt_upnp_enabled;
-                    toggled => { root.settings_form.bt_upnp_enabled = !root.settings_form.bt_upnp_enabled; }
+                    checked: root.form.bt_upnp_enabled;
+                    toggled => { root.form.bt_upnp_enabled = !root.form.bt_upnp_enabled; }
                 }
             }
             VerticalLayout {
@@ -129,8 +129,8 @@ export component SettingsTabBt inherits ScrollView {
                         FormTip { text: @tr("Changes apply to the BT session after restart."); }
                     } }
                 ToggleSwitch {
-                    checked: root.settings_form.bt_ipv6_enabled;
-                    toggled => { root.settings_form.bt_ipv6_enabled = !root.settings_form.bt_ipv6_enabled; }
+                    checked: root.form.bt_ipv6_enabled;
+                    toggled => { root.form.bt_ipv6_enabled = !root.form.bt_ipv6_enabled; }
                 }
             }
             VerticalLayout {
@@ -141,8 +141,8 @@ export component SettingsTabBt inherits ScrollView {
                         FormTip { text: @tr("Changes apply to the BT session after restart."); }
                     } }
                 ToggleSwitch {
-                    checked: root.settings_form.bt_utp_enabled;
-                    toggled => { root.settings_form.bt_utp_enabled = !root.settings_form.bt_utp_enabled; }
+                    checked: root.form.bt_utp_enabled;
+                    toggled => { root.form.bt_utp_enabled = !root.form.bt_utp_enabled; }
                 }
             }
         }
@@ -201,7 +201,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("0 = unlimited"); }
                     } }
-                UnitInput { text <=> root.settings_form.bt_global_download_rate_limit_kb; placeholder: "0"; unit_text: "KB/s"; }
+                UnitInput { text <=> root.form.bt_global_download_rate_limit_kb; placeholder: "0"; unit_text: "KB/s"; }
             }
             VerticalLayout {
                 spacing: 4px;
@@ -209,7 +209,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("0 = unlimited"); }
                     } }
-                UnitInput { text <=> root.settings_form.bt_global_upload_rate_limit_kb; placeholder: "0"; unit_text: "KB/s"; }
+                UnitInput { text <=> root.form.bt_global_upload_rate_limit_kb; placeholder: "0"; unit_text: "KB/s"; }
             }
         }
 
@@ -227,8 +227,8 @@ export component SettingsTabBt inherits ScrollView {
                 Text { text: @tr("Automatically pause seeding once upload limit or ratio target is reached"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.bt_pause_upload_when_limit;
-                toggled => { root.settings_form.bt_pause_upload_when_limit = !root.settings_form.bt_pause_upload_when_limit; }
+                checked: root.form.bt_pause_upload_when_limit;
+                toggled => { root.form.bt_pause_upload_when_limit = !root.form.bt_pause_upload_when_limit; }
             }
         }
         HorizontalLayout {
@@ -239,7 +239,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("0 or empty means no limit"); }
                     } }
-                UnitInput { text <=> root.settings_form.bt_upload_limit_kb; placeholder: "0"; unit_text: "KB"; }
+                UnitInput { text <=> root.form.bt_upload_limit_kb; placeholder: "0"; unit_text: "KB"; }
             }
             VerticalLayout {
                 spacing: 4px;
@@ -247,7 +247,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("For example, 2 pauses after uploaded bytes reach 2x downloaded bytes. Use 0 to disable the ratio limit."); }
                     } }
-                CustomTextInput { text <=> root.settings_form.bt_upload_ratio_limit; placeholder: "0"; }
+                CustomTextInput { text <=> root.form.bt_upload_ratio_limit; placeholder: "0"; }
             }
         }
 
@@ -265,8 +265,8 @@ export component SettingsTabBt inherits ScrollView {
                 Text { text: @tr("Detect peers that download without uploading"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.bt_anti_leech_enabled;
-                toggled => { root.settings_form.bt_anti_leech_enabled = !root.settings_form.bt_anti_leech_enabled; }
+                checked: root.form.bt_anti_leech_enabled;
+                toggled => { root.form.bt_anti_leech_enabled = !root.form.bt_anti_leech_enabled; }
             }
         }
         HorizontalLayout {
@@ -279,7 +279,7 @@ export component SettingsTabBt inherits ScrollView {
                     } }
                 CustomSelect {
                     model: [@tr("Ban"), @tr("Limit Upload Slots")];
-                    current-index <=> root.settings_form.bt_anti_leech_action_idx;
+                    current-index <=> root.form.bt_anti_leech_action_idx;
                     height: 36px;
                 }
             }
@@ -289,7 +289,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Seconds a peer must be unchoked before it can be flagged, avoiding penalising slow-start peers."); }
                     } }
-                UnitInput { text <=> root.settings_form.bt_anti_leech_grace_secs; placeholder: "300"; unit_text: @tr("secs"); }
+                UnitInput { text <=> root.form.bt_anti_leech_grace_secs; placeholder: "300"; unit_text: @tr("secs"); }
             }
         }
         HorizontalLayout {
@@ -300,7 +300,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Peers sending back less than this share of what they take are treated as leechers. 0 disables the ratio check."); }
                     } }
-                CustomTextInput { text <=> root.settings_form.bt_anti_leech_ratio; placeholder: "0.1"; }
+                CustomTextInput { text <=> root.form.bt_anti_leech_ratio; placeholder: "0.1"; }
             }
             VerticalLayout {
                 spacing: 4px;
@@ -308,7 +308,7 @@ export component SettingsTabBt inherits ScrollView {
                     Tooltip {
                         FormTip { text: @tr("Seconds a banned peer stays banned before it is unbanned and may reconnect."); }
                     } }
-                UnitInput { text <=> root.settings_form.bt_anti_leech_ban_secs; placeholder: "3600"; unit_text: @tr("secs"); }
+                UnitInput { text <=> root.form.bt_anti_leech_ban_secs; placeholder: "3600"; unit_text: @tr("secs"); }
             }
         }
         VerticalLayout {
@@ -317,7 +317,7 @@ export component SettingsTabBt inherits ScrollView {
                 Tooltip {
                     FormTip { text: @tr("When a torrent has detected leechers, its concurrent upload slots are capped at this value."); }
                 } }
-            UnitInput { text <=> root.settings_form.bt_anti_leech_max_upload_slots; placeholder: "4"; unit_text: @tr("slots"); }
+            UnitInput { text <=> root.form.bt_anti_leech_max_upload_slots; placeholder: "4"; unit_text: @tr("slots"); }
         }
         HorizontalLayout {
             alignment: space-between;
@@ -334,8 +334,8 @@ export component SettingsTabBt inherits ScrollView {
                 Text { text: @tr("Load local blocklist filter file"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
-                checked: root.settings_form.bt_blocklist_enabled;
-                toggled => { root.settings_form.bt_blocklist_enabled = !root.settings_form.bt_blocklist_enabled; }
+                checked: root.form.bt_blocklist_enabled;
+                toggled => { root.form.bt_blocklist_enabled = !root.form.bt_blocklist_enabled; }
             }
         }
         VerticalLayout {
@@ -348,7 +348,7 @@ export component SettingsTabBt inherits ScrollView {
                         FormTip { text: @tr("Changes apply to the BT session after restart."); }
                     }
                 } }
-            CustomTextInput { text <=> root.settings_form.bt_blocklist_path; placeholder: "C:/path/to/blocklist.dat"; }
+            CustomTextInput { text <=> root.form.bt_blocklist_path; placeholder: "C:/path/to/blocklist.dat"; }
         }
 
         Rectangle { height: 1px; background: Theme.c1a1e26; }
@@ -363,14 +363,14 @@ export component SettingsTabBt inherits ScrollView {
                 spacing: 8px;
                 CustomTextInput {
                     horizontal-stretch: 1;
-                    text <=> root.settings_form.tracker_url;
+                    text <=> root.form.tracker_url;
                     placeholder: "https://cf.trackerslist.com/best.txt";
                 }
                 SecondaryButton {
                     horizontal-stretch: 0;
                     text: @tr("Sync Now");
                     icon: @image-url("../../assets/icons/refresh-line.svg");
-                    clicked => { root.fetch_trackers(root.settings_form.tracker_url); }
+                    clicked => { root.fetch_trackers(root.form.tracker_url); }
                 }
             }
             Text { text: @tr("Synced trackers update bt.trackerList. Click Save to apply."); color: Theme.text_dim; font-size: 11px; }

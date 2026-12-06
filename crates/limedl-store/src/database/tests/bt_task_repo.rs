@@ -39,7 +39,6 @@ fn summary(id: &str, state: DownloadState, created_at_ms: u64) -> DownloadSummar
         leech_count: Some(2),
         download_limit_bps: None,
         upload_limit_bps: None,
-        chunks: Vec::new(),
         mirror_url: None,
     }
 }
@@ -143,4 +142,38 @@ fn corrupt_json_rows_are_skipped_not_fatal() {
     let tasks = db.list_bt_tasks().unwrap();
     assert_eq!(tasks.len(), 1, "the readable row must survive");
     assert_eq!(tasks[0].id, "good");
+}
+
+#[test]
+fn replace_preserves_unchanged_rows_and_applies_incremental_diff() {
+    let db = Database::open_in_memory().unwrap();
+    let initial = vec![
+        summary("aa", DownloadState::Downloading, 100),
+        summary("bb", DownloadState::Paused, 200),
+    ];
+    db.replace_bt_tasks(&initial).unwrap();
+
+    // Identical snapshot (no-op fast path) leaves everything intact.
+    db.replace_bt_tasks(&initial).unwrap();
+    assert_eq!(db.list_bt_tasks().unwrap().len(), 2);
+
+    // Update "aa", keep "bb" unchanged, drop nothing, add "cc".
+    let updated = vec![
+        summary("aa", DownloadState::Completed, 100),
+        summary("bb", DownloadState::Paused, 200),
+        summary("cc", DownloadState::Downloading, 300),
+    ];
+    db.replace_bt_tasks(&updated).unwrap();
+
+    let tasks = db.list_bt_tasks().unwrap();
+    let ids_and_states: Vec<(String, DownloadState)> =
+        tasks.into_iter().map(|t| (t.id, t.state)).collect();
+    assert_eq!(
+        ids_and_states,
+        vec![
+            ("cc".to_string(), DownloadState::Downloading),
+            ("bb".to_string(), DownloadState::Paused),
+            ("aa".to_string(), DownloadState::Completed),
+        ]
+    );
 }

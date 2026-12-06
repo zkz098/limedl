@@ -2380,3 +2380,9 @@ msgstr "升序"
 
 msgid "Descending"
 msgstr "降序"
+
+msgid "Cut"
+msgstr "剪切"
+
+msgid "Paste"
+msgstr "粘贴"

@@ -99,7 +99,7 @@ fn typing_and_enter_in_the_aria2_client_name_field_reach_the_model() {
         ui.window.invoke_open_settings();
         ui.window.invoke_set_settings_tab(7);
         let mut form = ui.window.get_settings_form();
-        form.aria2_auth_mode_idx = 1;
+        form.aria2.aria2_auth_mode_idx = 1;
         ui.window.set_settings_form(form);
         ui.window.invoke_aria2_client_add();
 
@@ -283,19 +283,19 @@ fn the_prevent_sleep_toggle_reaches_the_settings_form() {
         ui.window.invoke_set_settings_tab(0);
 
         let mut form = ui.window.get_settings_form();
-        form.prevent_sleep = true;
+        form.appearance.prevent_sleep = true;
         ui.window.set_settings_form(form);
 
         ui.click("SettingsTabAppearance::prevent_sleep_toggle");
         assert!(
-            !ui.window.get_settings_form().prevent_sleep,
+            !ui.window.get_settings_form().appearance.prevent_sleep,
             "clicking the toggle must flip the field the save path reads"
         );
 
         // Clicking again goes back: the switch tracks the form rather than
         // latching its own copy.
         ui.click("SettingsTabAppearance::prevent_sleep_toggle");
-        assert!(ui.window.get_settings_form().prevent_sleep);
+        assert!(ui.window.get_settings_form().appearance.prevent_sleep);
 
         ui.window.invoke_close_settings();
     });
@@ -306,7 +306,7 @@ fn switching_tabs_does_not_disturb_the_form_or_the_open_state() {
     with_ui(|ui| {
         ui.click("MainWindow::ta_set");
         let mut form = ui.window.get_settings_form();
-        form.aria2_port = "1234".into();
+        form.aria2.aria2_port = "1234".into();
         ui.window.set_settings_form(form);
 
         ui.window.invoke_set_settings_tab(4);
@@ -316,7 +316,7 @@ fn switching_tabs_does_not_disturb_the_form_or_the_open_state() {
             "switching tabs keeps the dialog open"
         );
         assert_eq!(
-            ui.window.get_settings_form().aria2_port.as_str(),
+            ui.window.get_settings_form().aria2.aria2_port.as_str(),
             "1234",
             "an unsaved edit must survive a tab switch"
         );

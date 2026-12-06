@@ -19,6 +19,11 @@
 //! which are the only sanctioned downcasts in that crate. Do not add new
 //! `get_typed` calls anywhere else.
 
+mod integrity;
+mod shell;
+
+pub use shell::{OsShellOpener, ShellOpener};
+
 use std::path::Path;
 use std::sync::Arc;
 
@@ -30,13 +35,24 @@ use crate::error::{DownloadError, Result};
 use crate::event_bus::{DownloadEvent, EventBus};
 use crate::services::{ConcurrencyManager, DiskIoService, IoStatusSnapshot, SettingsService};
 use crate::types::{
-    AppSettings, ChecksumMode, DiskType, DownloadProgress, DownloadSnapshot, DownloadState,
-    DownloadSummary, IntegrityVerificationResult, Priority, StartDownloadRequest, TaskId,
+    AppSettings, DiskType, DownloadSnapshot, DownloadState, DownloadSummary, Priority,
+    StartDownloadRequest, TaskId,
 };
 #[cfg(feature = "bt")]
 use crate::types::{
     BtFileStatus, BtPeerInfo, BtPieceInfo, BtRuntimeStatus, BtTrackerInfo, TorrentFileEntry,
 };
+
+/// Build the Dispatcher's shared HTTP client (used for tracker-list fetch and
+/// checksum probing) so it honors `settings.proxy` and standard timeouts.
+pub(crate) fn build_dispatcher_http_client(settings: &AppSettings) -> Result<reqwest::Client> {
+    crate::http_client_factory::configure_client_builder(reqwest::Client::builder(), settings)?
+        .redirect(reqwest::redirect::Policy::limited(5))
+        .timeout(std::time::Duration::from_secs(15))
+        .user_agent(concat!("limedl/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(|e| DownloadError::Internal(format!("Failed to build HTTP client: {e}")))
+}
 
 /// Unified dispatch layer holding references to the backend registry,
 /// event bus, and core system services.
@@ -48,7 +64,8 @@ pub struct Dispatcher {
     disk_io: Option<Arc<DiskIoService>>,
     concurrency: Option<Arc<ConcurrencyManager>>,
     cdn_service: Option<Arc<CdnService>>,
-    http_client: Option<reqwest::Client>,
+    http_client: Option<Arc<parking_lot::RwLock<reqwest::Client>>>,
+    shell_opener: Arc<dyn ShellOpener>,
 }
 
 impl Dispatcher {
@@ -62,6 +79,7 @@ impl Dispatcher {
             concurrency: None,
             cdn_service: None,
             http_client: None,
+            shell_opener: Arc::new(OsShellOpener),
         }
     }
 
@@ -81,6 +99,7 @@ impl Dispatcher {
             concurrency: None,
             cdn_service: None,
             http_client: None,
+            shell_opener: Arc::new(OsShellOpener),
         }
     }
 
@@ -101,8 +120,15 @@ impl Dispatcher {
             disk_io: Some(disk_io),
             concurrency: Some(concurrency),
             cdn_service: Some(cdn_service),
-            http_client: Some(http_client),
+            http_client: Some(Arc::new(parking_lot::RwLock::new(http_client))),
+            shell_opener: Arc::new(OsShellOpener),
         }
+    }
+
+    /// Override the shell-open strategy (used by headless UI tests).
+    pub fn with_shell_opener(mut self, shell_opener: Arc<dyn ShellOpener>) -> Self {
+        self.shell_opener = shell_opener;
+        self
     }
 
     /// Get a reference to the underlying registry.
@@ -222,19 +248,22 @@ impl Dispatcher {
     /// Open destination directory / select file in system file explorer.
     pub async fn open_in_explorer(&self, task_id: &TaskId) -> Result<()> {
         let backend = self.registry.dispatch(task_id)?;
-        backend.open_in_explorer(task_id).await
+        let loc = backend.task_location(task_id).await?;
+        self.shell_opener.open_in_explorer(task_id, &loc)
     }
 
     /// Open the downloaded file with the OS default handler.
     pub async fn open_file(&self, task_id: &TaskId) -> Result<()> {
         let backend = self.registry.dispatch(task_id)?;
-        backend.open_file(task_id).await
+        let loc = backend.task_location(task_id).await?;
+        self.shell_opener.open_file(task_id, &loc)
     }
 
     /// Open the task's download directory in the system file manager.
     pub async fn open_dir(&self, task_id: &TaskId) -> Result<()> {
         let backend = self.registry.dispatch(task_id)?;
-        backend.open_dir(task_id).await
+        let loc = backend.task_location(task_id).await?;
+        self.shell_opener.open_dir(task_id, &loc)
     }
 
     /// Get the current status (read-only, no emit).
@@ -354,6 +383,21 @@ impl Dispatcher {
             );
         }
 
+        // Rebuild Dispatcher-owned HTTP client so proxy changes take effect
+        // immediately without restarting the process.
+        if let Some(client_lock) = &self.http_client {
+            match build_dispatcher_http_client(&saved) {
+                Ok(new_client) => {
+                    *client_lock.write() = new_client;
+                }
+                Err(err) => {
+                    tracing::warn!(
+                        "failed to rebuild Dispatcher HTTP client after settings change: {err}"
+                    );
+                }
+            }
+        }
+
         Ok(saved)
     }
 
@@ -391,7 +435,7 @@ impl Dispatcher {
         const MAX_TRACKER_LIST_BYTES: usize = 2 * 1024 * 1024;
 
         let client = if let Some(c) = &self.http_client {
-            c.clone()
+            c.read().clone()
         } else {
             reqwest::Client::builder()
                 .redirect(reqwest::redirect::Policy::limited(5))
@@ -594,206 +638,5 @@ impl Dispatcher {
         let (bt, info_hash) = self.bt_task(task_id)?;
         bt.update_torrent_files(info_hash_to_engine(info_hash), included_indices)
             .await
-    }
-
-    /// Proactively probe candidate SHA-256 checksum files for a URL.
-    pub async fn probe_checksum(
-        &self,
-        url: &str,
-        file_name: Option<&str>,
-    ) -> Result<Option<String>> {
-        let client = self.http_client.clone().unwrap_or_default();
-        let target_file_name = file_name.map(str::to_string).unwrap_or_else(|| {
-            reqwest::Url::parse(url)
-                .ok()
-                .and_then(|u| {
-                    u.path_segments()
-                        .and_then(|mut segments| segments.next_back().map(ToOwned::to_owned))
-                })
-                .unwrap_or_else(|| String::from("download"))
-        });
-        let user_agent = self
-            .get_settings()
-            .await
-            .map(|s| s.download.default_user_agent)
-            .unwrap_or_else(|_| crate::types::default_http_user_agent());
-
-        Ok(crate::checksum::detect_sha256(&client, url, &target_file_name, &user_agent, &[]).await)
-    }
-
-    /// On-demand integrity verification for a task.
-    /// Checks the destination file (or temp / corrupt file if incomplete),
-    /// calculates checksum with fine-grained progress, updates task metadata,
-    /// and returns the comparison result.
-    pub async fn verify_task_integrity(
-        &self,
-        task_id: &TaskId,
-    ) -> Result<IntegrityVerificationResult> {
-        let dm = self
-            .registry
-            .get_typed::<crate::manager::DownloadManager>()
-            .ok_or(DownloadError::NotFound)?;
-        let id_str = task_id.to_string();
-
-        // 1. Fetch manifest from memory or database
-        let (manifest, has_managed) = {
-            let downloads = dm.downloads.read().await;
-            if let Some(managed) = downloads.get(&id_str) {
-                let m = managed.lock_core().manifest.clone();
-                (m, true)
-            } else {
-                drop(downloads);
-                if let Some(m) = dm.db.get_download_header_async(id_str.clone()).await? {
-                    (m, false)
-                } else {
-                    return Err(DownloadError::NotFound);
-                }
-            }
-        };
-
-        // 2. Locate target file on disk
-        let dest_path = std::path::PathBuf::from(&manifest.destination_path);
-        let temp_path = std::path::PathBuf::from(&manifest.temp_path);
-        let corrupt_path = temp_path.with_extension("part.corrupt");
-
-        let target_file = if dest_path.exists() {
-            dest_path
-        } else if temp_path.exists() {
-            temp_path
-        } else if corrupt_path.exists() {
-            corrupt_path
-        } else {
-            return Err(DownloadError::NotFound);
-        };
-
-        // 3. Determine checksum mode
-        let settings = self.get_settings().await.unwrap_or_default();
-        let mode = match manifest.checksum_mode {
-            ChecksumMode::None => settings.download.default_checksum,
-            m => m,
-        };
-        let effective_mode = match mode {
-            ChecksumMode::None => ChecksumMode::Sha256,
-            m => m,
-        };
-
-        // 4. Calculate checksum with progress events
-        let dl_id = id_str.clone();
-        let eb = dm.event_bus.clone();
-        let eb_prog = eb.clone();
-        let (prog_tx, mut prog_rx) = tokio::sync::mpsc::unbounded_channel::<(u64, u64)>();
-
-        let progress_task = tokio::spawn(async move {
-            let start = std::time::Instant::now();
-            while let Some((done, total)) = prog_rx.recv().await {
-                let elapsed = start.elapsed().as_secs_f64();
-                let speed = if elapsed > 0.05 {
-                    Some(done as f64 / elapsed)
-                } else {
-                    None
-                };
-                let eta = speed.and_then(|s| {
-                    if s > 0.0 {
-                        Some(((total.saturating_sub(done)) as f64 / s) as u64)
-                    } else {
-                        None
-                    }
-                });
-                eb_prog.publish(DownloadEvent::Progress {
-                    progress: DownloadProgress {
-                        id: dl_id.clone(),
-                        state: DownloadState::Verifying,
-                        downloaded_bytes: done,
-                        total_bytes: Some(total),
-                        speed_bytes_per_second: speed,
-                        eta_seconds: eta,
-                        connection_count: 0,
-                        allocated_thread_count: Some(0),
-                        error: None,
-                        uploaded_bytes: None,
-                        upload_speed_bytes_per_second: None,
-                        peer_count: None,
-                        upload_status: None,
-                        degraded: false,
-                        disk_type: None,
-                        flushing: false,
-                    },
-                });
-            }
-        });
-
-        let computed = crate::checksum::calculate_checksum_with_progress(
-            target_file.clone(),
-            effective_mode,
-            move |done, total| {
-                let _ = prog_tx.send((done, total));
-            },
-        )
-        .await?;
-
-        let _ = progress_task.await;
-
-        // 5. Compare with expected checksum if available
-        let expected = manifest.expected_checksum.clone();
-        let matches = expected
-            .as_ref()
-            .map(|exp| exp.eq_ignore_ascii_case(&computed));
-
-        // 6. Persist computed checksum
-        if has_managed {
-            let managed_opt = dm.downloads.read().await.get(&id_str).cloned();
-            if let Some(managed) = managed_opt {
-                {
-                    let mut core = managed.lock_core();
-                    core.manifest.checksum = Some(computed.clone());
-                }
-                let _ = dm.persist(managed.clone()).await;
-                let summary = {
-                    let core = managed.lock_core();
-                    DownloadSummary::from(&core.snapshot())
-                };
-                eb.publish(DownloadEvent::Updated {
-                    summary: Box::new(summary),
-                });
-            }
-        } else {
-            let mut updated_manifest = manifest;
-            updated_manifest.checksum = Some(computed.clone());
-            let _ = dm.db.insert_download_async(updated_manifest).await;
-        }
-
-        Ok(IntegrityVerificationResult {
-            task_id: id_str,
-            mode: effective_mode,
-            computed,
-            expected,
-            matches,
-            target_path: target_file.to_string_lossy().to_string(),
-        })
-    }
-
-    /// Clean up any preserved `.part.corrupt` file for a task.
-    pub async fn cleanup_corrupt_file(&self, task_id: &TaskId) -> Result<bool> {
-        let dm = self
-            .registry
-            .get_typed::<crate::manager::DownloadManager>()
-            .ok_or(DownloadError::NotFound)?;
-        let id_str = task_id.to_string();
-        let temp_path = if let Some(managed) = dm.downloads.read().await.get(&id_str) {
-            std::path::PathBuf::from(managed.lock_core().manifest.temp_path.clone())
-        } else if let Some(manifest) = dm.db.get_download_header_async(id_str.clone()).await? {
-            std::path::PathBuf::from(manifest.temp_path)
-        } else {
-            return Err(DownloadError::NotFound);
-        };
-        let corrupt_path = temp_path.with_extension("part.corrupt");
-        if corrupt_path.exists() {
-            tokio::fs::remove_file(&corrupt_path)
-                .await
-                .map_err(|e| crate::error::io_error_with_path(e, corrupt_path.to_string_lossy()))?;
-            Ok(true)
-        } else {
-            Ok(false)
-        }
     }
 }

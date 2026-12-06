@@ -2,8 +2,8 @@ use std::ffi::OsStr;
 use std::path::Path;
 
 use limedl_types::types::{
-    BtFileStatus, BtPeerInfo, BtTrackerInfo, DownloadState, DownloadSummary, TaskKind,
-    TorrentFileEntry,
+    BtFileStatus, BtPeerInfo, BtTrackerInfo, DownloadState, DownloadSummary, ProtocolMetrics,
+    TaskKind, ThreadMode, TorrentFileEntry,
 };
 use slint::SharedString;
 
@@ -191,8 +191,12 @@ pub fn summary_to_task_item(summary: &DownloadSummary, selected: bool, lang: Lan
     } else {
         String::new()
     };
+    let (upload_speed_bps, seed_count) = match summary.protocol_metrics() {
+        ProtocolMetrics::Http(_) => (None, None),
+        ProtocolMetrics::Bt(bt) => (bt.upload_speed_bytes_per_second, bt.seed_count),
+    };
     let upload_speed_text = if is_active {
-        format_speed(summary.upload_speed_bytes_per_second)
+        format_speed(upload_speed_bps)
     } else {
         String::new()
     };
@@ -220,8 +224,7 @@ pub fn summary_to_task_item(summary: &DownloadSummary, selected: bool, lang: Lan
         downloaded_text: SharedString::from(format_bytes(summary.downloaded_bytes)),
         upload_speed_text: SharedString::from(upload_speed_text),
         seeds_text: SharedString::from(
-            summary
-                .seed_count
+            seed_count
                 .map(|v| v.to_string())
                 .unwrap_or_else(|| i18n::format_unknown(lang).to_string()),
         ),
@@ -284,18 +287,37 @@ pub fn summary_to_inspector_info(summary: &DownloadSummary, lang: Language) -> I
         .map(format_bytes)
         .unwrap_or_else(|| i18n::format_unknown(lang).to_string());
     let downloaded_size_text = format_bytes(summary.downloaded_bytes);
-    let uploaded_size_text = summary.uploaded_bytes.map(format_bytes).unwrap_or_default();
 
-    let threads_text = i18n::format_threads_text(
-        Some(match summary.thread_mode {
-            limedl_types::types::ThreadMode::Adaptive => "Adaptive",
-            limedl_types::types::ThreadMode::Fixed => "Fixed",
-        }),
-        summary.allocated_thread_count.unwrap_or(1),
-        lang,
-    );
+    let (
+        uploaded_size_text,
+        upload_speed_bps,
+        info_hash_text,
+        seed_leech_text,
+        thread_mode_str,
+        thread_count,
+    ) = match summary.protocol_metrics() {
+        ProtocolMetrics::Http(http) => (
+            String::new(),
+            None,
+            String::new(),
+            i18n::format_seed_leech(None, None, lang),
+            match http.thread_mode {
+                ThreadMode::Adaptive => "Adaptive",
+                ThreadMode::Fixed => "Fixed",
+            },
+            http.allocated_thread_count.unwrap_or(1),
+        ),
+        ProtocolMetrics::Bt(bt) => (
+            bt.uploaded_bytes.map(format_bytes).unwrap_or_default(),
+            bt.upload_speed_bytes_per_second,
+            bt.info_hash.unwrap_or_default().to_string(),
+            i18n::format_seed_leech(bt.seed_count, bt.leech_count, lang),
+            "Fixed",
+            1,
+        ),
+    };
 
-    let seed_leech_text = i18n::format_seed_leech(summary.seed_count, summary.leech_count, lang);
+    let threads_text = i18n::format_threads_text(Some(thread_mode_str), thread_count, lang);
 
     let is_active = matches!(
         summary.state,
@@ -308,7 +330,7 @@ pub fn summary_to_inspector_info(summary: &DownloadSummary, lang: Language) -> I
         String::new()
     };
     let upload_speed_text = if is_active {
-        format_speed(summary.upload_speed_bytes_per_second)
+        format_speed(upload_speed_bps)
     } else {
         String::new()
     };
@@ -334,7 +356,7 @@ pub fn summary_to_inspector_info(summary: &DownloadSummary, lang: Language) -> I
         progress,
         connection_count: summary.connection_count as i32,
         threads_text: SharedString::from(threads_text),
-        info_hash_text: SharedString::from(summary.info_hash.clone().unwrap_or_default()),
+        info_hash_text: SharedString::from(info_hash_text),
         seed_leech_text: SharedString::from(seed_leech_text),
         error_text: SharedString::from(summary.error.clone().unwrap_or_default()),
     }

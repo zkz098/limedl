@@ -1,4 +1,4 @@
-use std::{fs, io, net::IpAddr, path::PathBuf, sync::Arc};
+use std::{fs, net::IpAddr, path::PathBuf, sync::Arc};
 
 use foldhash::HashMap;
 use parking_lot::{Mutex, RwLock as ParkingRwLock};
@@ -344,10 +344,6 @@ impl DownloadManager {
             normalized.io_baseline.max_parallel_hdd,
             normalized.io_baseline.game_mode_max_parallel,
         );
-        // NOTE: io_baseline.game_mode is #[serde(skip)] (runtime-only, never persisted).
-        // Do not overwrite the current buffer_pool game_mode here; it is managed
-        // exclusively via DiskIoService::toggle_game_mode() by the desktop UI
-        // and would otherwise reset to `false` on every settings save.
 
         // Disk media overrides reach two places: the buffer mode (re-read per
         // download start) and the device queues (built once per device), so they
@@ -644,58 +640,17 @@ impl DownloadManager {
             .await
     }
 
-    pub async fn open_in_explorer(&self, download_id: &str) -> Result<()> {
+    /// Resolve the task's destination file and parent directory for OS shell actions.
+    pub async fn task_location(&self, download_id: &str) -> Result<crate::protocol::TaskLocation> {
         let managed = self.get_managed(download_id).await?;
         let manifest = managed.lock_core().manifest.clone();
-        let destination_path = PathBuf::from(&manifest.destination_path);
-        let directory_path = PathBuf::from(&manifest.destination_dir);
-
-        if destination_path.exists() {
-            crate::platform::reveal_in_file_manager(&destination_path)?;
-            return Ok(());
-        }
-
-        if directory_path.exists() {
-            crate::platform::open_in_file_manager(&directory_path)?;
-            return Ok(());
-        }
-
-        if let Some(parent) = destination_path.parent().filter(|p| p.exists()) {
-            crate::platform::open_in_file_manager(parent)?;
-            return Ok(());
-        }
-
-        Err(DownloadError::Io(io::Error::new(
-            io::ErrorKind::NotFound,
-            "download location does not exist",
-        )))
-    }
-
-    pub async fn open_file(&self, download_id: &str) -> Result<()> {
-        let managed = self.get_managed(download_id).await?;
-        let manifest = managed.lock_core().manifest.clone();
-        let destination_path = PathBuf::from(&manifest.destination_path);
-
-        if !destination_path.exists() {
-            return Err(DownloadError::Io(io::Error::new(
-                io::ErrorKind::NotFound,
-                "download file does not exist",
-            )));
-        }
-
-        open::that(&destination_path)
-            .map_err(|e| DownloadError::Io(io::Error::other(e.to_string())))?;
-        Ok(())
-    }
-
-    pub async fn open_dir(&self, download_id: &str) -> Result<()> {
-        let managed = self.get_managed(download_id).await?;
-        let manifest = managed.lock_core().manifest.clone();
-        let directory_path = PathBuf::from(&manifest.destination_dir);
-        crate::platform::open_in_file_manager(&directory_path).map_err(DownloadError::Io)?;
-        Ok(())
+        Ok(crate::protocol::TaskLocation {
+            destination_path: PathBuf::from(&manifest.destination_path),
+            destination_dir: PathBuf::from(&manifest.destination_dir),
+        })
     }
 }
 
 mod backend;
+mod cleanup;
 mod persistence;

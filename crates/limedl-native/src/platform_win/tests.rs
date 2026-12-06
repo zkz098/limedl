@@ -200,3 +200,44 @@ fn test_window_visibility_channel() {
     assert!(is_window_visible());
     assert!(*rx.borrow_and_update());
 }
+
+#[test]
+fn find_matching_monitor_rect_matches_active_and_rejects_disconnected() {
+    let monitors = [(0, 0, 1920, 1080), (1920, 0, 3840, 1080)];
+
+    // Primary display hit.
+    let on_primary = WindowGeometry {
+        x: 120,
+        y: 80,
+        width: 1280,
+        height: 720,
+        is_maximized: false,
+    };
+    assert_eq!(
+        find_matching_monitor_rect(&on_primary, &monitors),
+        Some((0, 0, 1920, 1080))
+    );
+
+    // Secondary display hit.
+    let on_secondary = WindowGeometry {
+        x: 2050,
+        y: 120,
+        width: 1280,
+        height: 720,
+        is_maximized: false,
+    };
+    assert_eq!(
+        find_matching_monitor_rect(&on_secondary, &monitors),
+        Some((1920, 0, 3840, 1080))
+    );
+
+    // Disconnected third monitor (even within MAX_PLAUSIBLE_COORD) is rejected.
+    let disconnected = WindowGeometry {
+        x: 4200,
+        y: 100,
+        width: 1280,
+        height: 720,
+        is_maximized: false,
+    };
+    assert_eq!(find_matching_monitor_rect(&disconnected, &monitors), None);
+}

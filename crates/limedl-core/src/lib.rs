@@ -14,6 +14,7 @@ use limedl_bt as bt_backend;
 pub mod crash;
 pub mod dispatcher;
 pub mod logging;
+pub mod shutdown_marker;
 
 // Crate-internal module aliases for `limedl-core` itself and its ~11.5k lines
 // of `src/tests/`. External crates depend on `limedl-types`, `limedl-disk`,
@@ -24,7 +25,7 @@ use limedl_types::lock;
 use limedl_types::manifest;
 #[cfg(test)]
 use limedl_types::now_ms;
-use limedl_types::{checksum, error, event_bus, protocol, settings, types, url_rewrite};
+use limedl_types::{checksum, error, event_bus, platform, protocol, settings, types, url_rewrite};
 
 #[cfg(test)]
 use limedl_disk::{buffer_pool, io_scheduler};

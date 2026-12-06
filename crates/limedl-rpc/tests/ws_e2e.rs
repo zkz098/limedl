@@ -31,7 +31,7 @@ async fn start_ws_server() -> (String, tokio::sync::watch::Sender<bool>, TempDir
         cors_allowed_origins: vec![],
         ..Aria2RpcSettings::default()
     };
-    let rpc = Aria2RpcServer::new(core.registry.clone(), &settings, core.event_bus.clone());
+    let rpc = Aria2RpcServer::with_dispatcher((*core.dispatcher).clone(), &settings);
 
     let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
     tokio::spawn(async move {
@@ -431,7 +431,7 @@ async fn the_replacement_server_waits_out_the_predecessor_and_wins_the_port() {
         cors_allowed_origins: vec![],
         ..Aria2RpcSettings::default()
     };
-    let rpc = Aria2RpcServer::new(core.registry.clone(), &settings, core.event_bus.clone());
+    let rpc = Aria2RpcServer::with_dispatcher((*core.dispatcher).clone(), &settings);
     let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
     tokio::spawn(async move {
         let _ = rpc.serve(shutdown_rx).await;

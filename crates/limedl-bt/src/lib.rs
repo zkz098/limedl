@@ -31,7 +31,7 @@ use parking_lot::{Mutex, RwLock};
 // layer through the BT crate.
 use limedl_http::http_client_factory;
 use limedl_store::database;
-use limedl_types::{error, event_bus, lock, now_ms, platform, protocol, slot_guard, types};
+use limedl_types::{error, event_bus, lock, now_ms, protocol, slot_guard, types};
 
 /// The engine this backend drives, re-exported for callers/tests.
 pub use librqbit;
@@ -215,25 +215,11 @@ impl DownloadBackend for RqbitBtBackend {
         self.purge(info_hash_to_engine(&info_hash)).await
     }
 
-    async fn open_in_explorer(&self, task_id: &TaskId) -> Result<()> {
+    async fn task_location(&self, task_id: &TaskId) -> Result<crate::protocol::TaskLocation> {
         let TaskId::Bt(info_hash) = *task_id else {
             return Err(DownloadError::NotFound);
         };
-        self.open_in_explorer(info_hash_to_engine(&info_hash)).await
-    }
-
-    async fn open_file(&self, task_id: &TaskId) -> Result<()> {
-        let TaskId::Bt(info_hash) = *task_id else {
-            return Err(DownloadError::NotFound);
-        };
-        self.open_file(info_hash_to_engine(&info_hash)).await
-    }
-
-    async fn open_dir(&self, task_id: &TaskId) -> Result<()> {
-        let TaskId::Bt(info_hash) = *task_id else {
-            return Err(DownloadError::NotFound);
-        };
-        self.open_dir(info_hash_to_engine(&info_hash)).await
+        self.task_location(info_hash_to_engine(&info_hash)).await
     }
 
     async fn status(&self, task_id: &TaskId) -> Result<DownloadSnapshot> {

@@ -1,0 +1,284 @@
+//! Text input controls with built-in context menus (Cut / Copy / Paste / Select All).
+
+import { Theme } from "../../theme.slint";
+
+export component SearchInput inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder: @tr("Search downloads...");
+    in property <length> input_width: 220px;
+    callback text_changed(string);
+
+    background: Theme.c15171c;
+    border-color: ta.has-focus ? Theme.c84cc16 : Theme.c2a2f3a;
+    animate border-color { duration: 150ms; }
+    border-width: 1px;
+    border-radius: 6px;
+    height: 34px;
+    width: root.input_width;
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+
+        VerticalLayout {
+            alignment: center;
+            width: 20px;
+            Image {
+                source: @image-url("../../assets/icons/search-line.svg");
+                colorize: ta.has-focus ? Theme.c84cc16 : Theme.c5d6778;
+                width: 14px;
+                height: 14px;
+                image-fit: contain;
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Rectangle {
+                clip: true;
+                height: 100%;
+
+                if root.text == "" : Text {
+                    text: root.placeholder;
+                    color: Theme.c5d6778;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    width: 100%;
+                    height: 100%;
+                }
+
+                ContextMenuArea {
+                    width: 100%;
+                    height: 100%;
+                    Menu {
+                        MenuItem {
+                            title: @tr("Cut");
+                            activated => { ta.cut(); }
+                        }
+                        MenuItem {
+                            title: @tr("Copy");
+                            activated => { ta.copy(); }
+                        }
+                        MenuItem {
+                            title: @tr("Paste");
+                            activated => { ta.paste(); }
+                        }
+                        MenuSeparator {}
+                        MenuItem {
+                            title: @tr("Select All");
+                            activated => { ta.select-all(); }
+                        }
+                    }
+
+                    ta := TextInput {
+                        text <=> root.text;
+                        color: Theme.cf3f4f6;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                        single-line: true;
+                        width: 100%;
+                        height: 100%;
+                        edited => { root.text_changed(root.text); }
+                    }
+                }
+            }
+        }
+    }
+
+    public function focus_input() {
+        ta.focus();
+    }
+}
+
+export component CustomTextInput inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder: "";
+    in property <bool> enabled: true;
+
+    callback edited(string);
+    callback accepted(string);
+
+    background: Theme.c14161b;
+    border-color: ta.has-focus ? Theme.c84cc16 : Theme.c2b313d;
+    animate border-color { duration: 150ms; }
+    border-width: 1px;
+    border-radius: 6px;
+    height: 36px;
+    horizontal-stretch: 1;
+    min-width: 0px;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            min-width: 0px;
+
+            Rectangle {
+                clip: true;
+                height: 100%;
+
+                if root.text == "" : Text {
+                    text: root.placeholder;
+                    color: Theme.c5d6778;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                    width: 100%;
+                    height: 100%;
+                }
+
+                ContextMenuArea {
+                    width: 100%;
+                    height: 100%;
+                    Menu {
+                        MenuItem {
+                            title: @tr("Cut");
+                            enabled: root.enabled;
+                            activated => { ta.cut(); }
+                        }
+                        MenuItem {
+                            title: @tr("Copy");
+                            activated => { ta.copy(); }
+                        }
+                        MenuItem {
+                            title: @tr("Paste");
+                            enabled: root.enabled;
+                            activated => { ta.paste(); }
+                        }
+                        MenuSeparator {}
+                        MenuItem {
+                            title: @tr("Select All");
+                            activated => { ta.select-all(); }
+                        }
+                    }
+
+                    ta := TextInput {
+                        text <=> root.text;
+                        enabled: root.enabled;
+                        color: Theme.cf3f4f6;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                        single-line: true;
+                        width: 100%;
+                        height: 100%;
+                        edited => { root.edited(root.text); }
+                        accepted => { root.accepted(root.text); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component UnitInput inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder: "";
+    in property <string> unit_text: "";
+    in property <bool> enabled: true;
+
+    callback edited(string);
+    callback accepted(string);
+
+    background: Theme.c14161b;
+    border-color: ta.has-focus ? Theme.c84cc16 : Theme.c2b313d;
+    animate border-color { duration: 150ms; }
+    border-width: 1px;
+    border-radius: 6px;
+    height: 36px;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 6px;
+        spacing: 8px;
+
+        // NOTE: do NOT use `alignment: space-between` here. The input area's
+        // children all use percentage widths (they contribute nothing to the
+        // preferred-width calculation), so under space-between the input
+        // column collapses to zero width: the field shows only a text
+        // fragment, never gains focus and cannot be typed in. Default
+        // (stretch) alignment + horizontal-stretch on the unit badge keeps
+        // the input area at full remaining width.
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Rectangle {
+                clip: true;
+                height: 100%;
+
+                if root.text == "" : Text {
+                    text: root.placeholder;
+                    color: Theme.c5d6778;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                    width: 100%;
+                    height: 100%;
+                }
+
+                ContextMenuArea {
+                    width: 100%;
+                    height: 100%;
+                    Menu {
+                        MenuItem {
+                            title: @tr("Cut");
+                            enabled: root.enabled;
+                            activated => { ta.cut(); }
+                        }
+                        MenuItem {
+                            title: @tr("Copy");
+                            activated => { ta.copy(); }
+                        }
+                        MenuItem {
+                            title: @tr("Paste");
+                            enabled: root.enabled;
+                            activated => { ta.paste(); }
+                        }
+                        MenuSeparator {}
+                        MenuItem {
+                            title: @tr("Select All");
+                            activated => { ta.select-all(); }
+                        }
+                    }
+
+                    ta := TextInput {
+                        text <=> root.text;
+                        enabled: root.enabled;
+                        color: Theme.cf3f4f6;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                        single-line: true;
+                        width: 100%;
+                        height: 100%;
+                        edited => { root.edited(root.text); }
+                        accepted => { root.accepted(root.text); }
+                    }
+                }
+            }
+        }
+
+        if root.unit_text != "" : VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Rectangle {
+                background: Theme.c1d212a;
+                border-radius: 4px;
+                height: 24px;
+                HorizontalLayout {
+                    padding-left: 8px;
+                    padding-right: 8px;
+                    alignment: center;
+                    Text {
+                        text: root.unit_text;
+                        color: Theme.c84cc16;
+                        font-size: 11px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}

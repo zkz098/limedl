@@ -15,4 +15,7 @@ pub use provider::{
 };
 pub use resolver::{build_accelerated_client, is_cloudflare_domain};
 pub use service::{CdnService, CdnTestOutcome};
-pub use speed_test::{CdnTestPhase, CdnTestProgress, DefaultNodeResult, SpeedTestResult};
+pub use speed_test::{
+    CdnSpeedTestRunner, CdnTestPhase, CdnTestProgress, DefaultNodeResult, DefaultSpeedTestRunner,
+    SpeedTestResult,
+};

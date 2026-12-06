@@ -266,11 +266,14 @@ impl TestUi {
         let mut registry = BackendRegistry::new();
         registry.register_arc(TaskKind::Http, core.clone());
         let event_bus = Arc::new(EventBus::new(64));
-        let dispatcher = Arc::new(Dispatcher::with_settings_service(
-            Arc::new(registry),
-            event_bus.clone(),
-            settings_service,
-        ));
+        let dispatcher = Arc::new(
+            Dispatcher::with_settings_service(
+                Arc::new(registry),
+                event_bus.clone(),
+                settings_service,
+            )
+            .with_shell_opener(core.shell_opener()),
+        );
 
         let default_download_dir = ui_boot::default_download_dir(&settings, None, &state_dir);
 
@@ -763,7 +766,6 @@ pub(crate) fn task(
         leech_count: None,
         download_limit_bps: None,
         upload_limit_bps: None,
-        chunks: vec![],
         mirror_url: None,
     }
 }

@@ -181,7 +181,6 @@ pub fn center_window_on_monitor(hwnd: HWND) {
 /// Clamps a restored window geometry into a monitor's work area, preventing oversized
 /// windows (e.g. saved on a 4K display and restored on a 1080p or 768p laptop display)
 /// or windows whose title bars/edges hang outside the usable monitor bounds.
-#[cfg(any(windows, test))]
 pub fn clamp_geometry_to_work_area(
     geom: &WindowGeometry,
     work_left: i32,
@@ -204,6 +203,144 @@ pub fn clamp_geometry_to_work_area(
         height,
         is_maximized: geom.is_maximized,
     }
+}
+
+/// Physical pixel monitor rectangle `(left, top, right, bottom)`.
+pub type MonitorRect = (i32, i32, i32, i32);
+
+/// Return the monitor `(left, top, right, bottom)` rectangle whose area
+/// intersects the saved window's titlebar probe (`min(w, 100) x min(h, 40)`),
+/// or `None` if the saved window would sit off-screen across all monitors.
+pub fn find_matching_monitor_rect(
+    geom: &WindowGeometry,
+    monitors: &[MonitorRect],
+) -> Option<MonitorRect> {
+    let check_w = geom.width.min(100) as i32;
+    let check_h = geom.height.min(40) as i32;
+    let probe_left = geom.x;
+    let probe_top = geom.y;
+    let probe_right = geom.x.saturating_add(check_w);
+    let probe_bottom = geom.y.saturating_add(check_h);
+
+    monitors
+        .iter()
+        .copied()
+        .find(|&(left, top, right, bottom)| {
+            probe_left < right && probe_right > left && probe_top < bottom && probe_bottom > top
+        })
+}
+
+#[cfg(not(windows))]
+fn monitor_rect_from_winit(
+    monitor: &slint::winit_030::winit::monitor::MonitorHandle,
+) -> MonitorRect {
+    let pos = monitor.position();
+    let size = monitor.size();
+    let w = size.width.min(i32::MAX as u32) as i32;
+    let h = size.height.min(i32::MAX as u32) as i32;
+    (
+        pos.x,
+        pos.y,
+        pos.x.saturating_add(w),
+        pos.y.saturating_add(h),
+    )
+}
+
+#[cfg(not(windows))]
+fn query_winit_monitors(window: &slint::Window) -> (Vec<MonitorRect>, Option<MonitorRect>) {
+    use slint::winit_030::WinitWindowAccessor;
+
+    window
+        .with_winit_window(|w| {
+            let all = w
+                .available_monitors()
+                .map(|m| monitor_rect_from_winit(&m))
+                .collect::<Vec<_>>();
+            let preferred = w
+                .current_monitor()
+                .or_else(|| w.primary_monitor())
+                .map(|m| monitor_rect_from_winit(&m))
+                .or_else(|| all.first().copied());
+            (all, preferred)
+        })
+        .unwrap_or_default()
+}
+
+#[cfg(not(windows))]
+fn center_window_on_monitor_rect(window: &slint::Window, monitor: MonitorRect) {
+    let (left, top, right, bottom) = monitor;
+    let mon_w = (right - left).max(0) as u32;
+    let mon_h = (bottom - top).max(0) as u32;
+    if mon_w == 0 || mon_h == 0 {
+        return;
+    }
+
+    let size = window.size();
+    let target_w = size.width.min(mon_w).max(MIN_WINDOW_WIDTH.min(mon_w));
+    let target_h = size.height.min(mon_h).max(MIN_WINDOW_HEIGHT.min(mon_h));
+    if target_w != size.width || target_h != size.height {
+        window.set_size(slint::PhysicalSize::new(target_w, target_h));
+    }
+    let x = left + ((mon_w - target_w) as i32 / 2).max(0);
+    let y = top + ((mon_h - target_h) as i32 / 2).max(0);
+    window.set_position(slint::PhysicalPosition::new(x, y));
+}
+
+#[cfg(not(windows))]
+fn apply_non_windows_placement(
+    window: &slint::Window,
+    geom_opt: Option<WindowGeometry>,
+    current_maximized: bool,
+) -> bool {
+    let (monitors, preferred_monitor) = query_winit_monitors(window);
+    let Some(geom) = geom_opt else {
+        if let Some(monitor) = preferred_monitor {
+            center_window_on_monitor_rect(window, monitor);
+        }
+        return true;
+    };
+
+    let target_geom = if monitors.is_empty() {
+        if !is_geometry_visible_on_any_monitor(&geom) {
+            tracing::warn!("已保存的窗口位置不在当前显示器布局中，交由窗口管理器放置");
+            return true;
+        }
+        geom
+    } else if let Some((l, t, r, b)) = find_matching_monitor_rect(&geom, &monitors) {
+        clamp_geometry_to_work_area(&geom, l, t, r, b)
+    } else {
+        tracing::warn!("已保存的窗口位置不在当前显示器布局中，居中至主显示器");
+        if let Some(monitor) = preferred_monitor {
+            center_window_on_monitor_rect(window, monitor);
+        }
+        return true;
+    };
+
+    window.set_size(slint::PhysicalSize::new(
+        target_geom.width,
+        target_geom.height,
+    ));
+    window.set_position(slint::PhysicalPosition::new(target_geom.x, target_geom.y));
+    if target_geom.is_maximized && window.is_visible() {
+        window.set_maximized(true);
+    }
+
+    if !window.is_visible() {
+        return true;
+    }
+
+    let still_missing_placement =
+        target_geom.is_maximized && !current_maximized && window.is_minimized();
+    tracing::info!(
+        "窗口位置已恢复: ({}, {}) {}x{} (最大化: {}, 已应用: {})",
+        target_geom.x,
+        target_geom.y,
+        target_geom.width,
+        target_geom.height,
+        target_geom.is_maximized,
+        !still_missing_placement
+    );
+    !still_missing_placement
 }
 
 /// True when a saved geometry is an on-screen rectangle this platform can use.
@@ -256,29 +393,32 @@ pub fn apply_restored_window_placement(
     base_dir: &Path,
     current_maximized: bool,
 ) -> bool {
-    let Some(geom) = load_window_geometry(base_dir) else {
-        #[cfg(windows)]
-        {
+    let loaded = load_window_geometry(base_dir);
+
+    #[cfg(not(windows))]
+    {
+        apply_non_windows_placement(window, loaded, current_maximized)
+    }
+
+    #[cfg(windows)]
+    {
+        let Some(geom) = loaded else {
             let Some(hwnd) = win32_window_handle(window) else {
                 tracing::debug!("原生窗口句柄尚未就绪，稍后居中并约束初始窗口大小");
                 return false;
             };
             center_window_on_monitor(hwnd);
-        }
-        return true;
-    };
+            return true;
+        };
 
-    if !is_geometry_visible_on_any_monitor(&geom) {
-        tracing::warn!("已保存的窗口位置不在当前显示器布局中，交由窗口管理器放置");
-        #[cfg(windows)]
-        if let Some(hwnd) = win32_window_handle(window) {
-            center_window_on_monitor(hwnd);
+        if !is_geometry_visible_on_any_monitor(&geom) {
+            tracing::warn!("已保存的窗口位置不在当前显示器布局中，交由窗口管理器放置");
+            if let Some(hwnd) = win32_window_handle(window) {
+                center_window_on_monitor(hwnd);
+            }
+            return true;
         }
-        return true;
-    }
 
-    #[cfg(windows)]
-    {
         let Some(hwnd) = win32_window_handle(window) else {
             // Slint has not created the OS window yet — the caller retries.
             tracing::debug!("原生窗口句柄尚未就绪，稍后恢复窗口位置");
@@ -337,40 +477,32 @@ pub fn apply_restored_window_placement(
             };
             let _ = SetWindowPlacement(hwnd, &wp);
         }
-    }
 
-    #[cfg(not(windows))]
-    {
-        window.set_size(slint::PhysicalSize::new(geom.width, geom.height));
-        window.set_position(slint::PhysicalPosition::new(geom.x, geom.y));
-        if geom.is_maximized && window.is_visible() {
-            window.set_maximized(true);
+        // If the window is currently hidden, placement was applied without displaying it.
+        // Maximization will be applied when the window is actually shown (e.g. from the tray).
+        if !window.is_visible() {
+            return true;
         }
-    }
 
-    // If the window is currently hidden, placement was applied without displaying it.
-    // Maximization will be applied when the window is actually shown (e.g. from the tray).
-    if !window.is_visible() {
-        return true;
-    }
+        // On Windows `is_maximized` follows the OS window, so a maximize request that
+        // was dropped before the window existed shows up here and keeps the retry
+        // alive. The `is_visible` half stops the retry once the window is really up,
+        // so it cannot fight a user who restores a maximized window by hand.
+        let still_missing_placement =
+            geom.is_maximized && !current_maximized && window.is_minimized();
 
-    // On Windows `is_maximized` follows the OS window, so a maximize request that
-    // was dropped before the window existed shows up here and keeps the retry
-    // alive. The `is_visible` half stops the retry once the window is really up,
-    // so it cannot fight a user who restores a maximized window by hand.
-    let still_missing_placement = geom.is_maximized && !current_maximized && window.is_minimized();
+        tracing::info!(
+            "窗口位置已恢复: ({}, {}) {}x{} (最大化: {}, 已应用: {})",
+            geom.x,
+            geom.y,
+            geom.width,
+            geom.height,
+            geom.is_maximized,
+            !still_missing_placement
+        );
 
-    tracing::info!(
-        "窗口位置已恢复: ({}, {}) {}x{} (最大化: {}, 已应用: {})",
-        geom.x,
-        geom.y,
-        geom.width,
-        geom.height,
-        geom.is_maximized,
         !still_missing_placement
-    );
-
-    !still_missing_placement
+    }
 }
 
 pub(super) static PLACEMENT_APPLIED: AtomicBool = AtomicBool::new(false);

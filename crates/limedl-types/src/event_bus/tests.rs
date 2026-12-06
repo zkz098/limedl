@@ -39,7 +39,6 @@ fn sample_summary() -> DownloadSummary {
         leech_count: None,
         download_limit_bps: None,
         upload_limit_bps: None,
-        chunks: Vec::new(),
         mirror_url: None,
     }
 }
