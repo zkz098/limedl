@@ -17,12 +17,17 @@ export enum ColorModePref { System, Light, Dark }
 
 export enum ThemeAccent { Lime, Amber, Sky, Violet, Monochrome }
 
+export enum OpacityPreset { Default, Acrylic, Frosted }
+
 export global Theme {
     /// User preference from settings (system/light/dark).
     in-out property <ColorModePref> mode: ColorModePref.System;
 
     /// Brand accent from settings (lime/amber/sky/violet/monochrome).
     in-out property <ThemeAccent> accent: ThemeAccent.Lime;
+
+    /// Background opacity & blur preset from settings (default/acrylic/frosted).
+    in-out property <OpacityPreset> opacity_preset: OpacityPreset.Default;
 
     /// Effective dark flag used by every color token below.
     // Note: builtin ColorScheme enum uses lowercase variants.
@@ -284,4 +289,12 @@ export global Theme {
     in property <color> status_info: c38bdf8;
     in property <color> status_warning: cfacc15;
     in property <color> status_danger: cef4444;
+
+    // Backdrop blur & translucent surface tokens driven by `opacity_preset`.
+    in property <length> blur_floating: opacity_preset == OpacityPreset.Frosted ? 28px : (opacity_preset == OpacityPreset.Acrylic ? 16px : 0px);
+    in property <length> blur_menu: opacity_preset == OpacityPreset.Frosted ? 24px : (opacity_preset == OpacityPreset.Acrylic ? 14px : 0px);
+    in property <length> blur_scrim: opacity_preset == OpacityPreset.Frosted ? 12px : (opacity_preset == OpacityPreset.Acrylic ? 6px : 0px);
+    in property <float> surface_transparentize: opacity_preset == OpacityPreset.Frosted ? 0.36 : (opacity_preset == OpacityPreset.Acrylic ? 0.22 : 0.0);
+    in property <color> bg_floating: c181b22.transparentize(surface_transparentize);
+    in property <color> bg_scrim: opacity_preset == OpacityPreset.Frosted ? c000000bb.transparentize(0.32) : (opacity_preset == OpacityPreset.Acrylic ? c000000bb.transparentize(0.22) : c000000bb);
 }

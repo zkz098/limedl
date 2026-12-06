@@ -60,7 +60,8 @@ export component ToastStack inherits Rectangle {
                     height: self.preferred-height;
                     opacity: toast.leaving ? 0.0 : (entered ? 1.0 : 0.0);
                     animate x, opacity { duration: 200ms; easing: ease-out; }
-                    background: root.toast_bg(toast.kind);
+                    background: root.toast_bg(toast.kind).transparentize(Theme.surface_transparentize);
+                    backdrop-blur: Theme.blur_floating;
                     border-color: root.toast_border(toast.kind);
                     border-width: 1px;
                     border-radius: 8px;

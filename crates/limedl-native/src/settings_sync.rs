@@ -26,7 +26,7 @@ use crate::handlers::common::with_ui;
 use crate::i18n::{self, Language};
 use crate::toast::{ToastQueue, push_toast};
 use crate::tray::update_tray_menu_and_tooltip;
-use crate::ui_sync::{apply_appearance, refresh_ui};
+use crate::ui_sync::{apply_appearance, apply_opacity_preset, refresh_ui};
 
 /// Extras each caller wants on top of the shared UI update.
 #[derive(Clone, Copy, Default)]
@@ -145,6 +145,7 @@ impl SettingsSync {
         let new_lang = Language::from_code(&saved.appearance.language);
         let color_mode = saved.appearance.color_mode.clone();
         let theme_color = saved.appearance.theme_color.clone();
+        let background_opacity = saved.appearance.background_opacity.clone();
         let speed_limit_active = saved.global_speed_limit_bps > 0;
         // The keep-awake toggle is applied on the UI thread with the rest of the
         // settings: on Windows the power flag is thread-local, so it must be
@@ -160,6 +161,7 @@ impl SettingsSync {
             crate::POWER_GUARD.set_enabled(prevent_sleep);
             with_ui(&ui_weak, |ui| {
                 apply_appearance(&ui, color_mode, theme_color);
+                apply_opacity_preset(&ui, &background_opacity);
                 let mut store = store.lock();
                 store.set_language(new_lang);
                 ui.set_default_download_dir(SharedString::from(&default_dir));

@@ -34,7 +34,8 @@ export component TaskInspector inherits Rectangle {
     visible: root.is_open || root.opacity > 0.01;
     opacity: root.is_open ? 1.0 : 0.0;
     animate opacity { duration: 160ms; easing: ease-out; }
-    background: Theme.c000000bb;
+    background: Theme.bg_scrim;
+    backdrop-blur: Theme.blur_scrim;
 
     TouchArea {
         enabled: root.is_open;

@@ -139,6 +139,7 @@ pub fn build_ui(inputs: UiBootInputs) -> anyhow::Result<UiState> {
         settings.appearance.color_mode.clone(),
         settings.appearance.theme_color.clone(),
     );
+    ui_sync::apply_opacity_preset(&window, &settings.appearance.background_opacity);
     window.set_default_download_dir(SharedString::from(&default_download_dir));
     window.set_new_task_dir(SharedString::from(&default_download_dir));
     ui_sync::apply_view_preferences(&window, &settings);

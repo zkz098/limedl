@@ -12,7 +12,9 @@ thread_local! {
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use limedl_core::dispatcher::Dispatcher;
-use limedl_types::types::{AppSettings, ColorMode, SortDirection, ThemeColor, UrlRewriteRule};
+use limedl_types::types::{
+    AppSettings, BackgroundOpacityPreset, ColorMode, SortDirection, ThemeColor, UrlRewriteRule,
+};
 
 use crate::bridge::{
     Aria2ClientText, DiskTypeOverrideText, SortField, SpeedLimitSlotText, TaskStore,
@@ -25,7 +27,8 @@ use crate::bridge::{
 };
 use crate::i18n::{self, Language};
 use crate::{
-    ColorModePref, MainWindow, POWER_GUARD, TaskItem, Theme, ThemeAccent, UpdateState, platform_win,
+    ColorModePref, MainWindow, OpacityPreset, POWER_GUARD, TaskItem, Theme, ThemeAccent,
+    UpdateState, platform_win,
 };
 
 /// Push the table-density / column-visibility preferences into the window.
@@ -479,4 +482,13 @@ pub fn apply_appearance(ui: &MainWindow, mode: ColorMode, theme_color: ThemeColo
     ui.global::<Theme>().set_accent(accent);
     let is_dark = ui.global::<Theme>().get_dark();
     platform_win::sync_window_theme(ui.window(), is_dark);
+}
+
+pub fn apply_opacity_preset(ui: &MainWindow, preset: &BackgroundOpacityPreset) {
+    let slint_preset = match preset {
+        BackgroundOpacityPreset::Default => OpacityPreset::Default,
+        BackgroundOpacityPreset::Acrylic => OpacityPreset::Acrylic,
+        BackgroundOpacityPreset::Frosted => OpacityPreset::Frosted,
+    };
+    ui.global::<Theme>().set_opacity_preset(slint_preset);
 }

@@ -78,7 +78,8 @@ export component TooltipOverlay inherits Rectangle {
             : TooltipState.anchor_y + TooltipState.anchor_h + 6px;
         width: tip_text.preferred-width + 18px;
         height: 26px;
-        background: Theme.c181b22;
+        background: Theme.bg_floating;
+        backdrop-blur: Theme.blur_menu;
         border-color: Theme.c343c4a;
         border-width: 1px;
         border-radius: 6px;
@@ -460,7 +461,8 @@ export component CustomSelect inherits Rectangle {
         Rectangle {
             width: 100%;
             height: self.preferred-height;
-            background: Theme.c181b22;
+            background: Theme.bg_floating;
+            backdrop-blur: Theme.blur_menu;
             border-color: Theme.c343c4a;
             border-width: 1px;
             border-radius: 8px;
