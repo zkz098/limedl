@@ -2183,7 +2183,12 @@ async fn aria2_shutdown_warns_the_ui_and_notifications_are_listed() {
         .expect("shutdown must publish a warning")
         .expect("event bus stays open");
     assert!(
-        matches!(&event, DownloadEvent::Warning { id, .. } if id == "system"),
+        matches!(
+            &event,
+            DownloadEvent::Warning { id, message }
+                if id == "system"
+                    && message == limedl_types::event_bus::WARNING_ARIA2_SHUTDOWN_REQUESTED
+        ),
         "shutdown must warn the UI: {event:?}"
     );
 

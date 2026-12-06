@@ -291,6 +291,17 @@ fn on_warning(ctx: &BusCtx, dedup: &mut WarningDedup, id: String, message: Strin
     if !dedup.should_show(&id, &message) {
         return;
     }
+    if id == "system" && message == limedl_types::event_bus::WARNING_ARIA2_SHUTDOWN_REQUESTED {
+        let lang = ctx.store.lock().language();
+        push_toast(
+            &ctx.ui_weak,
+            &ctx.toast_queue,
+            i18n::format_warning_aria2_shutdown(lang).to_string(),
+            "warning",
+            Duration::from_secs(6),
+        );
+        return;
+    }
     let file_name = ctx
         .store
         .lock()

@@ -2427,3 +2427,6 @@ msgstr "Cut"
 
 msgid "Paste"
 msgstr "Paste"
+
+msgid "Aria2 client requested shutdown. Please use the application UI to exit."
+msgstr "Aria2 client requested shutdown. Please use the application UI to exit."

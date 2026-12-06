@@ -494,3 +494,24 @@ async fn hermetic_private_ip_default_node_aborts_for_tun_proxy() -> TestResult {
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn monitor_test_wakes_immediately_on_cancel_without_poll_delay() -> TestResult {
+    let event_bus = Arc::new(EventBus::new(64));
+    let cdn = Arc::new(CdnService::from_accelerator(Arc::new(
+        CdnAccelerator::with_provider(Arc::new(PendingTestProvider)),
+    )));
+
+    cdn.start_test(AppSettings::default()).await?;
+    let monitor_cdn = Arc::clone(&cdn);
+    let monitor_handle = tokio::spawn(async move { monitor_cdn.monitor_test(event_bus).await });
+
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    cdn.cancel_test();
+
+    let outcome = tokio::time::timeout(Duration::from_millis(200), monitor_handle)
+        .await
+        .expect("event-driven monitor must exit before 500ms")?;
+    assert_eq!(outcome.state, AccelState::Idle);
+    Ok(())
+}

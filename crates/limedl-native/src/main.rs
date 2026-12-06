@@ -119,7 +119,10 @@ async fn run() -> anyhow::Result<()> {
 
     limedl_core::init_logging(&initial_settings.logging, &state_dir)
         .with_context(|| "初始化日志失败")?;
-    tracing::info!("启动 limedl Native 桌面客户端 ({})...", renderer::NAME);
+    tracing::info!(
+        "启动 limedl Native 桌面客户端 ({})...",
+        renderer::active_name()
+    );
 
     autostart::sync_from_settings(initial_settings.autostart);
 
@@ -297,6 +300,7 @@ async fn run() -> anyhow::Result<()> {
     if !start_hidden {
         ui_sync::schedule_window_placement_restore(&main_window, &base_dir);
         main_window.show()?;
+        ui_sync::probe_window_renderer(&main_window);
     }
     install_signal_shutdown();
     slint::run_event_loop_until_quit()?;

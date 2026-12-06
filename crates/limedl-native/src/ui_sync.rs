@@ -339,9 +339,37 @@ pub fn set_update_error(ui_weak: &slint::Weak<MainWindow>, msg: &str) {
     });
 }
 
+pub fn refresh_renderer_info(ui: &MainWindow) {
+    let active = crate::renderer::active_name();
+    let mut form = ui.get_settings_form();
+    if form.about.graphics_renderer.as_str() == active {
+        return;
+    }
+    form.about.graphics_renderer = SharedString::from(active);
+    form.about.arch_info = SharedString::from(crate::i18n::format_platform_description(
+        &platform_win::os_description(),
+        std::env::consts::ARCH,
+        active,
+    ));
+    ui.set_settings_form(form);
+}
+
+pub fn probe_window_renderer(ui: &MainWindow) {
+    let weak = ui.as_weak();
+    crate::renderer::probe_window(ui.window(), move |_| {
+        let weak = weak.clone();
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(ui) = weak.upgrade() {
+                refresh_renderer_info(&ui);
+            }
+        });
+    });
+}
+
 pub fn restore_and_show_window(ui: &MainWindow, store: Option<&TaskStore>) {
     platform_win::set_window_visible(true);
     let _ = ui.show();
+    probe_window_renderer(ui);
     ui.window().set_minimized(false);
     ui.window().request_redraw();
     if let Some(base_dir) = platform_win::get_base_dir() {

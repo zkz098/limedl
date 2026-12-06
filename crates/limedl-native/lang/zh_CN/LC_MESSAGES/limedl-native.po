@@ -2386,3 +2386,6 @@ msgstr "剪切"
 
 msgid "Paste"
 msgstr "粘贴"
+
+msgid "Aria2 client requested shutdown. Please use the application UI to exit."
+msgstr "Aria2 客户端请求关闭程序。请使用应用界面退出。"

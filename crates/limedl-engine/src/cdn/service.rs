@@ -7,7 +7,6 @@
 
 use std::net::IpAddr;
 use std::sync::Arc;
-use std::time::Duration;
 
 use crate::cdn::accelerator::{AccelState, CdnAccelerator};
 use crate::cdn::ip_ranges::CdnIpCache;
@@ -140,24 +139,31 @@ impl CdnService {
 
     // ── Test monitoring ───────────────────────────────────────────────
 
-    /// Poll the accelerator until a running test completes.
+    /// Observe accelerator changes until a running test finishes or cancels.
     ///
     /// Publishes [`DownloadEvent::CdnProgress`] during testing and
     /// [`DownloadEvent::CdnComplete`] when the test finishes (Ready or Error).
     ///
-    /// This is the shared monitoring loop used by frontend handlers.
     /// Returns the final [`CdnTestOutcome`] for settings persistence by the caller.
     pub async fn monitor_test(self: &Arc<Self>, event_bus: Arc<EventBus>) -> CdnTestOutcome {
+        let mut change_rx = self.accelerator.subscribe_changes();
         let mut was_testing = false;
+        let mut last_progress: Option<(Option<CdnTestPhase>, u64, u64)> = None;
 
         loop {
-            tokio::time::sleep(Duration::from_millis(500)).await;
+            // Mark current revision seen before sampling state so any update arriving
+            // concurrently keeps `changed()` armed for the next pass (no lost wakeups).
+            let _ = change_rx.borrow_and_update();
 
             let st = self.status().await;
             match st {
                 AccelState::Testing => {
                     was_testing = true;
-                    if let (Some(phase), current, total) = self.phase_snapshot().await {
+                    let snap = self.phase_snapshot().await;
+                    if let (Some(phase), current, total) = snap
+                        && last_progress != Some(snap)
+                    {
+                        last_progress = Some(snap);
                         let phase_str = match phase {
                             CdnTestPhase::FetchingRanges => "fetchingRanges",
                             CdnTestPhase::Screening => "screening",
@@ -171,7 +177,6 @@ impl CdnService {
                     }
                 }
                 AccelState::Idle if was_testing => {
-                    // Test ended without transitioning to Ready/Error
                     tracing::info!("cdn monitor: test ended without Ready/Error");
                     break;
                 }
@@ -202,6 +207,10 @@ impl CdnService {
                     };
                 }
                 _ => {}
+            }
+
+            if change_rx.changed().await.is_err() {
+                break;
             }
         }
 

@@ -74,6 +74,7 @@ pub(crate) static CATALOG: &[Entry] = &[
     Entry { msgid: "Aria2 RPC Service", translations: ["Aria2 RPC 服务", "Aria2 RPC 服務", "Aria2 RPC Service"] },
     Entry { msgid: "Aria2 RPC started (port {})", translations: ["Aria2 RPC 已启动 (端口 {})", "Aria2 RPC 已啟動 (連接埠 {})", "Aria2 RPC started (port {})"] },
     Entry { msgid: "Aria2 RPC stopped", translations: ["Aria2 RPC 已停止", "Aria2 RPC 已停止", "Aria2 RPC stopped"] },
+    Entry { msgid: "Aria2 client requested shutdown. Please use the application UI to exit.", translations: ["Aria2 客户端请求关闭程序。请使用应用界面退出。", "Aria2 用戶端請求關閉程式。請使用應用程式介面結束。", "Aria2 client requested shutdown. Please use the application UI to exit."] },
     Entry { msgid: "Aria2 port", translations: ["Aria2 端口", "Aria2 連接埠", "Aria2 port"] },
     Entry { msgid: "Ascending", translations: ["升序", "升冪", "Ascending"] },
     Entry { msgid: "At least one file must stay selected", translations: ["至少需要保留一个文件", "至少需要保留一個檔案", "At least one file must stay selected"] },

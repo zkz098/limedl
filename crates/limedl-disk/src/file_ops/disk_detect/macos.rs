@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::ffi::{CStr, c_void};
 use std::path::Path;
 
@@ -16,6 +17,8 @@ type CFBooleanRef = *const c_void;
 type CFMutableDictionaryRef = *const c_void;
 type CFTypeRef = *const c_void;
 type CFAllocatorRef = *const c_void;
+
+const MNT_NOWAIT: libc::c_int = 2;
 
 #[allow(clippy::duplicated_attributes)]
 #[link(name = "CoreFoundation", kind = "framework")]
@@ -55,6 +58,7 @@ unsafe extern "C" {
     fn CFBooleanGetValue(boolean: CFBooleanRef) -> u8;
     fn CFGetTypeID(cf: CFTypeRef) -> usize;
     fn CFBooleanGetTypeID() -> usize;
+    fn getfsstat(buf: *mut libc::statfs, bufsize: libc::c_int, mode: libc::c_int) -> libc::c_int;
 }
 
 fn make_cfstr(s: &str) -> Option<CFStringRef> {
@@ -90,16 +94,6 @@ unsafe fn cfstring_to_string(cf: CFStringRef) -> Option<String> {
     }
 }
 
-/// Extract the base disk name from a BSD device name.
-/// "disk1s2" → "disk1", "disk0" → "disk0"
-fn base_disk_name(bsd: &str) -> &str {
-    if let Some(s_idx) = bsd.find('s') {
-        &bsd[..s_idx]
-    } else {
-        bsd
-    }
-}
-
 /// `statfs` for the path; `None` when the path cannot be canonicalized or
 /// the syscall fails.
 fn statfs_for(path: &Path) -> Option<libc::statfs> {
@@ -116,7 +110,7 @@ fn statfs_for(path: &Path) -> Option<libc::statfs> {
 fn mounted_bsd_name(fsbuf: &libc::statfs) -> Option<String> {
     let mntfrom = unsafe { CStr::from_ptr(fsbuf.f_mntfromname.as_ptr()) };
     let dev_path_str = mntfrom.to_string_lossy();
-    std::path::Path::new(dev_path_str.as_ref())
+    Path::new(dev_path_str.as_ref())
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
 }
@@ -138,7 +132,7 @@ pub fn detect_disk_type(path: &Path) -> DiskType {
     let Some(bsd_full) = mounted_bsd_name(&fsbuf) else {
         return DiskType::Ssd;
     };
-    let target_disk = base_disk_name(&bsd_full);
+    let target_disk = super::base_disk_name(&bsd_full);
 
     // 2. Query IOKit IOMedia for this specific disk
     disk_type_via_iokit(target_disk)
@@ -160,6 +154,7 @@ fn disk_type_via_iokit(target_disk: &str) -> DiskType {
 
     let mut result = DiskType::Ssd;
     let Some(bsd_name_key) = make_cfstr("BSD Name") else {
+        unsafe { IOObjectRelease(iter) };
         return DiskType::Ssd;
     };
 
@@ -174,11 +169,9 @@ fn disk_type_via_iokit(target_disk: &str) -> DiskType {
             continue;
         }
 
-        // Walk up to IOBlockStorageDriver and check Rotational
-        let Some(is_rotational) = rotational_of_entry(entry) else {
-            // The `Rotational` key could not be created — stop scanning,
-            // matching the previous behavior (the entry is left to the
-            // iterator teardown).
+        let is_rotational = rotational_of_entry(entry);
+        unsafe { IOObjectRelease(entry) };
+        let Some(is_rotational) = is_rotational else {
             break;
         };
         result = if is_rotational {
@@ -186,7 +179,6 @@ fn disk_type_via_iokit(target_disk: &str) -> DiskType {
         } else {
             DiskType::Ssd
         };
-        unsafe { IOObjectRelease(entry) };
 
         if result != DiskType::Ssd {
             break;
@@ -200,31 +192,29 @@ fn disk_type_via_iokit(target_disk: &str) -> DiskType {
     result
 }
 
+/// Read the `BSD Name` string property of an `IOMedia` registry entry.
+fn bsd_name_of_entry(entry: io_registry_entry_t, bsd_name_key: CFStringRef) -> Option<String> {
+    let bsd_prop =
+        unsafe { IORegistryEntryCreateCFProperty(entry, bsd_name_key, std::ptr::null(), 0) };
+    if bsd_prop.is_null() {
+        return None;
+    }
+    let name = unsafe { cfstring_to_string(bsd_prop as CFStringRef) };
+    unsafe { CFRelease(bsd_prop) };
+    name
+}
+
 /// Whether an `IOMedia` entry's `BSD Name` belongs to `target_disk`.
 fn iomedia_matches_disk(
     entry: io_registry_entry_t,
     bsd_name_key: CFStringRef,
     target_disk: &str,
 ) -> bool {
-    let bsd_prop =
-        unsafe { IORegistryEntryCreateCFProperty(entry, bsd_name_key, std::ptr::null(), 0) };
-    if bsd_prop.is_null() {
-        return false;
-    }
-
-    let matches = unsafe {
-        cfstring_to_string(bsd_prop as CFStringRef)
-            .is_some_and(|name| name == target_disk || name.starts_with(&format!("{target_disk}s")))
-    };
-    unsafe { CFRelease(bsd_prop) };
-    matches
+    bsd_name_of_entry(entry, bsd_name_key)
+        .is_some_and(|name| super::base_disk_name(&name) == target_disk)
 }
 
 /// Walk up from `entry` looking for the `Rotational` property.
-///
-/// `None` means the `Rotational` key could not be created; the caller stops
-/// scanning and leaves `entry` to the iterator teardown (historical
-/// behavior).
 fn rotational_of_entry(entry: io_registry_entry_t) -> Option<bool> {
     let mut current = entry;
     let plane = c"IOService".as_ptr();
@@ -260,15 +250,92 @@ fn rotational_of_entry(entry: io_registry_entry_t) -> Option<bool> {
     result
 }
 
-use std::collections::HashMap;
+/// Enumerate every `IOMedia` entry via IOKit and map each base disk name (such as
+/// `disk0`, `disk2`) to its detected medium (`Ssd` / `Hdd`).
+fn enumerate_iokit_disks() -> HashMap<String, DiskType> {
+    let mut result = HashMap::new();
+    let matching = unsafe { IOServiceMatching(c"IOMedia".as_ptr()) };
+    if matching.is_null() {
+        return result;
+    }
+
+    let mut iter: io_iterator_t = 0;
+    let kr = unsafe { IOServiceGetMatchingServices(0, matching, &mut iter) };
+    if kr != 0 {
+        return result;
+    }
+
+    let Some(bsd_name_key) = make_cfstr("BSD Name") else {
+        unsafe { IOObjectRelease(iter) };
+        return result;
+    };
+
+    loop {
+        let entry = unsafe { IOIteratorNext(iter) };
+        if entry == 0 {
+            break;
+        }
+
+        if let Some(bsd_name) = bsd_name_of_entry(entry, bsd_name_key)
+            && let Some(is_rotational) = rotational_of_entry(entry)
+        {
+            let media = if is_rotational {
+                DiskType::Hdd
+            } else {
+                DiskType::Ssd
+            };
+            super::record_disk_media(&mut result, super::base_disk_name(&bsd_name), media);
+        }
+        unsafe { IOObjectRelease(entry) };
+    }
+
+    unsafe {
+        CFRelease(bsd_name_key as CFTypeRef);
+        IOObjectRelease(iter);
+    }
+    result
+}
+
+/// Enumerate mounted network filesystems via `getfsstat(MNT_NOWAIT)`.
+fn enumerate_network_mounts() -> Vec<String> {
+    let count = unsafe { getfsstat(std::ptr::null_mut(), 0, MNT_NOWAIT) };
+    if count <= 0 {
+        return Vec::new();
+    }
+
+    let mut bufs: Vec<libc::statfs> = vec![unsafe { std::mem::zeroed() }; count as usize];
+    let bufsize = match libc::c_int::try_from(bufs.len() * std::mem::size_of::<libc::statfs>()) {
+        Ok(sz) => sz,
+        Err(_) => return Vec::new(),
+    };
+    let actual = unsafe { getfsstat(bufs.as_mut_ptr(), bufsize, MNT_NOWAIT) };
+    if actual <= 0 {
+        return Vec::new();
+    }
+
+    bufs.truncate((actual as usize).min(bufs.len()));
+    let mut mounts = Vec::new();
+    for fs in &bufs {
+        let fstype = unsafe { CStr::from_ptr(fs.f_fstypename.as_ptr()) }.to_string_lossy();
+        if crate::file_ops::is_network_filesystem(&fstype) {
+            let mount_point = unsafe { CStr::from_ptr(fs.f_mntonname.as_ptr()) }
+                .to_string_lossy()
+                .into_owned();
+            if !mount_point.is_empty() {
+                mounts.push(mount_point);
+            }
+        }
+    }
+    mounts
+}
 
 pub fn detect_all_disk_types() -> HashMap<String, DiskType> {
-    // Scan the root volume at minimum — avoids regression from the old
-    // single-path detect_disk_type which worked correctly for macOS.
-    // Full IOKit enumeration of all IOMedia entries is TODO.
-    let mut result = HashMap::new();
-    let root = Path::new("/");
-    let disk_type = detect_disk_type(root);
-    result.insert("root".to_string(), disk_type);
+    let mut result = enumerate_iokit_disks();
+    for mount_point in enumerate_network_mounts() {
+        result.insert(mount_point, DiskType::Network);
+    }
+    if result.is_empty() {
+        result.insert("root".to_string(), detect_disk_type(Path::new("/")));
+    }
     result
 }

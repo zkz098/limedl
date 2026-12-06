@@ -55,7 +55,7 @@ pub async fn handle_shutdown(ctx: &RpcContext) -> Result<Value, JsonRpcError> {
     }
     ctx.event_bus.publish(DownloadEvent::Warning {
         id: "system".into(),
-        message: "Aria2 client 请求关闭程序。请使用应用界面退出。".into(),
+        message: limedl_types::event_bus::WARNING_ARIA2_SHUTDOWN_REQUESTED.into(),
     });
     Ok(Value::String(
         "Shutdown acknowledged. Use the application UI to exit.".to_string(),

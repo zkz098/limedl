@@ -48,6 +48,11 @@ pub enum DownloadEvent {
     Warning { id: String, message: String },
 }
 
+/// Machine-readable warning code published when an external Aria2 RPC client
+/// invokes `aria2.shutdown` in managed mode; UI adapters localize this code
+/// instead of embedding translated prose inside `limedl-rpc`.
+pub const WARNING_ARIA2_SHUTDOWN_REQUESTED: &str = "aria2.shutdown_requested";
+
 impl DownloadEvent {
     /// Returns `true` for high-frequency telemetry events (`Progress`,
     /// `CdnProgress`) that are routed over the dedicated progress channel.

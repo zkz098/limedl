@@ -3,12 +3,9 @@ use limedl_types::types::{
     DoubleClickOnCompleted, DoubleClickOnUncompleted, SchedulerMode, ThemeColor,
 };
 
+use crate::SettingsFormData;
 use crate::bridge::models::COLUMN_KEYS;
 use crate::i18n::{self, Language};
-use crate::{
-    AppearanceFormData, Aria2FormData, BtFormData, DownloadFormData, IoFormData, LogFormData,
-    ProxyFormData, SchedulerFormData, SettingsFormData,
-};
 
 use super::FormFields;
 use super::combo;
@@ -18,38 +15,26 @@ use super::enums::{
 };
 
 /// Update `AppSettings` from `SettingsFormData`.
-/// Returns `Err` with a human-readable message if any field contains
-/// non-empty but unparsable content (e.g. "abc" in a numeric field or
-/// an invalid proxy URL). Empty strings retain the previous value for
-/// numeric fields, but mandatory string fields
-/// like proxy manual URL are validated eagerly so the user gets immediate
-/// feedback instead of a silent no-op or a later `normalize_settings` error.
+///
+/// Straightforward scalar fields are applied by [`FormFields::apply_direct`];
+/// combo enums, column visibility lists, cross-field clamps, and zero-meaning
+/// port fields are handled here after validation passes.
 pub fn update_app_settings_from_form(
     settings: &mut AppSettings,
     form: &SettingsFormData,
     lang: Language,
 ) -> Result<(), String> {
     validate_form(form, lang)?;
-    apply_download(settings, &form.download);
-    apply_appearance(settings, &form.appearance);
-    apply_proxy(settings, &form.proxy);
-    apply_schedule(settings, &form.scheduler);
-    apply_bt(settings, &form.bt);
-    apply_io(settings, &form.io);
-    apply_log(settings, &form.log);
-    apply_aria2(settings, &form.aria2);
+    FormFields::apply_direct(settings, form);
+    apply_custom_fields(settings, form);
     Ok(())
 }
 
 /// Reject non-empty but unparsable numeric fields before anything is written,
 /// so a failed save leaves `settings` untouched.
 fn validate_form(form: &SettingsFormData, lang: Language) -> Result<(), String> {
-    // The numeric text fields are validated from the field table in
-    // `fields.rs`, so a field added there is validated here automatically and
-    // the message function follows from its kind.
     FormFields::validate(form, lang)?;
 
-    // 代理：若为 manual 则必须提供合法 URL，留空会在 normalize 阶段报错，这里提前给出更友好的提示
     if combo::value_at(combo::PROXY_MODES, form.proxy.proxy_mode_idx) == "manual"
         && form.proxy.proxy_manual_url.trim().is_empty()
     {
@@ -58,426 +43,155 @@ fn validate_form(form: &SettingsFormData, lang: Language) -> Result<(), String> 
     Ok(())
 }
 
-fn apply_download(settings: &mut AppSettings, form: &DownloadFormData) {
-    // ── 下载 ──
-    let dir = form.default_download_dir.trim();
-    if !dir.is_empty() {
-        settings.download.default_download_dir = dir.to_string();
-    }
-    if let Ok(v) = form.download_max_retries.trim().parse::<u32>() {
-        settings.download.default_max_retries = v.min(100);
-    }
+fn apply_custom_fields(settings: &mut AppSettings, form: &SettingsFormData) {
     if let Some(c) = str_to_checksum(combo::value_at(
         combo::CHECKSUMS,
-        form.download_checksum_idx,
+        form.download.download_checksum_idx,
     )) {
         settings.download.default_checksum = c;
     }
-    settings.download.auto_detect_sha256 = form.download_auto_detect_sha256;
-    // user-agent 允许清空（回退到默认值由后端处理），此处直接写入
-    settings.download.default_user_agent = form.download_user_agent.trim().to_string();
 
-    if let Ok(parallel) = form.max_parallel_tasks.trim().parse::<usize>()
-        && parallel > 0
-    {
-        settings.scheduler.traditional.max_parallel_tasks = parallel.min(64);
-    }
-    if let Ok(limit_kb) = form.global_speed_limit_kb.trim().parse::<u64>() {
-        settings.global_speed_limit_bps = limit_kb * 1024;
-    }
+    apply_appearance_custom(settings, form);
+    apply_proxy_custom(settings, form);
+    apply_scheduler_custom(settings, form);
+    apply_bt_custom(settings, form);
+    apply_log_and_aria2_custom(settings, form);
 }
 
-fn apply_appearance(settings: &mut AppSettings, form: &AppearanceFormData) {
-    // ── 外观 / 启动 ──
-    match combo::value_at(combo::COLOR_MODES, form.appearance_color_mode_idx) {
-        "light" => settings.appearance.color_mode = ColorMode::Light,
-        "dark" => settings.appearance.color_mode = ColorMode::Dark,
-        _ => settings.appearance.color_mode = ColorMode::System,
-    }
-    match combo::value_at(combo::THEME_COLORS, form.appearance_theme_color_idx) {
-        "amber" => settings.appearance.theme_color = ThemeColor::Amber,
-        "sky" => settings.appearance.theme_color = ThemeColor::Sky,
-        "violet" => settings.appearance.theme_color = ThemeColor::Violet,
-        "monochrome" => settings.appearance.theme_color = ThemeColor::Monochrome,
-        _ => settings.appearance.theme_color = ThemeColor::Lime,
-    }
+fn apply_appearance_custom(settings: &mut AppSettings, form: &SettingsFormData) {
+    let a = &form.appearance;
+    settings.appearance.color_mode =
+        match combo::value_at(combo::COLOR_MODES, a.appearance_color_mode_idx) {
+            "light" => ColorMode::Light,
+            "dark" => ColorMode::Dark,
+            _ => ColorMode::System,
+        };
+    settings.appearance.theme_color =
+        match combo::value_at(combo::THEME_COLORS, a.appearance_theme_color_idx) {
+            "amber" => ThemeColor::Amber,
+            "sky" => ThemeColor::Sky,
+            "violet" => ThemeColor::Violet,
+            "monochrome" => ThemeColor::Monochrome,
+            _ => ThemeColor::Lime,
+        };
     settings.appearance.background_opacity = str_to_background_opacity(combo::value_at(
         combo::OPACITY_PRESETS,
-        form.appearance_background_opacity_idx,
+        a.appearance_background_opacity_idx,
     ));
     settings.appearance.language =
-        combo::value_at(combo::LANGUAGES, form.appearance_language_idx).to_string();
-    match combo::value_at(combo::CLOSE_BEHAVIORS, form.appearance_close_behavior_idx) {
-        "exit" => settings.appearance.close_behavior = CloseBehavior::Exit,
-        _ => settings.appearance.close_behavior = CloseBehavior::MinimizeToTray,
-    }
-    settings.appearance.show_detail_info = form.appearance_show_detail_info;
-    settings.appearance.compact_view = form.appearance_compact_view;
-    // Column visibility: rebuild the persisted key list in canonical order.
-    // An all-false selection would hide every column, so the file column is
-    // always kept.
-    let column_enabled = |key: &str| -> bool {
-        match key {
-            "file" => true,
-            "size" => form.appearance_column_size,
-            "downloaded" => form.appearance_column_downloaded,
-            "status" => form.appearance_column_status,
-            "progress" => form.appearance_column_progress,
-            "speed" => form.appearance_column_speed,
-            "priority" => form.appearance_column_priority,
-            "uploadSpeed" => form.appearance_column_upload_speed,
-            "seeds" => form.appearance_column_seeds,
-            "eta" => form.appearance_column_eta,
-            _ => false,
-        }
-    };
+        combo::value_at(combo::LANGUAGES, a.appearance_language_idx).to_string();
+    settings.appearance.close_behavior =
+        match combo::value_at(combo::CLOSE_BEHAVIORS, a.appearance_close_behavior_idx) {
+            "exit" => CloseBehavior::Exit,
+            _ => CloseBehavior::MinimizeToTray,
+        };
+
     settings.appearance.visible_columns = COLUMN_KEYS
         .iter()
-        .filter(|key| column_enabled(key))
+        .filter(|key| match **key {
+            "file" => true,
+            "size" => a.appearance_column_size,
+            "downloaded" => a.appearance_column_downloaded,
+            "status" => a.appearance_column_status,
+            "progress" => a.appearance_column_progress,
+            "speed" => a.appearance_column_speed,
+            "priority" => a.appearance_column_priority,
+            "uploadSpeed" => a.appearance_column_upload_speed,
+            "seeds" => a.appearance_column_seeds,
+            "eta" => a.appearance_column_eta,
+            _ => false,
+        })
         .map(|key| (*key).to_string())
         .collect();
-    settings.autostart = form.autostart;
-    settings.power.prevent_sleep = form.prevent_sleep;
-    settings.notifications.enabled = form.notifications_enabled;
-    match combo::value_at(
-        combo::DOUBLE_CLICK_COMPLETED,
-        form.double_click_completed_idx,
-    ) {
-        "open_file" => settings.double_click.on_completed = DoubleClickOnCompleted::OpenFile,
-        "open_in_explorer" => {
-            settings.double_click.on_completed = DoubleClickOnCompleted::OpenInExplorer
-        }
-        "open_download_dir" => {
-            settings.double_click.on_completed = DoubleClickOnCompleted::OpenDownloadDir
-        }
-        _ => settings.double_click.on_completed = DoubleClickOnCompleted::None,
-    }
-    match combo::value_at(
+
+    settings.double_click.on_completed =
+        match combo::value_at(combo::DOUBLE_CLICK_COMPLETED, a.double_click_completed_idx) {
+            "open_file" => DoubleClickOnCompleted::OpenFile,
+            "open_in_explorer" => DoubleClickOnCompleted::OpenInExplorer,
+            "open_download_dir" => DoubleClickOnCompleted::OpenDownloadDir,
+            _ => DoubleClickOnCompleted::None,
+        };
+    settings.double_click.on_uncompleted = match combo::value_at(
         combo::DOUBLE_CLICK_UNCOMPLETED,
-        form.double_click_uncompleted_idx,
+        a.double_click_uncompleted_idx,
     ) {
-        "toggle_pause_resume" => {
-            settings.double_click.on_uncompleted = DoubleClickOnUncompleted::TogglePauseResume
-        }
-        _ => settings.double_click.on_uncompleted = DoubleClickOnUncompleted::None,
-    }
-    if let Ok(v) = form.max_in_memory_downloads.trim().parse::<usize>()
-        && v > 0
-    {
-        settings.max_in_memory_downloads = v.clamp(10, 10000);
-    }
+        "toggle_pause_resume" => DoubleClickOnUncompleted::TogglePauseResume,
+        _ => DoubleClickOnUncompleted::None,
+    };
 }
 
-fn apply_proxy(settings: &mut AppSettings, form: &ProxyFormData) {
-    // ── 代理 ──
-    if let Some(m) = str_to_proxy_mode(combo::value_at(combo::PROXY_MODES, form.proxy_mode_idx)) {
+fn apply_proxy_custom(settings: &mut AppSettings, form: &SettingsFormData) {
+    if let Some(m) = str_to_proxy_mode(combo::value_at(
+        combo::PROXY_MODES,
+        form.proxy.proxy_mode_idx,
+    )) {
         settings.proxy.mode = m;
     }
-    settings.proxy.manual_url = form.proxy_manual_url.trim().to_string();
 }
 
-fn apply_schedule(settings: &mut AppSettings, form: &SchedulerFormData) {
-    apply_scheduler_mode_and_strategy(settings, form);
-    apply_scheduler_timing(settings, form);
-    apply_scheduler_aimd(settings, form);
-}
-
-/// Scheduler mode, the per-mode thread counts, the strategy pickers and the
-/// expert toggle.
-fn apply_scheduler_mode_and_strategy(settings: &mut AppSettings, form: &SchedulerFormData) {
-    // ── 调度 ──
-    if let Some(m) = match combo::value_at(combo::SCHEDULER_MODES, form.scheduler_mode_idx) {
+fn apply_scheduler_custom(settings: &mut AppSettings, form: &SettingsFormData) {
+    let s = &form.scheduler;
+    if let Some(m) = match combo::value_at(combo::SCHEDULER_MODES, s.scheduler_mode_idx) {
         "traditional" => Some(SchedulerMode::Traditional),
         "automatic" => Some(SchedulerMode::Automatic),
         _ => None,
     } {
         settings.scheduler.mode = m;
     }
-    if let Some(v) = parse_positive_usize(&form.scheduler_max_parallel_threads) {
-        settings.scheduler.automatic.max_parallel_threads = v.min(128);
-    }
-    if let Some(v) = parse_positive_usize(&form.scheduler_max_threads_per_task) {
-        settings.scheduler.automatic.max_threads_per_task = v.min(64);
-    }
-    // Not `parse_positive_usize`: an explicit 0 is meaningful here, and the value
-    // is clamped against the per-task maximum that was just written.
-    if let Some(v) = parse_usize(&form.scheduler_min_threads_per_task) {
+    // Clamped against `max_threads_per_task` after `apply_direct` sets the ceiling.
+    if let Ok(v) = s.scheduler_min_threads_per_task.trim().parse::<usize>() {
         settings.scheduler.automatic.min_threads_per_task =
             v.min(settings.scheduler.automatic.max_threads_per_task);
     }
-    match combo::value_at(
-        combo::ADAPTIVE_PROFILES,
-        form.scheduler_adaptive_profile_idx,
-    ) {
-        "conservative" => {
-            settings.scheduler.automatic.adaptive_profile = AdaptiveProfile::Conservative
-        }
-        "aggressive" => settings.scheduler.automatic.adaptive_profile = AdaptiveProfile::Aggressive,
-        _ => settings.scheduler.automatic.adaptive_profile = AdaptiveProfile::Balanced,
-    }
-    match combo::value_at(combo::CHUNK_STRATEGIES, form.scheduler_chunk_strategy_idx) {
-        "fixed" => settings.scheduler.chunk_size_strategy = ChunkSizeStrategy::Fixed,
-        _ => settings.scheduler.chunk_size_strategy = ChunkSizeStrategy::Adaptive,
-    }
-    settings.scheduler.tail_sprint_enabled = form.scheduler_tail_sprint;
-    settings.scheduler.connection_warmup_enabled = form.scheduler_connection_warmup;
-
-    settings.scheduler.expert_mode = form.scheduler_expert_mode;
+    settings.scheduler.automatic.adaptive_profile =
+        match combo::value_at(combo::ADAPTIVE_PROFILES, s.scheduler_adaptive_profile_idx) {
+            "conservative" => AdaptiveProfile::Conservative,
+            "aggressive" => AdaptiveProfile::Aggressive,
+            _ => AdaptiveProfile::Balanced,
+        };
+    settings.scheduler.chunk_size_strategy =
+        match combo::value_at(combo::CHUNK_STRATEGIES, s.scheduler_chunk_strategy_idx) {
+            "fixed" => ChunkSizeStrategy::Fixed,
+            _ => ChunkSizeStrategy::Adaptive,
+        };
     if let Some(strat) = str_to_queue_sort_strategy(combo::value_at(
         combo::QUEUE_SORT_STRATEGIES,
-        form.scheduler_queue_sort_strategy_idx,
+        s.scheduler_queue_sort_strategy_idx,
     )) {
         settings.scheduler.expert.queue_sort_strategy = strat;
     }
 }
 
-/// Expert-panel timing, connection and retry numerics.
-fn apply_scheduler_timing(settings: &mut AppSettings, form: &SchedulerFormData) {
-    let expert = &mut settings.scheduler.expert;
-    if let Some(v) = parse_u64(&form.scheduler_tick_ms) {
-        expert.scheduler_tick_ms = v;
-    }
-    if let Some(v) = parse_usize(&form.scheduler_max_connections_per_host) {
-        expert.max_connections_per_host = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_custom_chunk_size_mb) {
-        expert.custom_chunk_size_mb = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_tail_sprint_stall_window_secs) {
-        expert.tail_sprint_stall_window_secs = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_tail_sprint_min_split_size_mb) {
-        expert.tail_sprint_min_split_size_mb = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_work_steal_min_split_size_mb) {
-        expert.work_steal_min_split_size_mb = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_connect_timeout_secs) {
-        expert.connect_timeout_secs = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_read_timeout_secs) {
-        expert.read_timeout_secs = v;
-    }
-    if let Some(v) = parse_usize(&form.scheduler_pool_max_idle_per_host) {
-        expert.pool_max_idle_per_host = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_tcp_keepalive_secs) {
-        expert.tcp_keepalive_secs = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_retry_backoff_base_ms) {
-        expert.retry_backoff_base_ms = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_retry_backoff_max_ms) {
-        expert.retry_backoff_max_ms = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_retry_backoff_jitter_percent) {
-        expert.retry_backoff_jitter_percent = v;
-    }
-}
-
-/// Expert-panel AIMD tuning numerics.
-fn apply_scheduler_aimd(settings: &mut AppSettings, form: &SchedulerFormData) {
-    let expert = &mut settings.scheduler.expert;
-    if let Some(v) = parse_f64(&form.scheduler_aimd_degrade_threshold) {
-        expert.aimd_degrade_threshold = v;
-    }
-    if let Some(v) = parse_f64(&form.scheduler_aimd_increase_threshold) {
-        expert.aimd_increase_threshold = v;
-    }
-    if let Some(v) = parse_f64(&form.scheduler_aimd_severe_drop_threshold) {
-        expert.aimd_severe_drop_threshold = v;
-    }
-    if let Some(v) = parse_u64(&form.scheduler_aimd_cooldown_secs) {
-        expert.aimd_cooldown_secs = v;
-    }
-    if let Some(v) = parse_u32(&form.scheduler_aimd_samples_needed) {
-        expert.aimd_samples_needed = v;
-    }
-    if let Some(v) = parse_u32(&form.scheduler_aimd_probe_stable_cycles) {
-        expert.aimd_probe_stable_cycles = v;
-    }
-    if let Some(v) = parse_f64(&form.scheduler_aimd_decrease_factor) {
-        expert.aimd_decrease_factor = v;
-    }
-    if let Some(v) = parse_f64(&form.scheduler_aimd_step_ratio) {
-        expert.aimd_step_ratio = v;
-    }
-    if let Some(v) = parse_u32(&form.scheduler_aimd_oscillation_threshold) {
-        expert.aimd_oscillation_threshold = v;
-    }
-    if let Some(v) = parse_u32(&form.scheduler_aimd_hysteresis_multiplier) {
-        expert.aimd_hysteresis_multiplier = v;
-    }
-}
-
-fn apply_bt(settings: &mut AppSettings, form: &BtFormData) {
-    apply_bt_network(settings, form);
-    apply_bt_limits(settings, form);
-    apply_bt_anti_leech(settings, form);
-    apply_bt_advanced(settings, form);
-}
-
-/// DHT, listen port, tracker, transport toggles and encryption/prealloc modes.
-fn apply_bt_network(settings: &mut AppSettings, form: &BtFormData) {
-    // ── BT ──
-    settings.bt.lightweight_mode = form.bt_lightweight_mode;
-    settings.bt.dht_enabled = form.dht_enabled;
-    let lp = form.listen_port.trim();
+fn apply_bt_custom(settings: &mut AppSettings, form: &SettingsFormData) {
+    let b = &form.bt;
+    let lp = b.listen_port.trim();
     if lp.is_empty() {
         settings.bt.listen_port = None;
     } else if let Ok(port) = lp.parse::<u16>() {
         settings.bt.listen_port = if port == 0 { None } else { Some(port) };
     }
-    if let Some(conns) = parse_positive_u32(&form.max_bt_connections) {
-        settings.bt.max_peers_per_torrent = conns.min(4096);
-    }
-    // 允许清空
-    settings.bt.tracker_list_url = form.tracker_url.trim().to_string();
-    settings.bt.upnp_enabled = form.bt_upnp_enabled;
-    settings.bt.enable_ipv6 = form.bt_ipv6_enabled;
-    settings.bt.enable_utp = form.bt_utp_enabled;
+    settings.bt.anti_leech_action =
+        match combo::value_at(combo::ANTI_LEECH_ACTIONS, b.bt_anti_leech_action_idx) {
+            "limit_slots" => BtAntiLeechAction::LimitSlots,
+            _ => BtAntiLeechAction::Ban,
+        };
 }
 
-/// Task/connection/bandwidth caps and the remaining transfer toggles.
-fn apply_bt_limits(settings: &mut AppSettings, form: &BtFormData) {
-    if let Some(v) = parse_positive_u32(&form.bt_max_downloads) {
-        settings.bt.max_downloads = v.clamp(1, 1000);
-    }
-    if let Some(v) = parse_kib(&form.bt_global_download_rate_limit_kb) {
-        settings.bt.global_download_rate_limit = v;
-    }
-    if let Some(v) = parse_kib(&form.bt_global_upload_rate_limit_kb) {
-        settings.bt.global_upload_rate_limit = v;
-    }
-    settings.bt.pause_upload_when_limit_reached = form.bt_pause_upload_when_limit;
-    if let Some(v) = parse_kib(&form.bt_upload_limit_kb) {
-        settings.bt.upload_limit_bytes = v;
-    }
-    if let Some(v) = parse_f64(&form.bt_upload_ratio_limit) {
-        settings.bt.upload_ratio_limit = v.clamp(0.0, 1000.0);
-    }
-}
-
-/// Anti-leech policy (action, grace/ban windows, ratio and slot cap).
-fn apply_bt_anti_leech(settings: &mut AppSettings, form: &BtFormData) {
-    settings.bt.anti_leech_enabled = form.bt_anti_leech_enabled;
-    match combo::value_at(combo::ANTI_LEECH_ACTIONS, form.bt_anti_leech_action_idx) {
-        "limit_slots" => settings.bt.anti_leech_action = BtAntiLeechAction::LimitSlots,
-        _ => settings.bt.anti_leech_action = BtAntiLeechAction::Ban,
-    }
-    if let Some(v) = parse_u64(&form.bt_anti_leech_grace_secs) {
-        settings.bt.anti_leech_grace_secs = v;
-    }
-    if let Some(v) = parse_f64(&form.bt_anti_leech_ratio) {
-        settings.bt.anti_leech_ratio = v.clamp(0.0, 1.0);
-    }
-    if let Some(v) = parse_u64(&form.bt_anti_leech_ban_secs) {
-        settings.bt.anti_leech_ban_secs = v;
-    }
-    if let Some(v) = parse_positive_u32(&form.bt_anti_leech_max_upload_slots) {
-        settings.bt.anti_leech_max_upload_slots = v.clamp(1, 64);
-    }
-}
-
-/// Blocklist configuration.
-fn apply_bt_advanced(settings: &mut AppSettings, form: &BtFormData) {
-    settings.bt.blocklist_enabled = form.bt_blocklist_enabled;
-    settings.bt.blocklist_path = form.bt_blocklist_path.trim().to_string();
-}
-
-/// Parse a trimmed text field as `u32`, ignoring invalid input.
-fn parse_u32(raw: &str) -> Option<u32> {
-    raw.trim().parse().ok()
-}
-
-/// Parse a trimmed text field as `u32` and reject `0`.
-fn parse_positive_u32(raw: &str) -> Option<u32> {
-    parse_u32(raw).filter(|v| *v > 0)
-}
-
-/// Parse a trimmed text field as `usize`, ignoring invalid input.
-fn parse_usize(raw: &str) -> Option<usize> {
-    raw.trim().parse().ok()
-}
-
-/// Parse a trimmed text field as `usize` and reject `0`.
-fn parse_positive_usize(raw: &str) -> Option<usize> {
-    parse_usize(raw).filter(|v| *v > 0)
-}
-
-/// Parse a trimmed text field as `u64`, ignoring invalid input.
-fn parse_u64(raw: &str) -> Option<u64> {
-    raw.trim().parse().ok()
-}
-
-/// Parse a trimmed text field as `f64`, ignoring invalid input.
-fn parse_f64(raw: &str) -> Option<f64> {
-    raw.trim().parse().ok()
-}
-
-/// Parse a KiB text field into bytes (`v * 1024`).
-fn parse_kib(raw: &str) -> Option<u64> {
-    parse_u64(raw).map(|v| v * 1024)
-}
-
-fn apply_io(settings: &mut AppSettings, form: &IoFormData) {
-    // ── IO 基线 ──
-    if let Ok(v) = form.io_buffer_limit_mb.trim().parse::<u64>() {
-        settings.io_baseline.buffer_limit_mb = v.clamp(64, 32768);
-    }
-    if let Ok(v) = form.io_game_mode_buffer_mb.trim().parse::<u64>() {
-        settings.io_baseline.game_mode_buffer_mb = v.clamp(16, 4096);
-    }
-    if let Ok(v) = form.io_max_parallel_hdd.trim().parse::<u32>() {
-        settings.io_baseline.max_parallel_hdd = v.clamp(1, 16);
-    }
-    if let Ok(v) = form.io_game_mode_max_parallel.trim().parse::<u32>() {
-        settings.io_baseline.game_mode_max_parallel = v.clamp(1, 8);
-    }
-    settings.io_baseline.hdd_buffer_enabled = form.io_hdd_buffer_enabled;
-    if let Ok(v) = form.io_ssd_write_combine_mb.trim().parse::<u64>() {
-        settings.io_baseline.ssd_write_combine_mb = v.min(4096);
-    }
-}
-
-fn apply_log(settings: &mut AppSettings, form: &LogFormData) {
-    // ── 日志 ──
-    settings.logging.enabled = form.logging_enabled;
-    if let Some(l) = str_to_log_level(combo::value_at(combo::LOG_LEVELS, form.logging_level_idx)) {
+fn apply_log_and_aria2_custom(settings: &mut AppSettings, form: &SettingsFormData) {
+    if let Some(l) = str_to_log_level(combo::value_at(
+        combo::LOG_LEVELS,
+        form.log.logging_level_idx,
+    )) {
         settings.logging.level = l;
     }
-    settings.logging.file_path = form.logging_file_path.trim().to_string();
-    let rc = form.logging_retention_count.trim();
-    if rc.is_empty() {
-        settings.logging.retention_count = None;
-    } else if let Ok(v) = rc.parse::<u32>() {
-        settings.logging.retention_count = Some(v.min(10000));
-    }
-    let rd = form.logging_retention_days.trim();
-    if rd.is_empty() {
-        settings.logging.retention_days = None;
-    } else if let Ok(v) = rd.parse::<u32>() {
-        settings.logging.retention_days = Some(v.min(36500));
-    }
-}
-
-fn apply_aria2(settings: &mut AppSettings, form: &Aria2FormData) {
-    // ── Aria2 ──
-    settings.aria2_rpc.enabled = form.aria2_enabled;
-    if let Ok(v) = form.aria2_port.trim().parse::<u16>()
+    if let Ok(v) = form.aria2.aria2_port.trim().parse::<u16>()
         && v != 0
     {
         settings.aria2_rpc.port = v;
     }
-    let sec = form.aria2_secret.trim();
-    if sec.is_empty() {
-        settings.aria2_rpc.secret = None;
-    } else {
-        settings.aria2_rpc.secret = Some(sec.to_string());
-    }
     settings.aria2_rpc.auth_mode = str_to_aria2_auth_mode(combo::value_at(
         combo::ARIA2_AUTH_MODES,
-        form.aria2_auth_mode_idx,
+        form.aria2.aria2_auth_mode_idx,
     ))
     .unwrap_or_default();
 }

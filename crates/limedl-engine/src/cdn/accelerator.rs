@@ -102,6 +102,9 @@ pub struct CdnAccelerator {
     provider: RwLock<Arc<dyn CdnProvider>>,
     /// Injectable speed-test strategy (defaults to live network probing).
     speed_test_runner: Arc<dyn CdnSpeedTestRunner>,
+    /// Broadcasts revision increments whenever `state` or `phase` changes so
+    /// [`crate::cdn::service::CdnService::monitor_test`] wakes without polling.
+    change_tx: tokio::sync::watch::Sender<u64>,
     /// Whether the provider was explicitly injected via [`Self::with_provider`]
     /// and should not be overwritten from `AppSettings` during `start_test`.
     custom_provider: bool,
@@ -131,6 +134,7 @@ impl CdnAccelerator {
         provider: Arc<dyn CdnProvider>,
         speed_test_runner: Arc<dyn CdnSpeedTestRunner>,
     ) -> Self {
+        let (change_tx, _) = tokio::sync::watch::channel(0u64);
         Self {
             state: RwLock::new(AccelState::Idle),
             active_ip: RwLock::new(None),
@@ -143,8 +147,28 @@ impl CdnAccelerator {
             ip_cache: RwLock::new(None),
             provider: RwLock::new(provider),
             speed_test_runner,
+            change_tx,
             custom_provider: true,
         }
+    }
+
+    fn notify_change(&self) {
+        self.change_tx.send_modify(|v| *v = v.wrapping_add(1));
+    }
+
+    fn set_phase(&self, phase: CdnTestPhase, current: u64, total: u64) {
+        self.phase.set(phase, current, total);
+        self.notify_change();
+    }
+
+    fn clear_phase(&self) {
+        self.phase.clear();
+        self.notify_change();
+    }
+
+    /// Subscribe to state/phase revision ticks emitted on every status or progress change.
+    pub fn subscribe_changes(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.change_tx.subscribe()
     }
 
     /// Return the active CDN provider.
@@ -176,6 +200,7 @@ impl CdnAccelerator {
             }
             *state = AccelState::Testing;
         }
+        self.notify_change();
 
         if !self.custom_provider {
             // Set provider from settings.
@@ -195,7 +220,7 @@ impl CdnAccelerator {
         tokio::spawn(async move {
             // ── Phase: FetchingRanges ────────────────────────────
             tracing::info!("cdn test: phase=FetchingRanges");
-            this.phase.set(CdnTestPhase::FetchingRanges, 0, 0);
+            this.set_phase(CdnTestPhase::FetchingRanges, 0, 0);
 
             let provider = this.provider.read().await.clone();
             let range_data = provider.fetch_ip_ranges(token.child_token()).await;
@@ -204,7 +229,7 @@ impl CdnAccelerator {
             if token.is_cancelled() {
                 tracing::info!("cdn test: cancelled during FetchingRanges");
                 *this.state.write().await = AccelState::Idle;
-                this.phase.clear();
+                this.clear_phase();
                 return;
             }
 
@@ -225,7 +250,7 @@ impl CdnAccelerator {
                 let err_msg = format!("no {} IPs available", provider.name());
                 tracing::error!("cdn test: {err_msg}");
                 *this.state.write().await = AccelState::Error(err_msg);
-                this.phase.clear();
+                this.clear_phase();
                 return;
             }
 
@@ -242,16 +267,15 @@ impl CdnAccelerator {
             let acc_ref = Arc::clone(&this);
             let progress_cb: crate::cdn::speed_test::ProgressFn =
                 Box::new(move |phase, current, total| {
-                    // Direct mutex update — no tokio::spawn needed since
-                    // the callback is already called from a sync context.
-                    acc_ref.phase.set(phase, current, total);
+                    // Direct sync update + watch wake — no tokio::spawn needed.
+                    acc_ref.set_phase(phase, current, total);
                 });
 
             let (results, default_node) = tokio::select! {
                 _ = token.cancelled() => {
                     tracing::info!("cdn test: cancelled during speed test");
                     *this.state.write().await = AccelState::Idle;
-                    this.phase.clear();
+                    this.clear_phase();
                     return;
                 }
                 r = async {
@@ -270,7 +294,7 @@ impl CdnAccelerator {
             if token.is_cancelled() {
                 tracing::info!("cdn test: cancelled after speed test completed");
                 *this.state.write().await = AccelState::Idle;
-                this.phase.clear();
+                this.clear_phase();
                 return;
             }
 
@@ -288,7 +312,7 @@ impl CdnAccelerator {
                 );
                 tracing::warn!("cdn test: {msg}");
                 *this.state.write().await = AccelState::Error(msg);
-                this.phase.clear();
+                this.clear_phase();
                 return;
             }
 
@@ -353,7 +377,7 @@ impl CdnAccelerator {
                 }
             }
 
-            this.phase.clear();
+            this.clear_phase();
         });
 
         Ok(())
@@ -374,6 +398,7 @@ impl CdnAccelerator {
         if let Ok(mut guard) = self.state.try_write() {
             *guard = AccelState::Idle;
         }
+        self.notify_change();
     }
 
     /// Return a clone of the current accelerator state.
@@ -403,6 +428,7 @@ impl CdnAccelerator {
         *self.active_ip.write().await = Some(ip);
         *self.active_speed_mbps.write().await = Some(speed_mbps);
         *self.state.write().await = AccelState::Ready;
+        self.notify_change();
 
         Ok(())
     }
@@ -447,7 +473,7 @@ impl CdnAccelerator {
         *self.active_speed_mbps.write().await = None;
         *self.cancel_token.write().await = None;
         *self.accelerated_client.write().await = None;
-        self.phase.clear();
+        self.clear_phase();
         *self.all_candidates.write().await = Vec::new();
         *self.default_node.write().await = None;
     }

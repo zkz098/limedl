@@ -188,6 +188,14 @@ pub fn format_warning_with_file(file_name: &str, message: &str) -> String {
     format!("{file_name}: {message}")
 }
 
+/// Localized toast when an external Aria2 RPC client asks the app to shut down.
+pub fn format_warning_aria2_shutdown(lang: Language) -> &'static str {
+    tr(
+        "Aria2 client requested shutdown. Please use the application UI to exit.",
+        lang,
+    )
+}
+
 /// Fallback display name for a task started without a resolved file name.
 pub fn format_unnamed_task(lang: Language) -> &'static str {
     tr("Download Task", lang)
