@@ -21,10 +21,10 @@ const MAX_MIGRATION_BACKUPS: usize = 3;
 ///   timestamped backup file first (when file-backed), then runs sequential
 ///   per-version migration steps up to `SCHEMA_VERSION`.
 pub(crate) fn init_and_migrate_core_schema(
-    db: &redb::Database,
+    mut db: redb::Database,
     db_path: Option<&Path>,
-) -> Result<()> {
-    let existing_version = read_schema_version(db)?;
+) -> Result<redb::Database> {
+    let existing_version = read_schema_version(&db)?;
     match existing_version {
         None => {
             let mut tx = db
@@ -53,6 +53,9 @@ pub(crate) fn init_and_migrate_core_schema(
         }
         Some(mut version) => {
             if let Some(path) = db_path {
+                // Close `redb::Database` before copying so Windows releases its
+                // exclusive file lock (`ERROR_LOCK_VIOLATION`, os error 33).
+                drop(db);
                 let backup = backup_before_migration(path, version)?;
                 tracing::info!(
                     from_version = version,
@@ -60,14 +63,20 @@ pub(crate) fn init_and_migrate_core_schema(
                     backup = %backup.display(),
                     "created pre-migration backup of downloads.redb"
                 );
+                db = redb::Database::open(path).with_context(|| {
+                    format!(
+                        "failed to reopen {} after pre-migration backup",
+                        path.display()
+                    )
+                })?;
             }
             while version < SCHEMA_VERSION {
-                apply_migration_step(db, version)?;
+                apply_migration_step(&db, version)?;
                 version += 1;
             }
         }
     }
-    Ok(())
+    Ok(db)
 }
 
 fn read_schema_version(db: &redb::Database) -> Result<Option<u64>> {
@@ -195,7 +204,7 @@ mod tests {
             drop(meta);
             tx.commit().unwrap();
         }
-        let err = init_and_migrate_core_schema(&db, Some(&path)).unwrap_err();
+        let err = init_and_migrate_core_schema(db, Some(&path)).unwrap_err();
         assert!(
             err.to_string()
                 .contains("unsupported downloads.redb schema version")
@@ -215,7 +224,7 @@ mod tests {
             tx.commit().unwrap();
         }
 
-        init_and_migrate_core_schema(&db, Some(&path)).unwrap();
+        let db = init_and_migrate_core_schema(db, Some(&path)).unwrap();
         assert_eq!(read_schema_version(&db).unwrap(), Some(SCHEMA_VERSION));
 
         let backups: Vec<_> = std::fs::read_dir(dir.path())

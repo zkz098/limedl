@@ -36,7 +36,7 @@ impl Database {
         }
 
         let (core_db, quarantined_path) = open_or_quarantine_core(path)?;
-        init_and_migrate_core_schema(&core_db, Some(path))?;
+        let core_db = init_and_migrate_core_schema(core_db, Some(path))?;
 
         let (bt_path, alt_svc_path) = cache_paths_for(path);
         let bt_db = open_or_reset_cache(&bt_path)?;
@@ -63,7 +63,7 @@ impl Database {
         let core_db = redb::Database::builder()
             .create_with_backend(redb::backends::InMemoryBackend::new())
             .context("failed to create in-memory core database")?;
-        init_and_migrate_core_schema(&core_db, None)?;
+        let core_db = init_and_migrate_core_schema(core_db, None)?;
 
         let bt_db = redb::Database::builder()
             .create_with_backend(redb::backends::InMemoryBackend::new())

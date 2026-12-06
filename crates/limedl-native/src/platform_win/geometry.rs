@@ -206,11 +206,13 @@ pub fn clamp_geometry_to_work_area(
 }
 
 /// Physical pixel monitor rectangle `(left, top, right, bottom)`.
+#[cfg(any(not(windows), test))]
 pub type MonitorRect = (i32, i32, i32, i32);
 
 /// Return the monitor `(left, top, right, bottom)` rectangle whose area
 /// intersects the saved window's titlebar probe (`min(w, 100) x min(h, 40)`),
 /// or `None` if the saved window would sit off-screen across all monitors.
+#[cfg(any(not(windows), test))]
 pub fn find_matching_monitor_rect(
     geom: &WindowGeometry,
     monitors: &[MonitorRect],
