@@ -31,7 +31,7 @@ const CHROME: &[&str] = &[
 const MIN_SIZE: (f32, f32) = (1100.0, 660.0);
 
 /// The `preferred-width`/`preferred-height` from `appwindow.slint`.
-const PREFERRED_SIZE: (f32, f32) = (1280.0, 800.0);
+const PREFERRED_SIZE: (f32, f32) = (1200.0, 660.0);
 
 #[test]
 fn the_chrome_fits_on_small_work_areas_and_maximized_windows() {
@@ -139,7 +139,7 @@ fn bt_status_pills_collapse_before_they_clip_the_toolbar() {
         }
 
         // Wide: the pills are back, and the toolbar is still entirely inside.
-        ui.set_window_size(PREFERRED_SIZE.0, PREFERRED_SIZE.1);
+        ui.set_window_size(1280.0, PREFERRED_SIZE.1);
         assert!(
             ui.has("MainWindow::bt-status-pills"),
             "the BT pills must be shown once the toolbar has room"
@@ -359,6 +359,11 @@ fn dialogs_fit_on_small_work_areas() {
                 ui.window.invoke_set_inspector_tab(3);
                 assert_dialog_fits(ui, "TaskInspector::panel", "TaskInspector::close_btn");
                 ui.window.invoke_close_inspector();
+
+                // SetupWizard
+                ui.window.set_show_setup_wizard(true);
+                assert_dialog_fits(ui, "SetupWizard::modal", "SetupWizard::next_btn");
+                ui.window.set_show_setup_wizard(false);
             }
             crate::i18n::apply_translation(Language::ZhCn);
         });

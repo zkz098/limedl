@@ -128,7 +128,9 @@ export component SetupWizard inherits Rectangle {
                 border-radius: 8px;
                 border-color: Theme.c232832;
                 border-width: 1px;
-                height: 340px;
+                vertical-stretch: 1;
+                min-height: 0px;
+                preferred-height: 340px;
                 clip: true;
 
                 if root.current_step <= 4 : WizardIntroSteps {

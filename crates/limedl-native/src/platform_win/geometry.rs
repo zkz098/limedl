@@ -257,6 +257,14 @@ pub fn apply_restored_window_placement(
     current_maximized: bool,
 ) -> bool {
     let Some(geom) = load_window_geometry(base_dir) else {
+        #[cfg(windows)]
+        {
+            let Some(hwnd) = win32_window_handle(window) else {
+                tracing::debug!("原生窗口句柄尚未就绪，稍后居中并约束初始窗口大小");
+                return false;
+            };
+            center_window_on_monitor(hwnd);
+        }
         return true;
     };
 
