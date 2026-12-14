@@ -56,8 +56,8 @@ export component LabsDialog inherits Rectangle {
     }
 
     modal := Rectangle {
-        width: min(parent.width - 100px, 1140px);
-        height: min(parent.height - 100px, 820px);
+        width: min(parent.width - (parent.width < 900px ? 32px : 100px), 1140px);
+        height: min(parent.height - (parent.height < 600px ? 32px : 100px), 820px);
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2 + (root.is_open ? 0px : 14px);
         animate y { duration: 160ms; easing: ease-out; }

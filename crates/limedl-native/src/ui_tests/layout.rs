@@ -398,6 +398,52 @@ fn the_context_and_priority_menus_are_clamped_into_the_window() {
 }
 
 #[test]
+fn dialogs_and_context_menu_fit_small_scaled_viewports() {
+    with_ui(|ui| {
+        // 1366x768 at 150% scaling minus frame allowance yields ~860x437 logical.
+        ui.set_window_size(860.0, 437.0);
+
+        ui.click("MainWindow::ta_set");
+        assert_dialog_fits(ui, "SettingsDialog::modal", "SettingsDialog::save_btn");
+        ui.click("SettingsDialog::close_btn");
+
+        ui.click("MainWindow::ta_lab");
+        assert_dialog_fits(ui, "LabsDialog::modal", "LabsDialog::save_labs_btn");
+        ui.click("LabsDialog::close_btn");
+
+        ui.window.set_show_setup_wizard(true);
+        assert_dialog_fits(ui, "SetupWizard::modal", "SetupWizard::next_btn");
+        ui.window.set_show_setup_wizard(false);
+
+        ui.window.invoke_open_speed_limit_dialog();
+        assert_dialog_fits(
+            ui,
+            "SpeedLimitDialog::modal",
+            "SpeedLimitDialog::submit_btn",
+        );
+        ui.window.invoke_close_speed_limit_dialog();
+    });
+
+    // Extreme minimum floor (ABSOLUTE_MIN_WIDTH x ABSOLUTE_MIN_HEIGHT):
+    // scrollable overlays must stay inside the viewport instead of clipping
+    // outside the window bounds.
+    with_ui(|ui| {
+        ui.set_window_size(480.0, 320.0);
+
+        ui.window.invoke_open_speed_limit_dialog();
+        ui.assert_inside_window("SpeedLimitDialog::modal");
+        ui.window.invoke_close_speed_limit_dialog();
+
+        let mut menu = ui.window.get_context_menu_state();
+        menu.visible = true;
+        menu.x = 460.0;
+        menu.y = 300.0;
+        ui.window.set_context_menu_state(menu);
+        ui.assert_inside_window("ContextMenu::menu_box");
+    });
+}
+
+#[test]
 fn the_batch_bar_stays_inside_the_window_and_its_actions_do_not_overlap() {
     with_ui(|ui| {
         ui.set_window_size(MIN_SIZE.0, MIN_SIZE.1);

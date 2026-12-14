@@ -65,10 +65,19 @@ fn setup_winit_drop_hook(ctx: &AppContext) {
     let entries_cache = ctx.new_task_torrent_entries.clone();
     let included_cache = ctx.new_task_torrent_included.clone();
 
+    let ui_weak_scale = ctx.ui_weak.clone();
+
     ctx.ui
         .window()
         .on_winit_window_event(move |_window, event| {
-            if let WindowEvent::DroppedFile(path) = event {
+            if matches!(event, WindowEvent::ScaleFactorChanged { .. }) {
+                let ui_weak = ui_weak_scale.clone();
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = ui_weak.upgrade() {
+                        crate::ui_sync::apply_window_min_size(&ui);
+                    }
+                });
+            } else if let WindowEvent::DroppedFile(path) = event {
                 pending_files
                     .borrow_mut()
                     .push(path.to_string_lossy().into_owned());
@@ -192,6 +201,15 @@ fn setup_windows_hooks(ctx: &AppContext) {
     };
 
     platform_win::set_callbacks(on_drop, on_copydata, on_show);
+    let ui_weak_dpi = ui_weak.clone();
+    platform_win::set_dpi_changed_callback(move || {
+        let ui_weak = ui_weak_dpi.clone();
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                crate::ui_sync::apply_window_min_size(&ui);
+            }
+        });
+    });
 
     let hook_timer = Rc::new(slint::Timer::default());
     let timer_for_cb = hook_timer.clone();

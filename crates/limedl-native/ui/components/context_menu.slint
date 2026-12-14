@@ -88,7 +88,7 @@ export component ContextMenu inherits Rectangle {
         x: max(8px, min(root.menu_state.x, parent.width - self.width - 10px));
         y: max(8px, min(root.menu_state.y, parent.height - self.height - 10px));
         width: 220px;
-        height: self.preferred-height;
+        height: min(menu_content.preferred-height, max(120px, parent.height - 16px));
         clip: true;
         background: Theme.bg_floating;
         backdrop-blur: Theme.blur_menu;
@@ -98,9 +98,16 @@ export component ContextMenu inherits Rectangle {
         drop-shadow-blur: 16px;
         drop-shadow-color: Theme.c000000bb;
 
-        VerticalLayout {
-            padding: 6px;
-            spacing: 2px;
+        Flickable {
+            width: 100%;
+            height: 100%;
+            content-width: self.width;
+            content-height: menu_content.preferred-height;
+
+            menu_content := VerticalLayout {
+                width: parent.width;
+                padding: 6px;
+                spacing: 2px;
 
             mi_details := MenuItem {
                 text: @tr("View Details");
@@ -176,6 +183,7 @@ export component ContextMenu inherits Rectangle {
                 danger: true;
                 shortcut: "Shift+Del";
                 clicked => { root.purge_task(root.menu_state.task_id); root.close(); }
+            }
             }
         }
     }

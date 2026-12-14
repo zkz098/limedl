@@ -349,3 +349,56 @@ fn the_window_floor_defaults_to_the_design_minimum() {
     assert_eq!(ui.get_min_window_width(), 860.0);
     assert_eq!(ui.get_min_window_height(), 560.0);
 }
+
+#[test]
+fn wm_dpichanged_wparam_decodes_scale_factor() {
+    assert_eq!(dpi_wparam_to_scale(96), Some(1.0));
+    assert_eq!(dpi_wparam_to_scale(120), Some(1.25));
+    assert_eq!(dpi_wparam_to_scale(144), Some(1.5));
+    assert_eq!(dpi_wparam_to_scale(192), Some(2.0));
+    // Win32 packs X DPI in the low word and Y DPI in the high word.
+    assert_eq!(dpi_wparam_to_scale((144 << 16) | 144), Some(1.5));
+    assert_eq!(dpi_wparam_to_scale(0), None);
+}
+
+#[test]
+fn mixed_dpi_monitor_match_picks_target_monitor_scale() {
+    let monitors = vec![
+        MonitorInfo {
+            rect: (0, 0, 1920, 1080),
+            scale: 1.0,
+        },
+        MonitorInfo {
+            rect: (1920, 0, 5760, 2160),
+            scale: 1.5,
+        },
+    ];
+    let saved_on_secondary = WindowGeometry {
+        x: 2040,
+        y: 120,
+        width: 1200,
+        height: 660,
+        is_maximized: false,
+        scale: 1.0,
+    };
+
+    let target = find_matching_monitor(&saved_on_secondary, &monitors)
+        .expect("saved rect must match the secondary monitor");
+    assert_eq!(target.scale, 1.5);
+    let rescaled = saved_on_secondary.rescaled_to(target.scale);
+    assert_eq!((rescaled.width, rescaled.height), (1800, 990));
+    assert_eq!(rescaled.scale, 1.5);
+}
+
+#[test]
+fn non_windows_work_area_reserves_panel_height() {
+    assert_eq!(
+        non_windows_logical_work_area(1920, 1080, 1.5),
+        (1280.0, 720.0 - NON_WINDOWS_PANEL_RESERVE_HEIGHT)
+    );
+    assert_eq!(
+        non_windows_logical_work_area(1366, 768, 1.5),
+        (1366.0 / 1.5, 768.0 / 1.5 - NON_WINDOWS_PANEL_RESERVE_HEIGHT)
+    );
+    assert_eq!(non_windows_logical_work_area(320, 40, 1.0), (320.0, 0.0));
+}

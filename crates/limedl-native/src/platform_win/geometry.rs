@@ -6,9 +6,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 #[cfg(windows)]
 use windows::Win32::Graphics::Gdi::{
-    GetMonitorInfoW, MONITOR_DEFAULTTONULL, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromRect,
-    MonitorFromWindow,
+    GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONULL, MONITOR_DEFAULTTOPRIMARY, MONITORINFO,
+    MonitorFromRect, MonitorFromWindow,
 };
+#[cfg(windows)]
+use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
 #[cfg(windows)]
 use windows::Win32::UI::WindowsAndMessaging::{
     GetWindowPlacement, GetWindowRect, IsIconic, IsZoomed, SW_HIDE, SW_SHOWMAXIMIZED,
@@ -98,7 +100,7 @@ pub const MIN_LOGICAL_HEIGHT: f32 = 560.0;
 
 /// A device-pixel ratio is only meaningful when it is finite and positive; the
 /// testing backend can report `0.0` while no native window exists.
-fn sane_scale(scale: f32) -> f32 {
+pub(super) fn sane_scale(scale: f32) -> f32 {
     if scale.is_finite() && scale > 0.0 {
         scale
     } else {
@@ -106,8 +108,20 @@ fn sane_scale(scale: f32) -> f32 {
     }
 }
 
+/// Decode the new device-pixel ratio from a Win32 `WM_DPICHANGED` `WPARAM`.
+/// The low word holds the new horizontal DPI (`96` = 100%).
+#[cfg(any(windows, test))]
+pub fn dpi_wparam_to_scale(wparam: usize) -> Option<f32> {
+    let dpi = (wparam & 0xFFFF) as u32;
+    if dpi > 0 {
+        Some(dpi as f32 / 96.0)
+    } else {
+        None
+    }
+}
+
 /// [`MIN_LOGICAL_WIDTH`]/[`MIN_LOGICAL_HEIGHT`] in physical pixels at `scale`.
-fn physical_min_size(scale: f32) -> (u32, u32) {
+pub(super) fn physical_min_size(scale: f32) -> (u32, u32) {
     let scale = sane_scale(scale);
     (
         (MIN_LOGICAL_WIDTH * scale).ceil() as u32,
@@ -123,7 +137,7 @@ fn physical_min_size(scale: f32) -> (u32, u32) {
 /// — the minimum cannot be satisfied there. `ui_sync::apply_window_min_size`
 /// lowers the `.slint` minimum for exactly that case, so the window shrinks to
 /// fit instead of hanging off the bottom of the screen.
-fn fit_dimension(current: u32, minimum: u32, available: u32) -> u32 {
+pub(super) fn fit_dimension(current: u32, minimum: u32, available: u32) -> u32 {
     if minimum <= available {
         current.max(minimum).min(available)
     } else {
@@ -161,14 +175,34 @@ pub fn get_base_dir() -> Option<PathBuf> {
 #[cfg(windows)]
 fn remember_scale(window: &slint::Window) -> f32 {
     let scale = sane_scale(window.scale_factor());
-    *LAST_SCALE_FACTOR.lock() = Some(scale);
+    update_known_scale(scale);
     scale
+}
+
+/// Record a known device-pixel ratio (from `Window::scale_factor`,
+/// `GetDpiForMonitor`, or `WM_DPICHANGED`) for HWND-only geometry captures.
+#[cfg(windows)]
+pub(super) fn update_known_scale(scale: f32) {
+    *LAST_SCALE_FACTOR.lock() = Some(sane_scale(scale));
 }
 
 /// Last remembered device-pixel ratio, if a real window has been seen yet.
 #[cfg(windows)]
 fn known_scale() -> Option<f32> {
     *LAST_SCALE_FACTOR.lock()
+}
+
+/// Query the effective DPI scaling factor of `hmonitor`, falling back to `fallback`.
+#[cfg(windows)]
+fn monitor_scale(hmonitor: HMONITOR, fallback: f32) -> f32 {
+    let mut dpi_x: u32 = 0;
+    let mut dpi_y: u32 = 0;
+    let ok = unsafe { GetDpiForMonitor(hmonitor, MDT_EFFECTIVE_DPI, &mut dpi_x, &mut dpi_y) };
+    if ok.is_ok() && dpi_x > 0 {
+        sane_scale(dpi_x as f32 / 96.0)
+    } else {
+        sane_scale(fallback)
+    }
 }
 
 /// Load saved window geometry from disk.
@@ -268,9 +302,11 @@ pub fn capture_window_geometry(hwnd: HWND, scale: f32) -> Option<WindowGeometry>
 /// (excluding taskbar), shrinking it to the area and raising it to the design
 /// minimum where that still fits.
 #[cfg(windows)]
-pub fn center_window_on_monitor(hwnd: HWND, scale: f32) {
+pub fn center_window_on_monitor(hwnd: HWND, fallback_scale: f32) {
     unsafe {
         let hmonitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY);
+        let scale = monitor_scale(hmonitor, fallback_scale);
+        update_known_scale(scale);
         let mut mi = MONITORINFO {
             cbSize: std::mem::size_of::<MONITORINFO>() as u32,
             ..Default::default()
@@ -345,7 +381,6 @@ pub fn clamp_geometry_to_work_area(
 #[cfg(windows)]
 pub fn logical_work_area(window: &slint::Window) -> Option<(f32, f32)> {
     let hwnd = win32_window_handle(window)?;
-    let scale = sane_scale(window.scale_factor());
     unsafe {
         let hmonitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY);
         let mut mi = MONITORINFO {
@@ -355,169 +390,11 @@ pub fn logical_work_area(window: &slint::Window) -> Option<(f32, f32)> {
         if !GetMonitorInfoW(hmonitor, &mut mi).as_bool() {
             return None;
         }
+        let scale = monitor_scale(hmonitor, window.scale_factor());
         let width = (mi.rcWork.right - mi.rcWork.left).max(0) as f32;
         let height = (mi.rcWork.bottom - mi.rcWork.top).max(0) as f32;
         Some((width / scale, height / scale))
     }
-}
-
-/// Work area of the monitor the window is on, in *logical* pixels.
-///
-/// winit exposes the full monitor size rather than the work area, so this is the
-/// conservative (larger) bound: it can only leave the minimum alone, never raise
-/// it past what the desktop offers.
-#[cfg(not(windows))]
-pub fn logical_work_area(window: &slint::Window) -> Option<(f32, f32)> {
-    let scale = sane_scale(window.scale_factor());
-    let (monitors, preferred) = query_winit_monitors(window);
-    let (left, top, right, bottom) = preferred.or_else(|| monitors.first().copied())?;
-    let width = (right - left).max(0) as f32;
-    let height = (bottom - top).max(0) as f32;
-    Some((width / scale, height / scale))
-}
-
-/// Physical pixel monitor rectangle `(left, top, right, bottom)`.
-#[cfg(any(not(windows), test))]
-pub type MonitorRect = (i32, i32, i32, i32);
-
-/// Return the monitor `(left, top, right, bottom)` rectangle whose area
-/// intersects the saved window's titlebar probe (`min(w, 100) x min(h, 40)`),
-/// or `None` if the saved window would sit off-screen across all monitors.
-#[cfg(any(not(windows), test))]
-pub fn find_matching_monitor_rect(
-    geom: &WindowGeometry,
-    monitors: &[MonitorRect],
-) -> Option<MonitorRect> {
-    let check_w = geom.width.min(100) as i32;
-    let check_h = geom.height.min(40) as i32;
-    let probe_left = geom.x;
-    let probe_top = geom.y;
-    let probe_right = geom.x.saturating_add(check_w);
-    let probe_bottom = geom.y.saturating_add(check_h);
-
-    monitors
-        .iter()
-        .copied()
-        .find(|&(left, top, right, bottom)| {
-            probe_left < right && probe_right > left && probe_top < bottom && probe_bottom > top
-        })
-}
-
-#[cfg(not(windows))]
-fn monitor_rect_from_winit(
-    monitor: &slint::winit_030::winit::monitor::MonitorHandle,
-) -> MonitorRect {
-    let pos = monitor.position();
-    let size = monitor.size();
-    let w = size.width.min(i32::MAX as u32) as i32;
-    let h = size.height.min(i32::MAX as u32) as i32;
-    (
-        pos.x,
-        pos.y,
-        pos.x.saturating_add(w),
-        pos.y.saturating_add(h),
-    )
-}
-
-#[cfg(not(windows))]
-fn query_winit_monitors(window: &slint::Window) -> (Vec<MonitorRect>, Option<MonitorRect>) {
-    use slint::winit_030::WinitWindowAccessor;
-
-    window
-        .with_winit_window(|w| {
-            let all = w
-                .available_monitors()
-                .map(|m| monitor_rect_from_winit(&m))
-                .collect::<Vec<_>>();
-            let preferred = w
-                .current_monitor()
-                .or_else(|| w.primary_monitor())
-                .map(|m| monitor_rect_from_winit(&m))
-                .or_else(|| all.first().copied());
-            (all, preferred)
-        })
-        .unwrap_or_default()
-}
-
-#[cfg(not(windows))]
-fn center_window_on_monitor_rect(window: &slint::Window, monitor: MonitorRect) {
-    let (left, top, right, bottom) = monitor;
-    let mon_w = (right - left).max(0) as u32;
-    let mon_h = (bottom - top).max(0) as u32;
-    if mon_w == 0 || mon_h == 0 {
-        return;
-    }
-
-    let size = window.size();
-    let (min_w, min_h) = physical_min_size(window.scale_factor());
-    let target_w = fit_dimension(size.width, min_w, mon_w);
-    let target_h = fit_dimension(size.height, min_h, mon_h);
-    if target_w != size.width || target_h != size.height {
-        window.set_size(slint::PhysicalSize::new(target_w, target_h));
-    }
-    let x = left + ((mon_w - target_w) as i32 / 2).max(0);
-    let y = top + ((mon_h - target_h) as i32 / 2).max(0);
-    window.set_position(slint::PhysicalPosition::new(x, y));
-}
-
-#[cfg(not(windows))]
-fn apply_non_windows_placement(
-    window: &slint::Window,
-    geom_opt: Option<WindowGeometry>,
-    current_maximized: bool,
-) -> bool {
-    let (monitors, preferred_monitor) = query_winit_monitors(window);
-    let Some(geom) = geom_opt else {
-        if let Some(monitor) = preferred_monitor {
-            center_window_on_monitor_rect(window, monitor);
-        }
-        return true;
-    };
-    // The saved rect is physical pixels at the scaling it was captured at, while
-    // the layout (and therefore the minimum) is in logical pixels.
-    let geom = geom.rescaled_to(window.scale_factor());
-
-    let target_geom = if monitors.is_empty() {
-        if !is_geometry_visible_on_any_monitor(&geom) {
-            tracing::warn!("已保存的窗口位置不在当前显示器布局中，交由窗口管理器放置");
-            return true;
-        }
-        geom
-    } else if let Some((l, t, r, b)) = find_matching_monitor_rect(&geom, &monitors) {
-        clamp_geometry_to_work_area(&geom, l, t, r, b)
-    } else {
-        tracing::warn!("已保存的窗口位置不在当前显示器布局中，居中至主显示器");
-        if let Some(monitor) = preferred_monitor {
-            center_window_on_monitor_rect(window, monitor);
-        }
-        return true;
-    };
-
-    window.set_size(slint::PhysicalSize::new(
-        target_geom.width,
-        target_geom.height,
-    ));
-    window.set_position(slint::PhysicalPosition::new(target_geom.x, target_geom.y));
-    if target_geom.is_maximized && window.is_visible() {
-        window.set_maximized(true);
-    }
-
-    if !window.is_visible() {
-        return true;
-    }
-
-    let still_missing_placement =
-        target_geom.is_maximized && !current_maximized && window.is_minimized();
-    tracing::info!(
-        "窗口位置已恢复: ({}, {}) {}x{} (最大化: {}, 已应用: {})",
-        target_geom.x,
-        target_geom.y,
-        target_geom.width,
-        target_geom.height,
-        target_geom.is_maximized,
-        !still_missing_placement
-    );
-    !still_missing_placement
 }
 
 /// True when a saved geometry is an on-screen rectangle this platform can use.
@@ -574,7 +451,7 @@ pub fn apply_restored_window_placement(
 
     #[cfg(not(windows))]
     {
-        apply_non_windows_placement(window, loaded, current_maximized)
+        super::geometry_winit::apply_non_windows_placement(window, loaded, current_maximized)
     }
 
     #[cfg(windows)]
@@ -601,15 +478,11 @@ pub fn apply_restored_window_placement(
             tracing::debug!("原生窗口句柄尚未就绪，稍后恢复窗口位置");
             return false;
         };
-        // The rect is physical pixels captured at whatever scaling the last run
-        // had. The window currently lives on the monitor it was created on, so
-        // its scale factor is what the size is converted to: the *logical* size
-        // (that is, the UI the user chose) is what stays constant, not the pixel
-        // count. Applying the raw rect instead is what shrank the window after a
-        // scaling change and clipped the bottom of the layout.
-        let scale = remember_scale(window);
-        let geom = geom.rescaled_to(scale);
-        unsafe {
+        // Identify the target monitor from the saved physical coordinates first so
+        // mixed-DPI restores rescale and clamp against that monitor's own DPI
+        // instead of the monitor the window happened to be created on.
+        let fallback_scale = remember_scale(window);
+        let (clamped, target_scale) = unsafe {
             let check_w = geom.width.min(100) as i32;
             let check_h = geom.height.min(40) as i32;
             let rect = RECT {
@@ -619,20 +492,23 @@ pub fn apply_restored_window_placement(
                 bottom: geom.y + check_h,
             };
             let hmonitor = MonitorFromRect(&rect, MONITOR_DEFAULTTOPRIMARY);
+            let target_scale = monitor_scale(hmonitor, fallback_scale);
+            update_known_scale(target_scale);
+            let rescaled = geom.rescaled_to(target_scale);
             let mut mi = MONITORINFO {
                 cbSize: std::mem::size_of::<MONITORINFO>() as u32,
                 ..Default::default()
             };
             let clamped = if GetMonitorInfoW(hmonitor, &mut mi).as_bool() {
                 clamp_geometry_to_work_area(
-                    &geom,
+                    &rescaled,
                     mi.rcWork.left,
                     mi.rcWork.top,
                     mi.rcWork.right,
                     mi.rcWork.bottom,
                 )
             } else {
-                geom.clone()
+                rescaled
             };
 
             let show_cmd = if !window.is_visible() {
@@ -661,7 +537,8 @@ pub fn apply_restored_window_placement(
                 },
             };
             let _ = SetWindowPlacement(hwnd, &wp);
-        }
+            (clamped, target_scale)
+        };
 
         // If the window is currently hidden, placement was applied without displaying it.
         // Maximization will be applied when the window is actually shown (e.g. from the tray).
@@ -674,16 +551,16 @@ pub fn apply_restored_window_placement(
         // alive. The `is_visible` half stops the retry once the window is really up,
         // so it cannot fight a user who restores a maximized window by hand.
         let still_missing_placement =
-            geom.is_maximized && !current_maximized && window.is_minimized();
+            clamped.is_maximized && !current_maximized && window.is_minimized();
 
         tracing::info!(
             "窗口位置已恢复: ({}, {}) {}x{} (最大化: {}, 缩放: {}, 已应用: {})",
-            geom.x,
-            geom.y,
-            geom.width,
-            geom.height,
-            geom.is_maximized,
-            scale,
+            clamped.x,
+            clamped.y,
+            clamped.width,
+            clamped.height,
+            clamped.is_maximized,
+            target_scale,
             !still_missing_placement
         );
 

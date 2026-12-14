@@ -13,10 +13,14 @@ Affected files:
 
 | File | Role |
 | --- | --- |
-| `crates/limedl-native/src/platform_win/geometry.rs` | persisted geometry, DPI conversion, work-area clamping, `logical_work_area` |
+| `crates/limedl-native/src/platform_win/geometry.rs` | persisted geometry, DPI conversion, `GetDpiForMonitor`, `WM_DPICHANGED` helper, work-area clamping, `logical_work_area` (Win32) |
+| `crates/limedl-native/src/platform_win/geometry_winit.rs` | non-Windows monitor/scale matching, placement restore, and panel-reserved `logical_work_area` |
+| `crates/limedl-native/src/platform_win/mod.rs` | `WM_DPICHANGED` subclass handler and callback wiring |
+| `crates/limedl-native/src/platform_adapter.rs` | runtime DPI-change hook (`WM_DPICHANGED` / `WindowEvent::ScaleFactorChanged`) calling `apply_window_min_size` |
 | `crates/limedl-native/src/ui_sync.rs` | `apply_window_min_size` and where it is called |
 | `crates/limedl-native/ui/appwindow.slint` | the window floor is now a property instead of two constants |
-| `crates/limedl-native/src/platform_win/tests.rs`, `src/ui_sync.rs` (`mod tests`) | regression tests |
+| `crates/limedl-native/ui/components/{context_menu,speed_limit_dialog,settings_dialog,labs_dialog,setup_wizard}.slint` | small-viewport responsive bounds and `Flickable` scrolling |
+| `crates/limedl-native/src/platform_win/tests.rs`, `src/ui_sync.rs` (`mod tests`), `src/ui_tests/layout.rs` | regression tests |
 
 ## 1. The three coordinate systems
 
@@ -152,18 +156,24 @@ CI did not catch it because:
     `LAST_SCALE_FACTOR`. When no window-bearing path has recorded a ratio yet
     (first `WM_SIZE` during window creation) the save is **skipped** rather than
     written with a guessed ratio; the next event or the close/quit path carries
-    the real one.
-- The restore path converts once it has the HWND (the ratio is only meaningful
-  then): `let scale = remember_scale(window); let geom = geom.rescaled_to(scale);`
-  then clamps and calls `SetWindowPlacement`. The log line now ends with
-  `缩放: x`, which is the fastest way to diagnose a report:
+    the real one. `WM_DPICHANGED` refreshes `LAST_SCALE_FACTOR` from `WPARAM`
+    before `DefSubclassProc` runs so live DPI transitions never pair new pixels
+    with a stale scale.
+- The restore path identifies the target monitor from the saved coordinates
+  first, queries that monitor's own scale (`GetDpiForMonitor` on Windows,
+  `MonitorHandle::scale_factor` on non-Windows), updates `LAST_SCALE_FACTOR`,
+  rescales via `geom.rescaled_to(target_scale)`, clamps to the target work area,
+  and applies the placement. The log line records the **clamped** rect and
+  target scale:
 
   ```
   窗口位置已恢复: (120, 80) 1800x990 (最大化: false, 缩放: 1.5, 已应用: true)
   ```
 
 - `logical_work_area(window) -> Option<(f32, f32)>`: the monitor work area in
-  logical pixels, for the `.slint` floor. `None` until the window exists.
+  logical pixels, for the `.slint` floor. `None` until the window exists. On
+  non-Windows platforms `geometry_winit.rs` subtracts a 48 logical-px reserve
+  (`NON_WINDOWS_PANEL_RESERVE_HEIGHT`) for OS panels/Dock.
 
 ### `ui_sync.rs`
 
@@ -264,30 +274,22 @@ Run at 150% (or 200%) on 1366x768 / 1920x1080:
 
 ## 9. Known limitations / follow-ups
 
-1. **Mixed-DPI, clamping against the wrong monitor.** `rescaled_to` uses the
-   ratio of the monitor the window was *created* on. When the saved rect belongs
-   to a monitor with a different ratio, `WM_DPICHANGED` makes winit rescale the
-   window to keep its logical size — correct for the size, but the work-area
-   clamp ran against the old ratio, so the final rect can exceed the *target*
-   monitor's work area. Proper fix: query the target monitor's DPI
-   (`GetDpiForMonitor`, which needs the `Win32_UI_HiDpi` feature on the `windows`
-   crate) and clamp with it, or run the placement twice and keep the second
-   result. Not done here to keep the patch reviewable.
-2. **Live scaling change.** The `.slint` floor is recomputed on startup and on
-   every tray show, not when Windows broadcasts a DPI change mid-session. The
-   persisted-geometry latch (`PLACEMENT_APPLIED`) is intentionally untouched: it
-   is what stops a tray hide/show cycle from yanking the window back to its saved
-   position.
-3. **Non-Windows floor.** `logical_work_area` on macOS/Linux uses the full
-   monitor size because winit does not expose the work area. That can only leave
-   the floor alone (never raise it), so it is safe but not exact.
-4. **DPI awareness** comes from winit at runtime; the portable exe carries no
+1. **Non-Windows floor approximation.** `logical_work_area` on macOS/Linux uses
+   the full monitor size from winit minus a fixed 48 logical-px panel/Dock
+   reserve (`NON_WINDOWS_PANEL_RESERVE_HEIGHT`) because winit does not expose the
+   OS work area directly. That avoids overflowing past standard panels, though
+   unusually tall or multi-edge panels can differ from 48 px.
+2. **DPI awareness** comes from winit at runtime; the portable exe carries no
    manifest entry. If packaging ever adds a manifest with system-DPI awareness,
    this whole layer needs revisiting (`GetWindowPlacement` would start returning
    virtualised coordinates).
-5. **The floor is duplicated** between `ui/appwindow.slint` and
+3. **The floor is duplicated** between `ui/appwindow.slint` and
    `ui_sync::DESIGN_MIN_*` (`geometry::MIN_LOGICAL_*`). One side is compiled by
    slint-build, so there is no shared constant; the tests pin both.
+4. **Tray hide/show latch.** The persisted-geometry latch (`PLACEMENT_APPLIED`)
+   is intentionally untouched so a tray hide/show cycle does not yank a moved
+   window back to its startup coordinates; `apply_window_min_size` still runs on
+   tray show and on `WM_DPICHANGED` / `WindowEvent::ScaleFactorChanged`.
 
 ## 10. Rollback
 

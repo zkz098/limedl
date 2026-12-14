@@ -76,9 +76,11 @@ pub fn trim_working_set() {
 }
 
 mod geometry;
+mod geometry_winit;
 mod os_info;
 
 pub use geometry::*;
+pub use geometry_winit::*;
 pub use os_info::*;
 
 // ── Windows-only: drag-and-drop + WM_COPYDATA IPC ───────────────────────────
@@ -95,6 +97,8 @@ type DropCallback = Box<dyn Fn(Vec<String>) + Send + Sync + 'static>;
 type CopyDataCallback = Box<dyn Fn(Option<String>) + Send + Sync + 'static>;
 #[cfg(windows)]
 type ShowCallback = Box<dyn Fn() + Send + Sync + 'static>;
+#[cfg(windows)]
+type DpiChangedCallback = Box<dyn Fn() + Send + Sync + 'static>;
 
 #[cfg(windows)]
 static DROP_CALLBACK: Mutex<Option<DropCallback>> = Mutex::new(None);
@@ -102,6 +106,8 @@ static DROP_CALLBACK: Mutex<Option<DropCallback>> = Mutex::new(None);
 static COPYDATA_CALLBACK: Mutex<Option<CopyDataCallback>> = Mutex::new(None);
 #[cfg(windows)]
 static SHOW_CALLBACK: Mutex<Option<ShowCallback>> = Mutex::new(None);
+#[cfg(windows)]
+static DPI_CHANGED_CALLBACK: Mutex<Option<DpiChangedCallback>> = Mutex::new(None);
 #[cfg(windows)]
 static HOOK_INSTALLED: AtomicBool = AtomicBool::new(false);
 
@@ -124,8 +130,8 @@ use windows::Win32::UI::Shell::{
 #[cfg(windows)]
 use windows::Win32::UI::WindowsAndMessaging::{
     IsIconic, SIZE_MAXIMIZED, SIZE_MINIMIZED, SIZE_RESTORED, SW_HIDE, SW_RESTORE,
-    SetForegroundWindow, ShowWindow, WM_COPYDATA, WM_DROPFILES, WM_EXITSIZEMOVE, WM_SHOWWINDOW,
-    WM_SIZE,
+    SetForegroundWindow, ShowWindow, WM_COPYDATA, WM_DPICHANGED, WM_DROPFILES, WM_EXITSIZEMOVE,
+    WM_SHOWWINDOW, WM_SIZE,
 };
 
 /// Store the drag-drop / IPC callbacks without touching the OS window.
@@ -145,6 +151,12 @@ pub fn set_callbacks(
     *DROP_CALLBACK.lock() = Some(Box::new(on_drop));
     *COPYDATA_CALLBACK.lock() = Some(Box::new(on_copydata));
     *SHOW_CALLBACK.lock() = Some(Box::new(on_show));
+}
+
+/// Register a callback invoked when Windows sends `WM_DPICHANGED` to the main window.
+#[cfg(windows)]
+pub fn set_dpi_changed_callback(on_dpi_changed: impl Fn() + Send + Sync + 'static) {
+    *DPI_CHANGED_CALLBACK.lock() = Some(Box::new(on_dpi_changed));
 }
 
 /// Install the Win32 hooks (drag-and-drop + WM_COPYDATA) on the Slint window.
@@ -282,6 +294,7 @@ unsafe extern "system" fn subclass_proc(
             unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
         }
         WM_SIZE => on_size(hwnd, msg, wparam, lparam),
+        WM_DPICHANGED => on_dpi_changed(hwnd, msg, wparam, lparam),
         _ => unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) },
     }
 }
@@ -332,6 +345,21 @@ fn on_showwindow(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESUL
     unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
 }
 
+/// `WM_DPICHANGED`: refresh the cached scale factor before Win32/winit resizes
+/// the window so subsequent `WM_SIZE` captures never pair new pixels with the
+/// old scale, and notify the UI layer to recompute the work-area floor.
+#[cfg(windows)]
+fn on_dpi_changed(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if let Some(scale) = geometry::dpi_wparam_to_scale(wparam.0) {
+        geometry::update_known_scale(scale);
+    }
+    let result = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
+    if let Some(ref cb) = *DPI_CHANGED_CALLBACK.lock() {
+        cb();
+    }
+    result
+}
+
 /// `WM_COPYDATA`: decode the single-instance payload and run the callback.
 ///
 /// Returns `LRESULT(1)` when the payload was consumed, otherwise falls through
@@ -358,6 +386,21 @@ fn on_copydata(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT 
     unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
 }
 
+/// `WM_DPICHANGED`: refresh the cached scale factor before Win32/winit resizes
+/// the window so subsequent `WM_SIZE` captures never pair new pixels with the
+/// old scale, and notify the UI layer to recompute the work-area floor.
+#[cfg(windows)]
+fn on_dpi_changed(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if let Some(scale) = geometry::dpi_wparam_to_scale(wparam.0) {
+        geometry::update_known_scale(scale);
+    }
+    let result = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
+    if let Some(ref cb) = *DPI_CHANGED_CALLBACK.lock() {
+        cb();
+    }
+    result
+}
+
 /// Decode a `WM_COPYDATA` payload as UTF-8 text (empty payload → `None`).
 #[cfg(windows)]
 fn read_copydata_payload(cds: &COPYDATASTRUCT) -> Option<String> {
@@ -381,6 +424,21 @@ fn on_size(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
         trim_working_set();
     }
     unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
+}
+
+/// `WM_DPICHANGED`: refresh the cached scale factor before Win32/winit resizes
+/// the window so subsequent `WM_SIZE` captures never pair new pixels with the
+/// old scale, and notify the UI layer to recompute the work-area floor.
+#[cfg(windows)]
+fn on_dpi_changed(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if let Some(scale) = geometry::dpi_wparam_to_scale(wparam.0) {
+        geometry::update_known_scale(scale);
+    }
+    let result = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
+    if let Some(ref cb) = *DPI_CHANGED_CALLBACK.lock() {
+        cb();
+    }
+    result
 }
 
 /// Restore and bring the window to the foreground via Win32 APIs.
