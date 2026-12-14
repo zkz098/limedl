@@ -366,12 +366,65 @@ pub fn probe_window_renderer(ui: &MainWindow) {
     });
 }
 
+/// Design minimum the layout is tuned for, in logical pixels. Mirrors
+/// `min-width`/`min-height` in `ui/appwindow.slint`; the two cannot share one
+/// constant because the other side is compiled by slint-build.
+const DESIGN_MIN_WIDTH: f32 = 860.0;
+const DESIGN_MIN_HEIGHT: f32 = 560.0;
+/// Logical allowance for the title bar and resize frame: the monitor work area
+/// sizes the whole framed window, while the Slint minimum sizes the client area.
+const FRAME_ALLOWANCE_WIDTH: f32 = 16.0;
+const FRAME_ALLOWANCE_HEIGHT: f32 = 48.0;
+/// Never lower the window's floor past this even on a tiny desktop: below it the
+/// layout has nothing left to give.
+const ABSOLUTE_MIN_WIDTH: f32 = 480.0;
+const ABSOLUTE_MIN_HEIGHT: f32 = 320.0;
+
+/// Keep the window's minimum size inside the monitor's work area.
+///
+/// `min-width`/`min-height` are *logical* pixels, and Windows at 150%/200%
+/// leaves less logical work area than the design minimum: 1366x768 at 150% is
+/// about 910x485 logical, 1920x1080 at 200% about 960x516. A window that cannot
+/// shrink below 860x560 is then forced taller than the screen — and because the
+/// main view has no window-level scroll, the rows that end up below the taskbar
+/// are unreachable.
+///
+/// Lowering the floor to what the desktop actually offers lets the rest of the
+/// pipeline (work-area clamp, maximise, the sidebar/table scroll views) produce
+/// a window that is fully visible. A no-op until the native window exists, so it
+/// is safe to call from the placement retry loop.
+pub fn apply_window_min_size(ui: &MainWindow) {
+    let Some((work_w, work_h)) = platform_win::logical_work_area(ui.window()) else {
+        return;
+    };
+    let (min_w, min_h) = min_size_for_work_area(work_w, work_h);
+    if (ui.get_min_window_width() - min_w).abs() > 0.5 {
+        ui.set_min_window_width(min_w);
+    }
+    if (ui.get_min_window_height() - min_h).abs() > 0.5 {
+        ui.set_min_window_height(min_h);
+    }
+}
+
+/// The floor that fits a work area of `work_w` x `work_h` logical pixels, minus
+/// the frame allowance and clamped to `[ABSOLUTE_MIN_*, DESIGN_MIN_*]`.
+fn min_size_for_work_area(work_w: f32, work_h: f32) -> (f32, f32) {
+    (
+        (work_w - FRAME_ALLOWANCE_WIDTH).clamp(ABSOLUTE_MIN_WIDTH, DESIGN_MIN_WIDTH),
+        (work_h - FRAME_ALLOWANCE_HEIGHT).clamp(ABSOLUTE_MIN_HEIGHT, DESIGN_MIN_HEIGHT),
+    )
+}
+
 pub fn restore_and_show_window(ui: &MainWindow, store: Option<&TaskStore>) {
     platform_win::set_window_visible(true);
     let _ = ui.show();
     probe_window_renderer(ui);
     ui.window().set_minimized(false);
     ui.window().request_redraw();
+    // Before the placement is applied: a minimum that does not fit the work area
+    // makes the window manager refuse to shrink the window, which is what leaves
+    // the bottom of the UI off-screen on a scaled desktop.
+    apply_window_min_size(ui);
     if let Some(base_dir) = platform_win::get_base_dir() {
         platform_win::ensure_restored_window_placement(
             ui.window(),
@@ -390,11 +443,13 @@ pub fn restore_and_show_window(ui: &MainWindow, store: Option<&TaskStore>) {
 }
 
 pub fn schedule_window_placement_restore(ui: &MainWindow, base_dir: &std::path::Path) {
+    apply_window_min_size(ui);
     if platform_win::ensure_restored_window_placement(
         ui.window(),
         base_dir,
         ui.window().is_maximized(),
     ) {
+        apply_window_min_size(ui);
         return;
     }
 
@@ -410,11 +465,16 @@ pub fn schedule_window_placement_restore(ui: &MainWindow, base_dir: &std::path::
                 timer_for_cb.stop();
                 return;
             };
+            apply_window_min_size(&ui);
             if platform_win::ensure_restored_window_placement(
                 ui.window(),
                 &base_dir,
                 ui.window().is_maximized(),
             ) {
+                // The placement may have moved the window to a monitor with a
+                // different scale, so the floor is recomputed once from the
+                // monitor it actually landed on.
+                apply_window_min_size(&ui);
                 timer_for_cb.stop();
             }
         },
@@ -447,4 +507,27 @@ pub fn apply_opacity_preset(ui: &MainWindow, preset: &BackgroundOpacityPreset) {
         BackgroundOpacityPreset::Frosted => OpacityPreset::Frosted,
     };
     ui.global::<Theme>().set_opacity_preset(slint_preset);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The floor has to come down when the desktop is small or scaled: 1280x688
+    /// (1080p at 150%) and 1024x540 (768p at 125%) are the shapes that used to
+    /// force a window taller than the screen.
+    #[test]
+    fn the_window_floor_shrinks_to_the_work_area() {
+        assert_eq!(min_size_for_work_area(1280.0, 688.0), (860.0, 560.0));
+        assert_eq!(min_size_for_work_area(910.0, 485.0), (860.0, 437.0));
+        assert_eq!(min_size_for_work_area(1024.0, 540.0), (860.0, 492.0));
+    }
+
+    /// It is still a floor: a big desktop gets the design minimum back, and an
+    /// absurdly small one is not allowed to collapse the window to nothing.
+    #[test]
+    fn the_window_floor_is_bounded_on_both_sides() {
+        assert_eq!(min_size_for_work_area(3840.0, 2100.0), (860.0, 560.0));
+        assert_eq!(min_size_for_work_area(400.0, 300.0), (480.0, 320.0));
+    }
 }

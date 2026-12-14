@@ -43,8 +43,17 @@ export component MainWindow inherits Window {
     // collapse the toolbar's real minimum exceeds this floor, and a maximized
     // window cannot grow past the monitor work area, so the right-hand actions
     // clip with no horizontal scroll to reach them.
-    min-width: 860px;
-    min-height: 560px;
+    //
+    // Design minimum, in logical pixels. `ui_sync::apply_window_min_size` lowers
+    // these two before the window is placed when the monitor's work area is
+    // smaller: Windows at 150%/200% can leave less *logical* work area than the
+    // design minimum (1366x768 at 150% is ~910x485), and a window that cannot
+    // shrink below it is forced taller than the screen — its bottom rows then sit
+    // off-screen with nothing to scroll them back.
+    in property <length> min_window_width: 860px;
+    in property <length> min_window_height: 560px;
+    min-width: root.min_window_width;
+    min-height: root.min_window_height;
     preferred-width: 1200px;
     preferred-height: 660px;
     in-out property <bool> sidebar_collapsed: false;

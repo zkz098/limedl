@@ -24,9 +24,14 @@ const CHROME: &[&str] = &[
     "MainWindow::search_box",
 ];
 
-/// The declared `min-width`/`min-height` from `appwindow.slint`. The toolbar used
-/// to clip its last button at 1000px, which is why the minimum is 1100px now —
-/// but that floor is only safe while the BT status pills are collapsed (see
+/// The size the layout is validated at — *not* the window's declared floor.
+/// `appwindow.slint` declares 860x560 logical, and `ui_sync::apply_window_min_size`
+/// lowers even that when the monitor work area is smaller than the design
+/// minimum (a scaled Windows desktop), so the genuinely hard cases live in
+/// [`compact_sidebar_fits_half_screen_and_narrow_viewports`] and
+/// [`the_chrome_fits_on_small_work_areas_and_maximized_windows`]. The toolbar
+/// used to clip its last button at 1000px, which is why this comfort size is
+/// 1100px — but that is only safe while the BT status pills are collapsed (see
 /// [`bt_status_pills_collapse_before_they_clip_the_toolbar`]).
 const MIN_SIZE: (f32, f32) = (1100.0, 660.0);
 

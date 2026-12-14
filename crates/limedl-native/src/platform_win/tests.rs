@@ -28,6 +28,7 @@ fn window_geometry_save_and_load_roundtrip() {
         width: 1280,
         height: 800,
         is_maximized: false,
+        scale: 1.0,
     };
 
     save_window_geometry(&temp_dir, &geom);
@@ -41,6 +42,7 @@ fn window_geometry_save_and_load_roundtrip() {
         width: 200, // too small
         height: 150,
         is_maximized: false,
+        scale: 1.0,
     };
     save_window_geometry(&temp_dir, &invalid_geom);
     assert_eq!(load_window_geometry(&temp_dir), None);
@@ -57,6 +59,7 @@ fn test_clamp_geometry_to_work_area() {
         width: 1280,
         height: 720,
         is_maximized: false,
+        scale: 1.0,
     };
     let clamped = clamp_geometry_to_work_area(&normal, 0, 0, 1920, 1040);
     assert_eq!(clamped, normal);
@@ -68,6 +71,7 @@ fn test_clamp_geometry_to_work_area() {
         width: 2560,
         height: 1440,
         is_maximized: true,
+        scale: 1.0,
     };
     let clamped = clamp_geometry_to_work_area(&oversized, 0, 0, 1366, 728);
     assert_eq!(clamped.width, 1366);
@@ -83,6 +87,7 @@ fn test_clamp_geometry_to_work_area() {
         width: 1200,
         height: 700,
         is_maximized: false,
+        scale: 1.0,
     };
     let clamped = clamp_geometry_to_work_area(&hanging, 0, 0, 1920, 1080);
     assert_eq!(clamped.width, 1200);
@@ -97,6 +102,7 @@ fn test_clamp_geometry_to_work_area() {
         width: 1000,
         height: 600,
         is_maximized: false,
+        scale: 1.0,
     };
     let clamped = clamp_geometry_to_work_area(&off_top_left, 0, 0, 1920, 1080);
     assert_eq!(clamped.x, 0);
@@ -122,6 +128,7 @@ fn saved_geometry_passes_the_visibility_guard() {
         width: 1024,
         height: 720,
         is_maximized: true,
+        scale: 1.0,
     };
     save_window_geometry(base, &saved);
     let loaded = load_window_geometry(base).expect("geometry must round trip");
@@ -138,6 +145,7 @@ fn off_screen_geometry_is_rejected_by_the_guard() {
         width: 1024,
         height: 720,
         is_maximized: false,
+        scale: 1.0,
     };
     assert!(!is_geometry_visible_on_any_monitor(&stale));
 }
@@ -153,6 +161,7 @@ fn undersized_geometry_is_rejected_on_load() {
         width: MIN_WINDOW_WIDTH - 1,
         height: MIN_WINDOW_HEIGHT,
         is_maximized: false,
+        scale: 1.0,
     };
     save_window_geometry(dir.path(), &too_small);
     assert_eq!(load_window_geometry(dir.path()), None);
@@ -212,6 +221,7 @@ fn find_matching_monitor_rect_matches_active_and_rejects_disconnected() {
         width: 1280,
         height: 720,
         is_maximized: false,
+        scale: 1.0,
     };
     assert_eq!(
         find_matching_monitor_rect(&on_primary, &monitors),
@@ -225,6 +235,7 @@ fn find_matching_monitor_rect_matches_active_and_rejects_disconnected() {
         width: 1280,
         height: 720,
         is_maximized: false,
+        scale: 1.0,
     };
     assert_eq!(
         find_matching_monitor_rect(&on_secondary, &monitors),
@@ -238,6 +249,103 @@ fn find_matching_monitor_rect_matches_active_and_rejects_disconnected() {
         width: 1280,
         height: 720,
         is_maximized: false,
+        scale: 1.0,
     };
     assert_eq!(find_matching_monitor_rect(&disconnected, &monitors), None);
+}
+
+/// A rect captured at one display scaling has to come back with the same
+/// *logical* size at another one.
+///
+/// The regression: the file stored physical pixels only, so a 1200x660 window
+/// saved on a 100% desktop was restored as 1200x660 physical on a 150% one —
+/// 800x440 logical, far under the 860x560 layout minimum, which clipped the
+/// toolbar and the bottom of the list.
+#[test]
+fn geometry_keeps_its_logical_size_across_display_scaling_changes() {
+    let saved = WindowGeometry {
+        x: 120,
+        y: 80,
+        width: 1200,
+        height: 660,
+        is_maximized: false,
+        scale: 1.0,
+    };
+
+    let at_150 = saved.rescaled_to(1.5);
+    assert_eq!((at_150.width, at_150.height), (1800, 990));
+    assert_eq!((at_150.x, at_150.y), (120, 80));
+    assert_eq!(at_150.scale, 1.5);
+
+    // Round trip: the logical size is what is preserved, not the pixel count.
+    let back = at_150.rescaled_to(1.0);
+    assert_eq!((back.width, back.height), (1200, 660));
+
+    // 125% is the most common laptop step and produces fractional pixels.
+    let at_125 = saved.rescaled_to(1.25);
+    assert_eq!((at_125.width, at_125.height), (1500, 825));
+
+    // A legacy file (no `scale` field) behaves as if captured at 100%.
+    let legacy: WindowGeometry =
+        serde_json::from_str(r#"{"x":10,"y":20,"width":1200,"height":660,"is_maximized":false}"#)
+            .expect("a scale-less file still loads");
+    assert_eq!(legacy.scale, 1.0);
+    assert_eq!(legacy.rescaled_to(2.0).width, 2400);
+}
+
+/// The restore path must never hand the window manager a rect below the layout
+/// minimum: an undersized saved rect is raised to `MIN_LOGICAL_*` at the current
+/// scale (and the stored scale is sanitized on the way out).
+#[test]
+fn a_restored_window_is_raised_to_the_design_minimum() {
+    let tiny = WindowGeometry {
+        x: 0,
+        y: 0,
+        width: 700,
+        height: 500,
+        is_maximized: false,
+        scale: 1.0,
+    };
+    let clamped = clamp_geometry_to_work_area(&tiny, 0, 0, 1920, 1040);
+    // 860x560, i.e. `MIN_LOGICAL_WIDTH` x `MIN_LOGICAL_HEIGHT` at 100%.
+    assert_eq!((clamped.width, clamped.height), (860, 560));
+    assert_eq!(clamped.scale, 1.0);
+}
+
+/// …but the monitor still wins. On 1366x768 at 150% the work area is only
+/// 1366x728 physical while the 860x560 logical minimum is 1290x840 physical, so
+/// the height cannot be satisfied; the clamp must stop at the work area instead
+/// of pushing the window off the bottom of the screen. `ui_sync` lowers the
+/// `.slint` minimum for this case.
+#[test]
+fn the_work_area_wins_over_the_design_minimum() {
+    let saved = WindowGeometry {
+        x: 0,
+        y: 0,
+        width: 1200,
+        height: 660,
+        is_maximized: false,
+        scale: 1.5,
+    };
+    let clamped = clamp_geometry_to_work_area(&saved, 0, 0, 1366, 728);
+    assert_eq!(
+        clamped.width, 1290,
+        "raised to the design minimum, which fits"
+    );
+    assert_eq!(
+        clamped.height, 660,
+        "kept as-is: the minimum is taller than the screen"
+    );
+    assert_eq!(clamped.scale, 1.5);
+}
+
+/// The window floor lives in the `.slint` file and starts at the design value;
+/// only `ui_sync::apply_window_min_size` may lower it, and only once a native
+/// window exists to measure.
+#[test]
+fn the_window_floor_defaults_to_the_design_minimum() {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = crate::MainWindow::new().unwrap();
+    assert_eq!(ui.get_min_window_width(), 860.0);
+    assert_eq!(ui.get_min_window_height(), 560.0);
 }

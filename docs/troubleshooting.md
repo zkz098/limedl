@@ -72,6 +72,41 @@ logged once per download session, and the download continues regardless. There i
 also no fallback for a system without logind: such a host keeps its own power
 policy.
 
+## Windows display scaling: the UI is cut off, or the window is taller than the screen
+
+**Symptom**: with display scaling at 125% or more, the main window opens with its
+bottom (batch bar, last list rows) or right edge off the screen, and/or comes back
+much smaller than it was left at (toolbar collapsed to icon-only buttons). At
+100% everything is fine.
+
+**Cause**: two unit bugs that were fixed together — the saved window rect was
+physical pixels with no DPI recorded (so a rect captured at 100% became a
+logically smaller window at 150%), and the window minimum (860x560 *logical* px)
+could exceed the *logical* work area of a scaled desktop (1366x768 at 150% is
+~910x485), which forced the window taller than the screen. Full analysis, the new
+invariants and the remaining limitations:
+[windows-hidpi-window-sizing.md](windows-hidpi-window-sizing.md).
+
+**On a build without the fix**:
+
+1. Delete `window_state.json` from the app data directory (the one holding
+   `downloads/`: `%LOCALAPPDATA%\limedl\` on Windows, or whatever
+   `LIMEDL_DATA_DIR` points at); the next start uses the preferred size instead
+   of the saved rect.
+2. Maximizing the window avoids the min-size problem, because the window manager
+   sizes a maximized window to the work area.
+3. Setting the display scaling back to 100% is the only way to make an *existing*
+   saved rect behave as it did, because the rect is stored in physical pixels.
+
+**With the fix**, the restore log line carries the ratio it converted to:
+
+```
+窗口位置已恢复: (120, 80) 1800x990 (最大化: false, 缩放: 1.5, 已应用: true)
+```
+
+If that line reports a rect that still exceeds the monitor, see the mixed-DPI
+limitation in the runbook before filing a bug.
+
 ## Accepted warnings (do not need fixing)
 
 These used to be documented here and all came from the retired Tauri shell

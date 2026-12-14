@@ -81,6 +81,7 @@ release if a dependency raises it again.
 
 - Rust structs: `#[serde(rename_all = "camelCase")]`. Enums: `#[serde(rename_all = "snake_case")]`.
 - Native UI (Slint): use `Theme.c<hex>` tokens from `ui/theme.slint` (never hardcoded hex, except the literals `theme.rs` lists as identical in both schemes), `@tr(...)` for all user-visible strings in `.slint`, and `i18n::format_*` / `i18n::tr` helpers for Rust-side text. Both sides read the same `.po` catalogs; see `docs/i18n.md`.
+- Window sizing: the window floor lives in the `min_window_width`/`min_window_height` properties of `ui/appwindow.slint`, not in a literal `min-width`/`min-height`, because `ui_sync::apply_window_min_size` lowers it to the monitor work area before the window is placed. Layout sizes are logical pixels, window-state/`Win32` rects are physical — never compare the two without `Window::scale_factor()`. See `docs/windows-hidpi-window-sizing.md`.
 - Settings: a field lives in `SettingsFormData` (`ui/types.slint`) and one row of the table in `src/bridge/forms/fields.rs`. The table's completeness test fails when `AppSettings` gains a leaf that no dialog field writes.
 - Formatting: `cargo fmt --all` before committing — `check-rust` runs it as a gate, pinned to rustfmt 1.99.0 so a Rust release cannot reformat the tree unasked. `rustfmt.toml` is minimal on purpose (the options that would follow this repo's hand-laid tables are nightly-only and silently ignored on stable); where a table must stay hand-laid, use `#[rustfmt::skip]` with the reason next to it.
 - Line endings: every text file is LF, in the repository **and** in the working tree (`.gitattributes`). On Windows that means the editor must keep LF (VS Code, RustRover and `rust-analyzer` default to it); a checkout made before the switch keeps CRLF on disk — refresh it once with `git rm --cached -r . && git reset --hard`.
@@ -96,6 +97,7 @@ are hand-maintained — update them **after** changing the behavior they describ
 | Build / CI / release operations | `docs/ci-operations.md` |
 | Self-update key rotation | `docs/update-signing-key.md` |
 | Known issues & accepted warnings | `docs/troubleshooting.md` |
+| Windows HiDPI window sizing (scaled desktops, clipped UI) | `docs/windows-hidpi-window-sizing.md` |
 | Linux desktop build & packaging | `docs/desktop-build-and-packaging.md` |
 | Manual smoke testing / MCP | `docs/manual-smoke-testing.md` |
 | Headless server daemon (NAS / 软路由) | `docs/server-daemon.md` |

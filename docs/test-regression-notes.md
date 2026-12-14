@@ -11,6 +11,18 @@ dialog-swallowed shortcuts, ascending column sorts, the
 language cards, window-geometry clamping and the pinned table action column.
 When adding a UI test case, start from those directions.
 
+Window sizing across display scalings has its own note. It is **not** covered by
+the in-process suite, and cannot be: the testing backend has no `HWND`, so
+`apply_restored_window_placement` returns before it touches Win32, and its size
+assertions read the root element's size — a root clamped to `min-height` still
+looks "inside the window". Those cases live in `platform_win/tests.rs` as pure
+functions (`rescaled_to`, the logical floor, "work area wins"), plus
+`ui_sync::min_size_for_work_area` for the `.slint` floor. Two traps when adding
+to them: `TestUi::set_window_size` can produce sizes the real Windows backend
+refuses (it enforces the `.slint` minimum), and `set_scale_factor` only
+dispatches a scene event — it says nothing about whether the window fits. See
+[windows-hidpi-window-sizing.md](windows-hidpi-window-sizing.md).
+
 ## Logging rotation / retention tests
 
 `logging.rs`'s `#[cfg(test)] mod tests` only tests the filesystem layer and never
