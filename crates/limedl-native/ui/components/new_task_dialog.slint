@@ -2,56 +2,23 @@ import { CustomTextInput, CustomCheckBox, IconButton, PrimaryButton, SecondaryBu
 import { ScrollView, TextEdit } from "std-widgets.slint";
 
 import { Theme } from "../theme.slint";
-import { NewTaskTorrentFileItem } from "../types.slint";
 import { MainActions } from "main/actions.slint";
+import { NewTaskState } from "new_task/state.slint";
 
 export component NewTaskDialog inherits Rectangle {
-    // ── Two-way bound fields (persist on MainWindow across dialog reopen) ──
-    in-out property <string> new_task_url;
-    in-out property <string> new_task_dir;
-    in-out property <string> new_task_filename;
-    in-out property <string> new_task_checksum;
-    // One `Name: value` per line; auto-filled from a pasted aria2c command and
-    // still editable before the task starts.
-    in-out property <string> new_task_headers;
-    in property <string> default_download_dir;
-
-    // Set when a pasted `aria2c` command was recognized and applied.
-    in property <string> aria2_hint: "";
-
-    // ── Checksum probe state (driven from Rust) ──
-    // probe_state: "idle" | "probing" | "found" | "missing" | "not_http"
-    in property <string> probe_state: "idle";
-    in property <string> probe_status_text: "";
-
-    // ── Torrent preview state (driven from Rust) ──
-    // preview_state: "none" | "loading" | "ready" | "error"
-    in property <string> preview_state: "none";
-    in property <string> preview_status_text: "";
-    in property <string> preview_summary_text: "";
-    in property <[NewTaskTorrentFileItem]> torrent_files: [];
-
-    // ── Batch mode state (driven from Rust) ──
-    in property <string> batch_count_text: "";
-    in property <bool> batch_submitting: false;
-    in property <string> batch_status_text: "";
-
-    callback close();
-    callback submit(string, string, string);
-    callback probe_checksum();
-    callback reset_probe();
-    callback url_changed(string);
-    callback toggle_torrent_file(int);
-    callback set_all_torrent_files(bool);
-    callback batch_text_changed(string);
-    callback submit_batch(string, string);
-
-    in property <bool> is_open: false;
-
     // Reset the stale checksum when the URL is edited (detected hash is only
     // valid for the URL it was probed against).
-    changed new_task_url => {
-        root.reset_probe();
+    property <string> watched_url: NewTaskState.new_task_url;
+    changed watched_url => {
+        NewTaskState.reset_new_task_probe();
+    }
+
+    property <bool> is_open: NewTaskState.show_new_task_dialog;
+
+    changed is_open => {
+        if self.is_open && NewTaskState.new_task_batch_mode {
+            dialog_fs.focus();
+        }
     }
 
     width: 100%;
@@ -62,23 +29,37 @@ export component NewTaskDialog inherits Rectangle {
     background: Theme.bg_scrim;
     backdrop-blur: Theme.blur_scrim;
 
+    dialog_fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        enabled: root.is_open;
+
+        KeyBinding {
+            keys: @keys(Escape);
+            activated => { NewTaskState.close_new_task_dialog(); }
+        }
+
+        key-pressed(event) => {
+            if event.text == Key.Tab { reject } else { accept }
+        }
+
     TouchArea {
         enabled: root.is_open;
     }
 
     modal := Rectangle {
         width: min(parent.width - 40px, 660px);
-        height: min(parent.height - 32px, root.batch_mode || root.preview_state == "ready" ? 600px : 470px);
+        height: min(parent.height - 32px, NewTaskState.new_task_batch_mode || NewTaskState.new_task_preview_state == "ready" ? 600px : 470px);
         animate height { duration: 220ms; easing: spring; }
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2 + (root.is_open ? 0px : 14px);
         animate y { duration: 150ms; easing: spring; }
-        background: Theme.c171a20;
-        border-color: Theme.c2e3542;
+        background: Theme.bg_modal;
+        border-color: Theme.border_modal;
         border-width: 1px;
         border-radius: 12px;
         drop-shadow-blur: 24px;
-        drop-shadow-color: Theme.c000000cc;
+        drop-shadow-color: Theme.shadow_modal;
 
         VerticalLayout {
             padding: root.height < 600px ? 14px : 22px;
@@ -89,7 +70,7 @@ export component NewTaskDialog inherits Rectangle {
                 alignment: space-between;
                 Text {
                     text: @tr("New Download Task");
-                    color: Theme.cf3f4f6;
+                    color: Theme.text_primary;
                     font-size: 16px;
                     font-weight: 700;
                     vertical-alignment: center;
@@ -98,7 +79,7 @@ export component NewTaskDialog inherits Rectangle {
                 // (src/ui_tests/) and by element introspection (L2/MCP).
                 close_btn := IconButton {
                     icon: @image-url("../assets/icons/close-line.svg");
-                    clicked => { root.close(); }
+                    clicked => { NewTaskState.close_new_task_dialog(); }
                 }
             }
 
@@ -108,13 +89,13 @@ export component NewTaskDialog inherits Rectangle {
                 spacing: 8px;
                 single_tab := SecondaryButton {
                     text: @tr("Single Task");
-                    active: !root.batch_mode;
-                    clicked => { root.batch_mode = false; }
+                    active: !NewTaskState.new_task_batch_mode;
+                    clicked => { NewTaskState.new_task_batch_mode = false; }
                 }
                 batch_tab := SecondaryButton {
                     text: @tr("Batch Mode");
-                    active: root.batch_mode;
-                    clicked => { root.batch_mode = true; }
+                    active: NewTaskState.new_task_batch_mode;
+                    clicked => { NewTaskState.new_task_batch_mode = true; }
                 }
             }
 
@@ -130,7 +111,7 @@ export component NewTaskDialog inherits Rectangle {
                     spacing: 12px;
 
                     // ── Single mode content ──
-                    if !root.batch_mode : VerticalLayout {
+                    if !NewTaskState.new_task_batch_mode : VerticalLayout {
                         spacing: 6px;
 
                         // URL & Torrent Picker
@@ -138,7 +119,7 @@ export component NewTaskDialog inherits Rectangle {
                             alignment: space-between;
                             Text {
                                 text: @tr("Download URL / Magnet / Local Torrent Path:");
-                                color: Theme.c9ca3af;
+                                color: Theme.text_muted;
                                 font-size: 12px;
                                 vertical-alignment: center;
                             }
@@ -152,22 +133,35 @@ export component NewTaskDialog inherits Rectangle {
                         // The ids are the handles the UI tests type into
                         // (src/ui_tests/): clicking one focuses its inner `TextInput`.
                         nt_url_input := CustomTextInput {
-                            text <=> root.new_task_url;
+                            property <bool> focus_trigger: root.is_open;
+
+                            init => {
+                                if root.is_open {
+                                    self.focus_input();
+                                }
+                            }
+                            changed focus_trigger => {
+                                if self.focus_trigger {
+                                    self.focus_input();
+                                }
+                            }
+
+                            text <=> NewTaskState.new_task_url;
                             placeholder: @tr("http://, https://, magnet:?xt=, aria2c ..., or select a local .torrent file");
                             // `edited` (not `changed`) so the parser reacts to the
                             // user's paste, not to the URL a payload writes in.
-                            edited(text) => { root.url_changed(text); }
+                            edited(text) => { NewTaskState.new_task_url_changed(text); }
                             accepted => {
-                                if !root.batch_mode && root.new_task_url != "" {
-                                    root.submit(root.new_task_url, root.new_task_dir, root.new_task_filename);
+                                if !NewTaskState.new_task_batch_mode && NewTaskState.new_task_url != "" {
+                                    NewTaskState.submit_new_task(NewTaskState.new_task_url, NewTaskState.new_task_dir, NewTaskState.new_task_filename);
                                 }
                             }
                         }
 
                         // Feedback for a pasted `aria2c ...` command line.
-                        if root.aria2_hint != "" : Text {
-                            text: root.aria2_hint;
-                            color: Theme.c84cc16;
+                        if NewTaskState.new_task_aria2_hint != "" : Text {
+                            text: NewTaskState.new_task_aria2_hint;
+                            color: Theme.accent_primary;
                             font-size: 11px;
                             overflow: elide;
                             vertical-alignment: center;
@@ -180,14 +174,14 @@ export component NewTaskDialog inherits Rectangle {
                                 alignment: space-between;
                                 Text {
                                     text: @tr("Checksum (Optional):");
-                                    color: Theme.c9ca3af;
+                                    color: Theme.text_muted;
                                     font-size: 12px;
                                     vertical-alignment: center;
                                 }
-                                if root.probe_status_text != "" : Text {
-                                    text: root.probe_status_text;
-                                    color: root.probe_state == "found" ? Theme.c84cc16 : (
-                                        root.probe_state == "missing" || root.probe_state == "not_http" ? Theme.cf59e0b : Theme.c9ca3af);
+                                if NewTaskState.new_task_probe_status_text != "" : Text {
+                                    text: NewTaskState.new_task_probe_status_text;
+                                    color: NewTaskState.new_task_probe_state == "found" ? Theme.accent_primary : (
+                                        NewTaskState.new_task_probe_state == "missing" || NewTaskState.new_task_probe_state == "not_http" ? Theme.status_amber : Theme.text_muted);
                                     font-size: 11px;
                                     vertical-alignment: center;
                                 }
@@ -195,58 +189,58 @@ export component NewTaskDialog inherits Rectangle {
                             HorizontalLayout {
                                 spacing: 8px;
                                 nt_checksum_input := CustomTextInput {
-                                    text <=> root.new_task_checksum;
+                                    text <=> NewTaskState.new_task_checksum;
                                     placeholder: @tr("SHA-256, SHA-512, or BLAKE3 hash");
                                     accepted => {
-                                        if !root.batch_mode && root.new_task_url != "" {
-                                            root.submit(root.new_task_url, root.new_task_dir, root.new_task_filename);
+                                        if !NewTaskState.new_task_batch_mode && NewTaskState.new_task_url != "" {
+                                            NewTaskState.submit_new_task(NewTaskState.new_task_url, NewTaskState.new_task_dir, NewTaskState.new_task_filename);
                                         }
                                     }
                                 }
                                 nt_probe_btn := SecondaryButton {
                                     text: @tr("Detect Checksum");
-                                    enabled: root.new_task_url != "" && root.probe_state != "probing";
-                                    clicked => { root.probe_checksum(); }
+                                    enabled: NewTaskState.new_task_url != "" && NewTaskState.new_task_probe_state != "probing";
+                                    clicked => { NewTaskState.probe_new_task_checksum(); }
                                 }
                             }
                         }
 
                         // Torrent file pre-selection (shown after a torrent is previewed)
-                        if root.preview_state != "none" : VerticalLayout {
+                        if NewTaskState.new_task_preview_state != "none" : VerticalLayout {
                             spacing: 6px;
                             HorizontalLayout {
                                 alignment: space-between;
                                 Text {
                                     text: @tr("Torrent Contents");
-                                    color: Theme.ca3e635;
+                                    color: Theme.accent_hover;
                                     font-size: 12px;
                                     font-weight: 600;
                                     vertical-alignment: center;
                                 }
                                 HorizontalLayout {
                                     spacing: 4px;
-                                    if root.preview_state == "ready" : IconButton {
+                                    if NewTaskState.new_task_preview_state == "ready" : IconButton {
                                         text: @tr("Select All");
-                                        text_color: Theme.c9ca3af;
-                                        clicked => { root.set_all_torrent_files(true); }
+                                        text_color: Theme.text_muted;
+                                        clicked => { NewTaskState.set_all_new_task_files(true); }
                                     }
-                                    if root.preview_state == "ready" : IconButton {
+                                    if NewTaskState.new_task_preview_state == "ready" : IconButton {
                                         text: @tr("Deselect");
-                                        text_color: Theme.c9ca3af;
-                                        clicked => { root.set_all_torrent_files(false); }
+                                        text_color: Theme.text_muted;
+                                        clicked => { NewTaskState.set_all_new_task_files(false); }
                                     }
                                 }
                             }
 
                             Rectangle {
                                 clip: true;
-                                height: root.preview_state == "ready" ? (root.height < 600px ? 120px : 160px) : 0px;
-                                opacity: root.preview_state == "ready" ? 1.0 : 0.0;
+                                height: NewTaskState.new_task_preview_state == "ready" ? (root.height < 600px ? 120px : 160px) : 0px;
+                                opacity: NewTaskState.new_task_preview_state == "ready" ? 1.0 : 0.0;
                                 animate height { duration: 200ms; easing: ease-out; }
                                 animate opacity { duration: 160ms; easing: ease-out; }
-                                background: Theme.c14171d;
-                                border-color: Theme.c2b313d;
-                                border-width: root.preview_state == "ready" ? 1px : 0px;
+                                background: Theme.bg_card;
+                                border-color: Theme.border_default;
+                                border-width: NewTaskState.new_task_preview_state == "ready" ? 1px : 0px;
                                 border-radius: 6px;
 
                                 ScrollView {
@@ -258,14 +252,14 @@ export component NewTaskDialog inherits Rectangle {
                                         spacing: 4px;
                                         alignment: start;
 
-                                        for f in root.torrent_files : HorizontalLayout {
+                                        for f in NewTaskState.new_task_torrent_files : HorizontalLayout {
                                             spacing: 8px;
                                             height: 24px;
                                             VerticalLayout {
                                                 alignment: center;
                                                 CustomCheckBox {
                                                     checked: f.included;
-                                                    toggled => { root.toggle_torrent_file(f.index); }
+                                                    toggled => { NewTaskState.toggle_new_task_file(f.index); }
                                                 }
                                             }
                                             VerticalLayout {
@@ -273,7 +267,7 @@ export component NewTaskDialog inherits Rectangle {
                                                 horizontal-stretch: 1;
                                                 Text {
                                                     text: f.path;
-                                                    color: Theme.cd1d5db;
+                                                    color: Theme.text_secondary;
                                                     font-size: 12px;
                                                     overflow: elide;
                                                     vertical-alignment: center;
@@ -283,7 +277,7 @@ export component NewTaskDialog inherits Rectangle {
                                                 alignment: center;
                                                 Text {
                                                     text: f.size_text;
-                                                    color: Theme.c8b95a5;
+                                                    color: Theme.text_label;
                                                     font-size: 11px;
                                                     vertical-alignment: center;
                                                 }
@@ -295,10 +289,10 @@ export component NewTaskDialog inherits Rectangle {
 
                             // Preview status line: loading / error / summary
                             Text {
-                                text: root.preview_state == "ready"
-                                    ? root.preview_summary_text
-                                    : root.preview_status_text;
-                                color: root.preview_state == "error" ? Theme.cf87171 : Theme.c9ca3af;
+                                text: NewTaskState.new_task_preview_state == "ready"
+                                    ? NewTaskState.new_task_preview_summary_text
+                                    : NewTaskState.new_task_preview_status_text;
+                                color: NewTaskState.new_task_preview_state == "error" ? Theme.status_danger_text : Theme.text_muted;
                                 font-size: 12px;
                                 overflow: elide;
                                 vertical-alignment: center;
@@ -307,19 +301,19 @@ export component NewTaskDialog inherits Rectangle {
                     }
 
                     // ── Batch mode content ──
-                    if root.batch_mode : VerticalLayout {
+                    if NewTaskState.new_task_batch_mode : VerticalLayout {
                         spacing: 6px;
 
                         Text {
                             text: @tr("Batch URLs (one per line, # comments, [01-20] ranges supported):");
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 12px;
                         }
 
                         Rectangle {
                             height: root.height < 600px ? 130px : 180px;
-                            background: Theme.c14161b;
-                            border-color: te.has-focus ? Theme.c84cc16 : Theme.c2b313d;
+                            background: Theme.bg_input;
+                            border-color: te.has-focus ? Theme.accent_primary : Theme.border_default;
                             border-width: 1px;
                             border-radius: 6px;
                             clip: true;
@@ -331,23 +325,23 @@ export component NewTaskDialog inherits Rectangle {
                                 height: parent.height - 16px;
                                 wrap: word-wrap;
                                 font-size: 13px;
-                                text <=> root.batch_text;
-                                edited => { root.batch_text_changed(root.batch_text); }
+                                text <=> NewTaskState.new_task_batch_text;
+                                edited => { NewTaskState.new_task_batch_text_changed(NewTaskState.new_task_batch_text); }
                             }
                         }
 
                         HorizontalLayout {
                             spacing: 8px;
                             Text {
-                                text: root.batch_count_text;
-                                color: Theme.c9ca3af;
+                                text: NewTaskState.new_task_batch_count_text;
+                                color: Theme.text_muted;
                                 font-size: 12px;
                                 vertical-alignment: center;
                             }
                             Rectangle {}
                             Text {
-                                text: root.batch_status_text;
-                                color: Theme.cf59e0b;
+                                text: NewTaskState.new_task_batch_status_text;
+                                color: Theme.status_amber;
                                 font-size: 12px;
                                 vertical-alignment: center;
                             }
@@ -359,17 +353,17 @@ export component NewTaskDialog inherits Rectangle {
                         spacing: 6px;
                         Text {
                             text: @tr("Save Directory:");
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 12px;
                         }
                         HorizontalLayout {
                             spacing: 8px;
                             nt_dir_input := CustomTextInput {
-                                text <=> root.new_task_dir;
-                                placeholder: root.default_download_dir;
+                                text <=> NewTaskState.new_task_dir;
+                                placeholder: NewTaskState.default_download_dir;
                                 accepted => {
-                                    if !root.batch_mode && root.new_task_url != "" {
-                                        root.submit(root.new_task_url, root.new_task_dir, root.new_task_filename);
+                                    if !NewTaskState.new_task_batch_mode && NewTaskState.new_task_url != "" {
+                                        NewTaskState.submit_new_task(NewTaskState.new_task_url, NewTaskState.new_task_dir, NewTaskState.new_task_filename);
                                     }
                                 }
                             }
@@ -382,15 +376,15 @@ export component NewTaskDialog inherits Rectangle {
                     }
 
                     // ── Single mode: Custom Filename ──
-                    if !root.batch_mode : VerticalLayout {
+                    if !NewTaskState.new_task_batch_mode : VerticalLayout {
                         spacing: 4px;
                         Text {
                             text: @tr("Custom Filename (Optional):");
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 12px;
                         }
                         nt_filename_input := CustomTextInput {
-                            text <=> root.new_task_filename;
+                            text <=> NewTaskState.new_task_filename;
                             placeholder: @tr("Leave empty to auto-detect filename");
                         }
                     }
@@ -398,17 +392,17 @@ export component NewTaskDialog inherits Rectangle {
                     // ── Single mode: HTTP Headers ──
                     // Filled from a pasted aria2c `--header` value (usually a
                     // Cookie) and editable, so the user can review what is sent.
-                    if !root.batch_mode : VerticalLayout {
+                    if !NewTaskState.new_task_batch_mode : VerticalLayout {
                         spacing: 4px;
                         Text {
                             text: @tr("HTTP Headers (Optional, one per line):");
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 12px;
                         }
                         Rectangle {
                             height: 56px;
-                            background: Theme.c14161b;
-                            border-color: ht_edit.has-focus ? Theme.c84cc16 : Theme.c2b313d;
+                            background: Theme.bg_input;
+                            border-color: ht_edit.has-focus ? Theme.accent_primary : Theme.border_default;
                             border-width: 1px;
                             border-radius: 6px;
                             clip: true;
@@ -420,7 +414,7 @@ export component NewTaskDialog inherits Rectangle {
                                 height: parent.height - 12px;
                                 wrap: word-wrap;
                                 font-size: 12px;
-                                text <=> root.new_task_headers;
+                                text <=> NewTaskState.new_task_headers;
                             }
                         }
                     }
@@ -437,38 +431,35 @@ export component NewTaskDialog inherits Rectangle {
 
                 SecondaryButton {
                     text: @tr("Cancel");
-                    clicked => { root.close(); }
+                    clicked => { NewTaskState.close_new_task_dialog(); }
                 }
 
-                if !root.batch_mode : submit_btn := PrimaryButton {
+                if !NewTaskState.new_task_batch_mode : submit_btn := PrimaryButton {
                     text: @tr("Start Download");
                     icon: @image-url("../assets/icons/download-line.svg");
-                    enabled: root.new_task_url != "";
+                    enabled: NewTaskState.new_task_url != "";
                     clicked => {
-                        root.submit(
-                            root.new_task_url,
-                            root.new_task_dir == "" ? root.default_download_dir : root.new_task_dir,
-                            root.new_task_filename
+                        NewTaskState.submit_new_task(
+                            NewTaskState.new_task_url,
+                            NewTaskState.new_task_dir == "" ? NewTaskState.default_download_dir : NewTaskState.new_task_dir,
+                            NewTaskState.new_task_filename
                         );
                     }
                 }
 
-                if root.batch_mode : submit_batch_btn := PrimaryButton {
+                if NewTaskState.new_task_batch_mode : submit_batch_btn := PrimaryButton {
                     text: @tr("Add Batch Tasks");
                     icon: @image-url("../assets/icons/download-line.svg");
-                    enabled: !root.batch_submitting;
+                    enabled: !NewTaskState.new_task_batch_submitting;
                     clicked => {
-                        root.submit_batch(
-                            root.batch_text,
-                            root.new_task_dir == "" ? root.default_download_dir : root.new_task_dir
+                        NewTaskState.submit_new_task_batch(
+                            NewTaskState.new_task_batch_text,
+                            NewTaskState.new_task_dir == "" ? NewTaskState.default_download_dir : NewTaskState.new_task_dir
                         );
                     }
                 }
             }
         }
     }
-
-    // local state (declared last so the layout above can reference it)
-    in-out property <bool> batch_mode: false;
-    in-out property <string> batch_text: "";
+    }
 }

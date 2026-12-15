@@ -9,6 +9,12 @@ export component LabsDialog inherits Rectangle {
 
     property <bool> is_open: LabsState.show_labs;
 
+    changed is_open => {
+        if self.is_open {
+            dialog_fs.focus();
+        }
+    }
+
     width: 100%;
     height: 100%;
     visible: root.is_open || root.opacity > 0.01;
@@ -16,6 +22,20 @@ export component LabsDialog inherits Rectangle {
     animate opacity { duration: 160ms; easing: ease-out; }
     background: Theme.bg_scrim;
     backdrop-blur: Theme.blur_scrim;
+
+    dialog_fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        enabled: root.is_open;
+
+        KeyBinding {
+            keys: @keys(Escape);
+            activated => { LabsState.close_labs(); }
+        }
+
+        key-pressed(event) => {
+            if event.text == Key.Tab { reject } else { accept }
+        }
 
     TouchArea {
         enabled: root.is_open;
@@ -27,12 +47,12 @@ export component LabsDialog inherits Rectangle {
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2 + (root.is_open ? 0px : 14px);
         animate y { duration: 180ms; easing: spring; }
-        background: Theme.c171a20;
-        border-color: Theme.c2e3542;
+        background: Theme.bg_modal;
+        border-color: Theme.border_modal;
         border-width: 1px;
         border-radius: 12px;
         drop-shadow-blur: 24px;
-        drop-shadow-color: Theme.c000000cc;
+        drop-shadow-color: Theme.shadow_modal;
 
         VerticalLayout {
             padding: 20px;
@@ -48,7 +68,7 @@ export component LabsDialog inherits Rectangle {
                         alignment: center;
                         Image {
                             source: @image-url("../assets/icons/flask-line.svg");
-                            colorize: Theme.ca3e635;
+                            colorize: Theme.accent_hover;
                             width: 18px;
                             height: 18px;
                             image-fit: contain;
@@ -56,7 +76,7 @@ export component LabsDialog inherits Rectangle {
                     }
                     Text {
                         text: @tr("Labs");
-                        color: Theme.cf3f4f6;
+                        color: Theme.text_primary;
                         font-size: 16px;
                         font-weight: 700;
                         vertical-alignment: center;
@@ -100,9 +120,9 @@ export component LabsDialog inherits Rectangle {
 
             // Tab Content
             Rectangle {
-                background: Theme.c111418;
+                background: Theme.bg_toolbar;
                 border-radius: 8px;
-                border-color: Theme.c232832;
+                border-color: Theme.border_card;
                 border-width: 1px;
 
                 // ── Tab 0: CDN 网络优选 ──
@@ -156,5 +176,6 @@ export component LabsDialog inherits Rectangle {
                 }
             }
         }
+    }
     }
 }

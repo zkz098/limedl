@@ -2,6 +2,7 @@
 //! guard that has to swallow them while a dialog is open.
 
 use limedl_types::types::DownloadState;
+use slint::ComponentHandle;
 
 use super::super::{Key, http_task, http_wire, new_window};
 
@@ -114,7 +115,9 @@ pub(super) async fn an_open_dialog_swallows_the_space_and_delete_hotkeys() {
         http_task(2, "bravo.bin", DownloadState::Downloading, 10, 100),
     ]);
     ui.window.invoke_select_all();
-    ui.window.invoke_open_settings();
+    ui.window
+        .global::<crate::SettingsState>()
+        .invoke_open_settings();
 
     ui.press_keys(&[' ']);
     ui.press_keys(&[Key::Delete.into()]);

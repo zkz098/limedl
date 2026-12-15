@@ -2,7 +2,7 @@
 //! Each tab lives in `settings/tab_*.slint`.
 
 import { Theme } from "../theme.slint";
-import { SettingsFormData, DiskTypeOverrideItem, SpeedLimitSlotItem, Aria2ClientItem, UpdateState } from "../types.slint";
+import { SettingsState } from "settings/state.slint";
 import {
     IconButton,
     PrimaryButton,
@@ -21,40 +21,17 @@ import { SettingsTabAbout } from "settings/tab_about.slint";
 import { MainActions } from "main/actions.slint";
 
 export component SettingsDialog inherits Rectangle {
-    in property <int> settings_tab: 0;
     // Advanced BT settings section is collapsed by default (not persisted:
     // the dialog is recreated on each open, so this resets to false).
     in-out property <bool> bt_show_advanced: false;
-    // Factory reset asks for an inline second confirmation (full data wipe).
-    in-out property <bool> reset_confirm: false;
-    in-out property <SettingsFormData> settings_form;
-    in-out property <[SpeedLimitSlotItem]> speed_limit_slots: [];
-    in-out property <[DiskTypeOverrideItem]> disk_type_overrides: [];
-    in-out property <[Aria2ClientItem]> aria2_clients: [];
-    in-out property <UpdateState> update_state;
 
-    callback close();
-    callback set_tab(int);
-    callback save(SettingsFormData);
-    callback restart_setup();
-    // Speed limit schedule editing (authoritative text state lives in Rust).
-    callback schedule_set_enabled(bool);
-    callback schedule_add();
-    callback schedule_remove(int);
-    callback schedule_update(int, string, string); // index, field("start"/"end"/"limit"), value
-    // Per-directory media override editing (authoritative text state lives in Rust).
-    callback disk_override_add();
-    callback disk_override_remove(int);
-    callback disk_override_path_edited(int, string); // index, typed path
-    callback disk_override_media_selected(int, int); // index, media combo index
-    // Per-client Aria2 token editing (authoritative text state lives in Rust).
-    callback aria2_client_add();
-    callback aria2_client_remove(int);
-    callback aria2_client_name_edited(int, string); // index, typed name
-    callback aria2_client_regenerate(int);
-    callback aria2_client_copy_token(int);
+    property <bool> is_open: SettingsState.show_settings;
 
-    in property <bool> is_open: false;
+    changed is_open => {
+        if self.is_open {
+            dialog_fs.focus();
+        }
+    }
 
     width: 100%;
     height: 100%;
@@ -63,6 +40,20 @@ export component SettingsDialog inherits Rectangle {
     animate opacity { duration: 160ms; easing: ease-out; }
     background: Theme.bg_scrim;
     backdrop-blur: Theme.blur_scrim;
+
+    dialog_fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        enabled: root.is_open;
+
+        KeyBinding {
+            keys: @keys(Escape);
+            activated => { SettingsState.close_settings(); }
+        }
+
+        key-pressed(event) => {
+            if event.text == Key.Tab { reject } else { accept }
+        }
 
     TouchArea {
         enabled: root.is_open;
@@ -74,12 +65,12 @@ export component SettingsDialog inherits Rectangle {
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2 + (root.is_open ? 0px : 14px);
         animate y { duration: 180ms; easing: spring; }
-        background: Theme.c171a20;
-        border-color: Theme.c2e3542;
+        background: Theme.bg_modal;
+        border-color: Theme.border_modal;
         border-width: 1px;
         border-radius: 12px;
         drop-shadow-blur: 24px;
-        drop-shadow-color: Theme.c000000cc;
+        drop-shadow-color: Theme.shadow_modal;
 
         VerticalLayout {
             padding: 20px;
@@ -95,7 +86,7 @@ export component SettingsDialog inherits Rectangle {
                         alignment: center;
                         Image {
                             source: @image-url("../assets/icons/settings-3-line.svg");
-                            colorize: Theme.ca3e635;
+                            colorize: Theme.accent_hover;
                             width: 18px;
                             height: 18px;
                             image-fit: contain;
@@ -103,7 +94,7 @@ export component SettingsDialog inherits Rectangle {
                     }
                     Text {
                         text: @tr("Settings Center");
-                        color: Theme.cf3f4f6;
+                        color: Theme.text_primary;
                         font-size: 16px;
                         font-weight: 700;
                         vertical-alignment: center;
@@ -114,7 +105,7 @@ export component SettingsDialog inherits Rectangle {
                 // can address — keep it stable.
                 close_btn := IconButton {
                     icon: @image-url("../assets/icons/close-line.svg");
-                    clicked => { root.close(); }
+                    clicked => { SettingsState.close_settings(); }
                 }
             }
 
@@ -136,26 +127,26 @@ export component SettingsDialog inherits Rectangle {
                         TabButton {
                             text: @tr("Appearance");
                             icon: @image-url("../assets/icons/palette-line.svg");
-                            active: root.settings_tab == 0;
-                            clicked => { root.set_tab(0); }
+                            active: SettingsState.settings_tab == 0;
+                            clicked => { SettingsState.set_settings_tab(0); }
                         }
                         TabButton {
                             text: @tr("Download");
                             icon: @image-url("../assets/icons/download-line.svg");
-                            active: root.settings_tab == 1;
-                            clicked => { root.set_tab(1); }
+                            active: SettingsState.settings_tab == 1;
+                            clicked => { SettingsState.set_settings_tab(1); }
                         }
                         TabButton {
                             text: @tr("Proxy");
                             icon: @image-url("../assets/icons/global-line.svg");
-                            active: root.settings_tab == 2;
-                            clicked => { root.set_tab(2); }
+                            active: SettingsState.settings_tab == 2;
+                            clicked => { SettingsState.set_settings_tab(2); }
                         }
                         TabButton {
                             text: @tr("About");
                             icon: @image-url("../assets/icons/information-line.svg");
-                            active: root.settings_tab == 8;
-                            clicked => { root.set_tab(8); }
+                            active: SettingsState.settings_tab == 8;
+                            clicked => { SettingsState.set_settings_tab(8); }
                         }
                     }
                 }
@@ -173,32 +164,32 @@ export component SettingsDialog inherits Rectangle {
                         TabButton {
                             text: @tr("Scheduler");
                             icon: @image-url("../assets/icons/dashboard-3-line.svg");
-                            active: root.settings_tab == 3;
-                            clicked => { root.set_tab(3); }
+                            active: SettingsState.settings_tab == 3;
+                            clicked => { SettingsState.set_settings_tab(3); }
                         }
                         TabButton {
                             text: @tr("BT Network");
                             icon: @image-url("../assets/icons/radar-line.svg");
-                            active: root.settings_tab == 4;
-                            clicked => { root.set_tab(4); }
+                            active: SettingsState.settings_tab == 4;
+                            clicked => { SettingsState.set_settings_tab(4); }
                         }
                         TabButton {
                             text: @tr("IO & Storage");
                             icon: @image-url("../assets/icons/hard-drive-2-line.svg");
-                            active: root.settings_tab == 5;
-                            clicked => { root.set_tab(5); }
+                            active: SettingsState.settings_tab == 5;
+                            clicked => { SettingsState.set_settings_tab(5); }
                         }
                         TabButton {
                             text: @tr("Logging");
                             icon: @image-url("../assets/icons/file-list-line.svg");
-                            active: root.settings_tab == 6;
-                            clicked => { root.set_tab(6); }
+                            active: SettingsState.settings_tab == 6;
+                            clicked => { SettingsState.set_settings_tab(6); }
                         }
                         TabButton {
                             text: @tr("Aria2");
                             icon: @image-url("../assets/icons/terminal-box-line.svg");
-                            active: root.settings_tab == 7;
-                            clicked => { root.set_tab(7); }
+                            active: SettingsState.settings_tab == 7;
+                            clicked => { SettingsState.set_settings_tab(7); }
                         }
                     }
                 }
@@ -211,82 +202,82 @@ export component SettingsDialog inherits Rectangle {
 
             // Tab Content — unified container
             Rectangle {
-                background: Theme.c111418;
+                background: Theme.bg_toolbar;
                 border-radius: 8px;
-                border-color: Theme.c232832;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 // ── Tab 0: 外观 / 启动 ──
-                if root.settings_tab == 0 : SettingsTabAppearance {
-                    form <=> root.settings_form.appearance;
+                if SettingsState.settings_tab == 0 : SettingsTabAppearance {
+                    form <=> SettingsState.settings_form.appearance;
                 }
 
                 // ── Tab 1: 下载 ──
-                if root.settings_tab == 1 : SettingsTabDownload {
-                    form <=> root.settings_form.download;
+                if SettingsState.settings_tab == 1 : SettingsTabDownload {
+                    form <=> SettingsState.settings_form.download;
                     pick_default_folder => { MainActions.pick_default_folder(); }
                 }
 
                 // ── Tab 2: 代理 ──
-                if root.settings_tab == 2 : SettingsTabProxy {
-                    form <=> root.settings_form.proxy;
+                if SettingsState.settings_tab == 2 : SettingsTabProxy {
+                    form <=> SettingsState.settings_form.proxy;
                 }
 
                 // ── Tab 3: 调度 ──
-                if root.settings_tab == 3 : SettingsTabSchedule {
-                    form <=> root.settings_form.scheduler;
-                    speed_limit_slots <=> root.speed_limit_slots;
-                    schedule_set_enabled(enabled) => { root.schedule_set_enabled(enabled); }
-                    schedule_add => { root.schedule_add(); }
-                    schedule_remove(index) => { root.schedule_remove(index); }
-                    schedule_update(index, field, value) => { root.schedule_update(index, field, value); }
+                if SettingsState.settings_tab == 3 : SettingsTabSchedule {
+                    form <=> SettingsState.settings_form.scheduler;
+                    speed_limit_slots <=> SettingsState.speed_limit_slots;
+                    schedule_set_enabled(enabled) => { SettingsState.schedule_set_enabled(enabled); }
+                    schedule_add => { SettingsState.schedule_add(); }
+                    schedule_remove(index) => { SettingsState.schedule_remove(index); }
+                    schedule_update(index, field, value) => { SettingsState.schedule_update(index, field, value); }
                 }
 
                 // ── Tab 4: BT 网络 ──
-                if root.settings_tab == 4 : SettingsTabBt {
-                    form <=> root.settings_form.bt;
+                if SettingsState.settings_tab == 4 : SettingsTabBt {
+                    form <=> SettingsState.settings_form.bt;
                     bt_show_advanced <=> root.bt_show_advanced;
                     fetch_trackers(url) => { MainActions.fetch_trackers_remote(url); }
                 }
 
                 // ── Tab 5: IO 实验室 ──
-                if root.settings_tab == 5 : SettingsTabIo {
-                    form <=> root.settings_form.io;
-                    disk_type_overrides <=> root.disk_type_overrides;
+                if SettingsState.settings_tab == 5 : SettingsTabIo {
+                    form <=> SettingsState.settings_form.io;
+                    disk_type_overrides <=> SettingsState.disk_type_overrides;
                     toggle_game_mode => { MainActions.toggle_game_mode(); }
                     toggle_overclock_mode => { MainActions.toggle_overclock_mode(); }
-                    disk_override_add => { root.disk_override_add(); }
-                    disk_override_remove(index) => { root.disk_override_remove(index); }
-                    disk_override_path_edited(index, path) => { root.disk_override_path_edited(index, path); }
-                    disk_override_media_selected(index, media) => { root.disk_override_media_selected(index, media); }
+                    disk_override_add => { SettingsState.disk_override_add(); }
+                    disk_override_remove(index) => { SettingsState.disk_override_remove(index); }
+                    disk_override_path_edited(index, path) => { SettingsState.disk_override_path_edited(index, path); }
+                    disk_override_media_selected(index, media) => { SettingsState.disk_override_media_selected(index, media); }
                 }
 
                 // ── Tab 6: 日志 ──
-                if root.settings_tab == 6 : SettingsTabLog {
-                    form <=> root.settings_form.log;
+                if SettingsState.settings_tab == 6 : SettingsTabLog {
+                    form <=> SettingsState.settings_form.log;
                     pick_log_folder => { MainActions.pick_log_folder(); }
                     open_log_folder => { MainActions.open_log_folder(); }
                 }
 
                 // ── Tab 7: Aria2 RPC ──
-                if root.settings_tab == 7 : SettingsTabAria2 {
-                    form <=> root.settings_form.aria2;
-                    aria2_clients <=> root.aria2_clients;
-                    aria2_client_add => { root.aria2_client_add(); }
-                    aria2_client_remove(index) => { root.aria2_client_remove(index); }
-                    aria2_client_name_edited(index, name) => { root.aria2_client_name_edited(index, name); }
-                    aria2_client_regenerate(index) => { root.aria2_client_regenerate(index); }
-                    aria2_client_copy_token(index) => { root.aria2_client_copy_token(index); }
+                if SettingsState.settings_tab == 7 : SettingsTabAria2 {
+                    form <=> SettingsState.settings_form.aria2;
+                    aria2_clients <=> SettingsState.aria2_clients;
+                    aria2_client_add => { SettingsState.aria2_client_add(); }
+                    aria2_client_remove(index) => { SettingsState.aria2_client_remove(index); }
+                    aria2_client_name_edited(index, name) => { SettingsState.aria2_client_name_edited(index, name); }
+                    aria2_client_regenerate(index) => { SettingsState.aria2_client_regenerate(index); }
+                    aria2_client_copy_token(index) => { SettingsState.aria2_client_copy_token(index); }
                 }
 
                 // ── Tab 8: 关于 ──
-                if root.settings_tab == 8 : SettingsTabAbout {
-                    form <=> root.settings_form.about;
-                    update_state <=> root.update_state;
-                    reset_confirm <=> root.reset_confirm;
+                if SettingsState.settings_tab == 8 : SettingsTabAbout {
+                    form <=> SettingsState.settings_form.about;
+                    update_state <=> SettingsState.update_state;
+                    reset_confirm <=> SettingsState.reset_confirm;
                     check_updates => { MainActions.check_for_updates(); }
                     start_download => { MainActions.start_update_download(); }
                     restart_now => { MainActions.restart_after_update(); }
-                    restart_setup => { root.restart_setup(); }
+                    restart_setup => { SettingsState.restart_setup(); }
                     factory_reset => { MainActions.factory_reset(); }
                     open_font_license => { MainActions.open_font_license(); }
                     open_github_repo => { MainActions.open_github_repo(); }
@@ -301,7 +292,7 @@ export component SettingsDialog inherits Rectangle {
 
                 SecondaryButton {
                     text: @tr("Cancel");
-                    clicked => { root.close(); }
+                    clicked => { SettingsState.close_settings(); }
                 }
 
                 // Primary action, named so the layout tests can assert it stays
@@ -309,9 +300,10 @@ export component SettingsDialog inherits Rectangle {
                 save_btn := PrimaryButton {
                     text: @tr("Save Settings");
                     icon: @image-url("../assets/icons/save-line.svg");
-                    clicked => { root.save(root.settings_form); }
+                    clicked => { SettingsState.save_settings(SettingsState.settings_form); }
                 }
             }
         }
+    }
     }
 }

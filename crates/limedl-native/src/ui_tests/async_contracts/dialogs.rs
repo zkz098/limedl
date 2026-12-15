@@ -5,7 +5,7 @@
 
 use limedl_types::types::{Aria2AuthMode, DiskType, MatchType, ReplacementMode};
 
-use crate::{ColorModePref, LabsState, Theme, ThemeAccent};
+use crate::{ColorModePref, LabsState, SettingsState, Theme, ThemeAccent};
 
 use slint::{ComponentHandle, Model};
 
@@ -13,17 +13,17 @@ use super::super::{Language, TestUi, WindowEvent, absolute_dir, new_window};
 
 pub(super) async fn a_rejected_save_keeps_the_dialog_open() {
     let ui = new_window();
+    let st = ui.window.global::<SettingsState>();
     ui.click("MainWindow::ta_set");
 
     // Proxy set to "manual" with no URL: the form validator rejects it before the
     // core is even asked.
-    let mut form = ui.window.get_settings_form();
+    let mut form = st.get_settings_form();
     form.proxy.proxy_mode_idx = 2;
     form.proxy.proxy_manual_url = "".into();
-    ui.window.set_settings_form(form);
+    st.set_settings_form(form);
 
-    ui.window
-        .invoke_save_settings(ui.window.get_settings_form());
+    st.invoke_save_settings(st.get_settings_form());
     ui.pump_until("the rejected save to surface a toast", || {
         !ui.toasts().is_empty()
     })
@@ -31,20 +31,19 @@ pub(super) async fn a_rejected_save_keeps_the_dialog_open() {
 
     assert_eq!(ui.toasts()[0].0, "error");
     assert!(
-        ui.window.get_show_settings(),
+        st.get_show_settings(),
         "a validation error must not close the dialog and lose the edits"
     );
 }
 
 pub(super) async fn an_invalid_schedule_row_is_reported() {
     let ui = new_window();
+    let st = ui.window.global::<SettingsState>();
     ui.click("MainWindow::ta_set");
-    ui.window.invoke_schedule_set_enabled(true);
-    ui.window
-        .invoke_schedule_update(0, "start".into(), "not-a-hour".into());
+    st.invoke_schedule_set_enabled(true);
+    st.invoke_schedule_update(0, "start".into(), "not-a-hour".into());
 
-    ui.window
-        .invoke_save_settings(ui.window.get_settings_form());
+    st.invoke_save_settings(st.get_settings_form());
     ui.pump_until("the schedule validation to surface a toast", || {
         !ui.toasts().is_empty()
     })
@@ -52,7 +51,7 @@ pub(super) async fn an_invalid_schedule_row_is_reported() {
 
     assert_eq!(ui.toasts()[0].0, "error");
     assert!(
-        ui.window.get_show_settings(),
+        st.get_show_settings(),
         "the row the user has to fix must stay reachable"
     );
 }
@@ -63,13 +62,12 @@ pub(super) async fn an_invalid_schedule_row_is_reported() {
 /// "SSD" for one).
 pub(super) async fn an_invalid_media_override_row_is_reported() {
     let ui = new_window();
+    let st = ui.window.global::<SettingsState>();
     ui.click("MainWindow::ta_set");
-    ui.window.invoke_disk_override_add();
-    ui.window
-        .invoke_disk_override_path_edited(0, "relative/downloads".into());
+    st.invoke_disk_override_add();
+    st.invoke_disk_override_path_edited(0, "relative/downloads".into());
 
-    ui.window
-        .invoke_save_settings(ui.window.get_settings_form());
+    st.invoke_save_settings(st.get_settings_form());
     ui.pump_until("the override validation to surface a toast", || {
         !ui.toasts().is_empty()
     })
@@ -77,7 +75,7 @@ pub(super) async fn an_invalid_media_override_row_is_reported() {
 
     assert_eq!(ui.toasts()[0].0, "error");
     assert!(
-        ui.window.get_show_settings(),
+        st.get_show_settings(),
         "the row the user has to fix must stay reachable"
     );
 }
@@ -88,19 +86,18 @@ pub(super) async fn an_invalid_media_override_row_is_reported() {
 /// keep the user's spelling while mapping the picker back to a media type.
 pub(super) async fn saving_media_overrides_persists_the_rows() {
     let ui = new_window();
+    let st = ui.window.global::<SettingsState>();
     ui.click("MainWindow::ta_set");
 
     // Row 0 keeps the editor's default (HDD — the usual reason to add a row).
     let nas = absolute_dir("limedl-nas");
     let vhd = absolute_dir("limedl-vhd");
-    ui.window.invoke_disk_override_add();
-    ui.window
-        .invoke_disk_override_path_edited(0, nas.clone().into());
+    st.invoke_disk_override_add();
+    st.invoke_disk_override_path_edited(0, nas.clone().into());
     // Row 1 is pinned to SSD, so both directions of the combo mapping are hit.
-    ui.window.invoke_disk_override_add();
-    ui.window
-        .invoke_disk_override_path_edited(1, vhd.clone().into());
-    ui.window.invoke_disk_override_media_selected(1, 0);
+    st.invoke_disk_override_add();
+    st.invoke_disk_override_path_edited(1, vhd.clone().into());
+    st.invoke_disk_override_media_selected(1, 0);
 
     ui.click("SettingsDialog::save_btn");
     ui.pump_until("the save to reach the engine", || {
@@ -121,10 +118,10 @@ pub(super) async fn saving_media_overrides_persists_the_rows() {
     }
 
     // Rebuilding the rows from the saved settings is what the next visit shows.
-    ui.pump_until("the dialog to close", || !ui.window.get_show_settings())
+    ui.pump_until("the dialog to close", || !st.get_show_settings())
         .await;
     ui.click("MainWindow::ta_set");
-    let rows = ui.window.get_disk_type_overrides();
+    let rows = st.get_disk_type_overrides();
     assert_eq!(rows.row_count(), 2);
     assert_eq!(rows.row_data(0).expect("row 0").path.as_str(), nas.as_str());
     assert_eq!(rows.row_data(1).expect("row 1").media_idx, 0);
@@ -135,17 +132,17 @@ pub(super) async fn saving_media_overrides_persists_the_rows() {
 /// be dropped, not persisted.
 pub(super) async fn saving_aria2_clients_persists_hashes_not_plaintext() {
     let ui = new_window();
+    let st = ui.window.global::<SettingsState>();
     ui.click("MainWindow::ta_set");
 
     // Switch the dialog to per-client mode.
-    let mut form = ui.window.get_settings_form();
+    let mut form = st.get_settings_form();
     form.aria2.aria2_auth_mode_idx = 1;
-    ui.window.set_settings_form(form);
+    st.set_settings_form(form);
 
-    ui.window.invoke_aria2_client_add();
-    ui.window.invoke_aria2_client_name_edited(0, "Phone".into());
-    let token = ui
-        .window
+    st.invoke_aria2_client_add();
+    st.invoke_aria2_client_name_edited(0, "Phone".into());
+    let token = st
         .get_aria2_clients()
         .row_data(0)
         .expect("row 0")
@@ -172,10 +169,10 @@ pub(super) async fn saving_aria2_clients_persists_hashes_not_plaintext() {
     }
 
     // Reopening the dialog must reconstruct the client row from settings.json.
-    ui.pump_until("the dialog to close", || !ui.window.get_show_settings())
+    ui.pump_until("the dialog to close", || !st.get_show_settings())
         .await;
     ui.click("MainWindow::ta_set");
-    let rows = ui.window.get_aria2_clients();
+    let rows = st.get_aria2_clients();
     assert_eq!(rows.row_count(), 1);
     assert_eq!(rows.row_data(0).expect("row 0").name.as_str(), "Phone");
     assert_eq!(rows.row_data(0).expect("row 0").token.as_str(), "");
@@ -185,23 +182,21 @@ pub(super) async fn saving_aria2_clients_persists_hashes_not_plaintext() {
 /// dialog stays open so the user can fix the row.
 pub(super) async fn duplicate_aria2_client_names_are_rejected() {
     let ui = new_window();
+    let st = ui.window.global::<SettingsState>();
     ui.click("MainWindow::ta_set");
-    ui.window.invoke_aria2_client_add();
-    ui.window.invoke_aria2_client_add();
+    st.invoke_aria2_client_add();
+    st.invoke_aria2_client_add();
     // Duplicate the first row's name (the default label is localized, so read it
     // back instead of hard-coding an English one).
-    let first_name = ui
-        .window
+    let first_name = st
         .get_aria2_clients()
         .row_data(0)
         .expect("row 0")
         .name
         .to_string();
-    ui.window
-        .invoke_aria2_client_name_edited(1, first_name.into());
+    st.invoke_aria2_client_name_edited(1, first_name.into());
 
-    ui.window
-        .invoke_save_settings(ui.window.get_settings_form());
+    st.invoke_save_settings(st.get_settings_form());
     ui.pump_until("the client validation to surface a toast", || {
         !ui.toasts().is_empty()
     })
@@ -209,7 +204,7 @@ pub(super) async fn duplicate_aria2_client_names_are_rejected() {
 
     assert_eq!(ui.toasts()[0].0, "error");
     assert_eq!(ui.core.settings_pushes(), 0, "nothing may be persisted");
-    assert!(ui.window.get_show_settings());
+    assert!(st.get_show_settings());
 }
 
 /// Saving the settings dialog: the edited form has to reach `AppSettings`, the
@@ -218,14 +213,15 @@ pub(super) async fn duplicate_aria2_client_names_are_rejected() {
 /// exercised the success path at all.
 pub(super) async fn saving_settings_persists_the_edited_form() {
     let ui = new_window();
+    let st = ui.window.global::<SettingsState>();
     ui.click("MainWindow::ta_set");
-    assert!(ui.window.get_show_settings());
+    assert!(st.get_show_settings());
 
     // One field, edited the way the dialog edits it. The download directory is
     // deliberate: an aria2/autostart change would fire the side effects the real
     // save configures (service restart, registry write) and this test is about
     // the form → settings → engine path.
-    let mut form = ui.window.get_settings_form();
+    let mut form = st.get_settings_form();
     let saved_dir = absolute_dir("limedl-saved");
     form.download.default_download_dir = saved_dir.clone().into();
     // Appearance is the one section whose effect is a *global* instead of a
@@ -233,7 +229,7 @@ pub(super) async fn saving_settings_persists_the_edited_form() {
     // painted with, so they get asserted below.
     form.appearance.appearance_color_mode_idx = 2; // combo::COLOR_MODES = system / light / dark
     form.appearance.appearance_theme_color_idx = 0; // combo::THEME_COLORS = amber / sky / lime / violet / monochrome
-    ui.window.set_settings_form(form);
+    st.set_settings_form(form);
 
     ui.click("SettingsDialog::save_btn");
     ui.pump_until("the save to reach the engine", || {
@@ -246,7 +242,7 @@ pub(super) async fn saving_settings_persists_the_edited_form() {
         "the edited field must land in the shared settings"
     );
 
-    ui.pump_until("the dialog to close", || !ui.window.get_show_settings())
+    ui.pump_until("the dialog to close", || !st.get_show_settings())
         .await;
     ui.assert_toast(
         "success",
@@ -405,9 +401,10 @@ pub(super) async fn the_setup_wizard_persists_its_form_and_remembers_where_it_wa
     // The seed itself broadcast an `update_settings`; the pump below must wait
     // for the restart's own push.
     ui.core.clear();
-    ui.window.set_show_settings(true);
+    let st = ui.window.global::<SettingsState>();
+    st.set_show_settings(true);
 
-    ui.window.invoke_restart_setup();
+    st.invoke_restart_setup();
     ui.pump_until("the restart to reach the engine", || {
         ui.core.settings_pushes() == 1
     })
@@ -421,7 +418,7 @@ pub(super) async fn the_setup_wizard_persists_its_form_and_remembers_where_it_wa
         ui.window.get_show_setup_wizard()
     })
     .await;
-    assert!(!ui.window.get_show_settings());
+    assert!(!st.get_show_settings());
     assert_eq!(ui.window.get_setup_start_step(), 0);
 }
 
@@ -468,8 +465,9 @@ async fn scroll_danger_zone_into_view(ui: &TestUi) {
 /// settings tab is remembered, so the About tab is what the next visit shows.
 pub(super) async fn the_factory_reset_gate_disarms_when_the_dialog_closes() {
     let ui = new_window();
+    let st = ui.window.global::<SettingsState>();
     ui.click("MainWindow::ta_set");
-    ui.window.invoke_set_settings_tab(8);
+    st.invoke_set_settings_tab(8);
     scroll_danger_zone_into_view(&ui).await;
 
     assert!(!ui.has("SettingsTabAbout::reset_confirm_btn"));
@@ -482,23 +480,23 @@ pub(super) async fn the_factory_reset_gate_disarms_when_the_dialog_closes() {
         !ui.has("SettingsTabAbout::reset_arm_btn"),
         "the two buttons are mutually exclusive, so nothing can re-arm by accident"
     );
-    assert!(ui.window.get_reset_confirm());
+    assert!(st.get_reset_confirm());
 
     ui.click("SettingsTabAbout::reset_cancel_btn");
     assert!(ui.has("SettingsTabAbout::reset_arm_btn"));
-    assert!(!ui.window.get_reset_confirm(), "cancel disarms the gate");
+    assert!(!st.get_reset_confirm(), "cancel disarms the gate");
 
     // Arm it again and leave through the dialog's own close path.
     ui.click("SettingsTabAbout::reset_arm_btn");
     ui.window.invoke_handle_key_escape();
-    assert!(!ui.window.get_show_settings());
+    assert!(!st.get_show_settings());
     assert!(
-        !ui.window.get_reset_confirm(),
+        !st.get_reset_confirm(),
         "closing the dialog must disarm the gate"
     );
 
     ui.click("MainWindow::ta_set");
-    ui.window.invoke_set_settings_tab(8);
+    st.invoke_set_settings_tab(8);
     scroll_danger_zone_into_view(&ui).await;
     assert!(
         ui.has("SettingsTabAbout::reset_arm_btn"),

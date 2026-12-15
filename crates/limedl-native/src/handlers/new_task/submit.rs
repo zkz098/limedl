@@ -5,12 +5,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use slint::SharedString;
+use slint::{ComponentHandle, SharedString};
 
 use limedl_core::dispatcher::Dispatcher;
 use limedl_types::types::{ChecksumMode, StartDownloadRequest, TorrentFileEntry};
 
-use crate::MainWindow;
 use crate::bridge::TaskStore;
 use crate::context::AppContext;
 use crate::handlers::common::{read_ui, with_ui};
@@ -18,10 +17,12 @@ use crate::i18n;
 use crate::toast::ToastQueue;
 use crate::toast::push_toast;
 use crate::url_utils::{extract_batch_file_name, parse_batch_entries};
+use crate::{MainWindow, NewTaskState};
 use parking_lot::Mutex;
 
 pub fn register(ctx: &AppContext) {
     let ui = &ctx.ui;
+    let nt = ui.global::<NewTaskState>();
 
     // Single mode: submit with the probed checksum and the BT file selection
     {
@@ -31,7 +32,7 @@ pub fn register(ctx: &AppContext) {
         let toast_queue = ctx.toast_queue.clone();
         let entries_cache = ctx.new_task_torrent_entries.clone();
         let included_cache = ctx.new_task_torrent_included.clone();
-        ui.on_submit_new_task(move |url, dir, filename| {
+        nt.on_submit_new_task(move |url, dir, filename| {
             submit_single(
                 ui_weak.clone(),
                 dispatcher.clone(),
@@ -50,7 +51,7 @@ pub fn register(ctx: &AppContext) {
     {
         let ui_weak = ctx.ui_weak.clone();
         let store = ctx.store.clone();
-        ui.on_new_task_batch_text_changed(move |text| {
+        nt.on_new_task_batch_text_changed(move |text| {
             update_batch_count(ui_weak.clone(), store.clone(), &text);
         });
     }
@@ -61,7 +62,7 @@ pub fn register(ctx: &AppContext) {
         let dispatcher = ctx.dispatcher.clone();
         let store = ctx.store.clone();
         let toast_queue = ctx.toast_queue.clone();
-        ui.on_submit_new_task_batch(move |text, dir| {
+        nt.on_submit_new_task_batch(move |text, dir| {
             submit_batch(
                 ui_weak.clone(),
                 dispatcher.clone(),
@@ -81,7 +82,8 @@ fn resolve_submit_checksum(
     toast_queue: &ToastQueue,
     aria2_checksum: Option<(ChecksumMode, String)>,
 ) -> Option<(Option<ChecksumMode>, Option<String>)> {
-    let manual = ui.get_new_task_checksum().trim().to_string();
+    let nt = ui.global::<NewTaskState>();
+    let manual = nt.get_new_task_checksum().trim().to_string();
     if !manual.is_empty() {
         return match parse_user_checksum(&manual) {
             Some((mode, hash)) => Some((Some(mode), Some(hash))),
@@ -101,8 +103,8 @@ fn resolve_submit_checksum(
     if let Some((mode, hash)) = aria2_checksum {
         return Some((Some(mode), Some(hash)));
     }
-    if ui.get_new_task_probe_state().as_str() == "found" {
-        let hash = ui.get_new_task_probe_hash().to_string();
+    if nt.get_new_task_probe_state().as_str() == "found" {
+        let hash = nt.get_new_task_probe_hash().to_string();
         return Some((
             (!hash.is_empty()).then_some(ChecksumMode::Sha256),
             (!hash.is_empty()).then_some(hash),
@@ -117,10 +119,11 @@ fn collect_selected_bt_files(
     entries_cache: &Arc<Mutex<Vec<TorrentFileEntry>>>,
     included_cache: &Arc<Mutex<Vec<bool>>>,
 ) -> Option<Option<Vec<usize>>> {
+    let nt = ui.global::<NewTaskState>();
     let selected_file_indices = {
         let entries = entries_cache.lock();
         let included = included_cache.lock();
-        if entries.is_empty() || ui.get_new_task_preview_state().as_str() != "ready" {
+        if entries.is_empty() || nt.get_new_task_preview_state().as_str() != "ready" {
             None
         } else {
             let chosen: Vec<usize> = entries
@@ -134,7 +137,7 @@ fn collect_selected_bt_files(
     };
     if selected_file_indices.as_ref().is_some_and(Vec::is_empty) {
         let lang = store.lock().language();
-        ui.set_new_task_preview_status_text(SharedString::from(i18n::no_files_selected_text(lang)));
+        nt.set_new_task_preview_status_text(SharedString::from(i18n::no_files_selected_text(lang)));
         return None;
     }
     Some(selected_file_indices)
@@ -184,7 +187,7 @@ fn submit_single(
             collect_selected_bt_files(ui, &store, &entries_cache, &included_cache)?;
 
         // The header textarea is editable, so it is read at submit time.
-        let headers = parse_multiline(&ui.get_new_task_headers());
+        let headers = parse_multiline(&ui.global::<NewTaskState>().get_new_task_headers());
 
         Some((
             url,
@@ -250,13 +253,14 @@ fn submit_single(
                 );
                 let _ = slint::invoke_from_event_loop(move || {
                     with_ui(&ui_weak, |ui| {
-                        ui.set_new_task_url(SharedString::default());
-                        ui.set_new_task_filename(SharedString::default());
-                        ui.set_new_task_checksum(SharedString::default());
-                        ui.set_new_task_probe_hash(SharedString::default());
-                        ui.set_new_task_headers(SharedString::default());
-                        ui.set_new_task_aria2_hint(SharedString::default());
-                        ui.set_show_new_task_dialog(false);
+                        let nt = ui.global::<NewTaskState>();
+                        nt.set_new_task_url(SharedString::default());
+                        nt.set_new_task_filename(SharedString::default());
+                        nt.set_new_task_checksum(SharedString::default());
+                        nt.set_new_task_probe_hash(SharedString::default());
+                        nt.set_new_task_headers(SharedString::default());
+                        nt.set_new_task_aria2_hint(SharedString::default());
+                        nt.set_show_new_task_dialog(false);
                     });
                 });
             }
@@ -294,7 +298,10 @@ fn update_batch_count(
     let count = parse_batch_entries(text).len();
     with_ui(&ui_weak, |ui| {
         let lang = store.lock().language();
-        ui.set_new_task_batch_count_text(SharedString::from(i18n::format_batch_count(count, lang)));
+        ui.global::<NewTaskState>()
+            .set_new_task_batch_count_text(SharedString::from(i18n::format_batch_count(
+                count, lang,
+            )));
     });
 }
 
@@ -311,14 +318,15 @@ fn submit_batch(
         let entries = parse_batch_entries(text);
         let dir = dir.to_string();
         let lang = store.lock().language();
+        let nt = ui.global::<NewTaskState>();
         if entries.is_empty() {
-            ui.set_new_task_batch_status_text(SharedString::from(i18n::format_batch_count(
+            nt.set_new_task_batch_status_text(SharedString::from(i18n::format_batch_count(
                 0, lang,
             )));
             return None;
         }
-        ui.set_new_task_batch_submitting(true);
-        ui.set_new_task_batch_status_text(SharedString::from(i18n::format_batch_status(
+        nt.set_new_task_batch_submitting(true);
+        nt.set_new_task_batch_status_text(SharedString::from(i18n::format_batch_status(
             0,
             entries.len(),
             lang,
@@ -394,18 +402,19 @@ fn submit_batch(
                 }
                 let _ = slint::invoke_from_event_loop(move || {
                     with_ui(&ui_weak, |ui| {
+                        let nt = ui.global::<NewTaskState>();
                         if finished < total {
-                            ui.set_new_task_batch_status_text(SharedString::from(
+                            nt.set_new_task_batch_status_text(SharedString::from(
                                 i18n::format_batch_status(finished, total, lang),
                             ));
                         } else {
                             let succeeded = ok_count.load(Ordering::Relaxed);
-                            ui.set_new_task_batch_submitting(false);
-                            ui.set_new_task_batch_status_text(SharedString::from(
+                            nt.set_new_task_batch_submitting(false);
+                            nt.set_new_task_batch_status_text(SharedString::from(
                                 i18n::format_batch_status(succeeded, total, lang),
                             ));
                             if succeeded == total {
-                                ui.set_show_new_task_dialog(false);
+                                nt.set_show_new_task_dialog(false);
                             }
                         }
                     });

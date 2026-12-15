@@ -1,8 +1,10 @@
-use crate::MainWindow;
+use slint::ComponentHandle;
+
 use crate::context::AppContext;
 use crate::handlers::new_task::open_new_task_with_payload;
 use crate::protocol;
 use crate::ui_sync::restore_and_show_window;
+use crate::{MainWindow, NewTaskState};
 
 pub fn setup_platform_integration(
     ctx: &AppContext,
@@ -42,13 +44,11 @@ pub fn setup_platform_integration(
     #[cfg(windows)]
     setup_windows_hooks(ctx);
 
-    #[cfg(not(windows))]
-    setup_winit_drop_hook(ctx);
+    setup_winit_window_hooks(ctx);
 
     let _ = protocol::register_protocols();
 }
 
-#[cfg(not(windows))]
 fn set_file_drag_hovering(ui_weak: &slint::Weak<MainWindow>, hovering: bool) {
     let ui_weak = ui_weak.clone();
     let _ = slint::invoke_from_event_loop(move || {
@@ -58,21 +58,30 @@ fn set_file_drag_hovering(ui_weak: &slint::Weak<MainWindow>, hovering: bool) {
     });
 }
 
-#[cfg(not(windows))]
-fn setup_winit_drop_hook(ctx: &AppContext) {
+fn setup_winit_window_hooks(ctx: &AppContext) {
     use slint::ComponentHandle;
     use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event::WindowEvent};
+    #[cfg(not(windows))]
     use std::cell::RefCell;
+    #[cfg(not(windows))]
     use std::rc::Rc;
+    #[cfg(not(windows))]
     use std::time::Duration;
 
+    #[cfg(not(windows))]
     let pending_files: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    #[cfg(not(windows))]
     let flush_timer = Rc::new(slint::Timer::default());
 
+    #[cfg(not(windows))]
     let ui_weak = ctx.ui_weak.clone();
+    #[cfg(not(windows))]
     let dispatcher = ctx.dispatcher.clone();
+    #[cfg(not(windows))]
     let store = ctx.store.clone();
+    #[cfg(not(windows))]
     let entries_cache = ctx.new_task_torrent_entries.clone();
+    #[cfg(not(windows))]
     let included_cache = ctx.new_task_torrent_included.clone();
 
     let ui_weak_scale = ctx.ui_weak.clone();
@@ -91,6 +100,7 @@ fn setup_winit_drop_hook(ctx: &AppContext) {
                 }
                 WindowEvent::HoveredFile(_) => set_file_drag_hovering(&ui_weak_scale, true),
                 WindowEvent::HoveredFileCancelled => set_file_drag_hovering(&ui_weak_scale, false),
+                #[cfg(not(windows))]
                 WindowEvent::DroppedFile(path) => {
                     set_file_drag_hovering(&ui_weak_scale, false);
                     pending_files
@@ -156,6 +166,7 @@ fn setup_windows_hooks(ctx: &AppContext) {
     let included_cache_drop = included_cache.clone();
 
     let on_drop = move |files: Vec<String>| {
+        set_file_drag_hovering(&ui_weak_drop, false);
         let ui_weak = ui_weak_drop.clone();
         let store_for_restore = store_drop.clone();
         let _ = slint::invoke_from_event_loop(move || {
@@ -307,14 +318,15 @@ fn open_dropped_files(
     let _ = slint::invoke_from_event_loop(move || {
         if let Some(ui) = ui_for_ui.upgrade() {
             let lang = store_for_ui.lock().language();
-            ui.set_new_task_batch_text(SharedString::from(&joined));
-            ui.set_new_task_batch_mode(true);
-            ui.set_new_task_batch_count_text(SharedString::from(crate::i18n::format_batch_count(
+            let nt = ui.global::<NewTaskState>();
+            nt.set_new_task_batch_text(SharedString::from(&joined));
+            nt.set_new_task_batch_mode(true);
+            nt.set_new_task_batch_count_text(SharedString::from(crate::i18n::format_batch_count(
                 count, lang,
             )));
-            ui.set_new_task_batch_submitting(false);
-            ui.set_new_task_batch_status_text(SharedString::default());
-            ui.set_show_new_task_dialog(true);
+            nt.set_new_task_batch_submitting(false);
+            nt.set_new_task_batch_status_text(SharedString::default());
+            nt.set_show_new_task_dialog(true);
         }
     });
 }

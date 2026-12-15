@@ -10,7 +10,9 @@
 
 use limedl_types::types::DownloadState;
 
-use slint::Model;
+use slint::{ComponentHandle, Model};
+
+use crate::NewTaskState;
 
 use super::{AppSettings, TestUi, http_task, http_wire, with_settings, with_ui};
 
@@ -342,7 +344,11 @@ fn right_clicking_the_empty_list_opens_the_background_menu() {
             !ui.window.get_background_menu_visible(),
             "picking an item closes it"
         );
-        assert!(ui.window.get_show_new_task_dialog());
+        assert!(
+            ui.window
+                .global::<NewTaskState>()
+                .get_show_new_task_dialog()
+        );
     });
 }
 
@@ -506,5 +512,27 @@ fn refresh_task_progress_updates_single_row_in_place() {
         assert_eq!(row1.downloaded_text, "80 B");
         assert_eq!(row1.speed_text, "2.00 MB/s");
         assert_eq!(ui.window.get_global_speed_text(), "2.00 MB/s");
+    });
+}
+
+#[test]
+fn table_column_visibility_toggles_and_keeps_file_column() {
+    with_ui(|ui| {
+        assert!(ui.window.get_column_file());
+        assert!(ui.window.get_column_status());
+        assert!(!ui.window.get_column_seeds());
+
+        ui.window.invoke_toggle_table_column("status".into());
+        assert!(!ui.window.get_column_status());
+
+        ui.window.invoke_toggle_table_column("status".into());
+        assert!(ui.window.get_column_status());
+
+        ui.window.invoke_toggle_table_column("seeds".into());
+        assert!(ui.window.get_column_seeds());
+
+        // The file-name column can never be hidden.
+        ui.window.invoke_toggle_table_column("file".into());
+        assert!(ui.window.get_column_file());
     });
 }

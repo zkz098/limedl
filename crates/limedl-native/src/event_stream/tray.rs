@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use parking_lot::Mutex;
-use slint::SharedString;
+use slint::{ComponentHandle, SharedString};
 use tray_icon::{MouseButton, MouseButtonState, TrayIconEvent};
 
 use limedl_core::dispatcher::Dispatcher;
@@ -22,7 +22,7 @@ use crate::task_ops::open_path_in_explorer;
 use crate::toast::{ToastQueue, push_toast};
 use crate::tray::{TRAY_SPEED_LIMIT_BPS, update_tray_menu_and_tooltip};
 use crate::ui_sync::restore_and_show_window;
-use crate::{MainWindow, POWER_GUARD};
+use crate::{MainWindow, POWER_GUARD, SettingsState};
 
 /// Handles shared by the tray menu items.
 #[derive(Clone)]
@@ -96,9 +96,10 @@ impl TrayCtx {
                 let _ = slint::invoke_from_event_loop(move || {
                     update_tray_menu_and_tooltip(lang_code, speed_limit_active);
                     with_ui(&ui_weak, |ui| {
-                        let mut form = ui.get_settings_form();
+                        let st = ui.global::<SettingsState>();
+                        let mut form = st.get_settings_form();
                         form.download.global_speed_limit_kb = SharedString::from(limit_kb);
-                        ui.set_settings_form(form);
+                        st.set_settings_form(form);
                     });
                 });
             }

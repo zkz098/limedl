@@ -68,7 +68,7 @@ export component ToastStack inherits Rectangle {
                     border-width: 1px;
                     border-radius: 8px;
                     drop-shadow-blur: 14px;
-                    drop-shadow-color: Theme.c000000cc;
+                    drop-shadow-color: Theme.shadow_modal;
                     clip: true;
 
                     HorizontalLayout {
@@ -108,7 +108,7 @@ export component ToastStack inherits Rectangle {
                                 alignment: center;
                                 Text {
                                     text: toast.message;
-                                    color: Theme.cf3f4f6;
+                                    color: Theme.text_primary;
                                     font-size: 12px;
                                     font-weight: 500;
                                     wrap: word-wrap;
@@ -121,7 +121,7 @@ export component ToastStack inherits Rectangle {
                             // instead of calling the dismiss handler.
                             toast_close := IconButton {
                                 icon: @image-url("../assets/icons/close-line.svg");
-                                text_color: Theme.c8b95a5;
+                                text_color: Theme.text_label;
                                 clicked => { root.dismiss(toast.id); }
                             }
                         }
@@ -141,13 +141,13 @@ export component ToastStack inherits Rectangle {
         kind == "success" ? Theme.c22542e :
         kind == "error" ? Theme.c5c1f23 :
         kind == "warning" ? Theme.c543615 :
-        Theme.c2e3542;
+        Theme.border_modal;
     }
     pure function toast_color(kind: string) -> color {
-        kind == "success" ? Theme.c4ade80 :
-        kind == "error" ? Theme.cf87171 :
+        kind == "success" ? Theme.status_success :
+        kind == "error" ? Theme.status_danger_text :
         kind == "warning" ? Theme.cfbbf24 :
-        Theme.c38bdf8;
+        Theme.status_info;
     }
     pure function toast_icon(kind: string) -> image {
         kind == "success" ? @image-url("../assets/icons/checkbox-circle-line.svg") :

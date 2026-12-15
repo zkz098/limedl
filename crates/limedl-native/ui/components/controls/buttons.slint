@@ -5,7 +5,7 @@ import { FormTip } from "tooltip.slint";
 
 export component RiIcon inherits Image {
     in property <image> icon_source;
-    in property <color> icon_color: Theme.cd1d5db;
+    in property <color> icon_color: Theme.text_secondary;
     in property <length> icon_size: 16px;
 
     source: root.icon_source;
@@ -19,8 +19,8 @@ export component IconButton inherits Rectangle {
     in property <string> text: "";
     in property <string> tooltip: "";
     in property <image> icon;
-    in property <color> hover_color: Theme.c242932;
-    in property <color> text_color: Theme.cd1d5db;
+    in property <color> hover_color: Theme.bg_hover;
+    in property <color> text_color: Theme.text_secondary;
     in property <length> font_size: 12px;
     in property <length> icon_size: 14px;
     in property <angle> icon_rotation: 0deg;
@@ -31,7 +31,7 @@ export component IconButton inherits Rectangle {
 
     background: ta.has_hover ? (ta.pressed ? root.hover_color.darker(0.2) : root.hover_color) : transparent;
     border-width: fs.has-focus ? 1px : 0px;
-    border-color: Theme.ca3e635;
+    border-color: Theme.accent_hover;
     animate background { duration: 120ms; }
     border-radius: 6px;
     height: 28px;
@@ -72,7 +72,7 @@ export component IconButton inherits Rectangle {
             alignment: center;
             Image {
                 source: root.icon;
-                colorize: ta.has_hover ? Theme.cffffff : root.text_color;
+                colorize: ta.has_hover ? Theme.text_bright : root.text_color;
                 width: root.icon_size;
                 height: root.icon_size;
                 transform-rotation: root.icon_rotation;
@@ -83,7 +83,7 @@ export component IconButton inherits Rectangle {
 
         if root.text != "" : Text {
             text: root.text;
-            color: ta.has_hover ? Theme.cffffff : root.text_color;
+            color: ta.has_hover ? Theme.text_bright : root.text_color;
             font-size: root.font_size;
             font-weight: 500;
             vertical-alignment: center;
@@ -105,10 +105,10 @@ export component PrimaryButton inherits Rectangle {
     accessible-enabled: root.enabled;
 
     background: root.danger
-        ? (!root.enabled ? Theme.c3b1216 : (ta.has_hover ? (ta.pressed ? Theme.cef4444.darker(0.2) : Theme.cef4444.brighter(0.12)) : Theme.cef4444))
-        : (!root.enabled ? Theme.c2a3322 : (ta.has_hover ? (ta.pressed ? Theme.c65a30d : Theme.ca3e635) : Theme.c84cc16));
+        ? (!root.enabled ? Theme.c3b1216 : (ta.has_hover ? (ta.pressed ? Theme.status_danger.darker(0.2) : Theme.status_danger.brighter(0.12)) : Theme.status_danger))
+        : (!root.enabled ? Theme.c2a3322 : (ta.has_hover ? (ta.pressed ? Theme.accent_pressed : Theme.accent_hover) : Theme.accent_primary));
     border-width: fs.has-focus ? 1.5px : 0px;
-    border-color: Theme.cf3f4f6;
+    border-color: Theme.text_primary;
     animate background { duration: 120ms; }
     border-radius: 6px;
     height: 32px;
@@ -146,7 +146,7 @@ export component PrimaryButton inherits Rectangle {
             Image {
                 source: root.icon;
                 colorize: root.danger
-                    ? (!root.enabled ? Theme.cf87171 : Theme.cffffff)
+                    ? (!root.enabled ? Theme.status_danger_text : Theme.text_bright)
                     : (!root.enabled ? Theme.c4d5c41 : Theme.c0b1104);
                 width: 15px;
                 height: 15px;
@@ -157,7 +157,7 @@ export component PrimaryButton inherits Rectangle {
         if root.text != "" : Text {
             text: root.text;
             color: root.danger
-                ? (!root.enabled ? Theme.cf87171 : Theme.cffffff)
+                ? (!root.enabled ? Theme.status_danger_text : Theme.text_bright)
                 : (!root.enabled ? Theme.c4d5c41 : Theme.c0b1104);
             font-size: 13px;
             font-weight: 700;
@@ -178,8 +178,8 @@ export component SecondaryButton inherits Rectangle {
     accessible-label: root.tooltip != "" ? root.tooltip : root.text;
     accessible-enabled: root.enabled;
 
-    background: !root.enabled ? Theme.c15181e : (root.active ? Theme.c26331a : (ta.has_hover ? (ta.pressed ? Theme.c20242c : Theme.c252b34) : Theme.c1a1d23));
-    border-color: !root.enabled ? Theme.c252a34 : (fs.has-focus ? Theme.ca3e635 : (root.active ? Theme.c84cc16 : Theme.c323844));
+    background: !root.enabled ? Theme.bg_card : (root.active ? Theme.c26331a : (ta.has_hover ? (ta.pressed ? Theme.border_subtle : Theme.bg_hover) : Theme.bg_card_elevated));
+    border-color: !root.enabled ? Theme.bg_hover : (fs.has-focus ? Theme.accent_hover : (root.active ? Theme.accent_primary : Theme.border_strong));
     animate background, border-color { duration: 120ms; }
     border-width: 1px;
     border-radius: 6px;
@@ -223,7 +223,7 @@ export component SecondaryButton inherits Rectangle {
             alignment: center;
             Image {
                 source: root.icon;
-                colorize: !root.enabled ? Theme.c4b5563 : (root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cffffff : Theme.cd1d5db));
+                colorize: !root.enabled ? Theme.c4b5563 : (root.active ? Theme.accent_primary : (ta.has_hover ? Theme.text_bright : Theme.text_secondary));
                 width: 14px;
                 height: 14px;
                 image-fit: contain;
@@ -232,7 +232,7 @@ export component SecondaryButton inherits Rectangle {
 
         if root.text != "" : Text {
             text: root.text;
-            color: !root.enabled ? Theme.c4b5563 : (root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cffffff : Theme.ce5e7eb));
+            color: !root.enabled ? Theme.c4b5563 : (root.active ? Theme.accent_primary : (ta.has_hover ? Theme.text_bright : Theme.ce5e7eb));
             font-size: 12px;
             font-weight: root.active ? 600 : 500;
             vertical-alignment: center;
@@ -252,7 +252,7 @@ export component DangerButton inherits Rectangle {
     accessible-enabled: root.enabled;
 
     background: !root.enabled ? Theme.c201315 : (ta.has_hover ? (ta.pressed ? Theme.c7f1d1d : Theme.c991b1b.brighter(0.15)) : Theme.c991b1b);
-    border-color: fs.has-focus ? Theme.cf3f4f6 : Theme.status_danger;
+    border-color: fs.has-focus ? Theme.text_primary : Theme.status_danger;
     animate background { duration: 120ms; }
     border-width: 1px;
     border-radius: 6px;
@@ -305,7 +305,7 @@ export component DangerButton inherits Rectangle {
 
         if root.text != "" : Text {
             text: root.text;
-            color: !root.enabled ? Theme.text_dim : Theme.cffffff;
+            color: !root.enabled ? Theme.text_dim : Theme.text_bright;
             font-size: 12px;
             font-weight: 600;
             vertical-alignment: center;
@@ -323,9 +323,9 @@ export component TabButton inherits Rectangle {
     accessible-label: root.text;
     accessible-checked: root.active;
 
-    background: root.active ? Theme.c232b1d : (ta.has_hover ? Theme.c1a1e25 : transparent);
+    background: root.active ? Theme.c232b1d : (ta.has_hover ? Theme.bg_card_elevated : transparent);
     border-width: fs.has-focus ? 1px : 0px;
-    border-color: Theme.ca3e635;
+    border-color: Theme.accent_hover;
     animate background { duration: 120ms; }
     border-radius: 6px;
     height: 34px;
@@ -358,7 +358,7 @@ export component TabButton inherits Rectangle {
             alignment: center;
             Image {
                 source: root.icon;
-                colorize: root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cf3f4f6 : Theme.c8b95a5);
+                colorize: root.active ? Theme.accent_primary : (ta.has_hover ? Theme.text_primary : Theme.text_label);
                 width: 15px;
                 height: 15px;
                 image-fit: contain;
@@ -367,7 +367,7 @@ export component TabButton inherits Rectangle {
 
         Text {
             text: root.text;
-            color: root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cf3f4f6 : Theme.c9ca3af);
+            color: root.active ? Theme.accent_primary : (ta.has_hover ? Theme.text_primary : Theme.text_muted);
             font-size: 12px;
             font-weight: root.active ? 600 : 400;
             vertical-alignment: center;
@@ -377,7 +377,7 @@ export component TabButton inherits Rectangle {
     if root.active : Rectangle {
         y: parent.height - 2px;
         height: 2px;
-        background: Theme.c84cc16;
+        background: Theme.accent_primary;
         border-radius: 1px;
     }
 }

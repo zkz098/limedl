@@ -42,7 +42,7 @@ export component LabsRewriteTab inherits VerticalLayout {
         alignment: space-between;
         VerticalLayout {
             spacing: 2px;
-            Text { text: @tr("URL Mirror Rewrite & Dispatch"); color: Theme.ca3e635; font-size: 14px; font-weight: 700; }
+            Text { text: @tr("URL Mirror Rewrite & Dispatch"); color: Theme.accent_hover; font-size: 14px; font-weight: 700; }
             Text { text: @tr("Automatically redirect GitHub, Hugging Face, etc. downloads to high-speed mirrors based on domains or regex"); color: Theme.text_dim; font-size: 11px; }
         }
         ToggleSwitch {
@@ -59,7 +59,7 @@ export component LabsRewriteTab inherits VerticalLayout {
         HorizontalLayout {
             spacing: 6px;
             alignment: start;
-            Text { text: @tr("Import Presets:"); color: Theme.c9ca3af; font-size: 12px; vertical-alignment: center; }
+            Text { text: @tr("Import Presets:"); color: Theme.text_muted; font-size: 12px; vertical-alignment: center; }
             SecondaryButton {
                 text: @tr("GitHub Mirrors");
                 icon: @image-url("../../assets/icons/links-line.svg");
@@ -104,7 +104,7 @@ export component LabsRewriteTab inherits VerticalLayout {
 
             for rule[r_idx] in root.rewrite_rules : Rectangle {
                 vertical-stretch: 0;
-                background: Theme.c15181f;
+                background: Theme.bg_card;
                 border-color: Theme.c272d38;
                 border-width: 1px;
                 border-radius: 8px;
@@ -127,7 +127,7 @@ export component LabsRewriteTab inherits VerticalLayout {
 
                             Text {
                                 text: rule.name != "" ? rule.name : @tr("Unnamed Rule");
-                                color: Theme.cf3f4f6;
+                                color: Theme.text_primary;
                                 font-size: 13px;
                                 font-weight: 600;
                                 vertical-alignment: center;
@@ -140,7 +140,7 @@ export component LabsRewriteTab inherits VerticalLayout {
 
                             if rule.pattern != "" : Text {
                                 text: rule.pattern;
-                                color: Theme.c9ca3af;
+                                color: Theme.text_muted;
                                 font-size: 11px;
                                 font-family: Theme.font_mono;
                                 vertical-alignment: center;
@@ -158,7 +158,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                             }
                             IconButton {
                                 icon: @image-url("../../assets/icons/delete-bin-line.svg");
-                                text_color: Theme.cf87171;
+                                text_color: Theme.status_danger_text;
                                 clicked => { root.remove_rule(r_idx); }
                             }
                         }
@@ -173,7 +173,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                             spacing: 12px;
                             VerticalLayout {
                                 spacing: 4px;
-                                Text { text: @tr("Rule Name:"); color: Theme.c9ca3af; font-size: 12px; }
+                                Text { text: @tr("Rule Name:"); color: Theme.text_muted; font-size: 12px; }
                                 CustomTextInput {
                                     text: rule.name;
                                     placeholder: @tr("e.g. GitHub Mirrors");
@@ -182,7 +182,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                             }
                             VerticalLayout {
                                 spacing: 4px;
-                                Text { text: @tr("Match Type:"); color: Theme.c9ca3af; font-size: 12px; }
+                                Text { text: @tr("Match Type:"); color: Theme.text_muted; font-size: 12px; }
                                 CustomSelect {
                                     model: ["host", "prefix", "regex", "wildcard"];
                                     current-value: rule.match_type;
@@ -196,7 +196,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                             spacing: 12px;
                             VerticalLayout {
                                 spacing: 4px;
-                                Text { text: @tr("Match Pattern:"); color: Theme.c9ca3af; font-size: 12px; }
+                                Text { text: @tr("Match Pattern:"); color: Theme.text_muted; font-size: 12px; }
                                 CustomTextInput {
                                     text: rule.pattern;
                                     placeholder: rule.match_type == "host" ? "*.github.com" : (
@@ -207,7 +207,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                             }
                             VerticalLayout {
                                 spacing: 4px;
-                                Text { text: @tr("Replacement Mode:"); color: Theme.c9ca3af; font-size: 12px; }
+                                Text { text: @tr("Replacement Mode:"); color: Theme.text_muted; font-size: 12px; }
                                 CustomSelect {
                                     model: ["prefix_proxy", "template"];
                                     current-value: rule.replacement_mode;
@@ -226,7 +226,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                                     checked: rule.encode_url;
                                     toggled => { root.toggle_rule_encode(r_idx); }
                                 }
-                                Text { text: @tr("URL Encode Original (Recommended)"); color: Theme.c9ca3af; font-size: 12px; vertical-alignment: center; }
+                                Text { text: @tr("URL Encode Original (Recommended)"); color: Theme.text_muted; font-size: 12px; vertical-alignment: center; }
                             }
                             HorizontalLayout {
                                 spacing: 8px;
@@ -234,7 +234,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                                     checked: rule.fallback_to_original;
                                     toggled => { root.toggle_rule_fallback(r_idx); }
                                 }
-                                Text { text: @tr("Fallback to Original on Failure (Recommended)"); color: Theme.c9ca3af; font-size: 12px; vertical-alignment: center; }
+                                Text { text: @tr("Fallback to Original on Failure (Recommended)"); color: Theme.text_muted; font-size: 12px; vertical-alignment: center; }
                             }
                         }
 
@@ -243,7 +243,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                             spacing: 6px;
                             HorizontalLayout {
                                 alignment: space-between;
-                                Text { text: @tr("Mirror Targets (top-to-bottom priority):"); color: Theme.ca3e635; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+                                Text { text: @tr("Mirror Targets (top-to-bottom priority):"); color: Theme.accent_hover; font-size: 12px; font-weight: 600; vertical-alignment: center; }
                                 SecondaryButton {
                                     text: @tr("Add Target");
                                     icon: @image-url("../../assets/icons/add-line.svg");
@@ -268,7 +268,7 @@ export component LabsRewriteTab inherits VerticalLayout {
 
                                 IconButton {
                                     icon: @image-url("../../assets/icons/delete-bin-line.svg");
-                                    text_color: Theme.cf87171;
+                                    text_color: Theme.status_danger_text;
                                     clicked => { root.remove_rule_target(r_idx, t_idx); }
                                 }
                             }
@@ -282,7 +282,7 @@ export component LabsRewriteTab inherits VerticalLayout {
     // Live Test Sandbox
     Rectangle {
         vertical-stretch: 0;
-        background: Theme.c141922;
+        background: Theme.bg_card;
         border-color: Theme.c272d38;
         border-width: 1px;
         border-radius: 8px;
@@ -305,7 +305,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                         alignment: center;
                         Image {
                             source: @image-url("../../assets/icons/flask-line.svg");
-                            colorize: Theme.c38bdf8;
+                            colorize: Theme.status_info;
                             width: 15px;
                             height: 15px;
                             image-fit: contain;
@@ -313,7 +313,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                     }
                     Text {
                         text: @tr("Live Test Sandbox");
-                        color: Theme.c38bdf8;
+                        color: Theme.status_info;
                         font-size: 13px;
                         font-weight: 700;
                         vertical-alignment: center;
@@ -330,7 +330,7 @@ export component LabsRewriteTab inherits VerticalLayout {
 
                     if root.sandbox_expanded && root.labs_form.url_rewrite_test_url != "" : IconButton {
                         icon: @image-url("../../assets/icons/close-line.svg");
-                        text_color: Theme.c9ca3af;
+                        text_color: Theme.text_muted;
                         clicked => {
                             root.labs_form.url_rewrite_test_url = "";
                             root.test_url_changed("");
@@ -341,7 +341,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                         icon: @image-url("../../assets/icons/arrow-down-s-line.svg");
                         icon_rotation: root.sandbox_expanded ? 180deg : 0deg;
                         text: root.sandbox_expanded ? @tr("Collapse") : @tr("Expand");
-                        text_color: Theme.c9ca3af;
+                        text_color: Theme.text_muted;
                         clicked => {
                             root.sandbox_expanded = !root.sandbox_expanded;
                         }
@@ -361,7 +361,7 @@ export component LabsRewriteTab inherits VerticalLayout {
                         alignment: center;
                         Text {
                             text: @tr("Input Test URL:");
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 12px;
                             vertical-alignment: center;
                         }
@@ -389,10 +389,10 @@ export component LabsRewriteTab inherits VerticalLayout {
 
                         if root.labs_form.url_rewrite_test_matched_rule != "" : HorizontalLayout {
                             spacing: 6px;
-                            Text { text: "✓"; color: Theme.c4ade80; font-size: 13px; font-weight: 800; }
+                            Text { text: "✓"; color: Theme.status_success; font-size: 13px; font-weight: 800; }
                             Text {
                                 text: @tr("Matched Rule: ") + root.labs_form.url_rewrite_test_matched_rule;
-                                color: Theme.c4ade80;
+                                color: Theme.status_success;
                                 font-size: 12px;
                                 font-weight: 600;
                             }
@@ -400,10 +400,10 @@ export component LabsRewriteTab inherits VerticalLayout {
 
                         if root.labs_form.url_rewrite_test_result_1 != "" : HorizontalLayout {
                             spacing: 6px;
-                            Text { text: "1."; color: Theme.c9ca3af; font-size: 12px; font-family: Theme.font_mono; }
+                            Text { text: "1."; color: Theme.text_muted; font-size: 12px; font-family: Theme.font_mono; }
                             Text {
                                 text: root.labs_form.url_rewrite_test_result_1;
-                                color: Theme.c38bdf8;
+                                color: Theme.status_info;
                                 font-size: 12px;
                                 font-family: Theme.font_mono;
                                 overflow: elide;
@@ -413,10 +413,10 @@ export component LabsRewriteTab inherits VerticalLayout {
 
                         if root.labs_form.url_rewrite_test_result_2 != "" : HorizontalLayout {
                             spacing: 6px;
-                            Text { text: "2."; color: Theme.c9ca3af; font-size: 12px; font-family: Theme.font_mono; }
+                            Text { text: "2."; color: Theme.text_muted; font-size: 12px; font-family: Theme.font_mono; }
                             Text {
                                 text: root.labs_form.url_rewrite_test_result_2;
-                                color: Theme.c38bdf8;
+                                color: Theme.status_info;
                                 font-size: 12px;
                                 font-family: Theme.font_mono;
                                 overflow: elide;
@@ -426,10 +426,10 @@ export component LabsRewriteTab inherits VerticalLayout {
 
                         if root.labs_form.url_rewrite_test_result_3 != "" : HorizontalLayout {
                             spacing: 6px;
-                            Text { text: "3."; color: Theme.c9ca3af; font-size: 12px; font-family: Theme.font_mono; }
+                            Text { text: "3."; color: Theme.text_muted; font-size: 12px; font-family: Theme.font_mono; }
                             Text {
                                 text: root.labs_form.url_rewrite_test_result_3;
-                                color: Theme.c9ca3af;
+                                color: Theme.text_muted;
                                 font-size: 12px;
                                 font-family: Theme.font_mono;
                                 overflow: elide;

@@ -21,13 +21,13 @@ export component SettingsTabLog inherits ScrollView {
         padding: 16px;
         spacing: 14px;
 
-        Text { text: @tr("Logging"); color: Theme.ca3e635; font-size: 13px; font-weight: 700; }
+        Text { text: @tr("Logging"); color: Theme.accent_hover; font-size: 13px; font-weight: 700; }
 
         HorizontalLayout {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Enable File Logging"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
+                Text { text: @tr("Enable File Logging"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
                 Text { text: @tr("Write logs to the specified filePath"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
@@ -38,7 +38,7 @@ export component SettingsTabLog inherits ScrollView {
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Log Level:"); color: Theme.c9ca3af; font-size: 12px; }
+            Text { text: @tr("Log Level:"); color: Theme.text_muted; font-size: 12px; }
             CustomSelect {
                     model: [@tr("Trace"), @tr("Debug"), @tr("Info"), @tr("Warn"), @tr("Error")];
                     current-index <=> root.form.logging_level_idx;
@@ -48,7 +48,7 @@ export component SettingsTabLog inherits ScrollView {
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Log File Path:"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Log File Path:"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Supports absolute or relative paths. Leave empty to write to logs/limedl.log under app data."); }
                 } }
@@ -78,12 +78,12 @@ export component SettingsTabLog inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Retention Files (empty for unlimited):"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Retention Files (empty for unlimited):"); color: Theme.text_muted; font-size: 12px; }
                 UnitInput { text <=> root.form.logging_retention_count; placeholder: @tr("Unlimited"); unit_text: @tr("files"); }
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Retention Days (empty for unlimited):"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Retention Days (empty for unlimited):"); color: Theme.text_muted; font-size: 12px; }
                 UnitInput { text <=> root.form.logging_retention_days; placeholder: @tr("Unlimited"); unit_text: @tr("days"); }
             }
         }

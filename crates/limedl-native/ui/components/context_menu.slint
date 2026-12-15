@@ -4,14 +4,17 @@ import { Theme } from "../theme.slint";
 export component MenuItem inherits Rectangle {
     in property <string> text;
     in property <image> icon;
-    in property <color> text_color: Theme.cd1d5db;
+    in property <color> text_color: Theme.text_secondary;
     in property <bool> danger: false;
     in property <string> shortcut: "";
+    in property <bool> keyboard_focused: false;
     callback clicked();
+
+    property <bool> highlighted: ta.has_hover || root.keyboard_focused;
 
     height: 32px;
     border-radius: 4px;
-    background: ta.has_hover ? (root.danger ? Theme.c3f1518 : Theme.c20252e) : transparent;
+    background: root.highlighted ? (root.danger ? Theme.c3f1518 : Theme.border_subtle) : transparent;
     animate background { duration: 100ms; }
 
     ta := TouchArea {
@@ -28,7 +31,7 @@ export component MenuItem inherits Rectangle {
             alignment: center;
             Image {
                 source: root.icon;
-                colorize: root.danger ? Theme.cf87171 : (ta.has_hover ? Theme.cffffff : root.text_color);
+                colorize: root.danger ? Theme.status_danger_text : (root.highlighted ? Theme.text_bright : root.text_color);
                 width: 15px;
                 height: 15px;
                 image-fit: contain;
@@ -38,7 +41,7 @@ export component MenuItem inherits Rectangle {
         Text {
             horizontal-stretch: 1;
             text: root.text;
-            color: root.danger ? Theme.cf87171 : (ta.has_hover ? Theme.cffffff : root.text_color);
+            color: root.danger ? Theme.status_danger_text : (root.highlighted ? Theme.text_bright : root.text_color);
             font-size: 12px;
             font-weight: 500;
             vertical-alignment: center;
@@ -49,7 +52,7 @@ export component MenuItem inherits Rectangle {
             alignment: center;
             Text {
                 text: root.shortcut;
-                color: root.danger ? Theme.cfca5a5 : (ta.has_hover ? Theme.cd1d5db : Theme.text_dim);
+                color: root.danger ? Theme.cfca5a5 : (root.highlighted ? Theme.text_secondary : Theme.text_dim);
                 font-size: 11px;
                 font-weight: 500;
                 vertical-alignment: center;
@@ -73,6 +76,92 @@ export component ContextMenu inherits Rectangle {
     callback remove_task(string);
     callback purge_task(string);
 
+    property <int> idx_details: 0;
+    property <int> idx_pause: 1;
+    property <int> idx_resume: 1 + (root.menu_state.can_pause ? 1 : 0);
+    property <int> idx_folder: 1 + (root.menu_state.can_pause ? 1 : 0) + (root.menu_state.can_resume ? 1 : 0);
+    property <int> idx_verify: root.idx_folder + 1;
+    property <int> idx_copy_url: root.idx_folder + 2;
+    property <int> idx_copy_name: root.idx_folder + 3;
+    property <int> idx_priority: root.idx_folder + 4;
+    property <int> idx_speed: root.idx_folder + 5;
+    property <int> idx_remove: root.idx_folder + 5 + (root.menu_state.is_bt ? 1 : 0);
+    property <int> idx_purge: root.idx_remove + 1;
+    property <int> item_count: root.idx_purge + 1;
+
+    init => {
+        menu_fs.focus();
+    }
+
+    function trigger_focused() {
+        if menu_fs.focused_idx == root.idx_details {
+            root.open_inspector(root.menu_state.task_id);
+            root.close();
+        } else if root.menu_state.can_pause && menu_fs.focused_idx == root.idx_pause {
+            root.pause_task(root.menu_state.task_id);
+            root.close();
+        } else if root.menu_state.can_resume && menu_fs.focused_idx == root.idx_resume {
+            root.resume_task(root.menu_state.task_id);
+            root.close();
+        } else if menu_fs.focused_idx == root.idx_folder {
+            root.open_explorer(root.menu_state.task_id);
+            root.close();
+        } else if menu_fs.focused_idx == root.idx_verify {
+            root.verify_integrity(root.menu_state.task_id);
+            root.close();
+        } else if menu_fs.focused_idx == root.idx_copy_url {
+            root.copy_url(root.menu_state.task_url);
+            root.close();
+        } else if menu_fs.focused_idx == root.idx_copy_name {
+            root.copy_name(root.menu_state.task_name);
+            root.close();
+        } else if menu_fs.focused_idx == root.idx_priority {
+            root.set_priority(root.menu_state.task_id);
+            root.close();
+        } else if root.menu_state.is_bt && menu_fs.focused_idx == root.idx_speed {
+            root.open_speed_limit(root.menu_state.task_id);
+            root.close();
+        } else if menu_fs.focused_idx == root.idx_remove {
+            root.remove_task(root.menu_state.task_id);
+            root.close();
+        } else if menu_fs.focused_idx == root.idx_purge {
+            root.purge_task(root.menu_state.task_id);
+            root.close();
+        }
+    }
+
+    menu_fs := FocusScope {
+        property <int> focused_idx: -1;
+
+        width: 100%;
+        height: 100%;
+
+        KeyBinding {
+            keys: @keys(Escape);
+            activated => { root.close(); }
+        }
+        KeyBinding {
+            keys: @keys(UpArrow);
+            activated => {
+                menu_fs.focused_idx = menu_fs.focused_idx <= 0 ? (root.item_count - 1) : (menu_fs.focused_idx - 1);
+            }
+        }
+        KeyBinding {
+            keys: @keys(DownArrow);
+            activated => {
+                menu_fs.focused_idx = (menu_fs.focused_idx < 0 || menu_fs.focused_idx >= root.item_count - 1) ? 0 : (menu_fs.focused_idx + 1);
+            }
+        }
+        KeyBinding {
+            keys: @keys(Return);
+            activated => {
+                if menu_fs.focused_idx >= 0 {
+                    root.trigger_focused();
+                }
+            }
+        }
+        key-pressed(event) => { accept }
+
     // Full-window backdrop dismisses on click outside the card
     TouchArea {
         width: 100%;
@@ -92,11 +181,11 @@ export component ContextMenu inherits Rectangle {
         clip: true;
         background: Theme.bg_floating;
         backdrop-blur: Theme.blur_menu;
-        border-color: Theme.c343c4a;
+        border-color: Theme.border_strong;
         border-width: 1px;
         border-radius: 8px;
         drop-shadow-blur: 16px;
-        drop-shadow-color: Theme.c000000bb;
+        drop-shadow-color: Theme.shadow_menu;
 
         Flickable {
             width: 100%;
@@ -112,6 +201,7 @@ export component ContextMenu inherits Rectangle {
             mi_details := MenuItem {
                 text: @tr("View Details");
                 icon: @image-url("../assets/icons/information-line.svg");
+                keyboard_focused: menu_fs.focused_idx == root.idx_details;
                 clicked => { root.open_inspector(root.menu_state.task_id); root.close(); }
             }
 
@@ -119,6 +209,7 @@ export component ContextMenu inherits Rectangle {
                 text: @tr("Pause Task");
                 icon: @image-url("../assets/icons/pause-line.svg");
                 shortcut: "Space";
+                keyboard_focused: menu_fs.focused_idx == root.idx_pause;
                 clicked => { root.pause_task(root.menu_state.task_id); root.close(); }
             }
 
@@ -126,42 +217,49 @@ export component ContextMenu inherits Rectangle {
                 text: @tr("Resume Task");
                 icon: @image-url("../assets/icons/play-line.svg");
                 shortcut: "Space";
+                keyboard_focused: menu_fs.focused_idx == root.idx_resume;
                 clicked => { root.resume_task(root.menu_state.task_id); root.close(); }
             }
 
             mi_folder := MenuItem {
                 text: @tr("Open Containing Folder");
                 icon: @image-url("../assets/icons/folder-open-line.svg");
+                keyboard_focused: menu_fs.focused_idx == root.idx_folder;
                 clicked => { root.open_explorer(root.menu_state.task_id); root.close(); }
             }
 
             mi_verify := MenuItem {
                 text: @tr("Verify Integrity");
                 icon: @image-url("../assets/icons/checkbox-circle-line.svg");
+                keyboard_focused: menu_fs.focused_idx == root.idx_verify;
                 clicked => { root.verify_integrity(root.menu_state.task_id); root.close(); }
             }
 
             mi_copy_url := MenuItem {
                 text: @tr("Copy Download Link");
                 icon: @image-url("../assets/icons/file-copy-line.svg");
+                keyboard_focused: menu_fs.focused_idx == root.idx_copy_url;
                 clicked => { root.copy_url(root.menu_state.task_url); root.close(); }
             }
 
             mi_copy_name := MenuItem {
                 text: @tr("Copy File Name");
                 icon: @image-url("../assets/icons/file-text-line.svg");
+                keyboard_focused: menu_fs.focused_idx == root.idx_copy_name;
                 clicked => { root.copy_name(root.menu_state.task_name); root.close(); }
             }
 
             mi_priority := MenuItem {
                 text: @tr("Set Priority");
                 icon: @image-url("../assets/icons/arrow-up-down-line.svg");
+                keyboard_focused: menu_fs.focused_idx == root.idx_priority;
                 clicked => { root.set_priority(root.menu_state.task_id); root.close(); }
             }
 
             if root.menu_state.is_bt : mi_speed_limit := MenuItem {
                 text: @tr("Set Speed Limit");
                 icon: @image-url("../assets/icons/speed-up-line.svg");
+                keyboard_focused: menu_fs.focused_idx == root.idx_speed;
                 clicked => { root.open_speed_limit(root.menu_state.task_id); root.close(); }
             }
 
@@ -174,6 +272,7 @@ export component ContextMenu inherits Rectangle {
                 text: @tr("Remove Record");
                 icon: @image-url("../assets/icons/delete-bin-line.svg");
                 shortcut: "Del";
+                keyboard_focused: menu_fs.focused_idx == root.idx_remove;
                 clicked => { root.remove_task(root.menu_state.task_id); root.close(); }
             }
 
@@ -182,9 +281,11 @@ export component ContextMenu inherits Rectangle {
                 icon: @image-url("../assets/icons/delete-bin-6-line.svg");
                 danger: true;
                 shortcut: "Shift+Del";
+                keyboard_focused: menu_fs.focused_idx == root.idx_purge;
                 clicked => { root.purge_task(root.menu_state.task_id); root.close(); }
             }
             }
         }
+    }
     }
 }

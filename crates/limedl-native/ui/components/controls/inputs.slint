@@ -8,8 +8,8 @@ export component SearchInput inherits Rectangle {
     in property <length> input_width: 220px;
     callback text_changed(string);
 
-    background: Theme.c15171c;
-    border-color: ta.has-focus ? Theme.c84cc16 : Theme.c2a2f3a;
+    background: Theme.bg_card;
+    border-color: ta.has-focus ? Theme.accent_primary : Theme.border_default;
     animate border-color { duration: 150ms; }
     border-width: 1px;
     border-radius: 6px;
@@ -26,7 +26,7 @@ export component SearchInput inherits Rectangle {
             width: 20px;
             Image {
                 source: @image-url("../../assets/icons/search-line.svg");
-                colorize: ta.has-focus ? Theme.c84cc16 : Theme.c5d6778;
+                colorize: ta.has-focus ? Theme.accent_primary : Theme.c5d6778;
                 width: 14px;
                 height: 14px;
                 image-fit: contain;
@@ -74,7 +74,7 @@ export component SearchInput inherits Rectangle {
 
                     ta := TextInput {
                         text <=> root.text;
-                        color: Theme.cf3f4f6;
+                        color: Theme.text_primary;
                         font-size: 12px;
                         vertical-alignment: center;
                         single-line: true;
@@ -97,11 +97,15 @@ export component CustomTextInput inherits Rectangle {
     in property <string> placeholder: "";
     in property <bool> enabled: true;
 
+    public function focus_input() {
+        ta.focus();
+    }
+
     callback edited(string);
     callback accepted(string);
 
-    background: Theme.c14161b;
-    border-color: ta.has-focus ? Theme.c84cc16 : Theme.c2b313d;
+    background: Theme.bg_input;
+    border-color: ta.has-focus ? Theme.accent_primary : Theme.border_default;
     animate border-color { duration: 150ms; }
     border-width: 1px;
     border-radius: 6px;
@@ -159,7 +163,7 @@ export component CustomTextInput inherits Rectangle {
                     ta := TextInput {
                         text <=> root.text;
                         enabled: root.enabled;
-                        color: Theme.cf3f4f6;
+                        color: Theme.text_primary;
                         font-size: 13px;
                         vertical-alignment: center;
                         single-line: true;
@@ -183,8 +187,8 @@ export component UnitInput inherits Rectangle {
     callback edited(string);
     callback accepted(string);
 
-    background: Theme.c14161b;
-    border-color: ta.has-focus ? Theme.c84cc16 : Theme.c2b313d;
+    background: Theme.bg_input;
+    border-color: ta.has-focus ? Theme.accent_primary : Theme.border_default;
     animate border-color { duration: 150ms; }
     border-width: 1px;
     border-radius: 6px;
@@ -246,7 +250,7 @@ export component UnitInput inherits Rectangle {
                     ta := TextInput {
                         text <=> root.text;
                         enabled: root.enabled;
-                        color: Theme.cf3f4f6;
+                        color: Theme.text_primary;
                         font-size: 13px;
                         vertical-alignment: center;
                         single-line: true;
@@ -272,7 +276,7 @@ export component UnitInput inherits Rectangle {
                     alignment: center;
                     Text {
                         text: root.unit_text;
-                        color: Theme.c84cc16;
+                        color: Theme.accent_primary;
                         font-size: 11px;
                         font-weight: 600;
                         vertical-alignment: center;

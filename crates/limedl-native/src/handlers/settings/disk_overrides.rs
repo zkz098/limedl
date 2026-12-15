@@ -7,31 +7,33 @@
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-use slint::{Model, ModelRc, VecModel};
+use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
 use crate::bridge::{DiskTypeOverrideText, TaskStore, disk_override_rows_to_slint, index_is_hdd};
 use crate::context::AppContext;
 use crate::handlers::common::with_ui;
 use crate::i18n::Language;
 use crate::ui_sync::read_disk_override_rows;
-use crate::{DiskTypeOverrideItem, MainWindow};
+use crate::{DiskTypeOverrideItem, MainWindow, SettingsState};
 
 /// Push override rows into the window model.
 pub fn push_disk_override_rows(ui: &MainWindow, rows: &[DiskTypeOverrideText], lang: Language) {
-    ui.set_disk_type_overrides(ModelRc::new(VecModel::from(disk_override_rows_to_slint(
-        rows, lang,
-    ))));
+    ui.global::<SettingsState>()
+        .set_disk_type_overrides(ModelRc::new(VecModel::from(disk_override_rows_to_slint(
+            rows, lang,
+        ))));
 }
 
 pub fn register(ctx: &AppContext) {
     let ui = &ctx.ui;
+    let settings_state = ui.global::<SettingsState>();
     let ui_weak = ctx.ui_weak.clone();
     let store = ctx.store.clone();
 
     {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
-        ui.on_disk_override_add(move || {
+        settings_state.on_disk_override_add(move || {
             let lang = store.lock().language();
             with_ui(&ui_weak, |ui| {
                 let mut rows = read_disk_override_rows(&ui);
@@ -44,7 +46,7 @@ pub fn register(ctx: &AppContext) {
     {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
-        ui.on_disk_override_remove(move |index| {
+        settings_state.on_disk_override_remove(move |index| {
             let lang = store.lock().language();
             with_ui(&ui_weak, |ui| {
                 let mut rows = read_disk_override_rows(&ui);
@@ -60,7 +62,7 @@ pub fn register(ctx: &AppContext) {
     {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
-        ui.on_disk_override_path_edited(move |index, path| {
+        settings_state.on_disk_override_path_edited(move |index, path| {
             edit_override_row(ui_weak.clone(), store.clone(), index, |row| {
                 row.path = path.to_string();
             });
@@ -70,7 +72,7 @@ pub fn register(ctx: &AppContext) {
     {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
-        ui.on_disk_override_media_selected(move |index, media| {
+        settings_state.on_disk_override_media_selected(move |index, media| {
             edit_override_row(ui_weak.clone(), store.clone(), index, |row| {
                 row.is_hdd = index_is_hdd(media);
             });
@@ -93,7 +95,7 @@ fn edit_override_row(
 ) {
     let lang = store.lock().language();
     with_ui(&ui_weak, |ui| {
-        let model = ui.get_disk_type_overrides();
+        let model = ui.global::<SettingsState>().get_disk_type_overrides();
         let Some(vec_model) = model
             .as_any()
             .downcast_ref::<VecModel<DiskTypeOverrideItem>>()

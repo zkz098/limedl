@@ -3,7 +3,7 @@ import { FormTip } from "../controls/tooltip.slint";
 
 export global TaskStyleHelpers {
     public pure function priority_color(code: string) -> color {
-        code == "high" ? Theme.cf87171 : (code == "low" ? Theme.c38bdf8 : Theme.c9ca3af)
+        code == "high" ? Theme.status_danger_text : (code == "low" ? Theme.status_info : Theme.text_muted)
     }
 
     public pure function priority_bg(code: string) -> color {
@@ -28,9 +28,9 @@ export global TaskStyleHelpers {
         t == "video" ? Theme.cc084fc : (
             t == "audio" ? Theme.cf472b6 : (
                 t == "archive" ? Theme.cfbbf24 : (
-                    t == "document" ? Theme.c38bdf8 : (
+                    t == "document" ? Theme.status_info : (
                         t == "installer" ? Theme.c34d399 : (
-                            t == "image" ? Theme.c22d3ee : Theme.c9ca3af
+                            t == "image" ? Theme.c22d3ee : Theme.text_muted
                         )
                     )
                 )
@@ -60,7 +60,7 @@ export component KindBadge inherits Rectangle {
         alignment: center;
         Text {
             text: root.kind == "bt" ? root.bt_label : root.http_label;
-            color: root.kind == "bt" ? Theme.c38bdf8 : Theme.c4ade80;
+            color: root.kind == "bt" ? Theme.status_info : Theme.status_success;
             font-size: root.font_size;
             font-weight: 700;
             vertical-alignment: center;
@@ -126,9 +126,9 @@ export component StatusBadge inherits Rectangle {
                 width: 6px;
                 height: 6px;
                 border-radius: 3px;
-                background: root.state_code == "downloading" ? Theme.c4ade80 : (
-                    root.state_code == "paused" ? Theme.cfacc15 : (
-                        root.state_code == "completed" ? Theme.c38bdf8 : Theme.cf87171
+                background: root.state_code == "downloading" ? Theme.status_success : (
+                    root.state_code == "paused" ? Theme.status_warning : (
+                        root.state_code == "completed" ? Theme.status_info : Theme.status_danger_text
                     )
                 );
             }
@@ -136,9 +136,9 @@ export component StatusBadge inherits Rectangle {
 
         Text {
             text: root.state_label;
-            color: root.state_code == "downloading" ? Theme.c4ade80 : (
-                root.state_code == "paused" ? Theme.cfacc15 : (
-                    root.state_code == "completed" ? Theme.c60a5fa : Theme.cf87171
+            color: root.state_code == "downloading" ? Theme.status_success : (
+                root.state_code == "paused" ? Theme.status_warning : (
+                    root.state_code == "completed" ? Theme.c60a5fa : Theme.status_danger_text
                 )
             );
             font-size: 11px;
@@ -155,14 +155,14 @@ export component ToneBadge inherits Rectangle {
     background: root.tone == "success" ? Theme.c14351a : (
         root.tone == "info" ? Theme.c132a42 : (
             root.tone == "warning" ? Theme.c3b280c : (
-                root.tone == "danger" ? Theme.c3b1216 : Theme.c20252e
+                root.tone == "danger" ? Theme.c3b1216 : Theme.border_subtle
             )
         )
     );
     border-color: root.tone == "success" ? Theme.c22c55e : (
-        root.tone == "info" ? Theme.c38bdf8 : (
-            root.tone == "warning" ? Theme.cf59e0b : (
-                root.tone == "danger" ? Theme.cef4444 : Theme.c3b4352
+        root.tone == "info" ? Theme.status_info : (
+            root.tone == "warning" ? Theme.status_amber : (
+                root.tone == "danger" ? Theme.status_danger : Theme.border_strong
             )
         )
     );
@@ -176,10 +176,10 @@ export component ToneBadge inherits Rectangle {
         alignment: center;
         Text {
             text: root.text;
-            color: root.tone == "success" ? Theme.c4ade80 : (
-                root.tone == "info" ? Theme.c38bdf8 : (
+            color: root.tone == "success" ? Theme.status_success : (
+                root.tone == "info" ? Theme.status_info : (
                     root.tone == "warning" ? Theme.cfbbf24 : (
-                        root.tone == "danger" ? Theme.cf87171 : Theme.c9ca3af
+                        root.tone == "danger" ? Theme.status_danger_text : Theme.text_muted
                     )
                 )
             );
@@ -192,8 +192,8 @@ export component ToneBadge inherits Rectangle {
 
 export component CodeChip inherits Rectangle {
     in property <string> text;
-    background: Theme.c14171d;
-    border-color: Theme.c2b313d;
+    background: Theme.bg_card;
+    border-color: Theme.border_default;
     border-width: 1px;
     border-radius: 4px;
     height: 22px;
@@ -204,7 +204,7 @@ export component CodeChip inherits Rectangle {
         alignment: center;
         Text {
             text: root.text;
-            color: Theme.ca3e635;
+            color: Theme.accent_hover;
             font-size: 11px;
             font-family: Theme.font_mono;
             font-weight: 500;
@@ -216,7 +216,7 @@ export component CodeChip inherits Rectangle {
 export component WarningBanner inherits Rectangle {
     in property <string> text;
     background: Theme.c2a1d08;
-    border-color: Theme.cf59e0b;
+    border-color: Theme.status_amber;
     border-width: 1px;
     border-radius: 6px;
     height: 38px;
@@ -231,7 +231,7 @@ export component WarningBanner inherits Rectangle {
             alignment: center;
             Image {
                 source: @image-url("../../assets/icons/error-warning-line.svg");
-                colorize: Theme.cf59e0b;
+                colorize: Theme.status_amber;
                 width: 16px;
                 height: 16px;
                 image-fit: contain;
@@ -256,7 +256,7 @@ export component CategoryButton inherits Rectangle {
     in property <bool> compact: false;
     callback clicked();
 
-    background: root.active ? Theme.c232b1d : (ta.has_hover ? Theme.c171b21 : transparent);
+    background: root.active ? Theme.c232b1d : (ta.has_hover ? Theme.bg_modal : transparent);
     animate background { duration: 150ms; }
     border-radius: 6px;
     height: 38px;
@@ -283,7 +283,7 @@ export component CategoryButton inherits Rectangle {
                 alignment: center;
                 Image {
                     source: root.icon_source;
-                    colorize: root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cf3f4f6 : Theme.c8b95a5);
+                    colorize: root.active ? Theme.accent_primary : (ta.has_hover ? Theme.text_primary : Theme.text_label);
                     width: 16px;
                     height: 16px;
                     image-fit: contain;
@@ -292,7 +292,7 @@ export component CategoryButton inherits Rectangle {
 
             if !root.compact : Text {
                 text: root.title;
-                color: root.active ? Theme.c84cc16 : (ta.has_hover ? Theme.cf3f4f6 : Theme.c9ca3af);
+                color: root.active ? Theme.accent_primary : (ta.has_hover ? Theme.text_primary : Theme.text_muted);
                 font-size: 13px;
                 font-weight: root.active ? 600 : 400;
                 vertical-alignment: center;
@@ -316,7 +316,7 @@ export component CategoryButton inherits Rectangle {
                     alignment: center;
                     Text {
                         text: root.count_text;
-                        color: root.active ? Theme.c65a30d : Theme.c8b95a5;
+                        color: root.active ? Theme.accent_pressed : Theme.text_label;
                         font-size: 11px;
                         font-weight: 600;
                         vertical-alignment: center;

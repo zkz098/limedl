@@ -7,7 +7,7 @@
 
 use limedl_types::types::DownloadState;
 
-use crate::{ColorModePref, LabsState, Theme, ThemeAccent};
+use crate::{ColorModePref, LabsState, NewTaskState, SettingsState, Theme, ThemeAccent};
 
 use slint::ComponentHandle;
 
@@ -16,26 +16,21 @@ use super::{AppSettings, Key, TestUi, http_task, http_wire, with_settings, with_
 #[test]
 fn settings_dialog_opens_from_the_toolbar_and_closes_from_its_header() {
     with_ui(|ui| {
-        assert!(!ui.window.get_show_settings());
+        let st = ui.window.global::<SettingsState>();
+        assert!(!st.get_show_settings());
         // Closed dialogs are `visible: is_open || opacity > 0.01`, and element
         // queries prune invisible subtrees, so absence here means "not on screen".
         assert!(!ui.has("SettingsDialog::close_btn"));
 
         ui.click("MainWindow::ta_set");
-        assert!(
-            ui.window.get_show_settings(),
-            "gear button must open settings"
-        );
+        assert!(st.get_show_settings(), "gear button must open settings");
         assert!(
             ui.has("SettingsDialog::close_btn"),
             "settings dialog must be on screen after clicking the gear button"
         );
 
         ui.click("SettingsDialog::close_btn");
-        assert!(
-            !ui.window.get_show_settings(),
-            "close button must shut settings"
-        );
+        assert!(!st.get_show_settings(), "close button must shut settings");
         assert!(!ui.has("SettingsDialog::close_btn"));
     });
 }
@@ -63,27 +58,27 @@ fn labs_dialog_opens_from_the_toolbar_and_closes_from_its_header() {
 #[test]
 fn new_task_dialog_reopens_without_the_previous_batch_state() {
     with_ui(|ui| {
+        let nt = ui.window.global::<NewTaskState>();
         ui.click("MainWindow::ta_new_task");
-        assert!(ui.window.get_show_new_task_dialog());
+        assert!(nt.get_show_new_task_dialog());
 
         // Pretend the previous session left the dialog in batch mode with text
         // typed into it: reopening must reset both, otherwise the next URL the
         // user enters is parsed as a batch list.
-        ui.window.set_new_task_batch_mode(true);
-        ui.window
-            .set_new_task_batch_text("https://example.invalid/leftover".into());
+        nt.set_new_task_batch_mode(true);
+        nt.set_new_task_batch_text("https://example.invalid/leftover".into());
 
         ui.click("NewTaskDialog::close_btn");
-        assert!(!ui.window.get_show_new_task_dialog());
+        assert!(!nt.get_show_new_task_dialog());
 
         ui.click("MainWindow::ta_new_task");
-        assert!(ui.window.get_show_new_task_dialog());
+        assert!(nt.get_show_new_task_dialog());
         assert!(
-            !ui.window.get_new_task_batch_mode(),
+            !nt.get_new_task_batch_mode(),
             "reopen must leave batch mode"
         );
         assert_eq!(
-            ui.window.get_new_task_batch_text().as_str(),
+            nt.get_new_task_batch_text().as_str(),
             "",
             "reopen must clear the batch text"
         );
@@ -141,7 +136,10 @@ fn startup_applies_the_persisted_view_preferences() {
         );
         assert!(!ui.window.get_column_eta(), "eta is not in visible_columns");
         assert_eq!(
-            ui.window.get_default_download_dir().as_str(),
+            ui.window
+                .global::<NewTaskState>()
+                .get_default_download_dir()
+                .as_str(),
             "D:\\from-settings",
             "a non-empty configured directory must win over the OS default"
         );
@@ -187,13 +185,14 @@ fn an_unset_download_directory_still_leaves_the_dialog_somewhere_to_put_files() 
     // this asserts is the wiring: whatever was resolved reaches the window, and
     // the new-task dialog starts out pointing at it.
     with_settings(settings, |ui| {
+        let nt = ui.window.global::<NewTaskState>();
         assert!(
-            !ui.window.get_default_download_dir().is_empty(),
+            !nt.get_default_download_dir().is_empty(),
             "the new-task dialog must never open without a destination"
         );
         assert_eq!(
-            ui.window.get_new_task_dir(),
-            ui.window.get_default_download_dir(),
+            nt.get_new_task_dir(),
+            nt.get_default_download_dir(),
             "the new-task directory starts out at the default download directory"
         );
     });
@@ -211,8 +210,10 @@ fn open_every_overlay(ui: &TestUi) {
         10,
         100,
     )]);
-    ui.window.invoke_open_new_task_dialog();
-    ui.window.invoke_open_settings();
+    ui.window
+        .global::<NewTaskState>()
+        .invoke_open_new_task_dialog();
+    ui.window.global::<SettingsState>().invoke_open_settings();
     ui.window.global::<LabsState>().invoke_open_labs();
     ui.window.invoke_open_inspector(http_wire(1).into());
     ui.window.invoke_open_speed_limit_dialog();
@@ -238,8 +239,14 @@ fn escape_unwinds_the_overlays_one_layer_at_a_time() {
         // broken" — and there is no other test for it, because the chain lives in
         // `.slint`.
         let layers: [LayerProbe; 7] = [
-            ("new task dialog", |ui| ui.window.get_show_new_task_dialog()),
-            ("settings", |ui| ui.window.get_show_settings()),
+            ("new task dialog", |ui| {
+                ui.window
+                    .global::<NewTaskState>()
+                    .get_show_new_task_dialog()
+            }),
+            ("settings", |ui| {
+                ui.window.global::<SettingsState>().get_show_settings()
+            }),
             ("labs", |ui| ui.window.global::<LabsState>().get_show_labs()),
             ("inspector", |ui| ui.window.get_show_inspector()),
             ("speed limit dialog", |ui| {
@@ -293,22 +300,24 @@ fn keyboard_shortcuts_reach_the_window_and_are_swallowed_by_an_open_dialog() {
         // focus to. Clicking a text field first would move focus there and the
         // field would consume the key — so this test deliberately does not click
         // anything before pressing the shortcut.
+        let nt = ui.window.global::<NewTaskState>();
+        let st = ui.window.global::<SettingsState>();
         ui.press_keys(&[Key::Control.into(), 'n']);
         assert!(
-            ui.window.get_show_new_task_dialog(),
+            nt.get_show_new_task_dialog(),
             "Ctrl+N must open the new-task dialog"
         );
-        ui.window.invoke_close_new_task_dialog();
+        nt.invoke_close_new_task_dialog();
 
         // The chain rejects keys while a dialog is open, before reaching the
         // shortcut branch: a global shortcut must not stack a second modal.
-        ui.window.invoke_open_settings();
+        st.invoke_open_settings();
         ui.press_keys(&[Key::Control.into(), 'n']);
         assert!(
-            !ui.window.get_show_new_task_dialog(),
+            !nt.get_show_new_task_dialog(),
             "an open dialog must swallow the new-task shortcut"
         );
-        assert!(ui.window.get_show_settings());
+        assert!(st.get_show_settings());
     });
 }
 
@@ -399,5 +408,38 @@ fn the_wizard_appearance_cards_preview_the_theme_live() {
             ColorModePref::System
         );
         assert_eq!(ui.window.global::<Theme>().get_accent(), ThemeAccent::Lime);
+    });
+}
+
+#[test]
+fn arrow_keys_move_selection_and_enter_opens_inspector() {
+    with_ui(|ui| {
+        ui.seed(vec![
+            http_task(1, "alpha.bin", DownloadState::Downloading, 10, 100),
+            http_task(2, "bravo.bin", DownloadState::Downloading, 10, 100),
+        ]);
+
+        // Ensure deterministic sort order (by Name ascending -> alpha then bravo).
+        ui.window
+            .invoke_set_sort_field(crate::bridge::SortField::Name as i32);
+        if !ui.ctx.store.lock().sort_asc() {
+            ui.window.invoke_toggle_sort_asc();
+        }
+
+        ui.press_keys(&[Key::DownArrow.into()]);
+        assert_eq!(ui.ctx.store.lock().selected_ids(), vec![http_wire(1)]);
+
+        ui.press_keys(&[Key::DownArrow.into()]);
+        assert_eq!(ui.ctx.store.lock().selected_ids(), vec![http_wire(2)]);
+
+        ui.press_keys(&[Key::UpArrow.into()]);
+        assert_eq!(ui.ctx.store.lock().selected_ids(), vec![http_wire(1)]);
+
+        ui.press_keys(&[Key::Return.into()]);
+        assert!(ui.window.get_show_inspector());
+        assert_eq!(
+            ui.window.get_inspector_info().file_name.as_str(),
+            "alpha.bin"
+        );
     });
 }

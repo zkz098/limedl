@@ -10,6 +10,10 @@
 //! These tests pin the geometry that the UI tests can see (`absolute_position`,
 //! `size`) instead of pixels, so they stay meaningful without a renderer.
 
+use slint::ComponentHandle;
+
+use crate::NewTaskState;
+
 use super::{DownloadState, Language, TestUi, http_task, http_wire, with_language, with_ui};
 
 /// Controls that are on screen whenever the main view is.
@@ -295,7 +299,9 @@ fn dialogs_fit_the_window_at_the_minimum_size() {
         // fixed modal height; the list is what gives way (`preferred-height` /
         // `min-height` in `new_task_dialog.slint`), so the footer stays reachable.
         ui.click("MainWindow::ta_new_task");
-        ui.window.set_new_task_preview_state("ready".into());
+        ui.window
+            .global::<NewTaskState>()
+            .set_new_task_preview_state("ready".into());
         assert_dialog_fits(ui, "NewTaskDialog::modal", "NewTaskDialog::submit_btn");
         ui.click("NewTaskDialog::close_btn");
 
@@ -347,7 +353,9 @@ fn dialogs_fit_on_small_work_areas() {
 
                 // NewTaskDialog: Torrent preview ready
                 ui.click("MainWindow::ta_new_task");
-                ui.window.set_new_task_preview_state("ready".into());
+                ui.window
+                    .global::<NewTaskState>()
+                    .set_new_task_preview_state("ready".into());
                 assert_dialog_fits(ui, "NewTaskDialog::modal", "NewTaskDialog::submit_btn");
                 ui.click("NewTaskDialog::close_btn");
 

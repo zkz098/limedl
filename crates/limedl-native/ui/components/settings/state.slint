@@ -1,0 +1,51 @@
+import {
+    Aria2ClientItem,
+    DiskTypeOverrideItem,
+    SettingsFormData,
+    SpeedLimitSlotItem,
+    UpdateState,
+} from "../../types.slint";
+
+/// Settings center and self-update UI state, bound directly by Rust handlers
+/// (`handlers/settings/*.rs`, `handlers/updater.rs`, `ui_sync.rs`, `ui_boot.rs`)
+/// without pass-through wiring on `MainWindow`.
+export global SettingsState {
+    in-out property <bool> show_settings: false;
+    in-out property <int> settings_tab: 0;
+    in-out property <SettingsFormData> settings_form;
+    in-out property <[SpeedLimitSlotItem]> speed_limit_slots: [];
+    in-out property <[DiskTypeOverrideItem]> disk_type_overrides: [];
+    in-out property <[Aria2ClientItem]> aria2_clients: [];
+    in-out property <bool> reset_confirm: false;
+    in-out property <UpdateState> update_state: {
+        phase: "idle",
+        latest_version: "",
+        notes: @markdown(""),
+        progress_percent: 0,
+        progress_label: "",
+        error_text: "",
+        install_kind: "portable",
+    };
+
+    callback open_settings();
+    callback close_settings();
+    callback set_settings_tab(int);
+    callback save_settings(SettingsFormData);
+    callback restart_setup();
+
+    callback schedule_set_enabled(bool);
+    callback schedule_add();
+    callback schedule_remove(int);
+    callback schedule_update(int, string, string);
+
+    callback disk_override_add();
+    callback disk_override_remove(int);
+    callback disk_override_path_edited(int, string);
+    callback disk_override_media_selected(int, int);
+
+    callback aria2_client_add();
+    callback aria2_client_remove(int);
+    callback aria2_client_name_edited(int, string);
+    callback aria2_client_regenerate(int);
+    callback aria2_client_copy_token(int);
+}

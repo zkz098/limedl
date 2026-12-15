@@ -12,7 +12,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-use slint::{ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
 use limedl_core::dispatcher::Dispatcher;
 use limedl_types::types::{ChecksumMode, TorrentFileEntry};
@@ -22,7 +22,7 @@ use crate::bridge::{TaskStore, torrent_entry_to_item};
 use crate::context::AppContext;
 use crate::handlers::common::with_ui;
 use crate::i18n::{self, Language};
-use crate::{MainWindow, NewTaskTorrentFileItem};
+use crate::{MainWindow, NewTaskState, NewTaskTorrentFileItem};
 
 pub use payload::open_new_task_with_payload;
 
@@ -36,16 +36,17 @@ pub fn register(ctx: &AppContext) {
 /// detected hash, so this runs whenever the dialog is opened or its target
 /// changes.
 pub(super) fn reset_transient_state(ui: &MainWindow) {
-    ui.set_new_task_probe_state("idle".into());
-    ui.set_new_task_probe_status_text(SharedString::default());
-    ui.set_new_task_probe_hash(SharedString::default());
-    ui.set_new_task_checksum(SharedString::default());
-    ui.set_new_task_headers(SharedString::default());
-    ui.set_new_task_aria2_hint(SharedString::default());
-    ui.set_new_task_preview_state("none".into());
-    ui.set_new_task_preview_status_text(SharedString::default());
-    ui.set_new_task_preview_summary_text(SharedString::default());
-    ui.set_new_task_torrent_files(ModelRc::default());
+    let nt = ui.global::<NewTaskState>();
+    nt.set_new_task_probe_state("idle".into());
+    nt.set_new_task_probe_status_text(SharedString::default());
+    nt.set_new_task_probe_hash(SharedString::default());
+    nt.set_new_task_checksum(SharedString::default());
+    nt.set_new_task_headers(SharedString::default());
+    nt.set_new_task_aria2_hint(SharedString::default());
+    nt.set_new_task_preview_state("none".into());
+    nt.set_new_task_preview_status_text(SharedString::default());
+    nt.set_new_task_preview_summary_text(SharedString::default());
+    nt.set_new_task_torrent_files(ModelRc::default());
 }
 
 /// Apply a parsed `aria2c` command to the dialog, if `text` is one.
@@ -69,17 +70,18 @@ pub(super) fn apply_aria2_input(ui: &MainWindow, text: &str, lang: Language) -> 
 /// can keep editing); the target and mirrors are re-derived from it at submit
 /// time by [`crate::handlers::new_task::submit`].
 fn apply_aria2_command(ui: &MainWindow, command: &Aria2Command, lang: Language) {
+    let nt = ui.global::<NewTaskState>();
     if let Some(out) = &command.out {
-        ui.set_new_task_filename(SharedString::from(out.clone()));
+        nt.set_new_task_filename(SharedString::from(out.clone()));
     }
     if let Some(dir) = &command.dir {
-        ui.set_new_task_dir(SharedString::from(dir.clone()));
+        nt.set_new_task_dir(SharedString::from(dir.clone()));
     }
     if !command.headers.is_empty() {
-        ui.set_new_task_headers(SharedString::from(command.headers.join("\n")));
+        nt.set_new_task_headers(SharedString::from(command.headers.join("\n")));
     }
     if let Some((mode, hash)) = &command.checksum {
-        ui.set_new_task_checksum(SharedString::from(checksum_field_value(*mode, hash)));
+        nt.set_new_task_checksum(SharedString::from(checksum_field_value(*mode, hash)));
     }
     // A single-task dialog can only start one download, so several targets
     // become mirrors. `-Z` asked for separate downloads, which this field cannot
@@ -88,7 +90,7 @@ fn apply_aria2_command(ui: &MainWindow, command: &Aria2Command, lang: Language) 
     if command.force_sequential && command.urls.len() > 1 {
         ignored.push("--force-sequential".to_string());
     }
-    ui.set_new_task_aria2_hint(SharedString::from(i18n::format_aria2_hint(
+    nt.set_new_task_aria2_hint(SharedString::from(i18n::format_aria2_hint(
         command.urls.len(),
         command.headers.len(),
         &ignored,
@@ -115,7 +117,8 @@ pub(super) fn push_torrent_items(ui: &MainWindow, entries: &[TorrentFileEntry], 
         .zip(included.iter())
         .map(|(entry, included)| torrent_entry_to_item(entry, *included))
         .collect();
-    ui.set_new_task_torrent_files(Rc::new(VecModel::from(items)).into());
+    ui.global::<NewTaskState>()
+        .set_new_task_torrent_files(Rc::new(VecModel::from(items)).into());
 }
 
 /// Switch the dialog into batch mode with `urls` pre-filled. Each entry may be
@@ -124,9 +127,10 @@ pub(super) fn push_torrent_items(ui: &MainWindow, entries: &[TorrentFileEntry], 
 pub(super) fn fill_batch(ui: &MainWindow, urls: &[String], lang: Language) {
     let text = urls.join("\n");
     let count = crate::url_utils::parse_batch_entries(&text).len();
-    ui.set_new_task_batch_text(SharedString::from(text));
-    ui.set_new_task_batch_mode(true);
-    ui.set_new_task_batch_count_text(SharedString::from(i18n::format_batch_count(count, lang)));
+    let nt = ui.global::<NewTaskState>();
+    nt.set_new_task_batch_text(SharedString::from(text));
+    nt.set_new_task_batch_mode(true);
+    nt.set_new_task_batch_count_text(SharedString::from(i18n::format_batch_count(count, lang)));
 }
 
 /// Parse a `.torrent` file and push its file list into the dialog.
@@ -146,12 +150,13 @@ pub(super) fn preview_torrent(
         let ui = ui.clone();
         let _ = slint::invoke_from_event_loop(move || {
             with_ui(&ui, |ui| {
-                ui.set_new_task_preview_state("loading".into());
-                ui.set_new_task_preview_status_text(SharedString::from(
+                let nt = ui.global::<NewTaskState>();
+                nt.set_new_task_preview_state("loading".into());
+                nt.set_new_task_preview_status_text(SharedString::from(
                     i18n::format_preview_status("loading", "", lang),
                 ));
-                ui.set_new_task_preview_summary_text(SharedString::default());
-                ui.set_new_task_torrent_files(ModelRc::default());
+                nt.set_new_task_preview_summary_text(SharedString::default());
+                nt.set_new_task_torrent_files(ModelRc::default());
             });
         });
     }
@@ -172,9 +177,10 @@ pub(super) fn preview_torrent(
                         *entries_cache.lock() = entries.clone();
                         *included_cache.lock() = vec![true; entries.len()];
                         push_torrent_items(&ui, &entries, &vec![true; entries.len()]);
-                        ui.set_new_task_preview_state("ready".into());
-                        ui.set_new_task_preview_status_text(SharedString::default());
-                        ui.set_new_task_preview_summary_text(SharedString::from(
+                        let nt = ui.global::<NewTaskState>();
+                        nt.set_new_task_preview_state("ready".into());
+                        nt.set_new_task_preview_status_text(SharedString::default());
+                        nt.set_new_task_preview_summary_text(SharedString::from(
                             i18n::format_preview_summary(
                                 entries.len(),
                                 &crate::bridge::format_bytes(total_bytes),
@@ -185,9 +191,10 @@ pub(super) fn preview_torrent(
                     Err(err) => {
                         entries_cache.lock().clear();
                         included_cache.lock().clear();
-                        ui.set_new_task_torrent_files(ModelRc::default());
-                        ui.set_new_task_preview_state("error".into());
-                        ui.set_new_task_preview_status_text(SharedString::from(
+                        let nt = ui.global::<NewTaskState>();
+                        nt.set_new_task_torrent_files(ModelRc::default());
+                        nt.set_new_task_preview_state("error".into());
+                        nt.set_new_task_preview_status_text(SharedString::from(
                             i18n::format_preview_status("error", &err.to_string(), lang),
                         ));
                     }
@@ -220,16 +227,18 @@ pub(super) fn spawn_probe(
                 let lang = store.lock().language();
                 match detected {
                     Some(hash) => {
-                        ui.set_new_task_probe_state("found".into());
-                        ui.set_new_task_probe_status_text(SharedString::from(
+                        let nt = ui.global::<NewTaskState>();
+                        nt.set_new_task_probe_state("found".into());
+                        nt.set_new_task_probe_status_text(SharedString::from(
                             i18n::format_probe_status("found", &hash, lang),
                         ));
-                        ui.set_new_task_probe_hash(SharedString::from(&hash));
-                        ui.set_new_task_checksum(SharedString::from(hash));
+                        nt.set_new_task_probe_hash(SharedString::from(&hash));
+                        nt.set_new_task_checksum(SharedString::from(hash));
                     }
                     None => {
-                        ui.set_new_task_probe_state("missing".into());
-                        ui.set_new_task_probe_status_text(SharedString::from(
+                        let nt = ui.global::<NewTaskState>();
+                        nt.set_new_task_probe_state("missing".into());
+                        nt.set_new_task_probe_status_text(SharedString::from(
                             i18n::format_probe_status("missing", "", lang),
                         ));
                     }

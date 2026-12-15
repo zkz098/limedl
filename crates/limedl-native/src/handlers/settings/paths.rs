@@ -16,7 +16,7 @@ use crate::paths::dirs_or_temp_dir;
 use crate::task_ops::open_path_in_explorer;
 use crate::toast::ToastQueue;
 use crate::toast::push_toast;
-use crate::{MainActions, MainWindow, SettingsFormData};
+use crate::{MainActions, MainWindow, SettingsFormData, SettingsState};
 use limedl_core::dispatcher::Dispatcher;
 
 /// Ask for a folder and store it in one settings-form field.
@@ -48,9 +48,10 @@ fn pick_folder_into_form(
         };
         let _ = slint::invoke_from_event_loop(move || {
             with_ui(&ui, |ui| {
-                let mut form = ui.get_settings_form();
+                let s = ui.global::<SettingsState>();
+                let mut form = s.get_settings_form();
                 apply(&mut form, &path);
-                ui.set_settings_form(form);
+                s.set_settings_form(form);
             });
         });
     });
@@ -155,9 +156,10 @@ fn fetch_trackers_remote(
                 );
                 let _ = slint::invoke_from_event_loop(move || {
                     with_ui(&ui_weak, |ui| {
-                        let mut form = ui.get_settings_form();
+                        let s = ui.global::<SettingsState>();
+                        let mut form = s.get_settings_form();
                         form.bt.tracker_url = SharedString::from(&url);
-                        ui.set_settings_form(form);
+                        s.set_settings_form(form);
                     });
                 });
             }

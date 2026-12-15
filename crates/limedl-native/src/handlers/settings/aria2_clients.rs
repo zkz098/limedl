@@ -8,19 +8,19 @@
 
 use std::time::Duration;
 
-use slint::{Model, VecModel};
+use slint::{ComponentHandle, Model, VecModel};
 
-use crate::Aria2ClientItem;
-use crate::MainWindow;
 use crate::bridge::{Aria2ClientText, aria2_clients_to_slint};
 use crate::context::AppContext;
 use crate::handlers::common::{read_ui, with_ui};
 use crate::i18n::{self};
 use crate::toast::push_toast;
 use crate::ui_sync::{push_aria2_client_rows, read_aria2_client_rows};
+use crate::{Aria2ClientItem, MainWindow, SettingsState};
 
 pub fn register(ctx: &AppContext) {
     let ui = &ctx.ui;
+    let settings_state = ui.global::<SettingsState>();
     let ui_weak = ctx.ui_weak.clone();
     let store = ctx.store.clone();
     let toast_queue = ctx.toast_queue.clone();
@@ -30,7 +30,7 @@ pub fn register(ctx: &AppContext) {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
         let toast_queue = toast_queue.clone();
-        ui.on_aria2_client_add(move || {
+        settings_state.on_aria2_client_add(move || {
             let lang = store.lock().language();
             let mut failure = None;
             with_ui(&ui_weak, |ui| {
@@ -57,7 +57,7 @@ pub fn register(ctx: &AppContext) {
 
     {
         let ui_weak = ui_weak.clone();
-        ui.on_aria2_client_remove(move |index| {
+        settings_state.on_aria2_client_remove(move |index| {
             with_ui(&ui_weak, |ui| {
                 let mut rows = read_aria2_client_rows(&ui);
                 let index = index.max(0) as usize;
@@ -72,7 +72,7 @@ pub fn register(ctx: &AppContext) {
     // Name edits update the row in place so the focused input keeps its caret.
     {
         let ui_weak = ui_weak.clone();
-        ui.on_aria2_client_name_edited(move |index, name| {
+        settings_state.on_aria2_client_name_edited(move |index, name| {
             edit_client_row(ui_weak.clone(), index, |row| row.name = name.to_string());
         });
     }
@@ -82,7 +82,7 @@ pub fn register(ctx: &AppContext) {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
         let toast_queue = toast_queue.clone();
-        ui.on_aria2_client_regenerate(move |index| {
+        settings_state.on_aria2_client_regenerate(move |index| {
             let lang = store.lock().language();
             let mut failure = None;
             with_ui(&ui_weak, |ui| {
@@ -114,9 +114,10 @@ pub fn register(ctx: &AppContext) {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
         let toast_queue = toast_queue.clone();
-        ui.on_aria2_client_copy_token(move |index| {
+        settings_state.on_aria2_client_copy_token(move |index| {
             let token = read_ui(&ui_weak, |ui| {
-                ui.get_aria2_clients()
+                ui.global::<SettingsState>()
+                    .get_aria2_clients()
                     .iter()
                     .nth(index.max(0) as usize)
                     .map(|item| item.token.to_string())
@@ -155,7 +156,7 @@ fn edit_client_row(
     edit: impl FnOnce(&mut Aria2ClientText),
 ) {
     with_ui(&ui_weak, |ui| {
-        let model = ui.get_aria2_clients();
+        let model = ui.global::<SettingsState>().get_aria2_clients();
         let Some(vec_model) = model.as_any().downcast_ref::<VecModel<Aria2ClientItem>>() else {
             return;
         };

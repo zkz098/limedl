@@ -20,11 +20,11 @@ export component SettingsTabDownload inherits ScrollView {
         padding: 16px;
         spacing: 14px;
 
-        Text { text: @tr("Download Defaults"); color: Theme.ca3e635; font-size: 13px; font-weight: 700; }
+        Text { text: @tr("Download Defaults"); color: Theme.accent_hover; font-size: 13px; font-weight: 700; }
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Default Download Folder:"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Default Download Folder:"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("New tasks will prefill this folder, and you can still override it per task."); }
                 } }
@@ -48,7 +48,7 @@ export component SettingsTabDownload inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Max Concurrent Tasks (traditional):"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Max Concurrent Tasks (traditional):"); color: Theme.text_muted; font-size: 12px; }
                 UnitInput {
                     text <=> root.form.max_parallel_tasks;
                     placeholder: "3";
@@ -57,7 +57,7 @@ export component SettingsTabDownload inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Max Retries (0-100):"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Max Retries (0-100):"); color: Theme.text_muted; font-size: 12px; }
                 UnitInput {
                     text <=> root.form.download_max_retries;
                     placeholder: "5";
@@ -70,7 +70,7 @@ export component SettingsTabDownload inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Default Checksum:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Default Checksum:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("New tasks no longer show checksum mode separately. This setting is used globally."); }
                     } }
@@ -83,7 +83,7 @@ export component SettingsTabDownload inherits ScrollView {
             VerticalLayout {
                 alignment: space-between;
                 spacing: 2px;
-                Text { text: @tr("Auto-detect SHA-256"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600;
+                Text { text: @tr("Auto-detect SHA-256"); color: Theme.text_primary; font-size: 13px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Automatically probe for matching .sha256 or parent SHA256SUMS files when downloading HTTP links, and verify after completion."); }
                     } }
@@ -96,7 +96,7 @@ export component SettingsTabDownload inherits ScrollView {
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Default User-Agent (empty for Chrome 154):"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Default User-Agent (empty for Chrome 154):"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("New HTTP tasks prefill this UA, and each task can override it."); }
                 } }
@@ -108,7 +108,7 @@ export component SettingsTabDownload inherits ScrollView {
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Global Bandwidth Limit (0 for unlimited):"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Global Bandwidth Limit (0 for unlimited):"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Limit total download speed across all active tasks. 0 means unlimited."); }
                 } }

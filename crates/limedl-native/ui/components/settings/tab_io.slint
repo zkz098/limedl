@@ -27,13 +27,13 @@ export component SettingsTabIo inherits ScrollView {
         padding: 16px;
         spacing: 14px;
 
-        Text { text: @tr("IO Baseline & Performance Modes"); color: Theme.ca3e635; font-size: 13px; font-weight: 700; }
+        Text { text: @tr("IO Baseline & Performance Modes"); color: Theme.accent_hover; font-size: 13px; font-weight: 700; }
 
         HorizontalLayout {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Game Mode"); color: Theme.cf59e0b; font-size: 13px; font-weight: 600; }
+                Text { text: @tr("Game Mode"); color: Theme.status_amber; font-size: 13px; font-weight: 600; }
                 Text { text: @tr("Reduces buffer and IO frequency to minimize latency interference with 3D games"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
@@ -55,13 +55,13 @@ export component SettingsTabIo inherits ScrollView {
             }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
         HorizontalLayout {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Buffer Pool Limit:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Buffer Pool Limit:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Maximum memory used to buffer HDD downloads. A larger buffer turns more random writes into sequential writes."); }
                     } }
@@ -69,7 +69,7 @@ export component SettingsTabIo inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Game Mode Buffer:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Game Mode Buffer:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Buffer limit when game mode is active, reducing impact on gaming performance."); }
                     } }
@@ -81,7 +81,7 @@ export component SettingsTabIo inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("HDD Max Parallel:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("HDD Max Parallel:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Maximum number of HDD downloads that can use the buffer simultaneously. Each gets an equal share of the buffer pool."); }
                     } }
@@ -89,7 +89,7 @@ export component SettingsTabIo inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Game Mode Max Parallel:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Game Mode Max Parallel:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Maximum parallel HDD downloads when game mode is active."); }
                     } }
@@ -102,7 +102,7 @@ export component SettingsTabIo inherits ScrollView {
             VerticalLayout {
                 alignment: space-between;
                 spacing: 2px;
-                Text { text: @tr("HDD Double-Buffer Optimization"); color: Theme.cf3f4f6; font-size: 12px; font-weight: 600;
+                Text { text: @tr("HDD Double-Buffer Optimization"); color: Theme.text_primary; font-size: 12px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Enable double-buffer pool optimization for mechanical hard drives to improve write performance. Not needed for SSDs."); }
                     } }
@@ -113,14 +113,14 @@ export component SettingsTabIo inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("SSD Write Combining (0=auto):"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("SSD Write Combining (0=auto):"); color: Theme.text_muted; font-size: 12px; }
                 UnitInput { text <=> root.form.io_ssd_write_combine_mb; placeholder: "0"; unit_text: "MB"; }
             }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
         // ── Per-directory media overrides ──
         VerticalLayout {
@@ -130,7 +130,7 @@ export component SettingsTabIo inherits ScrollView {
                 alignment: space-between;
                 VerticalLayout {
                     spacing: 2px;
-                    Text { text: @tr("Directory Media Overrides"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
+                    Text { text: @tr("Directory Media Overrides"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
                     Text {
                         text: @tr("Force the buffer mode for one directory: a NAS share, a WSL path or a virtual disk. Everything inside it follows the longest matching entry.");
                         color: Theme.text_dim;
@@ -146,8 +146,8 @@ export component SettingsTabIo inherits ScrollView {
             }
 
             for row[idx] in root.disk_type_overrides : io_override_row := Rectangle {
-                background: Theme.c14171d;
-                border-color: Theme.c232832;
+                background: Theme.bg_card;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 border-radius: 6px;
                 height: self.preferred-height;
@@ -162,7 +162,7 @@ export component SettingsTabIo inherits ScrollView {
                         VerticalLayout {
                             spacing: 3px;
                             horizontal-stretch: 4;
-                            Text { text: @tr("Directory"); color: Theme.c9ca3af; font-size: 11px; }
+                            Text { text: @tr("Directory"); color: Theme.text_muted; font-size: 11px; }
                             io_override_path := CustomTextInput {
                                 text: row.path;
                                 placeholder: @tr("Absolute directory path");
@@ -173,7 +173,7 @@ export component SettingsTabIo inherits ScrollView {
                         VerticalLayout {
                             spacing: 3px;
                             horizontal-stretch: 1;
-                            Text { text: @tr("Treat as"); color: Theme.c9ca3af; font-size: 11px; }
+                            Text { text: @tr("Treat as"); color: Theme.text_muted; font-size: 11px; }
                             io_override_media := CustomSelect {
                                 model: [@tr("SSD"), @tr("HDD")];
                                 current-index: row.media_idx;
@@ -186,7 +186,7 @@ export component SettingsTabIo inherits ScrollView {
                             IconButton {
                                 text: @tr("Remove");
                                 icon: @image-url("../../assets/icons/delete-bin-line.svg");
-                                text_color: Theme.cf87171;
+                                text_color: Theme.status_danger_text;
                                 clicked => { root.disk_override_remove(idx); }
                             }
                         }
@@ -194,7 +194,7 @@ export component SettingsTabIo inherits ScrollView {
 
                     Text {
                         text: row.detected_text;
-                        color: Theme.c38bdf8;
+                        color: Theme.status_info;
                         font-size: 11px;
                         wrap: word-wrap;
                     }
@@ -202,7 +202,7 @@ export component SettingsTabIo inherits ScrollView {
             }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
         VerticalLayout {
             spacing: 4px;
@@ -212,15 +212,15 @@ export component SettingsTabIo inherits ScrollView {
                     alignment: center;
                     Image {
                         source: @image-url("../../assets/icons/hard-drive-2-line.svg");
-                        colorize: Theme.c38bdf8;
+                        colorize: Theme.status_info;
                         width: 15px;
                         height: 15px;
                         image-fit: contain;
                     }
                 }
-                Text { text: @tr("Disk Type Detection (SSD / HDD):"); color: Theme.c9ca3af; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+                Text { text: @tr("Disk Type Detection (SSD / HDD):"); color: Theme.text_muted; font-size: 12px; font-weight: 600; vertical-alignment: center; }
             }
-            Text { text: root.form.disk_type_text; color: Theme.c38bdf8; font-size: 12px; wrap: word-wrap; }
+            Text { text: root.form.disk_type_text; color: Theme.status_info; font-size: 12px; wrap: word-wrap; }
         }
 
         VerticalLayout {
@@ -231,15 +231,15 @@ export component SettingsTabIo inherits ScrollView {
                     alignment: center;
                     Image {
                         source: @image-url("../../assets/icons/cpu-line.svg");
-                        colorize: Theme.ca3e635;
+                        colorize: Theme.accent_hover;
                         width: 15px;
                         height: 15px;
                         image-fit: contain;
                     }
                 }
-                Text { text: @tr("Buffer Pool Status:"); color: Theme.c9ca3af; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+                Text { text: @tr("Buffer Pool Status:"); color: Theme.text_muted; font-size: 12px; font-weight: 600; vertical-alignment: center; }
             }
-            Text { text: root.form.io_status_text; color: Theme.ca3e635; font-size: 12px; }
+            Text { text: root.form.io_status_text; color: Theme.accent_hover; font-size: 12px; }
         }
     }
 }

@@ -9,7 +9,7 @@ component PriorityOption inherits Rectangle {
 
     height: 32px;
     border-radius: 4px;
-    background: ta.has_hover ? Theme.c20252e : (root.active ? Theme.c1e2229 : transparent);
+    background: ta.has_hover ? Theme.border_subtle : (root.active ? Theme.c1e2229 : transparent);
     animate background { duration: 100ms; }
 
     ta := TouchArea {
@@ -24,7 +24,7 @@ component PriorityOption inherits Rectangle {
 
         Text {
             text: root.text;
-            color: root.active ? Theme.c84cc16 : Theme.ce5e7eb;
+            color: root.active ? Theme.accent_primary : Theme.ce5e7eb;
             font-size: 12px;
             font-weight: 500;
             vertical-alignment: center;
@@ -32,7 +32,7 @@ component PriorityOption inherits Rectangle {
 
         if root.active : Text {
             text: "✓";
-            color: Theme.c84cc16;
+            color: Theme.accent_primary;
             font-size: 11px;
             font-weight: 700;
             vertical-alignment: center;
@@ -71,11 +71,11 @@ export component PriorityMenu inherits Rectangle {
             clip: true;
             background: Theme.bg_floating;
             backdrop-blur: Theme.blur_menu;
-            border-color: Theme.c343c4a;
+            border-color: Theme.border_strong;
             border-width: 1px;
             border-radius: 8px;
             drop-shadow-blur: 16px;
-            drop-shadow-color: Theme.c000000bb;
+            drop-shadow-color: Theme.shadow_menu;
 
             VerticalLayout {
                 padding: 6px;

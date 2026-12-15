@@ -29,7 +29,7 @@ use crate::toast::{ToastQueue, push_toast};
 use crate::ui_sync::{
     read_aria2_client_rows, read_disk_override_rows, read_schedule_rows, refresh_settings_state,
 };
-use crate::{MainActions, MainWindow, POWER_GUARD, SettingsFormData};
+use crate::{MainActions, MainWindow, POWER_GUARD, SettingsFormData, SettingsState};
 
 /// Pre-collected text state of all dialog table/list editors before crossing to
 /// the worker thread.
@@ -164,9 +164,10 @@ fn toggle_mode(
     *active.lock() = new_value;
     with_ui(ui_weak, |ui| {
         set_active(&ui, new_value);
-        let mut form = ui.get_settings_form();
+        let settings_state = ui.global::<SettingsState>();
+        let mut form = settings_state.get_settings_form();
         set_form(&mut form, new_value);
-        ui.set_settings_form(form);
+        settings_state.set_settings_form(form);
     });
 }
 
@@ -177,6 +178,8 @@ pub fn register(ctx: &AppContext) {
     let store = ctx.store.clone();
     let sync = SettingsSync::new(ctx);
 
+    let settings_state = ui.global::<SettingsState>();
+
     // Open / close / tab switch
     {
         let ui_weak = ui_weak.clone();
@@ -184,36 +187,40 @@ pub fn register(ctx: &AppContext) {
         let store = store.clone();
         let game_mode = ctx.game_mode_active.clone();
         let overclock_mode = ctx.is_overclock_mode.clone();
-        ui.on_open_settings(move || {
+        settings_state.on_open_settings(move || {
             with_ui(&ui_weak, |ui| {
                 let settings = dispatcher.get_settings_blocking().unwrap_or_default();
                 let game_mode = *game_mode.lock();
                 let overclock = *overclock_mode.lock();
                 let lang = store.lock().language();
                 refresh_settings_state(&ui, &dispatcher, &settings, game_mode, overclock, lang);
-                ui.set_reset_confirm(false);
-                ui.set_show_settings(true);
+                let s = ui.global::<SettingsState>();
+                s.set_reset_confirm(false);
+                s.set_show_settings(true);
             });
         });
     }
 
     {
         let ui_weak = ui_weak.clone();
-        ui.on_close_settings(move || {
+        settings_state.on_close_settings(move || {
             with_ui(&ui_weak, |ui| {
                 // The About tab's "Factory Reset" is a two-click gate. Disarm it
                 // while closing, or the next visit opens with "Confirm Reset"
                 // already showing and the data directory one click away.
-                ui.set_reset_confirm(false);
-                ui.set_show_settings(false);
+                let s = ui.global::<SettingsState>();
+                s.set_reset_confirm(false);
+                s.set_show_settings(false);
             });
         });
     }
 
     {
         let ui_weak = ui_weak.clone();
-        ui.on_set_settings_tab(move |tab| {
-            with_ui(&ui_weak, |ui| ui.set_settings_tab(tab));
+        settings_state.on_set_settings_tab(move |tab| {
+            with_ui(&ui_weak, |ui| {
+                ui.global::<SettingsState>().set_settings_tab(tab)
+            });
         });
     }
 
@@ -224,7 +231,7 @@ pub fn register(ctx: &AppContext) {
             sync: sync.clone(),
         };
         let ui_for_save = ui_weak.clone();
-        ui.on_save_settings(move |form_data| {
+        settings_state.on_save_settings(move |form_data| {
             // Collect the UI-bound editor rows on the UI thread before handing off
             // to the background worker. `Weak::upgrade()` cannot cross threads in
             // Slint, so reading them inside `tokio::spawn` would yield empty vectors.
@@ -295,7 +302,7 @@ pub fn register(ctx: &AppContext) {
         let ui_weak = ui_weak.clone();
         let dispatcher = dispatcher.clone();
         let store = store.clone();
-        ui.on_restart_setup(move || {
+        settings_state.on_restart_setup(move || {
             restart_setup(ui_weak.clone(), dispatcher.clone(), store.clone());
         });
     }
@@ -369,7 +376,7 @@ fn restart_setup(
             with_ui(&ui_weak, |ui| {
                 ui.set_setup_form(form);
                 ui.set_setup_start_step(0);
-                ui.set_show_settings(false);
+                ui.global::<SettingsState>().set_show_settings(false);
                 ui.set_show_setup_wizard(true);
             });
         });

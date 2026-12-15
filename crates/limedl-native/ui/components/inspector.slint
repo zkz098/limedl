@@ -48,12 +48,12 @@ export component TaskInspector inherits Rectangle {
         x: root.docked ? 0px : (parent.width - self.width) / 2;
         y: root.docked ? 0px : (parent.height - self.height) / 2 + (root.is_open ? 0px : 14px);
         animate y { duration: 180ms; easing: spring; }
-        background: Theme.c171a20;
-        border-color: Theme.c2e3542;
+        background: Theme.bg_modal;
+        border-color: Theme.border_modal;
         border-width: root.docked ? 0px : 1px;
         border-radius: root.docked ? 0px : 12px;
         drop-shadow-blur: root.docked ? 0px : 24px;
-        drop-shadow-color: Theme.c000000cc;
+        drop-shadow-color: Theme.shadow_modal;
 
         if root.docked : Rectangle {
             x: 0;
@@ -87,7 +87,7 @@ export component TaskInspector inherits Rectangle {
                     Text {
                         horizontal-stretch: 1;
                         text: root.inspector_info.file_name;
-                        color: Theme.cf3f4f6;
+                        color: Theme.text_primary;
                         font-size: 16px;
                         font-weight: 700;
                         overflow: elide;
@@ -150,9 +150,9 @@ export component TaskInspector inherits Rectangle {
             // Tab Content
             Rectangle {
                 vertical-stretch: 1;
-                background: Theme.c111418;
+                background: Theme.bg_toolbar;
                 border-radius: 8px;
-                border-color: Theme.c232832;
+                border-color: Theme.border_card;
                 border-width: 1px;
 
                 // Tab 0: Overview
@@ -169,17 +169,17 @@ export component TaskInspector inherits Rectangle {
                             VerticalLayout {
                                 spacing: 4px;
                                 Text { text: @tr("Status"); color: Theme.text_dim; font-size: 11px; }
-                                Text { text: root.inspector_info.state_label; color: Theme.c84cc16; font-size: 14px; font-weight: 700; }
+                                Text { text: root.inspector_info.state_label; color: Theme.accent_primary; font-size: 14px; font-weight: 700; }
                             }
                             VerticalLayout {
                                 spacing: 4px;
                                 Text { text: @tr("Download Speed"); color: Theme.text_dim; font-size: 11px; }
-                                Text { text: root.inspector_info.speed_text != "" ? root.inspector_info.speed_text : "0 B/s"; color: Theme.c4ade80; font-size: 14px; font-weight: 700; }
+                                Text { text: root.inspector_info.speed_text != "" ? root.inspector_info.speed_text : "0 B/s"; color: Theme.status_success; font-size: 14px; font-weight: 700; }
                             }
                             if root.inspector_info.upload_speed_text != "" : VerticalLayout {
                                 spacing: 4px;
                                 Text { text: @tr("Upload Speed"); color: Theme.text_dim; font-size: 11px; }
-                                Text { text: root.inspector_info.upload_speed_text; color: Theme.c38bdf8; font-size: 14px; font-weight: 700; }
+                                Text { text: root.inspector_info.upload_speed_text; color: Theme.status_info; font-size: 14px; font-weight: 700; }
                             }
                             VerticalLayout {
                                 spacing: 4px;
@@ -189,40 +189,40 @@ export component TaskInspector inherits Rectangle {
                             if root.inspector_info.eta_text != "" : VerticalLayout {
                                 spacing: 4px;
                                 Text { text: @tr("ETA"); color: Theme.text_dim; font-size: 11px; }
-                                Text { text: root.inspector_info.eta_text; color: Theme.cfacc15; font-size: 13px; font-weight: 500; }
+                                Text { text: root.inspector_info.eta_text; color: Theme.status_warning; font-size: 13px; font-weight: 500; }
                             }
                         }
 
-                        Rectangle { height: 1px; background: Theme.c1a1e26; }
+                        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
                         VerticalLayout {
                             spacing: 4px;
                             Text { text: @tr("Save Path:"); color: Theme.text_dim; font-size: 11px; }
-                            Text { text: root.inspector_info.destination_path; color: Theme.cd1d5db; font-size: 12px; }
+                            Text { text: root.inspector_info.destination_path; color: Theme.text_secondary; font-size: 12px; }
                         }
 
                         VerticalLayout {
                             spacing: 4px;
                             Text { text: @tr("Source URL:"); color: Theme.text_dim; font-size: 11px; }
-                            Text { text: root.inspector_info.url; color: Theme.c9ca3af; font-size: 11px; overflow: elide; }
+                            Text { text: root.inspector_info.url; color: Theme.text_muted; font-size: 11px; overflow: elide; }
                         }
 
                         if root.inspector_info.threads_text != "" : VerticalLayout {
                             spacing: 4px;
                             Text { text: @tr("Thread Mode:"); color: Theme.text_dim; font-size: 11px; }
-                            Text { text: root.inspector_info.threads_text; color: Theme.cd1d5db; font-size: 12px; }
+                            Text { text: root.inspector_info.threads_text; color: Theme.text_secondary; font-size: 12px; }
                         }
 
                         if root.inspector_info.info_hash_text != "" : VerticalLayout {
                             spacing: 4px;
                             Text { text: @tr("Info Hash:"); color: Theme.text_dim; font-size: 11px; }
-                            Text { text: root.inspector_info.info_hash_text; color: Theme.c38bdf8; font-size: 11px; }
+                            Text { text: root.inspector_info.info_hash_text; color: Theme.status_info; font-size: 11px; }
                         }
 
                         if root.inspector_info.error_text != "" : VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Error:"); color: Theme.cef4444; font-size: 11px; }
-                            Text { text: root.inspector_info.error_text; color: Theme.cf87171; font-size: 12px; }
+                            Text { text: @tr("Error:"); color: Theme.status_danger; font-size: 11px; }
+                            Text { text: root.inspector_info.error_text; color: Theme.status_danger_text; font-size: 12px; }
                         }
                     }
                 }
@@ -247,7 +247,7 @@ export component TaskInspector inherits Rectangle {
                                 y: 0;
                                 width: parent.width;
                                 height: 38px;
-                                background: Theme.c171a21;
+                                background: Theme.bg_modal;
                                 border-color: Theme.c262c37;
                                 border-width: 1px;
                                 border-radius: 6px;
@@ -257,19 +257,19 @@ export component TaskInspector inherits Rectangle {
                                     alignment: space-between;
                                     VerticalLayout {
                                         alignment: center;
-                                        Text { text: peer.address; color: Theme.cf3f4f6; font-size: 12px; font-weight: 500; }
+                                        Text { text: peer.address; color: Theme.text_primary; font-size: 12px; font-weight: 500; }
                                         Text {
                                             text: root.format_peer_desc(peer.client, peer.flags);
-                                            color: Theme.c8b95a5;
+                                            color: Theme.text_label;
                                             font-size: 10px;
                                         }
                                     }
                                     HorizontalLayout {
                                         spacing: 12px;
                                         alignment: end;
-                                        Text { text: "↓ " + peer.download_speed; color: Theme.c4ade80; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-                                        Text { text: "↑ " + peer.upload_speed; color: Theme.c38bdf8; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-                                        Text { text: Math.round(peer.progress * 100) + "%"; color: Theme.ca3e635; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                        Text { text: "↓ " + peer.download_speed; color: Theme.status_success; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                        Text { text: "↑ " + peer.upload_speed; color: Theme.status_info; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                        Text { text: Math.round(peer.progress * 100) + "%"; color: Theme.accent_hover; font-size: 11px; font-weight: 600; vertical-alignment: center; }
                                     }
                                 }
                             }
@@ -297,7 +297,7 @@ export component TaskInspector inherits Rectangle {
                                 y: 0;
                                 width: parent.width;
                                 height: 32px;
-                                background: Theme.c171a21;
+                                background: Theme.bg_modal;
                                 border-color: Theme.c262c37;
                                 border-width: 1px;
                                 border-radius: 6px;
@@ -305,7 +305,7 @@ export component TaskInspector inherits Rectangle {
                                     padding-left: 10px;
                                     padding-right: 10px;
                                     alignment: start;
-                                    Text { text: tracker.url; color: Theme.cd1d5db; font-size: 12px; vertical-alignment: center; overflow: elide; }
+                                    Text { text: tracker.url; color: Theme.text_secondary; font-size: 12px; vertical-alignment: center; overflow: elide; }
                                 }
                             }
                         }
@@ -323,8 +323,8 @@ export component TaskInspector inherits Rectangle {
 
                         HorizontalLayout {
                             alignment: space-between;
-                            Text { text: @tr("Piece Map Completion:"); color: Theme.c9ca3af; font-size: 13px; font-weight: 600; }
-                            Text { text: root.inspector_pieces_count_text; color: Theme.c84cc16; font-size: 12px; font-weight: 700; }
+                            Text { text: @tr("Piece Map Completion:"); color: Theme.text_muted; font-size: 13px; font-weight: 600; }
+                            Text { text: root.inspector_pieces_count_text; color: Theme.accent_primary; font-size: 12px; font-weight: 700; }
                         }
 
                         Rectangle {
@@ -348,13 +348,13 @@ export component TaskInspector inherits Rectangle {
                             alignment: center;
                             HorizontalLayout {
                                 spacing: 6px;
-                                Rectangle { width: 12px; height: 12px; background: Theme.c84cc16; border-radius: 2px; }
-                                Text { text: @tr("Completed Pieces"); color: Theme.c9ca3af; font-size: 11px; }
+                                Rectangle { width: 12px; height: 12px; background: Theme.accent_primary; border-radius: 2px; }
+                                Text { text: @tr("Completed Pieces"); color: Theme.text_muted; font-size: 11px; }
                             }
                             HorizontalLayout {
                                 spacing: 6px;
                                 Rectangle { width: 12px; height: 12px; background: Theme.c262a31; border-radius: 2px; }
-                                Text { text: @tr("Pending Pieces"); color: Theme.c9ca3af; font-size: 11px; }
+                                Text { text: @tr("Pending Pieces"); color: Theme.text_muted; font-size: 11px; }
                             }
                         }
                     }
@@ -387,7 +387,7 @@ export component TaskInspector inherits Rectangle {
                                 y: 0;
                                 width: parent.width;
                                 height: 42px;
-                                background: file.included ? Theme.c171a21 : Theme.c12151a;
+                                background: file.included ? Theme.bg_modal : Theme.bg_sidebar;
                                 border-color: file.included ? Theme.c262c37 : Theme.c1f242e;
                                 border-width: 1px;
                                 border-radius: 6px;
@@ -408,12 +408,12 @@ export component TaskInspector inherits Rectangle {
                                     VerticalLayout {
                                         alignment: center;
                                         horizontal-stretch: 1;
-                                        Text { text: file.path; color: file.included ? Theme.cf3f4f6 : Theme.c8b95a5; font-size: 12px; font-weight: 500; overflow: elide; }
-                                        Text { text: file.downloaded_text + " / " + file.size_text; color: Theme.c8b95a5; font-size: 10px; }
+                                        Text { text: file.path; color: file.included ? Theme.text_primary : Theme.text_label; font-size: 12px; font-weight: 500; overflow: elide; }
+                                        Text { text: file.downloaded_text + " / " + file.size_text; color: Theme.text_label; font-size: 10px; }
                                     }
                                     Text {
                                         text: file.included ? Math.round(file.progress * 100) + "%" : @tr("Skipped");
-                                        color: !file.included ? Theme.c8b95a5 : (file.progress >= 1.0 ? Theme.c38bdf8 : Theme.c84cc16);
+                                        color: !file.included ? Theme.text_label : (file.progress >= 1.0 ? Theme.status_info : Theme.accent_primary);
                                         font-size: 12px;
                                         font-weight: 700;
                                         vertical-alignment: center;

@@ -12,14 +12,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use parking_lot::Mutex;
-use slint::SharedString;
+use slint::{ComponentHandle, SharedString};
 use tokio::sync::watch;
 
 use limedl_core::dispatcher::Dispatcher;
 use limedl_rpc::Aria2RpcServer;
 use limedl_types::types::AppSettings;
 
-use crate::MainWindow;
 use crate::bridge::{TaskStore, summary_to_inspector_info};
 use crate::context::AppContext;
 use crate::handlers::common::with_ui;
@@ -27,6 +26,7 @@ use crate::i18n::{self, Language};
 use crate::toast::{ToastQueue, push_toast};
 use crate::tray::update_tray_menu_and_tooltip;
 use crate::ui_sync::{apply_appearance, apply_opacity_preset, refresh_ui};
+use crate::{MainWindow, NewTaskState, SettingsState};
 
 /// Extras each caller wants on top of the shared UI update.
 #[derive(Clone, Copy, Default)]
@@ -161,9 +161,10 @@ impl SettingsSync {
                 apply_opacity_preset(&ui, &background_opacity);
                 let mut store = store.lock();
                 store.set_language(new_lang);
-                ui.set_default_download_dir(SharedString::from(&default_dir));
+                let nt = ui.global::<NewTaskState>();
+                nt.set_default_download_dir(SharedString::from(&default_dir));
                 if opts.sync_new_task_dir {
-                    ui.set_new_task_dir(SharedString::from(&default_dir));
+                    nt.set_new_task_dir(SharedString::from(&default_dir));
                 }
                 refresh_ui(&ui, &store);
 
@@ -176,8 +177,9 @@ impl SettingsSync {
                 if opts.close_settings {
                     // Disarm the About tab's "Factory Reset" gate on every close
                     // path (the Save button closes the dialog directly).
-                    ui.set_reset_confirm(false);
-                    ui.set_show_settings(false);
+                    let st = ui.global::<SettingsState>();
+                    st.set_reset_confirm(false);
+                    st.set_show_settings(false);
                 }
                 if opts.close_wizard {
                     ui.set_show_setup_wizard(false);

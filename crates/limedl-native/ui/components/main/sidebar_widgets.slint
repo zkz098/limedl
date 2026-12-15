@@ -10,7 +10,7 @@ export component BtStatPill inherits Rectangle {
 
     height: 24px;
     border-radius: 12px;
-    background: Theme.c181b22;
+    background: Theme.bg_elevated;
     border-color: Theme.c252b36;
     border-width: 1px;
 
@@ -24,7 +24,7 @@ export component BtStatPill inherits Rectangle {
             alignment: center;
             Image {
                 source: root.icon;
-                colorize: Theme.c4ade80;
+                colorize: Theme.status_success;
                 width: 12px;
                 height: 12px;
                 image-fit: contain;
@@ -33,7 +33,7 @@ export component BtStatPill inherits Rectangle {
 
         Text {
             text: root.text;
-            color: Theme.cd1d5db;
+            color: Theme.text_secondary;
             font-size: 11px;
             font-weight: 600;
             vertical-alignment: center;
@@ -62,13 +62,13 @@ export component SidebarBrand inherits HorizontalLayout {
         spacing: 1px;
         Text {
             text: "limedl";
-            color: Theme.cf3f4f6;
+            color: Theme.text_primary;
             font-size: 16px;
             font-weight: 700;
         }
         Text {
             text: @tr("Native Edition");
-            color: Theme.c84cc16;
+            color: Theme.accent_primary;
             font-size: 10px;
             font-weight: 600;
         }
@@ -87,8 +87,8 @@ export component SidebarQuickControls inherits VerticalLayout {
         spacing: 6px;
 
         Rectangle {
-            background: root.game_mode_active ? Theme.c351d0b : Theme.c181b22;
-            border-color: root.game_mode_active ? Theme.cf59e0b : Theme.c252b36;
+            background: root.game_mode_active ? Theme.c351d0b : Theme.bg_elevated;
+            border-color: root.game_mode_active ? Theme.status_amber : Theme.c252b36;
             border-width: 1px;
             border-radius: 6px;
             height: 36px;
@@ -114,7 +114,7 @@ export component SidebarQuickControls inherits VerticalLayout {
                         alignment: center;
                         Image {
                             source: @image-url("../../assets/icons/gamepad-line.svg");
-                            colorize: root.game_mode_active ? Theme.cf59e0b : Theme.c8b95a5;
+                            colorize: root.game_mode_active ? Theme.status_amber : Theme.text_label;
                             width: 15px;
                             height: 15px;
                             image-fit: contain;
@@ -122,7 +122,7 @@ export component SidebarQuickControls inherits VerticalLayout {
                     }
                     if !root.compact : Text {
                         text: @tr("Game Mode");
-                        color: root.game_mode_active ? Theme.cf59e0b : Theme.c9ca3af;
+                        color: root.game_mode_active ? Theme.status_amber : Theme.text_muted;
                         font-size: 12px;
                         font-weight: 500;
                         vertical-alignment: center;
@@ -139,7 +139,7 @@ export component SidebarQuickControls inherits VerticalLayout {
         }
 
         Rectangle {
-            background: root.overclock_mode_active ? Theme.c31132b : Theme.c181b22;
+            background: root.overclock_mode_active ? Theme.c31132b : Theme.bg_elevated;
             border-color: root.overclock_mode_active ? Theme.cec4899 : Theme.c252b36;
             border-width: 1px;
             border-radius: 6px;
@@ -166,7 +166,7 @@ export component SidebarQuickControls inherits VerticalLayout {
                         alignment: center;
                         Image {
                             source: @image-url("../../assets/icons/rocket-line.svg");
-                            colorize: root.overclock_mode_active ? Theme.cec4899 : Theme.c8b95a5;
+                            colorize: root.overclock_mode_active ? Theme.cec4899 : Theme.text_label;
                             width: 15px;
                             height: 15px;
                             image-fit: contain;
@@ -174,7 +174,7 @@ export component SidebarQuickControls inherits VerticalLayout {
                     }
                     if !root.compact : Text {
                         text: @tr("Overclock Mode");
-                        color: root.overclock_mode_active ? Theme.cec4899 : Theme.c9ca3af;
+                        color: root.overclock_mode_active ? Theme.cec4899 : Theme.text_muted;
                         font-size: 12px;
                         font-weight: 500;
                         vertical-alignment: center;
@@ -192,7 +192,7 @@ export component SidebarQuickControls inherits VerticalLayout {
     }
 
     if !root.compact : Rectangle {
-        background: Theme.c181b22;
+        background: Theme.bg_elevated;
         border-color: Theme.c252b36;
         border-width: 1px;
         border-radius: 8px;
@@ -204,13 +204,13 @@ export component SidebarQuickControls inherits VerticalLayout {
             alignment: space-around;
             Text {
                 text: @tr("Realtime Download Speed");
-                color: Theme.c8b95a5;
+                color: Theme.text_label;
                 font-size: 10px;
                 font-weight: 500;
             }
             Text {
                 text: root.global_speed_text;
-                color: Theme.c84cc16;
+                color: Theme.accent_primary;
                 font-size: 15px;
                 font-weight: 700;
             }
@@ -221,14 +221,14 @@ export component SidebarQuickControls inherits VerticalLayout {
 export component SidebarToolButton inherits Rectangle {
     in property <string> label;
     in property <image> icon;
-    in property <color> hover_accent: Theme.cffffff;
+    in property <color> hover_accent: Theme.text_bright;
     in property <bool> compact: false;
     callback clicked();
 
     accessible-role: button;
     accessible-label: root.label;
 
-    background: ta.has_hover ? Theme.c222731 : Theme.c181b22;
+    background: ta.has_hover ? Theme.border_subtle : Theme.bg_elevated;
     border-color: Theme.c252b36;
     border-width: 1px;
     border-radius: 6px;
@@ -256,7 +256,7 @@ export component SidebarToolButton inherits Rectangle {
             alignment: center;
             Image {
                 source: root.icon;
-                colorize: ta.has_hover ? root.hover_accent : Theme.cd1d5db;
+                colorize: ta.has_hover ? root.hover_accent : Theme.text_secondary;
                 width: 15px;
                 height: 15px;
                 image-fit: contain;
@@ -265,7 +265,7 @@ export component SidebarToolButton inherits Rectangle {
 
         if !root.compact : Text {
             text: root.label;
-            color: ta.has_hover ? root.hover_accent : Theme.cd1d5db;
+            color: ta.has_hover ? root.hover_accent : Theme.text_secondary;
             font-size: 12px;
             font-weight: 600;
             vertical-alignment: center;

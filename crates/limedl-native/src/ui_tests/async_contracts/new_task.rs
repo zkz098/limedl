@@ -4,7 +4,9 @@
 
 use limedl_types::types::ChecksumMode;
 
-use slint::Model;
+use slint::{ComponentHandle, Model};
+
+use crate::NewTaskState;
 
 use super::super::{Language, TestUi, new_window};
 use super::{
@@ -18,6 +20,7 @@ pub(super) async fn submitting_a_url_passes_the_dialog_state_to_the_engine() {
     const SHA256: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     open_new_task_dialog_without_the_clipboard_race(&ui).await;
 
     // Type into the real fields: `submit_btn` is `enabled` on the URL property
@@ -25,25 +28,25 @@ pub(super) async fn submitting_a_url_passes_the_dialog_state_to_the_engine() {
     ui.click("NewTaskDialog::nt_url_input");
     ui.type_text("https://example.invalid/archive.zip");
     assert_eq!(
-        ui.window.get_new_task_url().as_str(),
+        nt.get_new_task_url().as_str(),
         "https://example.invalid/archive.zip",
         "the URL field is bound to `new_task_url`, which gates the submit button"
     );
     ui.click("NewTaskDialog::nt_filename_input");
     ui.type_text("renamed.zip");
-    assert_eq!(ui.window.get_new_task_filename().as_str(), "renamed.zip");
+    assert_eq!(nt.get_new_task_filename().as_str(), "renamed.zip");
     // The dialog opens with the default directory already in the field, so it
     // has to be cleared for the typed value to be the only thing in the request.
-    ui.window.set_new_task_dir("".into());
+    nt.set_new_task_dir("".into());
     ui.click("NewTaskDialog::nt_dir_input");
     ui.type_text("C:\\limedl-out");
-    assert_eq!(ui.window.get_new_task_dir().as_str(), "C:\\limedl-out");
+    assert_eq!(nt.get_new_task_dir().as_str(), "C:\\limedl-out");
 
     // "Detect Checksum" performs a real HTTP probe, so the result is seeded the
     // way the prober's callback would leave it: the hash is only accepted
     // together with the state that says it belongs to the current URL.
-    ui.window.set_new_task_probe_state("found".into());
-    ui.window.set_new_task_probe_hash(SHA256.into());
+    nt.set_new_task_probe_state("found".into());
+    nt.set_new_task_probe_hash(SHA256.into());
 
     ui.click("NewTaskDialog::submit_btn");
     ui.pump_until("the single start request to reach the engine", || {
@@ -68,12 +71,10 @@ pub(super) async fn submitting_a_url_passes_the_dialog_state_to_the_engine() {
 
     // The fixture answers `Ok`, which is what a successful add does: close the
     // dialog, clear the URL for the next visit and confirm with a toast.
-    ui.pump_until("the dialog to close", || {
-        !ui.window.get_show_new_task_dialog()
-    })
-    .await;
-    assert_eq!(ui.window.get_new_task_url().as_str(), "");
-    assert_eq!(ui.window.get_new_task_checksum().as_str(), "");
+    ui.pump_until("the dialog to close", || !nt.get_show_new_task_dialog())
+        .await;
+    assert_eq!(nt.get_new_task_url().as_str(), "");
+    assert_eq!(nt.get_new_task_checksum().as_str(), "");
     ui.assert_toast(
         "success",
         &crate::i18n::format_toast_task_added("renamed.zip", Language::ZhCn),
@@ -84,6 +85,7 @@ pub(super) async fn submitting_a_url_with_manual_checksum_passes_to_engine() {
     const BLAKE3_HASH: &str = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262";
 
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     open_new_task_dialog_without_the_clipboard_race(&ui).await;
 
     ui.click("NewTaskDialog::nt_url_input");
@@ -92,7 +94,7 @@ pub(super) async fn submitting_a_url_with_manual_checksum_passes_to_engine() {
     ui.click("NewTaskDialog::nt_checksum_input");
     ui.type_text(&format!("blake3:{BLAKE3_HASH}"));
     assert_eq!(
-        ui.window.get_new_task_checksum().as_str(),
+        nt.get_new_task_checksum().as_str(),
         format!("blake3:{BLAKE3_HASH}").as_str()
     );
 
@@ -107,15 +109,14 @@ pub(super) async fn submitting_a_url_with_manual_checksum_passes_to_engine() {
     assert_eq!(starts[0].checksum, Some(ChecksumMode::Blake3));
     assert_eq!(starts[0].expected_checksum.as_deref(), Some(BLAKE3_HASH));
 
-    ui.pump_until("the dialog to close", || {
-        !ui.window.get_show_new_task_dialog()
-    })
-    .await;
-    assert_eq!(ui.window.get_new_task_checksum().as_str(), "");
+    ui.pump_until("the dialog to close", || !nt.get_show_new_task_dialog())
+        .await;
+    assert_eq!(nt.get_new_task_checksum().as_str(), "");
 }
 
 pub(super) async fn submitting_a_url_with_invalid_checksum_shows_error_toast() {
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     open_new_task_dialog_without_the_clipboard_race(&ui).await;
 
     ui.click("NewTaskDialog::nt_url_input");
@@ -126,7 +127,7 @@ pub(super) async fn submitting_a_url_with_invalid_checksum_shows_error_toast() {
 
     ui.click("NewTaskDialog::submit_btn");
     assert!(ui.core.starts().is_empty());
-    assert!(ui.window.get_show_new_task_dialog());
+    assert!(nt.get_show_new_task_dialog());
     ui.assert_toast(
         "error",
         &crate::i18n::format_toast_invalid_checksum(Language::ZhCn),
@@ -143,13 +144,14 @@ pub(super) async fn submitting_a_url_with_invalid_checksum_shows_error_toast() {
 /// routing fact covered by `limedl-core`'s own tests), so the URL here stays HTTP.
 pub(super) async fn submitting_a_torrent_leaves_out_the_unchecked_files() {
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     open_new_task_dialog_without_the_clipboard_race(&ui).await;
     ui.click("NewTaskDialog::nt_url_input");
     ui.type_text("https://example.invalid/pack.zip");
 
     seed_torrent_files(&ui, &[true, false]);
     assert_eq!(
-        ui.window.get_new_task_url().as_str(),
+        nt.get_new_task_url().as_str(),
         "https://example.invalid/pack.zip"
     );
     settle_dialog_animation(&ui).await;
@@ -170,7 +172,7 @@ pub(super) async fn submitting_a_torrent_leaves_out_the_unchecked_files() {
     assert_eq!(starts[0].checksum, None, "no checksum was probed");
     assert_eq!(
         starts[0].destination_dir,
-        ui.window.get_default_download_dir().as_str(),
+        nt.get_default_download_dir().as_str(),
         "an empty directory field falls back to the default"
     );
 
@@ -189,9 +191,9 @@ pub(super) async fn submitting_a_torrent_leaves_out_the_unchecked_files() {
         "a task with no files selected must not be started: {:?}",
         ui.core.calls()
     );
-    assert!(ui.window.get_show_new_task_dialog());
+    assert!(nt.get_show_new_task_dialog());
     assert_eq!(
-        ui.window.get_new_task_preview_status_text().as_str(),
+        nt.get_new_task_preview_status_text().as_str(),
         crate::i18n::no_files_selected_text(Language::ZhCn)
     );
 }
@@ -200,11 +202,12 @@ pub(super) async fn submitting_a_torrent_leaves_out_the_unchecked_files() {
 /// own file name — the aggregate toast is the only feedback the user gets.
 pub(super) async fn submitting_a_batch_starts_one_task_per_link() {
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     open_new_task_dialog_without_the_clipboard_race(&ui).await;
 
     ui.click("NewTaskDialog::batch_tab");
     assert!(
-        ui.window.get_new_task_batch_mode(),
+        nt.get_new_task_batch_mode(),
         "the Batch Mode tab must swap the dialog's content"
     );
 
@@ -212,8 +215,8 @@ pub(super) async fn submitting_a_batch_starts_one_task_per_link() {
     // newline is not something `type_text` can do (a control character is not
     // inserted as text), so the text arrives the way a paste would.
     const TEXT: &str = "https://example.invalid/a.zip\nhttps://example.invalid/b.zip";
-    ui.window.set_new_task_batch_text(TEXT.into());
-    ui.window.invoke_new_task_batch_text_changed(TEXT.into());
+    nt.set_new_task_batch_text(TEXT.into());
+    nt.invoke_new_task_batch_text_changed(TEXT.into());
 
     ui.click("NewTaskDialog::submit_batch_btn");
     ui.pump_until("both links to reach the engine", || {
@@ -241,7 +244,7 @@ pub(super) async fn submitting_a_batch_starts_one_task_per_link() {
         "each link keeps its own file name"
     );
 
-    let default_dir = ui.window.get_default_download_dir();
+    let default_dir = nt.get_default_download_dir();
     assert!(
         starts
             .iter()
@@ -256,7 +259,7 @@ pub(super) async fn submitting_a_batch_starts_one_task_per_link() {
     );
 
     ui.pump_until("the dialog to close once every link finished", || {
-        !ui.window.get_show_new_task_dialog()
+        !nt.get_show_new_task_dialog()
     })
     .await;
     ui.assert_toast(
@@ -289,21 +292,22 @@ async fn deliver_payload(ui: &TestUi, payload: &str) {
 /// contract instead.
 pub(super) async fn a_deep_link_payload_reaches_the_dialog() {
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     deliver_payload(
         &ui,
         "limedl://download?url=https%3A%2F%2Fexample.invalid%2Fdeep.zip",
     )
     .await;
 
-    assert!(ui.window.get_show_new_task_dialog());
+    assert!(nt.get_show_new_task_dialog());
     assert_eq!(
-        ui.window.get_new_task_url().as_str(),
+        nt.get_new_task_url().as_str(),
         "https://example.invalid/deep.zip",
         "the percent-encoded target must arrive decoded"
     );
-    assert!(!ui.window.get_new_task_batch_mode());
+    assert!(!nt.get_new_task_batch_mode());
     assert!(
-        ui.window.get_new_task_filename().is_empty(),
+        nt.get_new_task_filename().is_empty(),
         "a deep link carries no file name"
     );
 }
@@ -313,42 +317,41 @@ pub(super) async fn a_deep_link_payload_reaches_the_dialog() {
 /// otherwise show the 40-character info hash).
 pub(super) async fn a_magnet_payload_takes_its_name_from_dn() {
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     let magnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=My%20File.iso";
     deliver_payload(&ui, magnet).await;
 
-    assert!(ui.window.get_show_new_task_dialog());
-    assert_eq!(ui.window.get_new_task_url().as_str(), magnet);
+    assert!(nt.get_show_new_task_dialog());
+    assert_eq!(nt.get_new_task_url().as_str(), magnet);
     assert_eq!(
-        ui.window.get_new_task_filename().as_str(),
+        nt.get_new_task_filename().as_str(),
         "My File.iso",
         "`dn=` is percent-decoded into the file-name field"
     );
-    assert!(
-        !ui.window.get_new_task_batch_mode(),
-        "one magnet is not a batch"
-    );
+    assert!(!nt.get_new_task_batch_mode(), "one magnet is not a batch");
 }
 
 /// A pasted list of links opens the dialog in batch mode, with the counter the
 /// submit path will use.
 pub(super) async fn a_pasted_batch_payload_opens_in_batch_mode() {
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     deliver_payload(
         &ui,
         "https://example.invalid/one.zip\n\n  https://example.invalid/two.zip  ",
     )
     .await;
 
-    assert!(ui.window.get_show_new_task_dialog());
-    assert!(ui.window.get_new_task_batch_mode());
+    assert!(nt.get_show_new_task_dialog());
+    assert!(nt.get_new_task_batch_mode());
     assert_eq!(
-        ui.window.get_new_task_batch_text().as_str(),
+        nt.get_new_task_batch_text().as_str(),
         "https://example.invalid/one.zip\nhttps://example.invalid/two.zip",
         "the blank line and the surrounding spaces are not links"
     );
-    assert!(!ui.window.get_new_task_batch_count_text().is_empty());
+    assert!(!nt.get_new_task_batch_count_text().is_empty());
     assert!(
-        ui.window.get_new_task_url().is_empty(),
+        nt.get_new_task_url().is_empty(),
         "batch mode leaves the single-URL field alone"
     );
 }
@@ -358,11 +361,12 @@ pub(super) async fn a_pasted_batch_payload_opens_in_batch_mode() {
 /// getting a silent no-op after dropping a file.
 pub(super) async fn a_payload_nothing_can_parse_still_opens_the_dialog() {
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     deliver_payload(&ui, "  hello world  ").await;
 
-    assert!(ui.window.get_show_new_task_dialog());
-    assert_eq!(ui.window.get_new_task_url().as_str(), "hello world");
-    assert!(!ui.window.get_new_task_batch_mode());
+    assert!(nt.get_show_new_task_dialog());
+    assert_eq!(nt.get_new_task_url().as_str(), "hello world");
+    assert!(!nt.get_new_task_batch_mode());
 }
 
 /// A dropped `.torrent` file is recognized by extension, its path (not a URL)
@@ -371,6 +375,7 @@ pub(super) async fn a_payload_nothing_can_parse_still_opens_the_dialog() {
 /// branch that must leave the dialog usable.
 pub(super) async fn a_dropped_torrent_file_previews_and_survives_a_failed_parse() {
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     let path = ui.ctx.base_dir.join("Sample.torrent");
     tokio::fs::write(&path, b"d4:infod4:name4:teste")
         .await
@@ -378,33 +383,33 @@ pub(super) async fn a_dropped_torrent_file_previews_and_survives_a_failed_parse(
 
     deliver_payload(&ui, &path.to_string_lossy()).await;
 
-    assert!(ui.window.get_show_new_task_dialog());
+    assert!(nt.get_show_new_task_dialog());
     assert_eq!(
-        ui.window.get_new_task_url().as_str(),
+        nt.get_new_task_url().as_str(),
         path.canonicalize()
             .unwrap_or(path.clone())
             .to_string_lossy()
             .as_ref(),
         "the dialog shows the resolved path it will hand to the BT backend"
     );
-    assert_eq!(ui.window.get_new_task_filename().as_str(), "Sample.torrent");
-    assert!(!ui.window.get_new_task_batch_mode());
+    assert_eq!(nt.get_new_task_filename().as_str(), "Sample.torrent");
+    assert!(!nt.get_new_task_batch_mode());
 
     ui.pump_until("the torrent preview to report the failed parse", || {
-        ui.window.get_new_task_preview_state().as_str() == "error"
+        nt.get_new_task_preview_state().as_str() == "error"
     })
     .await;
     assert_eq!(
-        ui.window.get_new_task_preview_state().as_str(),
+        nt.get_new_task_preview_state().as_str(),
         "error",
         "a preview that cannot be parsed reports it instead of hanging on 'loading'"
     );
     assert!(
-        !ui.window.get_new_task_preview_status_text().is_empty(),
+        !nt.get_new_task_preview_status_text().is_empty(),
         "…with the reason in the status line"
     );
     assert_eq!(
-        ui.window.get_new_task_torrent_files().row_count(),
+        nt.get_new_task_torrent_files().row_count(),
         0,
         "no half-filled file list is left behind"
     );
@@ -415,6 +420,7 @@ pub(super) async fn a_dropped_torrent_file_previews_and_survives_a_failed_parse(
 /// the digest out of the command still sitting in the URL field.
 pub(super) async fn submitting_an_aria2c_command_reaches_the_engine_with_its_options() {
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     open_new_task_dialog_without_the_clipboard_race(&ui).await;
 
     const COMMAND: &str = "aria2c \"https://example.invalid/primary.zip\" \
@@ -425,17 +431,17 @@ pub(super) async fn submitting_an_aria2c_command_reaches_the_engine_with_its_opt
     ui.type_text(COMMAND);
 
     assert_eq!(
-        ui.window.get_new_task_url().as_str(),
+        nt.get_new_task_url().as_str(),
         COMMAND,
         "the raw command stays in the field, it is not rewritten"
     );
-    assert_eq!(ui.window.get_new_task_filename().as_str(), "renamed.zip");
-    assert_eq!(ui.window.get_new_task_headers().as_str(), "Cookie: k=v");
-    assert!(!ui.window.get_new_task_aria2_hint().is_empty());
+    assert_eq!(nt.get_new_task_filename().as_str(), "renamed.zip");
+    assert_eq!(nt.get_new_task_headers().as_str(), "Cookie: k=v");
+    assert!(!nt.get_new_task_aria2_hint().is_empty());
     // The parsed digest lands in the visible checksum field, tagged with its
     // algorithm so a 64-hex BLAKE3 cannot be mistaken for a SHA-256.
     assert_eq!(
-        ui.window.get_new_task_checksum().as_str(),
+        nt.get_new_task_checksum().as_str(),
         "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     );
 
@@ -460,23 +466,22 @@ pub(super) async fn submitting_an_aria2c_command_reaches_the_engine_with_its_opt
     );
     assert_eq!(starts[0].checksum, Some(ChecksumMode::Sha256));
 
-    ui.pump_until("the dialog to close", || {
-        !ui.window.get_show_new_task_dialog()
-    })
-    .await;
+    ui.pump_until("the dialog to close", || !nt.get_show_new_task_dialog())
+        .await;
 }
 
 /// Batch mode accepts an `aria2c` command per line: its `--out` / `--header`
 /// apply to that line only, while a plain line keeps the old behaviour.
 pub(super) async fn submitting_an_aria2c_batch_applies_per_line_options() {
     let ui = new_window();
+    let nt = ui.window.global::<NewTaskState>();
     open_new_task_dialog_without_the_clipboard_race(&ui).await;
     ui.click("NewTaskDialog::batch_tab");
 
     const TEXT: &str = "aria2c \"https://example.invalid/a.zip\" --out \"renamed.zip\" \
                         --header \"Cookie: k=v\"\nhttps://example.invalid/b.zip";
-    ui.window.set_new_task_batch_text(TEXT.into());
-    ui.window.invoke_new_task_batch_text_changed(TEXT.into());
+    nt.set_new_task_batch_text(TEXT.into());
+    nt.invoke_new_task_batch_text_changed(TEXT.into());
 
     ui.click("NewTaskDialog::submit_batch_btn");
     ui.pump_until("both batch tasks to reach the engine", || {

@@ -6,18 +6,18 @@ use std::path::Path;
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-use slint::SharedString;
+use slint::{ComponentHandle, SharedString};
 
 use limedl_core::dispatcher::Dispatcher;
 use limedl_types::types::TorrentFileEntry;
 
-use crate::MainWindow;
 use crate::bridge::{self, ClipboardPayload, TaskStore};
 use crate::handlers::common::with_ui;
 use crate::handlers::new_task::{
     apply_aria2_input, fill_batch, preview_torrent, reset_transient_state, spawn_probe,
 };
 use crate::ui_sync::restore_and_show_window;
+use crate::{MainWindow, NewTaskState};
 
 pub fn open_new_task_with_payload(
     raw_payload: &str,
@@ -137,11 +137,12 @@ fn try_open_metalink(
     let _ = slint::invoke_from_event_loop(move || {
         with_ui(&ui_weak, |ui| {
             restore_and_show_window(&ui, Some(&store.lock()));
-            ui.set_new_task_url(SharedString::from(&primary_url));
-            ui.set_new_task_filename(SharedString::from(&file_name));
-            ui.set_new_task_batch_mode(false);
+            let nt = ui.global::<NewTaskState>();
+            nt.set_new_task_url(SharedString::from(&primary_url));
+            nt.set_new_task_filename(SharedString::from(&file_name));
+            nt.set_new_task_batch_mode(false);
             reset_transient_state(&ui);
-            ui.set_show_new_task_dialog(true);
+            nt.set_show_new_task_dialog(true);
         });
     });
     true
@@ -169,13 +170,14 @@ fn open_magnet_dialog(
     let _ = slint::invoke_from_event_loop(move || {
         with_ui(&ui_weak, |ui| {
             restore_and_show_window(&ui, Some(&store.lock()));
-            ui.set_new_task_url(SharedString::from(&magnet_url));
+            let nt = ui.global::<NewTaskState>();
+            nt.set_new_task_url(SharedString::from(&magnet_url));
             if !display_name.is_empty() {
-                ui.set_new_task_filename(SharedString::from(&display_name));
+                nt.set_new_task_filename(SharedString::from(&display_name));
             }
-            ui.set_new_task_batch_mode(false);
+            nt.set_new_task_batch_mode(false);
             reset_transient_state(&ui);
-            ui.set_show_new_task_dialog(true);
+            nt.set_show_new_task_dialog(true);
         });
     });
 }
@@ -194,9 +196,10 @@ fn open_batch_dialog(
             restore_and_show_window(&ui, Some(&store.lock()));
             let lang = store.lock().language();
             fill_batch(&ui, &urls, lang);
-            ui.set_new_task_batch_submitting(false);
-            ui.set_new_task_batch_status_text(SharedString::default());
-            ui.set_show_new_task_dialog(true);
+            let nt = ui.global::<NewTaskState>();
+            nt.set_new_task_batch_submitting(false);
+            nt.set_new_task_batch_status_text(SharedString::default());
+            nt.set_show_new_task_dialog(true);
         });
     });
 }
@@ -217,16 +220,17 @@ fn open_single_dialog(
         let _ = slint::invoke_from_event_loop(move || {
             with_ui(&ui_weak, |ui| {
                 restore_and_show_window(&ui, Some(&store.lock()));
-                ui.set_new_task_batch_mode(false);
+                let nt = ui.global::<NewTaskState>();
+                nt.set_new_task_batch_mode(false);
                 reset_transient_state(&ui);
                 // A pasted aria2c command is unpacked into URL plus
                 // `--out` / `--dir` / `--header` instead of being shown
                 // verbatim as an unusable URL.
                 let lang = store.lock().language();
                 if !apply_aria2_input(&ui, &url, lang) {
-                    ui.set_new_task_url(SharedString::from(&url));
+                    nt.set_new_task_url(SharedString::from(&url));
                 }
-                ui.set_show_new_task_dialog(true);
+                nt.set_show_new_task_dialog(true);
             });
         });
     }
@@ -243,9 +247,10 @@ fn open_unnamed_dialog(normalized: &str, ui_weak: &slint::Weak<MainWindow>) {
     let ui_weak = ui_weak.clone();
     let _ = slint::invoke_from_event_loop(move || {
         with_ui(&ui_weak, |ui| {
-            ui.set_new_task_url(SharedString::from(&payload));
-            ui.set_new_task_batch_mode(false);
-            ui.set_show_new_task_dialog(true);
+            let nt = ui.global::<NewTaskState>();
+            nt.set_new_task_url(SharedString::from(&payload));
+            nt.set_new_task_batch_mode(false);
+            nt.set_show_new_task_dialog(true);
         });
     });
 }
@@ -277,12 +282,13 @@ fn open_torrent_file_payload(
     let _ = slint::invoke_from_event_loop(move || {
         with_ui(&ui_for_ui, |ui| {
             restore_and_show_window(&ui, Some(&store_for_ui.lock()));
-            ui.set_new_task_url(SharedString::from(&path_for_ui));
+            let nt = ui.global::<crate::NewTaskState>();
+            nt.set_new_task_url(SharedString::from(&path_for_ui));
             if !file_name.is_empty() {
-                ui.set_new_task_filename(SharedString::from(&file_name));
+                nt.set_new_task_filename(SharedString::from(&file_name));
             }
-            ui.set_new_task_batch_mode(false);
-            ui.set_show_new_task_dialog(true);
+            nt.set_new_task_batch_mode(false);
+            nt.set_show_new_task_dialog(true);
         });
     });
 

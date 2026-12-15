@@ -13,7 +13,7 @@ export component SortableHeaderLabel inherits HorizontalLayout {
 
     Text {
         text: root.label;
-        color: root.active ? Theme.ca3e635 : Theme.text_dim;
+        color: root.active ? Theme.accent_hover : Theme.text_dim;
         font-size: 11px;
         font-weight: 600;
         vertical-alignment: center;
@@ -23,7 +23,7 @@ export component SortableHeaderLabel inherits HorizontalLayout {
         alignment: center;
         Image {
             source: root.sort_asc ? @image-url("../../assets/icons/sort-asc.svg") : @image-url("../../assets/icons/sort-desc.svg");
-            colorize: Theme.ca3e635;
+            colorize: Theme.accent_hover;
             width: 12px;
             height: 12px;
             image-fit: contain;
@@ -35,6 +35,15 @@ export component SortableHeaderLabel inherits HorizontalLayout {
 
 export component StaticHeaderCell inherits Rectangle {
     in property <string> label;
+    callback context_requested(length, length);
+
+    TouchArea {
+        pointer-event(event) => {
+            if event.button == PointerEventButton.right && event.kind == PointerEventKind.up {
+                root.context_requested(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
 
     Text {
         text: root.label;
@@ -42,5 +51,92 @@ export component StaticHeaderCell inherits Rectangle {
         font-size: 11px;
         font-weight: 600;
         vertical-alignment: center;
+    }
+
+    @children
+}
+
+export component ColumnResizeHandle inherits Rectangle {
+    callback dragged(length);
+
+    width: 6px;
+    height: 100%;
+
+    Rectangle {
+        x: 2px;
+        y: 11px;
+        width: 1px;
+        height: parent.height - 22px;
+        background: resize_ta.has-hover || resize_ta.pressed ? Theme.accent_primary : Theme.border_subtle;
+        animate background { duration: 100ms; }
+    }
+
+    resize_ta := TouchArea {
+        property <length> press_x: 0px;
+
+        mouse-cursor: ew-resize;
+        pointer-event(event) => {
+            if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
+                self.press_x = self.mouse-x;
+            }
+        }
+        moved => {
+            if self.pressed {
+                root.dragged(self.mouse-x - self.press_x);
+            }
+        }
+    }
+}
+
+export component ColumnMenuItem inherits Rectangle {
+    in property <string> label;
+    in property <bool> checked: false;
+    callback clicked();
+
+    height: 30px;
+    border-radius: 4px;
+    background: ta.has-hover ? Theme.border_subtle : transparent;
+    animate background { duration: 100ms; }
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        alignment: start;
+
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 14px;
+                height: 14px;
+                border-radius: 3px;
+                background: root.checked ? Theme.accent_primary : transparent;
+                border-color: root.checked ? Theme.accent_primary : Theme.border_strong;
+                border-width: 1px;
+
+                if root.checked : Rectangle {
+                    x: 4px;
+                    y: 4px;
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 1.5px;
+                    background: Theme.bg_toolbar;
+                }
+            }
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            color: ta.has-hover ? Theme.text_bright : Theme.text_secondary;
+            font-size: 12px;
+            font-weight: 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
     }
 }

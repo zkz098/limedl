@@ -41,12 +41,12 @@ export component SetupWizard inherits Rectangle {
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2 + (root.is_open ? 0px : 14px);
         animate y { duration: 160ms; easing: ease-out; }
-        background: Theme.c171a20;
-        border-color: Theme.c2e3542;
+        background: Theme.bg_modal;
+        border-color: Theme.border_modal;
         border-width: 1px;
         border-radius: 12px;
         drop-shadow-blur: 24px;
-        drop-shadow-color: Theme.c000000cc;
+        drop-shadow-color: Theme.shadow_modal;
 
         VerticalLayout {
             padding: 20px;
@@ -72,14 +72,14 @@ export component SetupWizard inherits Rectangle {
                         spacing: 1px;
                         Text {
                             text: @tr("limedl Setup");
-                            color: Theme.cf3f4f6;
+                            color: Theme.text_primary;
                             font-size: 15px;
                             font-weight: 700;
                             vertical-alignment: center;
                         }
                         Text {
                             text: @tr("First-run configuration");
-                            color: Theme.c8b95a5;
+                            color: Theme.text_label;
                             font-size: 10px;
                             font-weight: 600;
                             vertical-alignment: center;
@@ -100,8 +100,8 @@ export component SetupWizard inherits Rectangle {
             Rectangle {
                 width: 100%;
                 height: 52px;
-                background: Theme.c111418;
-                border-color: Theme.c232832;
+                background: Theme.bg_toolbar;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 border-radius: 8px;
 
@@ -125,9 +125,9 @@ export component SetupWizard inherits Rectangle {
 
             // ── Step body ──
             Rectangle {
-                background: Theme.c111418;
+                background: Theme.bg_toolbar;
                 border-radius: 8px;
-                border-color: Theme.c232832;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 vertical-stretch: 1;
                 min-height: 0px;

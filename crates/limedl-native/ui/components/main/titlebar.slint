@@ -13,7 +13,7 @@ component TitleWindowButton inherits Rectangle {
     width: 34px;
     height: 24px;
     border-radius: 5px;
-    background: ta.has_hover ? (root.danger ? Theme.cef4444 : Theme.c242932) : transparent;
+    background: ta.has_hover ? (root.danger ? Theme.status_danger : Theme.bg_hover) : transparent;
     animate background { duration: 100ms; }
 
     ta := TouchArea {
@@ -32,13 +32,13 @@ export component TitleBar inherits Rectangle {
     in property <bool> maximized: false;
 
     height: 32px;
-    background: Theme.c111419;
+    background: Theme.bg_toolbar;
 
     Rectangle {
         y: parent.height - 1px;
         width: 100%;
         height: 1px;
-        background: Theme.c20242d;
+        background: Theme.border_subtle;
     }
 
     WindowMoveArea {
@@ -67,7 +67,7 @@ export component TitleBar inherits Rectangle {
 
                 Text {
                     text: "limedl";
-                    color: Theme.cd1d5db;
+                    color: Theme.text_secondary;
                     font-size: 12px;
                     font-weight: 600;
                     vertical-alignment: center;
@@ -93,7 +93,7 @@ export component TitleBar inherits Rectangle {
                             y: 7px;
                             width: 12px;
                             height: 10px;
-                            stroke: Theme.cd1d5db;
+                            stroke: Theme.text_secondary;
                             stroke-width: 1.4px;
                             MoveTo { x: 1; y: 6; }
                             LineTo { x: 11; y: 6; }
@@ -111,7 +111,7 @@ export component TitleBar inherits Rectangle {
                             y: 7px;
                             width: 10px;
                             height: 10px;
-                            stroke: Theme.cd1d5db;
+                            stroke: Theme.text_secondary;
                             stroke-width: 1.3px;
                             MoveTo { x: 1; y: 1; }
                             LineTo { x: 9; y: 1; }
@@ -124,7 +124,7 @@ export component TitleBar inherits Rectangle {
                             y: 6px;
                             width: 12px;
                             height: 12px;
-                            stroke: Theme.cd1d5db;
+                            stroke: Theme.text_secondary;
                             stroke-width: 1.2px;
                             MoveTo { x: 3; y: 3; }
                             LineTo { x: 3; y: 1; }
@@ -152,7 +152,7 @@ export component TitleBar inherits Rectangle {
                             width: 14px;
                             height: 14px;
                             source: @image-url("../../assets/icons/close-line.svg");
-                            colorize: Theme.cf3f4f6;
+                            colorize: Theme.text_primary;
                             image-fit: contain;
                         }
                     }

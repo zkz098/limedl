@@ -16,8 +16,8 @@ export component CustomCheckBox inherits Rectangle {
     width: 18px;
     height: 18px;
     border-radius: 4px;
-    background: root.checked ? Theme.c84cc16 : (ta.has_hover ? Theme.c242932 : Theme.c15181d);
-    border-color: root.checked ? Theme.c84cc16 : (fs.has-focus ? Theme.ca3e635 : Theme.c3f4756);
+    background: root.checked ? Theme.accent_primary : (ta.has_hover ? Theme.bg_hover : Theme.bg_card);
+    border-color: root.checked ? Theme.accent_primary : (fs.has-focus ? Theme.accent_hover : Theme.border_strong);
     animate background, border-color { duration: 120ms; }
     border-width: 1px;
 
@@ -74,9 +74,9 @@ export component ToggleSwitch inherits Rectangle {
     width: 42px;
     height: 22px;
     border-radius: 11px;
-    background: root.checked ? Theme.c84cc16 : Theme.c252b34;
+    background: root.checked ? Theme.accent_primary : Theme.bg_hover;
     border-width: fs.has-focus ? 1px : 0px;
-    border-color: Theme.ca3e635;
+    border-color: Theme.accent_hover;
     animate background { duration: 150ms; easing: ease-in-out; }
 
     fs := FocusScope {
@@ -101,7 +101,7 @@ export component ToggleSwitch inherits Rectangle {
         width: ta.pressed ? 19px : 16px;
         height: 16px;
         border-radius: 8px;
-        background: root.checked ? Theme.c0b1104 : Theme.c9ca3af;
+        background: root.checked ? Theme.c0b1104 : Theme.text_muted;
         animate x, width, background { duration: 150ms; easing: ease-out; }
     }
 }

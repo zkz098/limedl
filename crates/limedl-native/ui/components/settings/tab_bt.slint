@@ -22,14 +22,14 @@ export component SettingsTabBt inherits ScrollView {
         padding: 16px;
         spacing: 12px;
 
-        Text { text: @tr("BitTorrent Network"); color: Theme.ca3e635; font-size: 13px; font-weight: 700; }
+        Text { text: @tr("BitTorrent Network"); color: Theme.accent_hover; font-size: 13px; font-weight: 700; }
 
         // 轻量模式
         HorizontalLayout {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Lightweight BT mode"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600;
+                Text { text: @tr("Lightweight BT mode"); color: Theme.text_primary; font-size: 13px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Loads the BT engine only when there is work and unloads it once every task is paused. Seeding keeps it alive. Takes effect on the next settings save."); }
                     } }
@@ -46,7 +46,7 @@ export component SettingsTabBt inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Enable DHT"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600;
+                Text { text: @tr("Enable DHT"); color: Theme.text_primary; font-size: 13px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("DHT discovers peers from the distributed network. Changes apply to the BT session after restart."); }
                     } }
@@ -61,7 +61,7 @@ export component SettingsTabBt inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Listen Port (empty for random):"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Listen Port (empty for random):"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         VerticalLayout {
                             spacing: 4px;
@@ -77,7 +77,7 @@ export component SettingsTabBt inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Max Peers per Torrent:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Max Peers per Torrent:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         VerticalLayout {
                             spacing: 4px;
@@ -93,7 +93,7 @@ export component SettingsTabBt inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Max Active Downloads:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Max Active Downloads:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Maximum number of auto-managed active downloads"); }
                     } }
@@ -105,14 +105,14 @@ export component SettingsTabBt inherits ScrollView {
             }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
         HorizontalLayout {
             spacing: 12px;
             VerticalLayout {
                 alignment: space-between;
                 spacing: 2px;
-                Text { text: "UPnP"; color: Theme.cf3f4f6; font-size: 12px; font-weight: 600;
+                Text { text: "UPnP"; color: Theme.text_primary; font-size: 12px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Changes apply to the BT session after restart."); }
                     } }
@@ -124,7 +124,7 @@ export component SettingsTabBt inherits ScrollView {
             VerticalLayout {
                 alignment: space-between;
                 spacing: 2px;
-                Text { text: "IPv6"; color: Theme.cf3f4f6; font-size: 12px; font-weight: 600;
+                Text { text: "IPv6"; color: Theme.text_primary; font-size: 12px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Changes apply to the BT session after restart."); }
                     } }
@@ -136,7 +136,7 @@ export component SettingsTabBt inherits ScrollView {
             VerticalLayout {
                 alignment: space-between;
                 spacing: 2px;
-                Text { text: "uTP"; color: Theme.cf3f4f6; font-size: 12px; font-weight: 600;
+                Text { text: "uTP"; color: Theme.text_primary; font-size: 12px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Changes apply to the BT session after restart."); }
                     } }
@@ -147,13 +147,13 @@ export component SettingsTabBt inherits ScrollView {
             }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
         // Advanced BT settings — collapsed by default so the
         // page stays scannable; click the header to expand.
         Rectangle {
-            background: Theme.c151921;
-            border-color: root.bt_show_advanced ? Theme.c343c4a : Theme.c272f3e;
+            background: Theme.bg_card;
+            border-color: root.bt_show_advanced ? Theme.border_strong : Theme.c272f3e;
             animate border-color { duration: 150ms; }
             border-width: 1px;
             border-radius: 6px;
@@ -164,7 +164,7 @@ export component SettingsTabBt inherits ScrollView {
 
                 Rectangle {
                     border-radius: 4px;
-                    background: header_ta.has_hover ? Theme.c1a1e25 : transparent;
+                    background: header_ta.has_hover ? Theme.bg_card_elevated : transparent;
                     animate background { duration: 120ms; }
 
                     header_ta := TouchArea {
@@ -177,12 +177,12 @@ export component SettingsTabBt inherits ScrollView {
                         padding-top: 2px;
                         padding-bottom: 2px;
                         alignment: space-between;
-                        Text { text: @tr("Advanced BT Settings"); color: root.bt_show_advanced ? Theme.cf3f4f6 : Theme.c9ca3af; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+                        Text { text: @tr("Advanced BT Settings"); color: root.bt_show_advanced ? Theme.text_primary : Theme.text_muted; font-size: 12px; font-weight: 600; vertical-alignment: center; }
                         IconButton {
                             text: root.bt_show_advanced ? @tr("Collapse") : @tr("Expand");
                             icon: @image-url("../../assets/icons/arrow-down-s-line.svg");
                             icon_rotation: root.bt_show_advanced ? 180deg : 0deg;
-                            text_color: root.bt_show_advanced ? Theme.c84cc16 : Theme.c9ca3af;
+                            text_color: root.bt_show_advanced ? Theme.accent_primary : Theme.text_muted;
                             clicked => { root.bt_show_advanced = !root.bt_show_advanced; }
                         }
                     }
@@ -192,12 +192,12 @@ export component SettingsTabBt inherits ScrollView {
                     spacing: 14px;
                     padding-top: 14px;
 
-                    Text { text: @tr("Queuing & Rate Limits"); color: Theme.c9ca3af; font-size: 12px; font-weight: 600; }
+                    Text { text: @tr("Queuing & Rate Limits"); color: Theme.text_muted; font-size: 12px; font-weight: 600; }
         HorizontalLayout {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Global Download Rate Limit:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Global Download Rate Limit:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("0 = unlimited"); }
                     } }
@@ -205,7 +205,7 @@ export component SettingsTabBt inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Global Upload Rate Limit:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Global Upload Rate Limit:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("0 = unlimited"); }
                     } }
@@ -213,14 +213,14 @@ export component SettingsTabBt inherits ScrollView {
             }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
-        Text { text: @tr("Seeding & Completion"); color: Theme.c9ca3af; font-size: 12px; font-weight: 600; }
+        Text { text: @tr("Seeding & Completion"); color: Theme.text_muted; font-size: 12px; font-weight: 600; }
         HorizontalLayout {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Pause Seeding upon Reaching Limit"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600;
+                Text { text: @tr("Pause Seeding upon Reaching Limit"); color: Theme.text_primary; font-size: 13px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("When either the uploaded amount or share ratio limit is reached, the matching BT task is paused."); }
                     } }
@@ -235,7 +235,7 @@ export component SettingsTabBt inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Seeding Upload Limit:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Seeding Upload Limit:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("0 or empty means no limit"); }
                     } }
@@ -243,7 +243,7 @@ export component SettingsTabBt inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Share Ratio Limit (0 for unlimited):"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Share Ratio Limit (0 for unlimited):"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("For example, 2 pauses after uploaded bytes reach 2x downloaded bytes. Use 0 to disable the ratio limit."); }
                     } }
@@ -251,14 +251,14 @@ export component SettingsTabBt inherits ScrollView {
             }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
-        Text { text: @tr("Anti-Leech & Peer Banning"); color: Theme.c9ca3af; font-size: 12px; font-weight: 600; }
+        Text { text: @tr("Anti-Leech & Peer Banning"); color: Theme.text_muted; font-size: 12px; font-weight: 600; }
         HorizontalLayout {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Enable Anti-Leech Detection"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600;
+                Text { text: @tr("Enable Anti-Leech Detection"); color: Theme.text_primary; font-size: 13px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Periodically identify peers that download from you without giving data back, then enforce the selected action."); }
                     } }
@@ -273,7 +273,7 @@ export component SettingsTabBt inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Action:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Action:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Ban disconnects and blacklists offending peers for a while; Limit Slots caps how many peers a torrent uploads to at once."); }
                     } }
@@ -285,7 +285,7 @@ export component SettingsTabBt inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Grace Period:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Grace Period:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Seconds a peer must be unchoked before it can be flagged, avoiding penalising slow-start peers."); }
                     } }
@@ -296,7 +296,7 @@ export component SettingsTabBt inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Share Ratio Threshold (0-1):"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Share Ratio Threshold (0-1):"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Peers sending back less than this share of what they take are treated as leechers. 0 disables the ratio check."); }
                     } }
@@ -304,7 +304,7 @@ export component SettingsTabBt inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Ban Duration:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Ban Duration:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Seconds a banned peer stays banned before it is unbanned and may reconnect."); }
                     } }
@@ -313,7 +313,7 @@ export component SettingsTabBt inherits ScrollView {
         }
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Max Upload Slots in Limit Mode (1-64):"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Max Upload Slots in Limit Mode (1-64):"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("When a torrent has detected leechers, its concurrent upload slots are capped at this value."); }
                 } }
@@ -323,7 +323,7 @@ export component SettingsTabBt inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Enable IP Blocklist"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600;
+                Text { text: @tr("Enable IP Blocklist"); color: Theme.text_primary; font-size: 13px; font-weight: 600;
                     Tooltip {
                         VerticalLayout {
                             spacing: 4px;
@@ -340,7 +340,7 @@ export component SettingsTabBt inherits ScrollView {
         }
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Blocklist Path:"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Blocklist Path:"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     VerticalLayout {
                         spacing: 4px;
@@ -351,11 +351,11 @@ export component SettingsTabBt inherits ScrollView {
             CustomTextInput { text <=> root.form.bt_blocklist_path; placeholder: "C:/path/to/blocklist.dat"; }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
         VerticalLayout {
             spacing: 6px;
-            Text { text: @tr("Tracker Subscription URL:"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Tracker Subscription URL:"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Download a TXT file from this URL, one tracker URL per line. Updating refreshes the list below; save settings afterward."); }
                 } }

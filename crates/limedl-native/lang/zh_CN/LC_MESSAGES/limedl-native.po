@@ -2401,3 +2401,15 @@ msgstr "最大化"
 
 msgid "Restore"
 msgstr "还原"
+
+msgid "File"
+msgstr "文件"
+
+msgid "Clear Selection"
+msgstr "清除选择"
+
+msgid "View"
+msgstr "视图"
+
+msgid "Toggle View Mode"
+msgstr "切换视图模式"

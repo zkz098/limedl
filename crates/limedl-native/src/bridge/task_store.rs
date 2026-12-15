@@ -10,6 +10,7 @@ pub struct TaskStore {
     search_query: String,
     sort_field: SortField,
     sort_asc: bool,
+    manual_order: Vec<String>,
     selected_ids: foldhash::HashSet<String>,
     last_selected_id: Option<String>,
     language: Language,
@@ -28,6 +29,7 @@ impl TaskStore {
             search_query: String::new(),
             sort_field: SortField::Created,
             sort_asc: false,
+            manual_order: Vec::new(),
             selected_ids: foldhash::HashSet::default(),
             last_selected_id: None,
             language: lang,
@@ -61,7 +63,57 @@ impl TaskStore {
     }
 
     pub fn set_sort_field(&mut self, field: SortField) {
+        if field == SortField::Manual && self.sort_field != SortField::Manual {
+            self.seed_manual_order_from_current_view();
+            self.sort_asc = true;
+        }
         self.sort_field = field;
+    }
+
+    fn seed_manual_order_from_current_view(&mut self) {
+        let mut order: Vec<String> = self
+            .filtered_items_internal()
+            .into_iter()
+            .map(|t| t.id.clone())
+            .collect();
+        for id in self.tasks.keys() {
+            if !order.iter().any(|existing| existing == id) {
+                order.push(id.clone());
+            }
+        }
+        self.manual_order = order;
+    }
+
+    /// Move `dragged_id` to `target_id`'s position and switch sorting to [`SortField::Manual`].
+    pub fn reorder_task(&mut self, dragged_id: &str, target_id: &str) -> bool {
+        if dragged_id == target_id
+            || !self.tasks.contains_key(dragged_id)
+            || !self.tasks.contains_key(target_id)
+        {
+            return false;
+        }
+        if self.sort_field != SortField::Manual {
+            self.seed_manual_order_from_current_view();
+            self.sort_field = SortField::Manual;
+            self.sort_asc = true;
+        }
+        if !self.manual_order.iter().any(|id| id == dragged_id) {
+            self.manual_order.push(dragged_id.to_string());
+        }
+        if !self.manual_order.iter().any(|id| id == target_id) {
+            self.manual_order.push(target_id.to_string());
+        }
+
+        let Some(from_idx) = self.manual_order.iter().position(|id| id == dragged_id) else {
+            return false;
+        };
+        let Some(target_idx) = self.manual_order.iter().position(|id| id == target_id) else {
+            return false;
+        };
+        let moved = self.manual_order.remove(from_idx);
+        let insert_idx = target_idx.min(self.manual_order.len());
+        self.manual_order.insert(insert_idx, moved);
+        true
     }
 
     pub fn sort_field(&self) -> i32 {
@@ -142,6 +194,55 @@ impl TaskStore {
         self.last_selected_id = None;
     }
 
+    /// Move single selection up (`delta < 0`) or down (`delta > 0`) in the current filtered view.
+    pub fn move_selection(&mut self, delta: i32) -> Option<String> {
+        let items = self.filtered_items_internal();
+        if items.is_empty() {
+            self.clear_selection();
+            return None;
+        }
+
+        let current_idx = self
+            .last_selected_id
+            .as_ref()
+            .filter(|id| self.selected_ids.contains(*id))
+            .and_then(|anchor_id| items.iter().position(|it| &it.id == anchor_id))
+            .or_else(|| {
+                items
+                    .iter()
+                    .position(|it| self.selected_ids.contains(&it.id))
+            });
+
+        let next_idx = match current_idx {
+            Some(idx) => {
+                (idx as isize + delta as isize).clamp(0, (items.len() - 1) as isize) as usize
+            }
+            None if delta < 0 => items.len() - 1,
+            None => 0,
+        };
+
+        let chosen = items[next_idx].id.clone();
+        self.selected_ids.clear();
+        self.selected_ids.insert(chosen.clone());
+        self.last_selected_id = Some(chosen.clone());
+        Some(chosen)
+    }
+
+    /// Return the primary selected task ID visible in the current filtered view.
+    pub fn primary_selected_id(&self) -> Option<String> {
+        let items = self.filtered_items_internal();
+        if let Some(id) = self.last_selected_id.as_ref()
+            && self.selected_ids.contains(id)
+            && items.iter().any(|it| &it.id == id)
+        {
+            return Some(id.clone());
+        }
+        items
+            .into_iter()
+            .find(|it| self.selected_ids.contains(&it.id))
+            .map(|it| it.id.clone())
+    }
+
     pub fn selected_count(&self) -> usize {
         self.selected_ids.len()
     }
@@ -163,20 +264,30 @@ impl TaskStore {
     }
 
     pub fn insert_or_update(&mut self, summary: DownloadSummary) {
+        if !self.manual_order.iter().any(|id| id == &summary.id) {
+            self.manual_order.push(summary.id.clone());
+        }
         self.tasks.insert(summary.id.clone(), summary);
     }
 
     pub fn remove(&mut self, id: &str) {
         self.tasks.remove(id);
         self.selected_ids.remove(id);
+        self.manual_order.retain(|x| x != id);
     }
 
     pub fn replace_all(&mut self, list: Vec<DownloadSummary>) {
         self.tasks.clear();
+        for item in &list {
+            if !self.manual_order.iter().any(|id| id == &item.id) {
+                self.manual_order.push(item.id.clone());
+            }
+        }
         for item in list {
             self.tasks.insert(item.id.clone(), item);
         }
         self.selected_ids.retain(|id| self.tasks.contains_key(id));
+        self.manual_order.retain(|id| self.tasks.contains_key(id));
     }
 
     pub fn update_progress(&mut self, progress: &DownloadProgress) {
@@ -256,14 +367,37 @@ impl TaskStore {
             .collect();
 
         // Sort items
-        list.sort_by(|a, b| {
-            let ordering = compare_tasks(a, b, self.sort_field);
-            if self.sort_asc {
-                ordering
-            } else {
-                ordering.reverse()
-            }
-        });
+        if self.sort_field == SortField::Manual {
+            list.sort_by(|a, b| {
+                let pos_a = self
+                    .manual_order
+                    .iter()
+                    .position(|id| id == &a.id)
+                    .unwrap_or(usize::MAX);
+                let pos_b = self
+                    .manual_order
+                    .iter()
+                    .position(|id| id == &b.id)
+                    .unwrap_or(usize::MAX);
+                let ordering = pos_a
+                    .cmp(&pos_b)
+                    .then_with(|| a.created_at_ms.cmp(&b.created_at_ms));
+                if self.sort_asc {
+                    ordering
+                } else {
+                    ordering.reverse()
+                }
+            });
+        } else {
+            list.sort_by(|a, b| {
+                let ordering = compare_tasks(a, b, self.sort_field);
+                if self.sort_asc {
+                    ordering
+                } else {
+                    ordering.reverse()
+                }
+            });
+        }
 
         list
     }
@@ -318,6 +452,7 @@ fn compare_tasks(a: &DownloadSummary, b: &DownloadSummary, field: SortField) -> 
         SortField::Progress => cmp_f64(progress_ratio(a), progress_ratio(b)),
         SortField::Name => a.file_name.to_lowercase().cmp(&b.file_name.to_lowercase()),
         SortField::State => state_rank(a).cmp(&state_rank(b)),
+        SortField::Manual => a.created_at_ms.cmp(&b.created_at_ms),
     }
 }
 

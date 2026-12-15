@@ -21,8 +21,8 @@ export component CustomSelect inherits Rectangle {
     accessible-enabled: root.enabled;
 
     height: root.select_height;
-    background: Theme.c14161b;
-    border-color: popup.is-open || fs.has-focus ? Theme.c84cc16 : (ta.has_hover ? Theme.c3b4352 : Theme.c2b313d);
+    background: Theme.bg_input;
+    border-color: popup.is-open || fs.has-focus ? Theme.accent_primary : (ta.has_hover ? Theme.border_strong : Theme.border_default);
     animate border-color { duration: 150ms; }
     border-width: 1px;
     border-radius: 6px;
@@ -79,7 +79,7 @@ export component CustomSelect inherits Rectangle {
 
         Text {
             text: root.display_text;
-            color: !root.enabled ? Theme.c4b5563 : Theme.cf3f4f6;
+            color: !root.enabled ? Theme.c4b5563 : Theme.text_primary;
             font-size: root.font_size;
             vertical-alignment: center;
             overflow: elide;
@@ -90,7 +90,7 @@ export component CustomSelect inherits Rectangle {
             width: 16px;
             Image {
                 source: @image-url("../../assets/icons/arrow-down-s-line.svg");
-                colorize: popup.is-open ? Theme.c84cc16 : (!root.enabled ? Theme.c4b5563 : Theme.c9ca3af);
+                colorize: popup.is-open ? Theme.accent_primary : (!root.enabled ? Theme.c4b5563 : Theme.text_muted);
                 width: 16px;
                 height: 16px;
                 transform-rotation: popup.is-open ? 180deg : 0deg;
@@ -111,11 +111,11 @@ export component CustomSelect inherits Rectangle {
             height: self.preferred-height;
             background: Theme.bg_floating;
             backdrop-blur: Theme.blur_menu;
-            border-color: Theme.c343c4a;
+            border-color: Theme.border_strong;
             border-width: 1px;
             border-radius: 8px;
             drop-shadow-blur: 16px;
-            drop-shadow-color: Theme.c000000bb;
+            drop-shadow-color: Theme.shadow_menu;
 
             VerticalLayout {
                 padding: 4px;
@@ -143,13 +143,13 @@ export component CustomSelect inherits Rectangle {
 
                         Text {
                             text: item;
-                            color: (root.current_value != "" ? item == root.current_value : idx == root.current_index) ? Theme.c84cc16 : Theme.ce5e7eb;
+                            color: (root.current_value != "" ? item == root.current_value : idx == root.current_index) ? Theme.accent_primary : Theme.ce5e7eb;
                             font-size: 12px;
                             vertical-alignment: center;
                         }
                         if (root.current_value != "" ? item == root.current_value : idx == root.current_index) : Text {
                             text: "✓";
-                            color: Theme.c84cc16;
+                            color: Theme.accent_primary;
                             font-size: 11px;
                             font-weight: 700;
                             vertical-alignment: center;

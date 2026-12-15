@@ -1,0 +1,37 @@
+import { NewTaskTorrentFileItem } from "../../types.slint";
+
+/// New-task dialog state, bound directly by Rust handlers (`handlers/new_task/*.rs`,
+/// `platform_adapter.rs`, `ui_boot.rs`) without pass-through wiring on `MainWindow`.
+export global NewTaskState {
+    in-out property <bool> show_new_task_dialog: false;
+    in-out property <string> default_download_dir: "";
+    in-out property <string> new_task_url: "";
+    in-out property <string> new_task_dir: "";
+    in-out property <string> new_task_filename: "";
+    in-out property <string> new_task_checksum: "";
+    in-out property <string> new_task_headers: "";
+    in-out property <string> new_task_aria2_hint: "";
+    in-out property <bool> new_task_batch_mode: false;
+    in-out property <string> new_task_batch_text: "";
+    in-out property <string> new_task_probe_state: "idle";
+    in-out property <string> new_task_probe_status_text: "";
+    in-out property <string> new_task_probe_hash: "";
+    in-out property <string> new_task_preview_state: "none";
+    in-out property <string> new_task_preview_status_text: "";
+    in-out property <string> new_task_preview_summary_text: "";
+    in-out property <[NewTaskTorrentFileItem]> new_task_torrent_files: [];
+    in-out property <string> new_task_batch_count_text: "";
+    in-out property <bool> new_task_batch_submitting: false;
+    in-out property <string> new_task_batch_status_text: "";
+
+    callback open_new_task_dialog();
+    callback close_new_task_dialog();
+    callback submit_new_task(string, string, string);
+    callback probe_new_task_checksum();
+    callback reset_new_task_probe();
+    callback new_task_url_changed(string);
+    callback toggle_new_task_file(int);
+    callback set_all_new_task_files(bool);
+    callback new_task_batch_text_changed(string);
+    callback submit_new_task_batch(string, string);
+}

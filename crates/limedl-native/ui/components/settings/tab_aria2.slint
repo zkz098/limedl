@@ -28,18 +28,18 @@ export component SettingsTabAria2 inherits ScrollView {
         padding: 16px;
         spacing: 14px;
 
-        Text { text: @tr("Aria2 RPC Service"); color: Theme.ca3e635; font-size: 13px; font-weight: 700; }
+        Text { text: @tr("Aria2 RPC Service"); color: Theme.accent_hover; font-size: 13px; font-weight: 700; }
 
         HorizontalLayout {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Enable Aria2 RPC Service"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600;
+                Text { text: @tr("Enable Aria2 RPC Service"); color: Theme.text_primary; font-size: 13px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Start a local Aria2 RPC-compatible server, allowing Chrome download extensions to send downloads via the Aria2 protocol."); }
                     } }
-                Text { text: @tr("Allows browser extensions (such as Aria2 Explorer) to intercept downloads"); color: Theme.c6b7280; font-size: 11px; }
-                Text { text: @tr("Off by default. Set a secret before enabling it — otherwise any local program can control downloads through this endpoint."); color: Theme.ca3e635; font-size: 11px; wrap: word-wrap; }
+                Text { text: @tr("Allows browser extensions (such as Aria2 Explorer) to intercept downloads"); color: Theme.text_dim; font-size: 11px; }
+                Text { text: @tr("Off by default. Set a secret before enabling it — otherwise any local program can control downloads through this endpoint."); color: Theme.accent_hover; font-size: 11px; wrap: word-wrap; }
             }
             ToggleSwitch {
                 checked: root.form.aria2_enabled;
@@ -49,7 +49,7 @@ export component SettingsTabAria2 inherits ScrollView {
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("RPC Port (1-65535):"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("RPC Port (1-65535):"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Default 6800. Make sure the port is available."); }
                 } }
@@ -60,12 +60,12 @@ export component SettingsTabAria2 inherits ScrollView {
             }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
         // ── Authentication mode ──
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Authentication Mode:"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Authentication Mode:"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Single secret: every client shares one token. Per-client: each client gets its own token, stored only as an Argon2 hash and revocable individually."); }
                 } }
@@ -79,7 +79,7 @@ export component SettingsTabAria2 inherits ScrollView {
         // ── Single secret ──
         if root.form.aria2_auth_mode_idx == 0 : VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("RPC Secret (empty for no authentication):"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("RPC Secret (empty for no authentication):"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Leave empty to allow connections without a secret. If set, configure the same token in your browser extension."); }
                 } }
@@ -97,10 +97,10 @@ export component SettingsTabAria2 inherits ScrollView {
                 alignment: space-between;
                 VerticalLayout {
                     spacing: 2px;
-                    Text { text: @tr("Client Tokens"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
+                    Text { text: @tr("Client Tokens"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
                     Text {
                         text: @tr("Each client authenticates with its own token. Only an Argon2 hash is stored, so a token is shown once here — copy it before saving.");
-                        color: Theme.c6b7280;
+                        color: Theme.text_dim;
                         font-size: 11px;
                         wrap: word-wrap;
                     }
@@ -114,21 +114,21 @@ export component SettingsTabAria2 inherits ScrollView {
 
             if root.aria2_clients.length == 0 : Text {
                 text: @tr("No clients yet. Add one, then paste its token into AriaNg / Motrix as the RPC secret.");
-                color: Theme.c6b7280;
+                color: Theme.text_dim;
                 font-size: 11px;
                 wrap: word-wrap;
             }
 
             if root.aria2_clients.length > 0 : Text {
                 text: @tr("Click Save Settings below to apply client changes.");
-                color: Theme.ca3e635;
+                color: Theme.accent_hover;
                 font-size: 11px;
                 wrap: word-wrap;
             }
 
             for row[idx] in root.aria2_clients : ta_client_row := Rectangle {
-                background: Theme.c14171d;
-                border-color: Theme.c232832;
+                background: Theme.bg_card;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 border-radius: 6px;
                 height: self.preferred-height;
@@ -143,7 +143,7 @@ export component SettingsTabAria2 inherits ScrollView {
                         VerticalLayout {
                             spacing: 3px;
                             horizontal-stretch: 3;
-                            Text { text: @tr("Name"); color: Theme.c9ca3af; font-size: 11px; }
+                            Text { text: @tr("Name"); color: Theme.text_muted; font-size: 11px; }
                             ta_client_name := CustomTextInput {
                                 text: row.name;
                                 placeholder: @tr("Client name");
@@ -160,10 +160,10 @@ export component SettingsTabAria2 inherits ScrollView {
                         VerticalLayout {
                             spacing: 3px;
                             horizontal-stretch: 2;
-                            Text { text: @tr("Created"); color: Theme.c9ca3af; font-size: 11px; }
+                            Text { text: @tr("Created"); color: Theme.text_muted; font-size: 11px; }
                             Text {
                                 text: row.created_text;
-                                color: Theme.c9ca3af;
+                                color: Theme.text_muted;
                                 font-size: 12px;
                                 vertical-alignment: center;
                             }
@@ -181,7 +181,7 @@ export component SettingsTabAria2 inherits ScrollView {
                                 ta_client_remove := IconButton {
                                     text: @tr("Remove");
                                     icon: @image-url("../../assets/icons/delete-bin-line.svg");
-                                    text_color: Theme.cf87171;
+                                    text_color: Theme.status_danger_text;
                                     clicked => { root.aria2_client_remove(idx); }
                                 }
                             }
@@ -191,7 +191,7 @@ export component SettingsTabAria2 inherits ScrollView {
                     // Freshly generated plaintext: the only time it is visible.
                     if row.token != "" : Rectangle {
                         background: Theme.c26331a;
-                        border-color: Theme.ca3e635;
+                        border-color: Theme.accent_hover;
                         border-width: 1px;
                         border-radius: 6px;
                         height: self.preferred-height;
@@ -203,7 +203,7 @@ export component SettingsTabAria2 inherits ScrollView {
                                 spacing: 8px;
                                 ta_client_token := Text {
                                     text: row.token;
-                                    color: Theme.cf3f4f6;
+                                    color: Theme.text_primary;
                                     font-size: 12px;
                                     font-family: "monospace";
                                     vertical-alignment: center;
@@ -218,7 +218,7 @@ export component SettingsTabAria2 inherits ScrollView {
                             }
                             Text {
                                 text: @tr("Shown only once. Paste it into the client now; if you lose it, regenerate.");
-                                color: Theme.c6b7280;
+                                color: Theme.text_dim;
                                 font-size: 11px;
                                 wrap: word-wrap;
                             }
@@ -226,7 +226,7 @@ export component SettingsTabAria2 inherits ScrollView {
                     }
                     if row.token == "" : Text {
                         text: @tr("Token configured (hidden). Regenerate to reveal a new one.");
-                        color: Theme.c6b7280;
+                        color: Theme.text_dim;
                         font-size: 11px;
                         wrap: word-wrap;
                     }
@@ -234,7 +234,7 @@ export component SettingsTabAria2 inherits ScrollView {
             }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
-        Text { text: @tr("Tip: Install Aria2 Explorer from Chrome/Edge/Firefox webstore and set host to http://127.0.0.1:{{port}} with your secret."); color: Theme.c6b7280; font-size: 11px; wrap: word-wrap; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
+        Text { text: @tr("Tip: Install Aria2 Explorer from Chrome/Edge/Firefox webstore and set host to http://127.0.0.1:{{port}} with your secret."); color: Theme.text_dim; font-size: 11px; wrap: word-wrap; }
     }
 }

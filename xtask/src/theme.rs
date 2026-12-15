@@ -28,54 +28,27 @@ pub const STATIC_MAP: &[(&str, &str)] = &[
     ("12151a", "ffffff"),
     ("181b22", "ffffff"),
     ("111419", "f8f9fa"),
-    ("111418", "f8f9fa"),
     ("0b0c0f", "e9ebef"),
     ("13161b", "f2f3f5"),
     ("14161b", "f0f1f4"),
     ("14171d", "eff1f4"),
-    ("141922", "eef0f4"),
-    ("15171c", "eff1f4"),
-    ("15181d", "eff1f4"),
-    ("15181e", "eff1f4"),
-    ("15181f", "eff1f4"),
-    ("151921", "eef0f3"),
     ("171a20", "f0f1f4"),
-    ("171a21", "eff1f4"),
-    ("171b21", "eef0f3"),
-    ("191c22", "eff1f4"),
-    ("1a1d23", "eceef2"),
-    ("1a1e25", "eceef2"),
     ("1a1e26", "eceef1"),
     ("1d212a", "e9ecf0"),
     ("1e2229", "e9ecf0"),
     ("1f242e", "e8ebf0"),
-    ("20242c", "e7eaef"),
     ("20242d", "e7eaef"),
-    ("20252e", "e7eaef"),
-    ("22262f", "e6e9ee"),
-    ("222731", "e7eaef"),
     ("232832", "e6e9ee"),
-    ("232a38", "e6e9ee"),
     ("242932", "e6e9ee"),
-    ("242934", "e6e9ee"),
-    ("252a34", "e5e8ee"),
-    ("252b34", "e5e8ee"),
     ("252b36", "e5e8ee"),
     ("262a31", "e5e8ed"),
     ("262c37", "e4e7ed"),
     ("272d38", "dfe3ea"),
     ("272f3e", "dfe3ea"),
-    ("2a2f3a", "dfe2e9"),
     ("2b313d", "dee2e9"),
-    ("2b3342", "dfe3ec"),
     ("2e3542", "d9dde5"),
-    ("323844", "d5dae3"),
-    ("323845", "d5dae3"),
     ("343c4a", "d2d8e1"),
-    ("3b4352", "cdd4df"),
-    ("3f4756", "c9d0da"),
     ("202632", "e4e7ed"),
-    ("181d26", "eef0f4"),
     // text
     ("f3f4f6", "1f2329"),
     ("d1d5db", "374151"),
@@ -304,23 +277,34 @@ export global Theme {
     in property <color> bg_sidebar: c12151a;
     in property <color> bg_surface: c13161b;
     in property <color> bg_toolbar: c111419;
+    in property <color> bg_card: c14171d;
+    in property <color> bg_modal: c171a20;
     in property <color> bg_elevated: c181b22;
+    in property <color> bg_card_elevated: c1a1e26;
     in property <color> bg_input: c14161b;
     in property <color> bg_hover: c242932;
     in property <color> border_subtle: c20242d;
+    in property <color> border_card: c232832;
     in property <color> border_default: c2b313d;
+    in property <color> border_modal: c2e3542;
     in property <color> border_strong: c343c4a;
     in property <color> text_primary: cf3f4f6;
     in property <color> text_secondary: cd1d5db;
     in property <color> text_muted: c9ca3af;
+    in property <color> text_label: c8b95a5;
     in property <color> text_dim: c6b7280;
+    in property <color> text_bright: cffffff;
     in property <color> accent_primary: c84cc16;
     in property <color> accent_hover: ca3e635;
     in property <color> accent_pressed: c65a30d;
     in property <color> status_success: c4ade80;
     in property <color> status_info: c38bdf8;
     in property <color> status_warning: cfacc15;
+    in property <color> status_amber: cf59e0b;
     in property <color> status_danger: cef4444;
+    in property <color> status_danger_text: cf87171;
+    in property <color> shadow_modal: c000000cc;
+    in property <color> shadow_menu: c000000bb;
 
     // Backdrop blur & translucent surface tokens driven by `opacity_preset`.
     in property <length> blur_floating: opacity_preset == OpacityPreset.Frosted ? 28px : (opacity_preset == OpacityPreset.Acrylic ? 16px : 0px);

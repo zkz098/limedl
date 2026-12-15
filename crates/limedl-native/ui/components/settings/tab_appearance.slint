@@ -19,13 +19,13 @@ export component SettingsTabAppearance inherits ScrollView {
         padding: 16px;
         spacing: 14px;
 
-        Text { text: @tr("Appearance & System Integration"); color: Theme.ca3e635; font-size: 13px; font-weight: 700; }
+        Text { text: @tr("Appearance & System Integration"); color: Theme.accent_hover; font-size: 13px; font-weight: 700; }
 
         HorizontalLayout {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Theme Mode:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Theme Mode:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Follow system switches automatically from the current Windows app theme."); }
                     }
@@ -40,7 +40,7 @@ export component SettingsTabAppearance inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Theme Color:"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Theme Color:"); color: Theme.text_muted; font-size: 12px; }
                 CustomSelect {
                     model: [@tr("Amber"), @tr("Sky Blue"), @tr("Lime"), @tr("Violet"), @tr("Monochrome")];
                     current-index <=> root.form.appearance_theme_color_idx;
@@ -53,7 +53,7 @@ export component SettingsTabAppearance inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Background Opacity Preset:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Background Opacity Preset:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Controls transparency and background blur for app panels and dialogs."); }
                     } }
@@ -65,7 +65,7 @@ export component SettingsTabAppearance inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("UI Language:"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("UI Language:"); color: Theme.text_muted; font-size: 12px; }
                 CustomSelect {
                     model: [@tr("简体中文"), @tr("繁體中文"), @tr("English")];
                     current-index <=> root.form.appearance_language_idx;
@@ -78,7 +78,7 @@ export component SettingsTabAppearance inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Close Behavior:"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Close Behavior:"); color: Theme.text_muted; font-size: 12px; }
                 CustomSelect {
                     model: [@tr("Minimize to Tray"), @tr("Exit")];
                     current-index <=> root.form.appearance_close_behavior_idx;
@@ -87,7 +87,7 @@ export component SettingsTabAppearance inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Max In-Memory Records (10-10000):"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Max In-Memory Records (10-10000):"); color: Theme.text_muted; font-size: 12px; }
                 UnitInput {
                     text <=> root.form.max_in_memory_downloads;
                     placeholder: "200";
@@ -100,7 +100,7 @@ export component SettingsTabAppearance inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Show Detail Panel"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600;
+                Text { text: @tr("Show Detail Panel"); color: Theme.text_primary; font-size: 13px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Show detailed fields like URL, checksum, threads in the download inspector."); }
                     } }
@@ -116,7 +116,7 @@ export component SettingsTabAppearance inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Compact View"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
+                Text { text: @tr("Compact View"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
                 Text { text: @tr("Use denser rows in the download list (table and cards)"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
@@ -128,7 +128,7 @@ export component SettingsTabAppearance inherits ScrollView {
         // ── Table columns ──
         VerticalLayout {
             spacing: 6px;
-            Text { text: @tr("Table Columns"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
+            Text { text: @tr("Table Columns"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
             Text { text: @tr("Choose which columns the table view shows (the file name column is always visible)."); color: Theme.text_dim; font-size: 11px; }
 
             FlexboxLayout {
@@ -151,7 +151,7 @@ export component SettingsTabAppearance inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Launch on Startup"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600;
+                Text { text: @tr("Launch on Startup"); color: Theme.text_primary; font-size: 13px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Start Limedl automatically when you log in. The app will start minimized to the system tray."); }
                     } }
@@ -167,7 +167,7 @@ export component SettingsTabAppearance inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Prevent Sleep While Downloading"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600;
+                Text { text: @tr("Prevent Sleep While Downloading"); color: Theme.text_primary; font-size: 13px; font-weight: 600;
                     Tooltip {
                         FormTip { text: @tr("Keep the system awake while a download is running, so a long transfer is not stalled by sleep. The screen may still turn off, and a manual sleep request is untouched. Turn this off to leave the system's power settings alone."); }
                     } }
@@ -183,7 +183,7 @@ export component SettingsTabAppearance inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("System Notifications"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
+                Text { text: @tr("System Notifications"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
                 Text { text: @tr("Show desktop notification on task completion/failure"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
@@ -192,11 +192,11 @@ export component SettingsTabAppearance inherits ScrollView {
             }
         }
 
-        Rectangle { height: 1px; background: Theme.c1a1e26; }
+        Rectangle { height: 1px; background: Theme.bg_card_elevated; }
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Double-click Completed Task:"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Double-click Completed Task:"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Action to perform when double-clicking a completed download task."); }
                 } }
@@ -208,7 +208,7 @@ export component SettingsTabAppearance inherits ScrollView {
         }
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Double-click Uncompleted Task:"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Double-click Uncompleted Task:"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Action to perform when double-clicking an uncompleted download task."); }
                 } }

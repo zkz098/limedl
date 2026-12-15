@@ -33,7 +33,7 @@ export component LabsCdnTab inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("CDN Smart Optimization"); color: Theme.ca3e635; font-size: 14px; font-weight: 700; }
+                Text { text: @tr("CDN Smart Optimization"); color: Theme.accent_hover; font-size: 14px; font-weight: 700; }
                 Text { text: @tr("Selects optimal edge IPs to bypass DNS pollution and boost download speeds"); color: Theme.text_dim; font-size: 11px; }
             }
             ToneBadge {
@@ -51,7 +51,7 @@ export component LabsCdnTab inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Enable CDN Optimization"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
+                Text { text: @tr("Enable CDN Optimization"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
                 Text { text: @tr("Automatically applies high-speed edge IPs when initiating HTTP downloads"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
@@ -63,7 +63,7 @@ export component LabsCdnTab inherits ScrollView {
         // Provider Selection
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Optimization Provider:"); color: Theme.c9ca3af; font-size: 12px; }
+            Text { text: @tr("Optimization Provider:"); color: Theme.text_muted; font-size: 12px; }
             CustomSelect {
                 model: ["cloudflare", "fastly", "custom"];
                 current-value <=> root.labs_form.cdn_provider;
@@ -76,7 +76,7 @@ export component LabsCdnTab inherits ScrollView {
             spacing: 8px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Custom Speedtest File URL:"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Custom Speedtest File URL:"); color: Theme.text_muted; font-size: 12px; }
                 CustomTextInput {
                     text <=> root.labs_form.cdn_custom_test_url;
                     placeholder: "https://example.com/speedtest-file.bin";
@@ -84,7 +84,7 @@ export component LabsCdnTab inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Custom CIDR Ranges (comma separated):"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Custom CIDR Ranges (comma separated):"); color: Theme.text_muted; font-size: 12px; }
                 CustomTextInput {
                     text <=> root.labs_form.cdn_custom_cidrs;
                     placeholder: "1.2.3.0/24, 2606:4700::/32";
@@ -94,8 +94,8 @@ export component LabsCdnTab inherits ScrollView {
 
         // Staged Progress Area
         if root.labs_form.cdn_is_testing : Rectangle {
-            background: Theme.c181d26;
-            border-color: Theme.c2b3342;
+            background: Theme.bg_elevated;
+            border-color: Theme.border_default;
             border-width: 1px;
             border-radius: 6px;
 
@@ -110,7 +110,7 @@ export component LabsCdnTab inherits ScrollView {
                             alignment: center;
                             Image {
                                 source: @image-url("../../assets/icons/refresh-line.svg");
-                                colorize: Theme.c38bdf8;
+                                colorize: Theme.status_info;
                                 width: 14px;
                                 height: 14px;
                                 image-fit: contain;
@@ -118,7 +118,7 @@ export component LabsCdnTab inherits ScrollView {
                         }
                         Text {
                             text: root.labs_form.cdn_phase_label;
-                            color: Theme.c38bdf8;
+                            color: Theme.status_info;
                             font-size: 12px;
                             font-weight: 600;
                             vertical-alignment: center;
@@ -126,7 +126,7 @@ export component LabsCdnTab inherits ScrollView {
                     }
                     Text {
                         text: root.labs_form.cdn_progress_label;
-                        color: Theme.c9ca3af;
+                        color: Theme.text_muted;
                         font-size: 11px;
                         vertical-alignment: center;
                     }
@@ -134,14 +134,14 @@ export component LabsCdnTab inherits ScrollView {
 
                 Rectangle {
                     height: 6px;
-                    background: Theme.c232a38;
+                    background: Theme.border_card;
                     border-radius: 3px;
                     Rectangle {
                         x: 0;
                         y: 0;
                         height: 100%;
                         width: min(parent.width * root.labs_form.cdn_progress_percent / 100.0, parent.width);
-                        background: Theme.c38bdf8;
+                        background: Theme.status_info;
                         border-radius: 3px;
                         animate width { duration: 250ms; easing: ease-out; }
                     }
@@ -182,7 +182,7 @@ export component LabsCdnTab inherits ScrollView {
         // Error message
         if root.labs_form.cdn_last_error != "" : Rectangle {
             background: Theme.c351417;
-            border-color: Theme.cef4444;
+            border-color: Theme.status_danger;
             border-width: 1px;
             border-radius: 6px;
             HorizontalLayout {
@@ -190,7 +190,7 @@ export component LabsCdnTab inherits ScrollView {
                 spacing: 8px;
                 Image {
                     source: @image-url("../../assets/icons/error-warning-line.svg");
-                    colorize: Theme.cef4444;
+                    colorize: Theme.status_danger;
                     width: 16px;
                     height: 16px;
                 }
@@ -205,7 +205,7 @@ export component LabsCdnTab inherits ScrollView {
 
         // Best Result Card
         if root.labs_form.cdn_active_ip != "" : Rectangle {
-            background: Theme.c141922;
+            background: Theme.bg_card;
             border-color: Theme.c22c55e;
             border-width: 1px;
             border-radius: 8px;
@@ -218,17 +218,17 @@ export component LabsCdnTab inherits ScrollView {
                     VerticalLayout {
                         spacing: 2px;
                         Text { text: @tr("Active Node"); color: Theme.c86efac; font-size: 12px; font-weight: 600; }
-                        Text { text: root.labs_form.cdn_active_ip; color: Theme.cf3f4f6; font-size: 15px; font-weight: 700; font-family: Theme.font_mono; }
+                        Text { text: root.labs_form.cdn_active_ip; color: Theme.text_primary; font-size: 15px; font-weight: 700; font-family: Theme.font_mono; }
                     }
                     VerticalLayout {
                         spacing: 2px;
                         Text { text: @tr("Measured Bandwidth"); color: Theme.c86efac; font-size: 12px; font-weight: 600; }
-                        Text { text: root.labs_form.cdn_active_speed_text; color: Theme.ca3e635; font-size: 15px; font-weight: 700; }
+                        Text { text: root.labs_form.cdn_active_speed_text; color: Theme.accent_hover; font-size: 15px; font-weight: 700; }
                     }
                     VerticalLayout {
                         spacing: 2px;
-                        Text { text: @tr("Test Time"); color: Theme.c9ca3af; font-size: 12px; }
-                        Text { text: root.labs_form.cdn_last_test_time; color: Theme.cd1d5db; font-size: 12px; }
+                        Text { text: @tr("Test Time"); color: Theme.text_muted; font-size: 12px; }
+                        Text { text: root.labs_form.cdn_last_test_time; color: Theme.text_secondary; font-size: 12px; }
                     }
                 }
 
@@ -236,13 +236,13 @@ export component LabsCdnTab inherits ScrollView {
                     spacing: 12px;
                     Text {
                         text: @tr("vs Direct: ") + root.labs_form.cdn_speed_improvement_text;
-                        color: Theme.c4ade80;
+                        color: Theme.status_success;
                         font-size: 12px;
                         font-weight: 600;
                     }
                     Text {
                         text: @tr("Latency Diff: ") + root.labs_form.cdn_latency_improvement_text;
-                        color: Theme.c38bdf8;
+                        color: Theme.status_info;
                         font-size: 12px;
                         font-weight: 600;
                     }
@@ -258,11 +258,11 @@ export component LabsCdnTab inherits ScrollView {
         // Candidate Nodes Table
         if root.cdn_candidates.length > 0 : VerticalLayout {
             spacing: 6px;
-            Text { text: @tr("Candidate Nodes Details:"); color: Theme.c9ca3af; font-size: 12px; font-weight: 600; }
+            Text { text: @tr("Candidate Nodes Details:"); color: Theme.text_muted; font-size: 12px; font-weight: 600; }
 
             Rectangle {
-                background: Theme.c14171d;
-                border-color: Theme.c232832;
+                background: Theme.bg_card;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 border-radius: 6px;
 
@@ -294,7 +294,7 @@ export component LabsCdnTab inherits ScrollView {
                         Text {
                             width: 180px;
                             text: cand.ip;
-                            color: cand.is_active ? Theme.ca3e635 : Theme.ce5e7eb;
+                            color: cand.is_active ? Theme.accent_hover : Theme.ce5e7eb;
                             font-size: 12px;
                             font-family: Theme.font_mono;
                             font-weight: cand.is_active ? 700 : 400;
@@ -303,14 +303,14 @@ export component LabsCdnTab inherits ScrollView {
                         Text {
                             width: 120px;
                             text: cand.latency_text;
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 12px;
                             vertical-alignment: center;
                         }
                         Text {
                             width: 140px;
                             text: cand.throughput_text;
-                            color: cand.throughput_text != "-" ? Theme.c38bdf8 : Theme.text_dim;
+                            color: cand.throughput_text != "-" ? Theme.status_info : Theme.text_dim;
                             font-size: 12px;
                             font-weight: 600;
                             vertical-alignment: center;
@@ -336,7 +336,7 @@ export component LabsCdnTab inherits ScrollView {
 
         // Advanced Panel (CIDRs and Manual IP)
         Rectangle {
-            background: Theme.c151921;
+            background: Theme.bg_card;
             border-color: Theme.c272f3e;
             border-width: 1px;
             border-radius: 6px;
@@ -346,7 +346,7 @@ export component LabsCdnTab inherits ScrollView {
                 spacing: 10px;
                 HorizontalLayout {
                     alignment: space-between;
-                    Text { text: @tr("Advanced Ranges & Manual IP Override"); color: Theme.c9ca3af; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+                    Text { text: @tr("Advanced Ranges & Manual IP Override"); color: Theme.text_muted; font-size: 12px; font-weight: 600; vertical-alignment: center; }
                     IconButton {
                         text: root.labs_form.cdn_show_advanced ? @tr("Collapse") : @tr("Expand");
                         icon: @image-url("../../assets/icons/settings-3-line.svg");
@@ -359,12 +359,12 @@ export component LabsCdnTab inherits ScrollView {
                     VerticalLayout {
                         spacing: 4px;
                         Text { text: @tr("Cloudflare Preset CIDRs:"); color: Theme.text_dim; font-size: 11px; }
-                        Text { text: root.labs_form.cdn_ranges_text; color: Theme.ca3e635; font-size: 11px; wrap: word-wrap; }
+                        Text { text: root.labs_form.cdn_ranges_text; color: Theme.accent_hover; font-size: 11px; wrap: word-wrap; }
                     }
 
                     VerticalLayout {
                         spacing: 4px;
-                        Text { text: @tr("Manual IP Override (Applies immediately):"); color: Theme.c9ca3af; font-size: 12px; }
+                        Text { text: @tr("Manual IP Override (Applies immediately):"); color: Theme.text_muted; font-size: 12px; }
                         HorizontalLayout {
                             spacing: 8px;
                             CustomTextInput {
@@ -380,7 +380,7 @@ export component LabsCdnTab inherits ScrollView {
                         }
                         if root.labs_form.cdn_manual_ip_error != "" : Text {
                             text: root.labs_form.cdn_manual_ip_error;
-                            color: Theme.cef4444;
+                            color: Theme.status_danger;
                             font-size: 11px;
                         }
                     }

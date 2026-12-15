@@ -16,11 +16,11 @@ export component SettingsTabProxy inherits ScrollView {
         padding: 16px;
         spacing: 14px;
 
-        Text { text: @tr("Proxy Settings"); color: Theme.ca3e635; font-size: 13px; font-weight: 700; }
+        Text { text: @tr("Proxy Settings"); color: Theme.accent_hover; font-size: 13px; font-weight: 700; }
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Proxy Mode:"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Proxy Mode:"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Supports common HTTP / HTTPS / SOCKS proxy URLs. Enter a full URL."); }
                 } }
@@ -34,7 +34,7 @@ export component SettingsTabProxy inherits ScrollView {
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Manual Proxy URL:"); color: Theme.c9ca3af; font-size: 12px; }
+            Text { text: @tr("Manual Proxy URL:"); color: Theme.text_muted; font-size: 12px; }
             CustomTextInput {
                 text <=> root.form.proxy_manual_url;
                 placeholder: "http://127.0.0.1:7890";

@@ -1260,3 +1260,46 @@ fn test_scheduler_expert_settings_roundtrip() {
     edited.scheduler.scheduler_tick_ms = slint::SharedString::from("invalid_number");
     assert!(update_app_settings_from_form(&mut target, &edited, Language::EnUs).is_err());
 }
+
+#[test]
+fn test_task_store_manual_reorder() {
+    let mut store = TaskStore::new();
+    for (id, name, ts) in [
+        ("http:1", "a.bin", 100),
+        ("http:2", "b.bin", 200),
+        ("http:3", "c.bin", 300),
+    ] {
+        store.insert_or_update(sample_summary(
+            id,
+            name,
+            DownloadState::Queued,
+            0,
+            Some(100),
+            0.0,
+            ts,
+        ));
+    }
+
+    // Default Created descending: 3, 2, 1.
+    let ids = |s: &TaskStore| -> Vec<String> {
+        s.filtered_items()
+            .into_iter()
+            .map(|t| t.id.to_string())
+            .collect()
+    };
+    assert_eq!(ids(&store), vec!["http:3", "http:2", "http:1"]);
+
+    // Self-drop or unknown IDs are no-ops and do not change sort mode.
+    assert!(!store.reorder_task("http:3", "http:3"));
+    assert!(!store.reorder_task("http:missing", "http:1"));
+    assert_eq!(store.sort_field_enum(), SortField::Created);
+
+    // Move first item ("http:3") to last position ("http:1"): switches to Manual.
+    assert!(store.reorder_task("http:3", "http:1"));
+    assert_eq!(store.sort_field_enum(), SortField::Manual);
+    assert_eq!(ids(&store), vec!["http:2", "http:1", "http:3"]);
+
+    // Move last item ("http:3") to front ("http:2").
+    assert!(store.reorder_task("http:3", "http:2"));
+    assert_eq!(ids(&store), vec!["http:3", "http:2", "http:1"]);
+}

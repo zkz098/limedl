@@ -25,6 +25,7 @@
 //! * [`dialogs`] — settings, labs and wizard save paths, including rejections.
 
 use limedl_types::types::TorrentFileEntry;
+use slint::ComponentHandle;
 
 use super::{TestUi, with_ui_async};
 
@@ -115,7 +116,9 @@ fn seed_torrent_files(ui: &TestUi, included: &[bool]) {
         })
         .collect();
     *ui.ctx.new_task_torrent_included.lock() = included.to_vec();
-    ui.window.set_new_task_preview_state("ready".into());
+    ui.window
+        .global::<crate::NewTaskState>()
+        .set_new_task_preview_state("ready".into());
 }
 
 /// Drain the clipboard prefill the dialog spawns on open.
@@ -129,11 +132,12 @@ async fn open_new_task_dialog_without_the_clipboard_race(ui: &TestUi) {
     // holds is not the test's to choose: it may be a plain link, a magnet or a
     // full aria2c command, and each fills a different set of fields. Clear them
     // all so the scenario starts from a known blank dialog.
-    ui.window.set_new_task_url("".into());
-    ui.window.set_new_task_filename("".into());
-    ui.window.set_new_task_headers("".into());
-    ui.window.set_new_task_aria2_hint("".into());
-    assert!(ui.window.get_show_new_task_dialog());
+    let nt = ui.window.global::<crate::NewTaskState>();
+    nt.set_new_task_url("".into());
+    nt.set_new_task_filename("".into());
+    nt.set_new_task_headers("".into());
+    nt.set_new_task_aria2_hint("".into());
+    assert!(nt.get_show_new_task_dialog());
 }
 
 /// Let the modal's height animation settle before clicking its footer.

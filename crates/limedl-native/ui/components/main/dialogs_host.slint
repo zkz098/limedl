@@ -11,6 +11,7 @@ import { TaskInspector } from "../inspector.slint";
 import { SpeedLimitDialog } from "../speed_limit_dialog.slint";
 import { PriorityMenu } from "../priority_menu.slint";
 import { MainActions } from "actions.slint";
+import { NewTaskState } from "../new_task/state.slint";
 
 export component MainOverlaysHost inherits Rectangle {
     in-out property <ContextMenuState> context_menu_state;
@@ -45,7 +46,6 @@ export component MainOverlaysHost inherits Rectangle {
     callback resume_task(string);
     callback remove_task(string);
     callback toggle_inspector_file(int, bool);
-    callback open_new_task_dialog();
     callback background_refresh();
 
     width: 100%;
@@ -113,7 +113,7 @@ export component MainOverlaysHost inherits Rectangle {
         menu_x: root.background_menu_x;
         menu_y: root.background_menu_y;
         close => { root.background_menu_visible = false; }
-        new_task => { root.open_new_task_dialog(); }
+        new_task => { NewTaskState.open_new_task_dialog(); }
         refresh_list => { root.background_refresh(); }
     }
 }

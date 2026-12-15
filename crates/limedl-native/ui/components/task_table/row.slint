@@ -34,7 +34,7 @@ export component TaskFileCell inherits HorizontalLayout {
 
     Text {
         text: root.task.file_name;
-        color: root.task.selected ? Theme.ca3e635 : Theme.cf3f4f6;
+        color: root.task.selected ? Theme.accent_hover : Theme.text_primary;
         font-size: 13px;
         font-weight: 500;
         overflow: elide;
@@ -53,7 +53,7 @@ export component TaskProgressCell inherits Rectangle {
             alignment: space-between;
             Text {
                 text: Math.round(root.task.progress * 100) + "%";
-                color: Theme.cf3f4f6;
+                color: Theme.text_primary;
                 font-size: 10px;
                 font-weight: 600;
             }
@@ -61,7 +61,7 @@ export component TaskProgressCell inherits Rectangle {
 
         Rectangle {
             height: 5px;
-            background: root.task.is_indeterminate ? Theme.c26331a : Theme.c20242d;
+            background: root.task.is_indeterminate ? Theme.c26331a : Theme.border_subtle;
             border-radius: 2px;
             clip: true;
 
@@ -71,9 +71,9 @@ export component TaskProgressCell inherits Rectangle {
                 width: parent.width * max(0.0, min(1.0, root.task.progress));
                 height: parent.height;
                 border-radius: 2px;
-                background: root.task.is_completed ? Theme.c38bdf8
-                          : root.task.is_failed ? Theme.cf87171
-                          : (root.task.state_code == "verifying" ? Theme.cf59e0b : Theme.c84cc16);
+                background: root.task.is_completed ? Theme.status_info
+                          : root.task.is_failed ? Theme.status_danger_text
+                          : (root.task.state_code == "verifying" ? Theme.status_amber : Theme.accent_primary);
                 animate width { duration: 250ms; easing: ease-out; }
 
                 // Soft highlight at leading edge when actively downloading
@@ -96,13 +96,13 @@ export component TaskProgressCell inherits Rectangle {
                 width: beam_width;
                 height: parent.height;
                 background: @linear-gradient(90deg,
-                    Theme.c84cc16.transparentize(1.0) 0%,
-                    Theme.c84cc16.transparentize(0.2) 25%,
-                    Theme.ca3e635 45%,
-                    Theme.cffffff.transparentize(0.1) 50%,
-                    Theme.ca3e635 55%,
-                    Theme.c84cc16.transparentize(0.2) 75%,
-                    Theme.c84cc16.transparentize(1.0) 100%
+                    Theme.accent_primary.transparentize(1.0) 0%,
+                    Theme.accent_primary.transparentize(0.2) 25%,
+                    Theme.accent_hover 45%,
+                    Theme.text_bright.transparentize(0.1) 50%,
+                    Theme.accent_hover 55%,
+                    Theme.accent_primary.transparentize(0.2) 75%,
+                    Theme.accent_primary.transparentize(1.0) 100%
                 );
                 border-radius: 2px;
             }
@@ -112,7 +112,7 @@ export component TaskProgressCell inherits Rectangle {
 
 export component TaskTextCell inherits Rectangle {
     in property <string> text;
-    in property <color> text_color: Theme.c9ca3af;
+    in property <color> text_color: Theme.text_muted;
     in property <length> font_size: 12px;
     in property <int> font_weight: 400;
 

@@ -15,6 +15,9 @@
 //!   `with_language(Language::EnUs)`. Every new window re-applies its own
 //!   language, so nothing leaks into the sibling tests.
 
+use slint::ComponentHandle;
+
+use crate::SettingsState;
 use crate::i18n::Language;
 
 use super::{TestUi, with_language};
@@ -44,7 +47,9 @@ fn the_update_row_follows_the_phase_and_the_install_kind() {
         // scrolling).
         ui.set_window_size(1100.0, 1600.0);
         ui.click("MainWindow::ta_set");
-        ui.window.invoke_set_settings_tab(8);
+        ui.window
+            .global::<SettingsState>()
+            .invoke_set_settings_tab(8);
         assert!(
             ui.has("SettingsTabAbout::check_btn"),
             "the About tab must be showing; visible ids: {:?}",
@@ -196,7 +201,9 @@ fn the_about_tab_shows_github_repo_link_and_open_button() {
     with_language(Language::EnUs, |ui| {
         ui.set_window_size(1100.0, 1600.0);
         ui.click("MainWindow::ta_set");
-        ui.window.invoke_set_settings_tab(8);
+        ui.window
+            .global::<SettingsState>()
+            .invoke_set_settings_tab(8);
         assert!(
             ui.has("SettingsTabAbout::github_open_btn"),
             "GitHub open button must be present in About tab"
@@ -215,7 +222,9 @@ fn the_about_tab_shows_github_repo_link_and_open_button() {
     with_language(Language::ZhCn, |ui| {
         ui.set_window_size(1100.0, 1600.0);
         ui.click("MainWindow::ta_set");
-        ui.window.invoke_set_settings_tab(8);
+        ui.window
+            .global::<SettingsState>()
+            .invoke_set_settings_tab(8);
         assert!(ui.has("SettingsTabAbout::github_open_btn"));
         assert_eq!(text(ui, "SettingsTabAbout::github_open_btn"), "打开");
         assert_eq!(

@@ -15,25 +15,28 @@ use crate::handlers::new_task::{
     apply_aria2_input, preview_torrent, push_torrent_items, reset_transient_state, spawn_probe,
 };
 use crate::i18n;
-use crate::{MainActions, MainWindow};
+use crate::{MainActions, MainWindow, NewTaskState};
 use limedl_core::dispatcher::Dispatcher;
 
 pub fn register(ctx: &AppContext) {
     let ui = &ctx.ui;
+    let nt = ui.global::<NewTaskState>();
 
     // Open New Task Dialog
     {
         let ui_weak = ctx.ui_weak.clone();
         let store = ctx.store.clone();
-        ui.on_open_new_task_dialog(move || {
+        nt.on_open_new_task_dialog(move || {
             open_dialog(ui_weak.clone(), store.clone());
         });
     }
 
     {
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_close_new_task_dialog(move || {
-            with_ui(&ui_weak, |ui| ui.set_show_new_task_dialog(false));
+        nt.on_close_new_task_dialog(move || {
+            with_ui(&ui_weak, |ui| {
+                ui.global::<NewTaskState>().set_show_new_task_dialog(false);
+            });
         });
     }
 
@@ -43,15 +46,16 @@ pub fn register(ctx: &AppContext) {
     {
         let ui_weak = ctx.ui_weak.clone();
         let store = ctx.store.clone();
-        ui.on_new_task_url_changed(move |text| {
+        nt.on_new_task_url_changed(move |text| {
             with_ui(&ui_weak, |ui| {
                 let lang = store.lock().language();
                 if !apply_aria2_input(&ui, &text, lang) {
                     // No longer an aria2 command: drop the Cookie it contributed
                     // so it is never sent to a different host. The filename and
                     // checksum stay in their (visible, editable) fields.
-                    ui.set_new_task_headers(SharedString::default());
-                    ui.set_new_task_aria2_hint(SharedString::default());
+                    let nt = ui.global::<NewTaskState>();
+                    nt.set_new_task_headers(SharedString::default());
+                    nt.set_new_task_aria2_hint(SharedString::default());
                 }
             });
         });
@@ -62,16 +66,17 @@ pub fn register(ctx: &AppContext) {
     // against.
     {
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_reset_new_task_probe(move || {
+        nt.on_reset_new_task_probe(move || {
             with_ui(&ui_weak, |ui| {
-                if ui.get_new_task_probe_state().as_str() != "idle" {
-                    ui.set_new_task_probe_state("idle".into());
-                    ui.set_new_task_probe_status_text(SharedString::default());
-                    let probe_hash = ui.get_new_task_probe_hash();
-                    if !probe_hash.is_empty() && ui.get_new_task_checksum() == probe_hash {
-                        ui.set_new_task_checksum(SharedString::default());
+                let nt = ui.global::<NewTaskState>();
+                if nt.get_new_task_probe_state().as_str() != "idle" {
+                    nt.set_new_task_probe_state("idle".into());
+                    nt.set_new_task_probe_status_text(SharedString::default());
+                    let probe_hash = nt.get_new_task_probe_hash();
+                    if !probe_hash.is_empty() && nt.get_new_task_checksum() == probe_hash {
+                        nt.set_new_task_checksum(SharedString::default());
                     }
-                    ui.set_new_task_probe_hash(SharedString::default());
+                    nt.set_new_task_probe_hash(SharedString::default());
                 }
             });
         });
@@ -82,7 +87,7 @@ pub fn register(ctx: &AppContext) {
         let ui_weak = ctx.ui_weak.clone();
         let dispatcher = ctx.dispatcher.clone();
         let store = ctx.store.clone();
-        ui.on_probe_new_task_checksum(move || {
+        nt.on_probe_new_task_checksum(move || {
             probe_checksum(ui_weak.clone(), dispatcher.clone(), store.clone());
         });
     }
@@ -132,7 +137,8 @@ pub fn register(ctx: &AppContext) {
                 let path = handle.path().to_string_lossy().to_string();
                 let _ = slint::invoke_from_event_loop(move || {
                     with_ui(&ui_weak, |ui| {
-                        ui.set_new_task_dir(SharedString::from(&path));
+                        ui.global::<NewTaskState>()
+                            .set_new_task_dir(SharedString::from(&path));
                     });
                 });
             });
@@ -146,17 +152,18 @@ fn open_dialog(ui_weak: slint::Weak<MainWindow>, store: Arc<Mutex<TaskStore>>) {
         // Reset transient dialog state (probe / torrent preview / batch)
         let lang = store.lock().language();
         reset_transient_state(&ui);
-        ui.set_new_task_batch_mode(false);
-        ui.set_new_task_batch_text(SharedString::default());
-        ui.set_new_task_batch_count_text(SharedString::from(i18n::format_batch_count(0, lang)));
-        ui.set_new_task_batch_submitting(false);
-        ui.set_new_task_batch_status_text(SharedString::default());
-        ui.set_show_new_task_dialog(true);
+        let nt = ui.global::<NewTaskState>();
+        nt.set_new_task_batch_mode(false);
+        nt.set_new_task_batch_text(SharedString::default());
+        nt.set_new_task_batch_count_text(SharedString::from(i18n::format_batch_count(0, lang)));
+        nt.set_new_task_batch_submitting(false);
+        nt.set_new_task_batch_status_text(SharedString::default());
+        nt.set_show_new_task_dialog(true);
 
         // Clipboard auto-fill: if the URL field is still empty, read
         // the system clipboard and prefill single link or switch to
         // batch mode.
-        if ui.get_new_task_url().trim().is_empty() {
+        if nt.get_new_task_url().trim().is_empty() {
             let ui_weak = ui_weak.clone();
             let store = store.clone();
             tokio::spawn(async move {
@@ -170,13 +177,14 @@ fn open_dialog(ui_weak: slint::Weak<MainWindow>, store: Arc<Mutex<TaskStore>>) {
                     ClipboardPayload::SingleUrl(url) => {
                         let _ = slint::invoke_from_event_loop(move || {
                             with_ui(&ui_weak, |ui| {
-                                if !ui.get_new_task_url().trim().is_empty() {
+                                let nt = ui.global::<NewTaskState>();
+                                if !nt.get_new_task_url().trim().is_empty() {
                                     return;
                                 }
-                                ui.set_new_task_batch_mode(false);
+                                nt.set_new_task_batch_mode(false);
                                 let lang = store.lock().language();
                                 if !apply_aria2_input(&ui, &url, lang) {
-                                    ui.set_new_task_url(SharedString::from(url));
+                                    nt.set_new_task_url(SharedString::from(url));
                                 }
                             });
                         });
@@ -184,7 +192,12 @@ fn open_dialog(ui_weak: slint::Weak<MainWindow>, store: Arc<Mutex<TaskStore>>) {
                     ClipboardPayload::BatchUrls(urls) => {
                         let _ = slint::invoke_from_event_loop(move || {
                             with_ui(&ui_weak, |ui| {
-                                if ui.get_new_task_url().trim().is_empty() {
+                                if ui
+                                    .global::<NewTaskState>()
+                                    .get_new_task_url()
+                                    .trim()
+                                    .is_empty()
+                                {
                                     let lang = store.lock().language();
                                     crate::handlers::new_task::fill_batch(&ui, &urls, lang);
                                 }
@@ -205,7 +218,8 @@ fn probe_checksum(
     store: Arc<Mutex<TaskStore>>,
 ) {
     let Some((url, file_name)) = read_ui(&ui_weak, |ui| {
-        let mut url = ui.get_new_task_url().trim().to_string();
+        let nt = ui.global::<NewTaskState>();
+        let mut url = nt.get_new_task_url().trim().to_string();
         if url.is_empty() {
             return None;
         }
@@ -213,18 +227,18 @@ fn probe_checksum(
         if let Some(command) = crate::aria2_cli::parse(&url) {
             url = command.urls.first().cloned().unwrap_or_default();
         }
-        let custom_name = ui.get_new_task_filename().trim().to_string();
+        let custom_name = nt.get_new_task_filename().trim().to_string();
         let file_name = (!custom_name.is_empty()).then_some(custom_name);
         let lang = store.lock().language();
         if !url.starts_with("http://") && !url.starts_with("https://") {
-            ui.set_new_task_probe_state("not_http".into());
-            ui.set_new_task_probe_status_text(SharedString::from(i18n::format_probe_status(
+            nt.set_new_task_probe_state("not_http".into());
+            nt.set_new_task_probe_status_text(SharedString::from(i18n::format_probe_status(
                 "not_http", "", lang,
             )));
             return None;
         }
-        ui.set_new_task_probe_state("probing".into());
-        ui.set_new_task_probe_status_text(SharedString::from(i18n::format_probe_status(
+        nt.set_new_task_probe_state("probing".into());
+        nt.set_new_task_probe_status_text(SharedString::from(i18n::format_probe_status(
             "probing", "", lang,
         )));
         Some((url, file_name))
@@ -266,9 +280,10 @@ fn pick_torrent_file(
             let path_for_ui = path.clone();
             let _ = slint::invoke_from_event_loop(move || {
                 with_ui(&ui_weak, |ui| {
-                    ui.set_new_task_url(SharedString::from(&path_for_ui));
-                    if ui.get_new_task_filename().trim().is_empty() {
-                        ui.set_new_task_filename(SharedString::from(&file_name));
+                    let nt = ui.global::<NewTaskState>();
+                    nt.set_new_task_url(SharedString::from(&path_for_ui));
+                    if nt.get_new_task_filename().trim().is_empty() {
+                        nt.set_new_task_filename(SharedString::from(&file_name));
                     }
                 });
             });
@@ -292,11 +307,12 @@ fn register_file_selection(
     entries_cache: &Arc<Mutex<Vec<TorrentFileEntry>>>,
     included_cache: &Arc<Mutex<Vec<bool>>>,
 ) {
+    let nt = ui.global::<NewTaskState>();
     {
         let ui_weak = ui_weak.clone();
         let entries_cache = entries_cache.clone();
         let included_cache = included_cache.clone();
-        ui.on_toggle_new_task_file(move |idx| {
+        nt.on_toggle_new_task_file(move |idx| {
             with_ui(&ui_weak, |ui| {
                 let mut included = included_cache.lock();
                 let pos = idx.max(0) as usize;
@@ -314,7 +330,7 @@ fn register_file_selection(
         let ui_weak = ui_weak.clone();
         let entries_cache = entries_cache.clone();
         let included_cache = included_cache.clone();
-        ui.on_set_all_new_task_files(move |all| {
+        nt.on_set_all_new_task_files(move |all| {
             with_ui(&ui_weak, |ui| {
                 let mut included = included_cache.lock();
                 if included.is_empty() {

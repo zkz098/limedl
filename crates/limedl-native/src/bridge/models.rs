@@ -5,7 +5,7 @@ use limedl_types::types::{
     BtFileStatus, BtPeerInfo, BtTrackerInfo, DownloadState, DownloadSummary, ProtocolMetrics,
     TaskKind, ThreadMode, TorrentFileEntry,
 };
-use slint::SharedString;
+use slint::{DataTransfer, SharedString};
 
 use super::format::{format_bytes, format_eta, format_speed};
 use crate::i18n::{self, Language};
@@ -23,6 +23,7 @@ pub enum SortField {
     Progress = 3,
     Name = 4,
     State = 5,
+    Manual = 6,
 }
 
 impl From<i32> for SortField {
@@ -33,6 +34,7 @@ impl From<i32> for SortField {
             3 => SortField::Progress,
             4 => SortField::Name,
             5 => SortField::State,
+            6 => SortField::Manual,
             _ => SortField::Created,
         }
     }
@@ -60,7 +62,7 @@ pub fn field_to_sort_key(field: i32) -> limedl_types::types::SortKey {
         SortField::Progress => SortKey::Progress,
         SortField::Speed => SortKey::Speed,
         SortField::State => SortKey::State,
-        SortField::Created => SortKey::AddedAt,
+        SortField::Created | SortField::Manual => SortKey::AddedAt,
     }
 }
 
@@ -210,6 +212,9 @@ pub fn summary_to_task_item(summary: &DownloadSummary, selected: bool, lang: Lan
         _ => false,
     };
 
+    let mut drag_data = DataTransfer::default();
+    drag_data.set_plain_text(SharedString::from(&summary.id));
+
     TaskItem {
         id: SharedString::from(&summary.id),
         kind: SharedString::from(kind_str),
@@ -237,6 +242,7 @@ pub fn summary_to_task_item(summary: &DownloadSummary, selected: bool, lang: Lan
         is_indeterminate,
         selected,
         file_type: SharedString::from(detect_file_category(&summary.file_name)),
+        drag_data,
     }
 }
 

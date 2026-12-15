@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-use slint::{Model, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use limedl_types::types::TaskId;
 
@@ -14,13 +14,14 @@ use crate::handlers::common::with_ui;
 use crate::i18n;
 use crate::i18n::Language;
 use crate::ui_sync::read_schedule_rows;
-use crate::{MainWindow, SpeedLimitSlotItem};
+use crate::{MainWindow, SettingsState, SpeedLimitSlotItem};
 
 /// Push schedule rows into the window model.
 fn push_schedule_rows(ui: &MainWindow, rows: &[SpeedLimitSlotText], lang: Language) {
-    ui.set_speed_limit_slots(ModelRc::new(VecModel::from(speed_limit_slots_to_slint(
-        rows, lang,
-    ))));
+    ui.global::<SettingsState>()
+        .set_speed_limit_slots(ModelRc::new(VecModel::from(speed_limit_slots_to_slint(
+            rows, lang,
+        ))));
 }
 
 pub fn register(ctx: &AppContext) {
@@ -72,10 +73,11 @@ pub fn register(ctx: &AppContext) {
     }
 
     // Global schedule editor
+    let settings_state = ui.global::<SettingsState>();
     {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
-        ui.on_schedule_set_enabled(move |enabled| {
+        settings_state.on_schedule_set_enabled(move |enabled| {
             let lang = store.lock().language();
             with_ui(&ui_weak, |ui| {
                 let rows: Vec<SpeedLimitSlotText> = if enabled {
@@ -91,7 +93,7 @@ pub fn register(ctx: &AppContext) {
     {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
-        ui.on_schedule_add(move || {
+        settings_state.on_schedule_add(move || {
             let lang = store.lock().language();
             with_ui(&ui_weak, |ui| {
                 let mut rows = read_schedule_rows(&ui);
@@ -104,7 +106,7 @@ pub fn register(ctx: &AppContext) {
     {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
-        ui.on_schedule_remove(move |idx| {
+        settings_state.on_schedule_remove(move |idx| {
             let lang = store.lock().language();
             with_ui(&ui_weak, |ui| {
                 let mut rows = read_schedule_rows(&ui);
@@ -120,7 +122,7 @@ pub fn register(ctx: &AppContext) {
     {
         let ui_weak = ui_weak.clone();
         let store = store.clone();
-        ui.on_schedule_update(move |idx, field, value| {
+        settings_state.on_schedule_update(move |idx, field, value| {
             update_schedule_row(ui_weak.clone(), store.clone(), idx, field, value);
         });
     }
@@ -136,7 +138,7 @@ fn update_schedule_row(
 ) {
     let lang = store.lock().language();
     with_ui(&ui_weak, |ui| {
-        let model = ui.get_speed_limit_slots();
+        let model = ui.global::<SettingsState>().get_speed_limit_slots();
         let Some(vec_model) = model
             .as_any()
             .downcast_ref::<VecModel<SpeedLimitSlotItem>>()

@@ -16,10 +16,10 @@ export component TaskCard inherits Rectangle {
     callback show_menu(length, length);
     callback double_clicked();
 
-    background: root.item.selected ? Theme.c1c2618 : (ta.has_hover ? Theme.c191c22 : Theme.c13161b);
-    border-color: root.item.selected ? Theme.c65a30d : (ta.has_hover ? Theme.c323845 : Theme.c22262f);
+    background: root.item.selected ? Theme.c1c2618 : (ta.has_hover ? Theme.bg_card_elevated : Theme.bg_surface);
+    border-color: root.item.selected ? Theme.accent_pressed : (ta.has_hover ? Theme.border_strong : Theme.border_subtle);
     drop-shadow-blur: ta.has_hover ? 8px : 0px;
-    drop-shadow-color: Theme.c000000bb;
+    drop-shadow-color: Theme.shadow_menu;
     animate background, border-color, drop-shadow-blur { duration: 150ms; }
     border-width: 1px;
     border-radius: 8px;
@@ -45,7 +45,7 @@ export component TaskCard inherits Rectangle {
                 t == "archive" ? Theme.file_archive_border : (
                     t == "document" ? Theme.file_doc_border : (
                         t == "installer" ? Theme.file_installer_border : (
-                            t == "image" ? Theme.file_image_border : Theme.c2b313d
+                            t == "image" ? Theme.file_image_border : Theme.border_default
                         )
                     )
                 )
@@ -73,7 +73,48 @@ export component TaskCard inherits Rectangle {
 
     HorizontalLayout {
         padding: root.compact ? 10px : 14px;
-        spacing: 12px;
+        spacing: 10px;
+
+        // Reorder Drag Handle
+        VerticalLayout {
+            alignment: center;
+            width: 12px;
+            Rectangle {
+                width: 12px;
+                height: 22px;
+
+                Rectangle {
+                    x: 1px;
+                    y: 5px;
+                    width: 10px;
+                    height: 2px;
+                    border-radius: 1px;
+                    background: drag_grip.dragging ? Theme.accent_primary : Theme.text_dim;
+                }
+                Rectangle {
+                    x: 1px;
+                    y: 10px;
+                    width: 10px;
+                    height: 2px;
+                    border-radius: 1px;
+                    background: drag_grip.dragging ? Theme.accent_primary : Theme.text_dim;
+                }
+                Rectangle {
+                    x: 1px;
+                    y: 15px;
+                    width: 10px;
+                    height: 2px;
+                    border-radius: 1px;
+                    background: drag_grip.dragging ? Theme.accent_primary : Theme.text_dim;
+                }
+
+                drag_grip := DragArea {
+                    allow-move: true;
+                    data: root.item.drag_data;
+                    TouchArea { mouse-cursor: grab; }
+                }
+            }
+        }
 
         // Selection Checkbox
         VerticalLayout {
@@ -135,7 +176,7 @@ export component TaskCard inherits Rectangle {
                         min-width: 60px;
                         Text {
                             text: root.item.file_name;
-                            color: Theme.cf3f4f6;
+                            color: Theme.text_primary;
                             font-size: 15px;
                             font-weight: 600;
                             overflow: elide;
@@ -161,7 +202,7 @@ export component TaskCard inherits Rectangle {
                     // Speed
                     if root.item.speed_text != "" : Text {
                         text: root.item.speed_text;
-                        color: Theme.c84cc16;
+                        color: Theme.accent_primary;
                         font-size: 12px;
                         font-weight: 700;
                         vertical-alignment: center;
@@ -190,9 +231,9 @@ export component TaskCard inherits Rectangle {
                     y: 0px;
                     width: parent.width * max(0.0, min(1.0, root.item.progress));
                     height: parent.height;
-                    background: root.item.state_code == "completed" ? Theme.c38bdf8 : (
-                        root.item.state_code == "failed" ? Theme.cef4444 : (
-                            root.item.state_code == "verifying" ? Theme.cf59e0b : Theme.c84cc16
+                    background: root.item.state_code == "completed" ? Theme.status_info : (
+                        root.item.state_code == "failed" ? Theme.status_danger : (
+                            root.item.state_code == "verifying" ? Theme.status_amber : Theme.accent_primary
                         )
                     );
                     border-radius: 3px;
@@ -218,13 +259,13 @@ export component TaskCard inherits Rectangle {
                     width: beam_width;
                     height: parent.height;
                     background: @linear-gradient(90deg,
-                        Theme.c84cc16.transparentize(1.0) 0%,
-                        Theme.c84cc16.transparentize(0.2) 25%,
-                        Theme.ca3e635 45%,
-                        Theme.cffffff.transparentize(0.1) 50%,
-                        Theme.ca3e635 55%,
-                        Theme.c84cc16.transparentize(0.2) 75%,
-                        Theme.c84cc16.transparentize(1.0) 100%
+                        Theme.accent_primary.transparentize(1.0) 0%,
+                        Theme.accent_primary.transparentize(0.2) 25%,
+                        Theme.accent_hover 45%,
+                        Theme.text_bright.transparentize(0.1) 50%,
+                        Theme.accent_hover 55%,
+                        Theme.accent_primary.transparentize(0.2) 75%,
+                        Theme.accent_primary.transparentize(1.0) 100%
                     );
                     border-radius: 3px;
                 }
@@ -240,7 +281,7 @@ export component TaskCard inherits Rectangle {
 
                     Text {
                         text: root.item.size_text;
-                        color: Theme.c9ca3af;
+                        color: Theme.text_muted;
                         font-size: 12px;
                         font-weight: 500;
                         vertical-alignment: center;
@@ -255,7 +296,7 @@ export component TaskCard inherits Rectangle {
 
                     if root.item.upload_speed_text != "" : Text {
                         text: "↑ " + root.item.upload_speed_text;
-                        color: Theme.c38bdf8;
+                        color: Theme.status_info;
                         font-size: 11px;
                         vertical-alignment: center;
                     }
@@ -282,34 +323,34 @@ export component TaskCard inherits Rectangle {
                     card_details := IconButton {
                         text: @tr("Details");
                         icon: @image-url("../assets/icons/information-line.svg");
-                        text_color: Theme.c38bdf8;
+                        text_color: Theme.status_info;
                         clicked => { root.open_inspector(); }
                     }
 
                     if root.item.can_pause : card_pause := IconButton {
                         text: @tr("Pause");
                         icon: @image-url("../assets/icons/pause-line.svg");
-                        text_color: Theme.cfacc15;
+                        text_color: Theme.status_warning;
                         clicked => { root.pause_task(); }
                     }
 
                     if root.item.can_resume : card_resume := IconButton {
                         text: @tr("Resume");
                         icon: @image-url("../assets/icons/play-line.svg");
-                        text_color: Theme.c4ade80;
+                        text_color: Theme.status_success;
                         clicked => { root.resume_task(); }
                     }
 
                     card_explorer := IconButton {
                         text: @tr("Folder");
                         icon: @image-url("../assets/icons/folder-open-line.svg");
-                        text_color: Theme.c9ca3af;
+                        text_color: Theme.text_muted;
                         clicked => { root.open_explorer(); }
                     }
 
                     more_btn := IconButton {
                         icon: @image-url("../assets/icons/more-2-fill.svg");
-                        text_color: Theme.c9ca3af;
+                        text_color: Theme.text_muted;
                         clicked => {
                             // Anchor the menu at this button (card-local coords;
                             // the parent converts them to window coords via

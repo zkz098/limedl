@@ -30,7 +30,7 @@ use crate::bridge::TaskStore;
 use crate::context::AppContext;
 use crate::i18n::{self, Language};
 use crate::update;
-use crate::{MainWindow, UpdateState, handlers, ui_sync};
+use crate::{MainWindow, NewTaskState, SettingsState, UpdateState, handlers, ui_sync};
 
 /// Inputs `main()` must resolve before the window exists: the two OS queries
 /// (`install_kind`, `base_dir`) and the async core lookups (settings, download
@@ -120,19 +120,21 @@ pub fn build_ui(inputs: UiBootInputs) -> anyhow::Result<UiState> {
     i18n::apply_translation(language);
     let ui_weak = window.as_weak();
 
-    window.set_update_state(UpdateState {
-        phase: "idle".into(),
-        latest_version: "".into(),
-        notes: slint::StyledText::default(),
-        progress_percent: 0.0,
-        progress_label: "".into(),
-        error_text: "".into(),
-        install_kind: match install_kind {
-            update::InstallKind::Store => "store".into(),
-            update::InstallKind::Installer => "installer".into(),
-            update::InstallKind::Portable => "portable".into(),
-        },
-    });
+    window
+        .global::<SettingsState>()
+        .set_update_state(UpdateState {
+            phase: "idle".into(),
+            latest_version: "".into(),
+            notes: slint::StyledText::default(),
+            progress_percent: 0.0,
+            progress_label: "".into(),
+            error_text: "".into(),
+            install_kind: match install_kind {
+                update::InstallKind::Store => "store".into(),
+                update::InstallKind::Installer => "installer".into(),
+                update::InstallKind::Portable => "portable".into(),
+            },
+        });
 
     ui_sync::apply_appearance(
         &window,
@@ -140,8 +142,9 @@ pub fn build_ui(inputs: UiBootInputs) -> anyhow::Result<UiState> {
         settings.appearance.theme_color.clone(),
     );
     ui_sync::apply_opacity_preset(&window, &settings.appearance.background_opacity);
-    window.set_default_download_dir(SharedString::from(&default_download_dir));
-    window.set_new_task_dir(SharedString::from(&default_download_dir));
+    let nt_state = window.global::<NewTaskState>();
+    nt_state.set_default_download_dir(SharedString::from(&default_download_dir));
+    nt_state.set_new_task_dir(SharedString::from(&default_download_dir));
     ui_sync::apply_view_preferences(&window, &settings);
 
     // First-run setup wizard: populate the form and show it if the user has

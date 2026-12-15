@@ -34,13 +34,13 @@ export component WizardIntroSteps inherits Rectangle {
                     spacing: 4px;
                     Text {
                         text: @tr("Welcome to limedl");
-                        color: Theme.cf3f4f6;
+                        color: Theme.text_primary;
                         font-size: 20px;
                         font-weight: 700;
                     }
                     Text {
                         text: @tr("The lightweight multi-protocol download manager.");
-                        color: Theme.c9ca3af;
+                        color: Theme.text_muted;
                         font-size: 12px;
                     }
                 }
@@ -48,7 +48,7 @@ export component WizardIntroSteps inherits Rectangle {
 
             Rectangle {
                 background: Theme.c132a42;
-                border-color: Theme.c2e3542;
+                border-color: Theme.border_modal;
                 border-width: 1px;
                 border-radius: 8px;
                 width: 100%;
@@ -61,7 +61,7 @@ export component WizardIntroSteps inherits Rectangle {
                         alignment: center;
                         Image {
                             source: @image-url("../../assets/icons/file-copy-line.svg");
-                            colorize: Theme.c8b95a5;
+                            colorize: Theme.text_label;
                             width: 16px;
                             height: 16px;
                             image-fit: contain;
@@ -73,13 +73,13 @@ export component WizardIntroSteps inherits Rectangle {
                         spacing: 3px;
                         Text {
                             text: @tr("Open source license");
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 11px;
                             font-weight: 600;
                         }
                         Text {
                             text: @tr("limedl is released under the GNU General Public License v3.0 or later. The bundled MiSans font is licensed separately and loaded only locally.");
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 11px;
                             wrap: word-wrap;
                         }
@@ -89,7 +89,7 @@ export component WizardIntroSteps inherits Rectangle {
 
             Text {
                 text: @tr("This quick setup configures the essential options. You can change everything later in Settings or Labs.");
-                color: Theme.c8b95a5;
+                color: Theme.text_label;
                 font-size: 11px;
                 wrap: word-wrap;
             }
@@ -104,13 +104,13 @@ export component WizardIntroSteps inherits Rectangle {
 
             Text {
                 text: @tr("Language");
-                color: Theme.cf3f4f6;
+                color: Theme.text_primary;
                 font-size: 17px;
                 font-weight: 700;
             }
             Text {
                 text: @tr("Choose the UI language. It applies immediately.");
-                color: Theme.c9ca3af;
+                color: Theme.text_muted;
                 font-size: 12px;
             }
 
@@ -147,14 +147,14 @@ export component WizardIntroSteps inherits Rectangle {
 
             Text {
                 text: @tr("Appearance");
-                color: Theme.cf3f4f6;
+                color: Theme.text_primary;
                 font-size: 17px;
                 font-weight: 700;
             }
 
             Text {
                 text: @tr("Color Mode");
-                color: Theme.c9ca3af;
+                color: Theme.text_muted;
                 font-size: 12px;
             }
             HorizontalLayout {
@@ -178,25 +178,25 @@ export component WizardIntroSteps inherits Rectangle {
 
             Text {
                 text: @tr("Accent Color");
-                color: Theme.c9ca3af;
+                color: Theme.text_muted;
                 font-size: 12px;
             }
             HorizontalLayout {
                 spacing: 10px;
                 ThemeSwatch {
-                    swatch_color: Theme.c84cc16;
+                    swatch_color: Theme.accent_primary;
                     label: @tr("Lime");
                     selected: root.form.theme_color_idx == 2;
                     clicked => { root.set_appearance(root.form.color_mode_idx, 2); }
                 }
                 ThemeSwatch {
-                    swatch_color: Theme.cf59e0b;
+                    swatch_color: Theme.status_amber;
                     label: @tr("Amber");
                     selected: root.form.theme_color_idx == 0;
                     clicked => { root.set_appearance(root.form.color_mode_idx, 0); }
                 }
                 ThemeSwatch {
-                    swatch_color: Theme.c38bdf8;
+                    swatch_color: Theme.status_info;
                     label: @tr("Sky");
                     selected: root.form.theme_color_idx == 1;
                     clicked => { root.set_appearance(root.form.color_mode_idx, 1); }
@@ -208,7 +208,7 @@ export component WizardIntroSteps inherits Rectangle {
                     clicked => { root.set_appearance(root.form.color_mode_idx, 3); }
                 }
                 ThemeSwatch {
-                    swatch_color: Theme.cffffff;
+                    swatch_color: Theme.text_bright;
                     label: @tr("Monochrome");
                     selected: root.form.theme_color_idx == 4;
                     clicked => { root.set_appearance(root.form.color_mode_idx, 4); }
@@ -225,13 +225,13 @@ export component WizardIntroSteps inherits Rectangle {
 
             Text {
                 text: @tr("CDN Acceleration");
-                color: Theme.cf3f4f6;
+                color: Theme.text_primary;
                 font-size: 17px;
                 font-weight: 700;
             }
             Text {
                 text: @tr("Speed up downloads by routing through the fastest CDN edge node. You can re-test or disable it anytime in Labs.");
-                color: Theme.c9ca3af;
+                color: Theme.text_muted;
                 font-size: 12px;
                 wrap: word-wrap;
             }
@@ -247,7 +247,7 @@ export component WizardIntroSteps inherits Rectangle {
                     alignment: center;
                     Text {
                         text: @tr("Enable CDN Acceleration");
-                        color: Theme.cf3f4f6;
+                        color: Theme.text_primary;
                         font-size: 13px;
                         font-weight: 600;
                     }
@@ -256,7 +256,7 @@ export component WizardIntroSteps inherits Rectangle {
 
             Rectangle {
                 background: Theme.c132a42;
-                border-color: Theme.c2e3542;
+                border-color: Theme.border_modal;
                 border-width: 1px;
                 border-radius: 8px;
                 width: 100%;
@@ -270,7 +270,7 @@ export component WizardIntroSteps inherits Rectangle {
                         width: 18px;
                         Image {
                             source: @image-url("../../assets/icons/flashlight-line.svg");
-                            colorize: Theme.cf59e0b;
+                            colorize: Theme.status_amber;
                             width: 16px;
                             height: 16px;
                             image-fit: contain;
@@ -281,7 +281,7 @@ export component WizardIntroSteps inherits Rectangle {
                         alignment: center;
                         Text {
                             text: @tr("In mainland China, CDN acceleration typically improves GitHub / GitHub Release downloads the most.");
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 11px;
                             wrap: word-wrap;
                         }
@@ -293,12 +293,12 @@ export component WizardIntroSteps inherits Rectangle {
                 spacing: 8px;
                 Text {
                     text: @tr("Active edge node:");
-                    color: Theme.c9ca3af;
+                    color: Theme.text_muted;
                     font-size: 12px;
                 }
                 Text {
                     text: root.form.cdn_active_ip;
-                    color: Theme.c84cc16;
+                    color: Theme.accent_primary;
                     font-size: 12px;
                     font-family: Theme.font_mono;
                     font-weight: 600;
@@ -315,13 +315,13 @@ export component WizardIntroSteps inherits Rectangle {
 
             Text {
                 text: @tr("Aria2 RPC");
-                color: Theme.cf3f4f6;
+                color: Theme.text_primary;
                 font-size: 17px;
                 font-weight: 700;
             }
             Text {
                 text: @tr("Expose a JSON-RPC endpoint so browser extensions (Aria2 Explorer) can send downloads to limedl. Disable it if you do not need it.");
-                color: Theme.c9ca3af;
+                color: Theme.text_muted;
                 font-size: 12px;
                 wrap: word-wrap;
             }
@@ -337,7 +337,7 @@ export component WizardIntroSteps inherits Rectangle {
                     alignment: center;
                     Text {
                         text: @tr("Enable Aria2 RPC");
-                        color: Theme.cf3f4f6;
+                        color: Theme.text_primary;
                         font-size: 13px;
                         font-weight: 600;
                     }
@@ -353,7 +353,7 @@ export component WizardIntroSteps inherits Rectangle {
                         spacing: 4px;
                         Text {
                             text: @tr("Port");
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 12px;
                         }
                         CustomTextInput {
@@ -366,7 +366,7 @@ export component WizardIntroSteps inherits Rectangle {
                         spacing: 4px;
                         Text {
                             text: @tr("Secret token");
-                            color: Theme.c9ca3af;
+                            color: Theme.text_muted;
                             font-size: 12px;
                         }
                         CustomTextInput {
@@ -377,7 +377,7 @@ export component WizardIntroSteps inherits Rectangle {
                 }
                 Text {
                     text: @tr("Tip: install the aria2-explorer extension and point it at this port to push links straight into limedl.");
-                    color: Theme.c8b95a5;
+                    color: Theme.text_label;
                     font-size: 11px;
                     wrap: word-wrap;
                 }

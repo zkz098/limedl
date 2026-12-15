@@ -24,11 +24,11 @@ export component SettingsTabSchedule inherits ScrollView {
         padding: 16px;
         spacing: 14px;
 
-        Text { text: @tr("Scheduler & Performance"); color: Theme.ca3e635; font-size: 13px; font-weight: 700; }
+        Text { text: @tr("Scheduler & Performance"); color: Theme.accent_hover; font-size: 13px; font-weight: 700; }
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Allocation Mode:"); color: Theme.c9ca3af; font-size: 12px; }
+            Text { text: @tr("Allocation Mode:"); color: Theme.text_muted; font-size: 12px; }
             CustomSelect {
                     model: [@tr("Automatic (adaptive)"), @tr("Traditional (fixed)")];
                     current-index <=> root.form.scheduler_mode_idx;
@@ -41,7 +41,7 @@ export component SettingsTabSchedule inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Auto - Max Parallel Threads (1-128):"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Auto - Max Parallel Threads (1-128):"); color: Theme.text_muted; font-size: 12px; }
                 UnitInput {
                     text <=> root.form.scheduler_max_parallel_threads;
                     placeholder: "16";
@@ -50,7 +50,7 @@ export component SettingsTabSchedule inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Max Threads per Task (1-64):"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Max Threads per Task (1-64):"); color: Theme.text_muted; font-size: 12px; }
                 UnitInput {
                     text <=> root.form.scheduler_max_threads_per_task;
                     placeholder: "8";
@@ -61,7 +61,7 @@ export component SettingsTabSchedule inherits ScrollView {
 
         VerticalLayout {
             spacing: 4px;
-            Text { text: @tr("Min Threads per Task (0-64):"); color: Theme.c9ca3af; font-size: 12px;
+            Text { text: @tr("Min Threads per Task (0-64):"); color: Theme.text_muted; font-size: 12px;
                 Tooltip {
                     FormTip { text: @tr("Set to 0 to use 50% of the max thread count automatically. The adaptive algorithm never goes below this once reached."); }
                 } }
@@ -76,7 +76,7 @@ export component SettingsTabSchedule inherits ScrollView {
             spacing: 12px;
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Adaptive Profile:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Adaptive Profile:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Conservative limits thread growth, Balanced trades overhead for speed, and Aggressive prioritizes download speed."); }
                     } }
@@ -88,7 +88,7 @@ export component SettingsTabSchedule inherits ScrollView {
             }
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Chunk Strategy:"); color: Theme.c9ca3af; font-size: 12px;
+                Text { text: @tr("Chunk Strategy:"); color: Theme.text_muted; font-size: 12px;
                     Tooltip {
                         FormTip { text: @tr("Auto-adjust chunk strategy based on network conditions"); }
                     } }
@@ -104,7 +104,7 @@ export component SettingsTabSchedule inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Tail Sprint"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
+                Text { text: @tr("Tail Sprint"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
                 Text { text: @tr("Parallelize tail chunks to minimize finishing latency"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
@@ -117,7 +117,7 @@ export component SettingsTabSchedule inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Connection Warmup"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
+                Text { text: @tr("Connection Warmup"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
                 Text { text: @tr("Pre-establish multiple connections during handshake for faster warmup"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
@@ -133,7 +133,7 @@ export component SettingsTabSchedule inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Speed Limit Schedule"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
+                Text { text: @tr("Speed Limit Schedule"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
                 Text { text: @tr("Apply a different global speed limit per time-of-day range (local time). No matching range means the global limit above applies."); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
@@ -147,8 +147,8 @@ export component SettingsTabSchedule inherits ScrollView {
             Text { text: @tr("Start / End (0-23 hours) and limit in KB/s (0 = unlimited)."); color: Theme.text_dim; font-size: 11px; }
 
             for slot[idx] in root.speed_limit_slots : Rectangle {
-                background: Theme.c14171d;
-                border-color: Theme.c232832;
+                background: Theme.bg_card;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 border-radius: 6px;
                 height: self.preferred-height;
@@ -163,7 +163,7 @@ export component SettingsTabSchedule inherits ScrollView {
 
                         VerticalLayout {
                             spacing: 3px;
-                            Text { text: @tr("Start"); color: Theme.c9ca3af; font-size: 11px; }
+                            Text { text: @tr("Start"); color: Theme.text_muted; font-size: 11px; }
                             slot_start := UnitInput {
                                 text: slot.start_hour;
                                 placeholder: "0";
@@ -173,7 +173,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 3px;
-                            Text { text: @tr("End"); color: Theme.c9ca3af; font-size: 11px; }
+                            Text { text: @tr("End"); color: Theme.text_muted; font-size: 11px; }
                             UnitInput {
                                 text: slot.end_hour;
                                 placeholder: "6";
@@ -183,7 +183,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 3px;
-                            Text { text: @tr("Limit"); color: Theme.c9ca3af; font-size: 11px; }
+                            Text { text: @tr("Limit"); color: Theme.text_muted; font-size: 11px; }
                             UnitInput {
                                 text: slot.limit_kb;
                                 placeholder: "0";
@@ -195,7 +195,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         IconButton {
                             text: @tr("Remove");
                             icon: @image-url("../../assets/icons/delete-bin-line.svg");
-                            text_color: Theme.cf87171;
+                            text_color: Theme.status_danger_text;
                             clicked => { root.schedule_remove(idx); }
                         }
                     }
@@ -205,14 +205,14 @@ export component SettingsTabSchedule inherits ScrollView {
                         alignment: start;
                         Text {
                             text: slot.summary;
-                            color: slot.wraps ? Theme.cfacc15 : Theme.c84cc16;
+                            color: slot.wraps ? Theme.status_warning : Theme.accent_primary;
                             font-size: 11px;
                             font-weight: 600;
                             vertical-alignment: center;
                         }
                         if slot.wraps : Text {
                             text: @tr("Wraps to the next day");
-                            color: Theme.cfacc15;
+                            color: Theme.status_warning;
                             font-size: 11px;
                             vertical-alignment: center;
                         }
@@ -237,8 +237,8 @@ export component SettingsTabSchedule inherits ScrollView {
             alignment: space-between;
             VerticalLayout {
                 spacing: 2px;
-                Text { text: @tr("Expert Scheduling Mode"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Fine-tune internal scheduler loop, AIMD dynamic control, chunking, and network transport"); color: Theme.c6b7280; font-size: 11px; }
+                Text { text: @tr("Expert Scheduling Mode"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
+                Text { text: @tr("Fine-tune internal scheduler loop, AIMD dynamic control, chunking, and network transport"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.form.scheduler_expert_mode;
@@ -252,7 +252,7 @@ export component SettingsTabSchedule inherits ScrollView {
             // Preset selector
             VerticalLayout {
                 spacing: 4px;
-                Text { text: @tr("Expert Configuration Preset:"); color: Theme.c9ca3af; font-size: 12px; }
+                Text { text: @tr("Expert Configuration Preset:"); color: Theme.text_muted; font-size: 12px; }
                 CustomSelect {
                     model: [@tr("Custom"), @tr("LAN Ultra (High throughput)"), @tr("Stealth (Low profile)"), @tr("Lossy Network (Aggressive retry)")];
                     current-index <=> root.form.scheduler_expert_preset_idx;
@@ -339,26 +339,26 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                     }
                 }
-                Text { text: @tr("Pick a preset or customize individual parameters below"); color: Theme.c6b7280; font-size: 11px; }
+                Text { text: @tr("Pick a preset or customize individual parameters below"); color: Theme.text_dim; font-size: 11px; }
             }
 
             // Group 1: Host Concurrency & Queue Candidate Sorting
             Rectangle {
-                background: Theme.c14171d;
-                border-color: Theme.c232832;
+                background: Theme.bg_card;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 border-radius: 6px;
                 VerticalLayout {
                     padding: 12px;
                     spacing: 10px;
 
-                    Text { text: @tr("Host Concurrency & Queue Strategy"); color: Theme.ca3e635; font-size: 12px; font-weight: 700; }
+                    Text { text: @tr("Host Concurrency & Queue Strategy"); color: Theme.accent_hover; font-size: 12px; font-weight: 700; }
 
                     HorizontalLayout {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Scheduler Tick Duration:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Scheduler Tick Duration:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Internal scheduler loop period in ms (default 100ms). Lower values react faster to network changes but use slightly more CPU."); }
                                 }
@@ -372,7 +372,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Max Connections per Host:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Max Connections per Host:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Concurrency ceiling for a single server domain/host across all tasks (default 16). Prevents triggering server anti-crawling defenses."); }
                                 }
@@ -388,7 +388,7 @@ export component SettingsTabSchedule inherits ScrollView {
 
                     VerticalLayout {
                         spacing: 4px;
-                        Text { text: @tr("Queue Candidate Sort Strategy:"); color: Theme.c9ca3af; font-size: 12px;
+                        Text { text: @tr("Queue Candidate Sort Strategy:"); color: Theme.text_muted; font-size: 12px;
                             Tooltip {
                                 FormTip { text: @tr("Controls which queued task is selected next when threads become available: Priority First (default), Shortest Job First (finishes small downloads quickly), or FIFO (strict queue order)."); }
                             }
@@ -405,21 +405,21 @@ export component SettingsTabSchedule inherits ScrollView {
 
             // Group 2: AIMD Dynamic Bandwidth & Thread Control
             Rectangle {
-                background: Theme.c14171d;
-                border-color: Theme.c232832;
+                background: Theme.bg_card;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 border-radius: 6px;
                 VerticalLayout {
                     padding: 12px;
                     spacing: 10px;
 
-                    Text { text: @tr("AIMD Dynamic Bandwidth & Thread Control"); color: Theme.ca3e635; font-size: 12px; font-weight: 700; }
+                    Text { text: @tr("AIMD Dynamic Bandwidth & Thread Control"); color: Theme.accent_hover; font-size: 12px; font-weight: 700; }
 
                     HorizontalLayout {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Degrade Threshold:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Degrade Threshold:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Speed drop ratio (0.50-0.99) that triggers thread reduction (default 0.90 = 10% drop from baseline)."); }
                                 }
@@ -433,7 +433,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Increase Threshold:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Increase Threshold:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Speed ratio relative to baseline (0.70-1.00) required to attempt adding a thread (default 0.95)."); }
                                 }
@@ -451,7 +451,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Severe Drop Threshold:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Severe Drop Threshold:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Critical speed crash ratio (0.10-0.80) that triggers emergency backoff to minimum threads (default 0.60)."); }
                                 }
@@ -465,7 +465,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("AIMD Cooldown Window:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("AIMD Cooldown Window:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Minimum seconds to wait between thread allocation adjustments (default 3s)."); }
                                 }
@@ -483,7 +483,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Stable Samples Needed:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Stable Samples Needed:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Number of consecutive steady speed samples required before making an AIMD decision (default 2)."); }
                                 }
@@ -497,7 +497,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Probe Stable Cycles:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Probe Stable Cycles:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Number of consecutive stable cycles required before probing for thread expansion (default 4)."); }
                                 }
@@ -515,7 +515,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Decrease Factor:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Decrease Factor:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Multiplicative decrease multiplier (0.10-0.95) applied to thread count when congestion is detected (default 0.75)."); }
                                 }
@@ -529,7 +529,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Additive Step Ratio:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Additive Step Ratio:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Fraction of headroom to add during linear increase (default 0.25)."); }
                                 }
@@ -547,7 +547,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Oscillation Threshold:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Oscillation Threshold:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Maximum frequency of direction reversals within history window before damping AIMD adjustments (default 3)."); }
                                 }
@@ -561,7 +561,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Hysteresis Multiplier:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Hysteresis Multiplier:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Damping multiplier for cooldown when oscillation is detected (default 2)."); }
                                 }
@@ -579,21 +579,21 @@ export component SettingsTabSchedule inherits ScrollView {
 
             // Group 3: Chunking, Tail Sprint & Work Stealing
             Rectangle {
-                background: Theme.c14171d;
-                border-color: Theme.c232832;
+                background: Theme.bg_card;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 border-radius: 6px;
                 VerticalLayout {
                     padding: 12px;
                     spacing: 10px;
 
-                    Text { text: @tr("Chunking, Tail Sprint & Work Stealing"); color: Theme.ca3e635; font-size: 12px; font-weight: 700; }
+                    Text { text: @tr("Chunking, Tail Sprint & Work Stealing"); color: Theme.accent_hover; font-size: 12px; font-weight: 700; }
 
                     HorizontalLayout {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Custom Chunk Size:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Custom Chunk Size:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Override download chunk size in MB (0 = automatic adaptive chunk sizing based on content length)."); }
                                 }
@@ -607,7 +607,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Tail Sprint Stall Window:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Tail Sprint Stall Window:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Seconds of stalled progress on the last remaining chunk before splitting it across idle workers (default 4s)."); }
                                 }
@@ -625,7 +625,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Tail Sprint Min Split Size:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Tail Sprint Min Split Size:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Minimum chunk size in MB eligible for tail sprint sub-division (default 4MB). Smaller chunks are not split to avoid HTTP overhead."); }
                                 }
@@ -639,7 +639,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Work Stealing Min Split Size:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Work Stealing Min Split Size:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Minimum remaining bytes in MB required for an idle worker to steal half of another worker's chunk (default 4MB)."); }
                                 }
@@ -657,21 +657,21 @@ export component SettingsTabSchedule inherits ScrollView {
 
             // Group 4: Network Transport & Retry Backoff
             Rectangle {
-                background: Theme.c14171d;
-                border-color: Theme.c232832;
+                background: Theme.bg_card;
+                border-color: Theme.border_card;
                 border-width: 1px;
                 border-radius: 6px;
                 VerticalLayout {
                     padding: 12px;
                     spacing: 10px;
 
-                    Text { text: @tr("Network Transport & Retry Backoff"); color: Theme.ca3e635; font-size: 12px; font-weight: 700; }
+                    Text { text: @tr("Network Transport & Retry Backoff"); color: Theme.accent_hover; font-size: 12px; font-weight: 700; }
 
                     HorizontalLayout {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Connect Timeout:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Connect Timeout:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("TCP / TLS handshake timeout in seconds (default 10s)."); }
                                 }
@@ -685,7 +685,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Read Timeout:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Read Timeout:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Socket read idle timeout in seconds before aborting stalled connection (default 30s)."); }
                                 }
@@ -703,7 +703,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Pool Max Idle per Host:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Pool Max Idle per Host:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Maximum pooled idle persistent connections kept open per host (default 16)."); }
                                 }
@@ -717,7 +717,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("TCP Keepalive Interval:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("TCP Keepalive Interval:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("TCP keepalive probe interval in seconds (default 60s)."); }
                                 }
@@ -735,7 +735,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Retry Backoff Base:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Retry Backoff Base:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Initial delay for exponential backoff on transient connection failures in ms (default 1000ms)."); }
                                 }
@@ -749,7 +749,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Retry Backoff Max:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Retry Backoff Max:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Maximum cap for exponential backoff delay in ms (default 16000ms)."); }
                                 }
@@ -763,7 +763,7 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Retry Jitter Percent:"); color: Theme.c9ca3af; font-size: 12px;
+                            Text { text: @tr("Retry Jitter Percent:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
                                     FormTip { text: @tr("Random jitter percentage (0-100%) added to retry backoff to avoid thundering herd (default 20%)."); }
                                 }

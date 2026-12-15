@@ -27,8 +27,8 @@ use crate::bridge::{
 };
 use crate::i18n::{self, Language};
 use crate::{
-    ColorModePref, LabsState, MainWindow, OpacityPreset, POWER_GUARD, TaskItem, Theme, ThemeAccent,
-    UpdateState, platform_win,
+    ColorModePref, LabsState, MainWindow, OpacityPreset, POWER_GUARD, SettingsState, TaskItem,
+    Theme, ThemeAccent, UpdateState, platform_win,
 };
 
 /// Push the table-density / column-visibility preferences into the window.
@@ -81,7 +81,8 @@ pub fn persist_sort_preference(dispatcher: &Dispatcher, field: i32, asc: bool) {
 /// Read the schedule editor rows out of the UI model (used before rebuilding or
 /// persisting them).
 pub fn read_schedule_rows(ui: &MainWindow) -> Vec<SpeedLimitSlotText> {
-    ui.get_speed_limit_slots()
+    ui.global::<SettingsState>()
+        .get_speed_limit_slots()
         .iter()
         .map(|item| SpeedLimitSlotText {
             start_hour: item.start_hour.to_string(),
@@ -94,7 +95,8 @@ pub fn read_schedule_rows(ui: &MainWindow) -> Vec<SpeedLimitSlotText> {
 /// Read the media-override rows out of the UI model (same contract as the
 /// schedule rows: the model is authoritative until Save).
 pub fn read_disk_override_rows(ui: &MainWindow) -> Vec<DiskTypeOverrideText> {
-    ui.get_disk_type_overrides()
+    ui.global::<SettingsState>()
+        .get_disk_type_overrides()
         .iter()
         .map(|item| DiskTypeOverrideText {
             path: item.path.to_string(),
@@ -105,15 +107,17 @@ pub fn read_disk_override_rows(ui: &MainWindow) -> Vec<DiskTypeOverrideText> {
 
 /// Push media-override rows into the UI model.
 pub fn push_disk_override_rows(ui: &MainWindow, rows: &[DiskTypeOverrideText], lang: Language) {
-    ui.set_disk_type_overrides(ModelRc::new(VecModel::from(disk_override_rows_to_slint(
-        rows, lang,
-    ))));
+    ui.global::<SettingsState>()
+        .set_disk_type_overrides(ModelRc::new(VecModel::from(disk_override_rows_to_slint(
+            rows, lang,
+        ))));
 }
 
 /// Read the Aria2 client rows out of the UI model (the model is authoritative
 /// until Save, like the schedule and media-override editors).
 pub fn read_aria2_client_rows(ui: &MainWindow) -> Vec<Aria2ClientText> {
-    ui.get_aria2_clients()
+    ui.global::<SettingsState>()
+        .get_aria2_clients()
         .iter()
         .map(|item| Aria2ClientText {
             id: item.id.to_string(),
@@ -127,7 +131,8 @@ pub fn read_aria2_client_rows(ui: &MainWindow) -> Vec<Aria2ClientText> {
 
 /// Push Aria2 client rows into the UI model.
 pub fn push_aria2_client_rows(ui: &MainWindow, rows: &[Aria2ClientText]) {
-    ui.set_aria2_clients(ModelRc::new(VecModel::from(aria2_clients_to_slint(rows))));
+    ui.global::<SettingsState>()
+        .set_aria2_clients(ModelRc::new(VecModel::from(aria2_clients_to_slint(rows))));
 }
 
 /// Decide whether the main window must stay hidden for this launch.
@@ -255,10 +260,11 @@ pub fn refresh_settings_state(
     let disk_types = dispatcher.detect_all_disk_types();
     let disk_types_str = format_disk_types_map(&disk_types, lang);
     apply_view_preferences(ui, settings);
-    ui.set_speed_limit_slots(ModelRc::new(VecModel::from(speed_limit_slots_to_slint(
-        &speed_limit_slots_from_settings(settings),
-        lang,
-    ))));
+    ui.global::<SettingsState>()
+        .set_speed_limit_slots(ModelRc::new(VecModel::from(speed_limit_slots_to_slint(
+            &speed_limit_slots_from_settings(settings),
+            lang,
+        ))));
     push_disk_override_rows(ui, &disk_override_rows_from_settings(settings), lang);
     push_aria2_client_rows(ui, &aria2_clients_from_settings(settings));
 
@@ -271,7 +277,7 @@ pub fn refresh_settings_state(
         lang,
     );
 
-    ui.set_settings_form(form_data);
+    ui.global::<SettingsState>().set_settings_form(form_data);
     ui.set_game_mode_active(game_mode);
     ui.set_overclock_mode_active(overclock_mode);
 }
@@ -327,9 +333,10 @@ pub fn refresh_labs_state(
 /// Push a mutation into the self-update UI state (must run on the UI thread).
 pub fn push_update_state(ui_weak: &slint::Weak<MainWindow>, mutate: impl FnOnce(&mut UpdateState)) {
     if let Some(ui) = ui_weak.upgrade() {
-        let mut st = ui.get_update_state();
+        let settings_state = ui.global::<SettingsState>();
+        let mut st = settings_state.get_update_state();
         mutate(&mut st);
-        ui.set_update_state(st);
+        settings_state.set_update_state(st);
     }
 }
 
@@ -342,7 +349,8 @@ pub fn set_update_error(ui_weak: &slint::Weak<MainWindow>, msg: &str) {
 
 pub fn refresh_renderer_info(ui: &MainWindow) {
     let active = crate::renderer::active_name();
-    let mut form = ui.get_settings_form();
+    let settings_state = ui.global::<SettingsState>();
+    let mut form = settings_state.get_settings_form();
     if form.about.graphics_renderer.as_str() == active {
         return;
     }
@@ -352,7 +360,7 @@ pub fn refresh_renderer_info(ui: &MainWindow) {
         std::env::consts::ARCH,
         active,
     ));
-    ui.set_settings_form(form);
+    settings_state.set_settings_form(form);
 }
 
 pub fn probe_window_renderer(ui: &MainWindow) {

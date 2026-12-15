@@ -14,8 +14,8 @@ export component StepChip inherits Rectangle {
     height: 40px;
     border-radius: 6px;
     border-width: 1px;
-    border-color: root.active ? Theme.c84cc16 : (root.done ? (ta.has_hover && root.clickable ? Theme.c3b4352 : Theme.c2e3542) : (ta.has_hover && root.clickable ? Theme.c2e3542 : transparent));
-    background: root.active ? Theme.c232b1d : (root.done ? (ta.has_hover && root.clickable ? Theme.c1e2229 : Theme.c181b22) : (ta.has_hover && root.clickable ? Theme.c1e2229 : transparent));
+    border-color: root.active ? Theme.accent_primary : (root.done ? (ta.has_hover && root.clickable ? Theme.border_strong : Theme.border_modal) : (ta.has_hover && root.clickable ? Theme.border_modal : transparent));
+    background: root.active ? Theme.c232b1d : (root.done ? (ta.has_hover && root.clickable ? Theme.c1e2229 : Theme.bg_elevated) : (ta.has_hover && root.clickable ? Theme.c1e2229 : transparent));
 
     animate background { duration: 150ms; }
     animate border-color { duration: 150ms; }
@@ -34,14 +34,14 @@ export component StepChip inherits Rectangle {
 
         Text {
             text: root.done ? "✓" : (root.index + 1);
-            color: root.active ? Theme.c84cc16 : (root.done ? Theme.c84cc16 : (ta.has_hover && root.clickable ? Theme.cf3f4f6 : Theme.c9ca3af));
+            color: root.active ? Theme.accent_primary : (root.done ? Theme.accent_primary : (ta.has_hover && root.clickable ? Theme.text_primary : Theme.text_muted));
             font-size: 11px;
             font-weight: 700;
             horizontal-alignment: center;
         }
         Text {
             text: root.label;
-            color: root.active ? Theme.cf3f4f6 : (root.done ? (ta.has_hover && root.clickable ? Theme.cf3f4f6 : Theme.ce5e7eb) : (ta.has_hover && root.clickable ? Theme.cf3f4f6 : Theme.c9ca3af));
+            color: root.active ? Theme.text_primary : (root.done ? (ta.has_hover && root.clickable ? Theme.text_primary : Theme.ce5e7eb) : (ta.has_hover && root.clickable ? Theme.text_primary : Theme.text_muted));
             font-size: 11px;
             font-weight: root.active ? 700 : 500;
             horizontal-alignment: center;
@@ -56,8 +56,8 @@ export component LanguageCard inherits Rectangle {
     in property <bool> selected: false;
     callback clicked();
 
-    background: root.selected ? Theme.c232b1d : (ta.has_hover ? Theme.c1a1e25 : Theme.c14171d);
-    border-color: root.selected ? Theme.c65a30d : Theme.c2b313d;
+    background: root.selected ? Theme.c232b1d : (ta.has_hover ? Theme.bg_card_elevated : Theme.bg_card);
+    border-color: root.selected ? Theme.accent_pressed : Theme.border_default;
     animate background { duration: 150ms; }
     animate border-color { duration: 150ms; }
     border-width: 1px;
@@ -76,20 +76,20 @@ export component LanguageCard inherits Rectangle {
         spacing: 4px;
         Text {
             text: root.text;
-            color: root.selected ? Theme.c84cc16 : Theme.cf3f4f6;
+            color: root.selected ? Theme.accent_primary : Theme.text_primary;
             font-size: 15px;
             font-weight: 700;
             horizontal-alignment: center;
         }
         Text {
             text: root.sub_text;
-            color: Theme.c8b95a5;
+            color: Theme.text_label;
             font-size: 11px;
             horizontal-alignment: center;
         }
         if root.selected : Text {
             text: "✓";
-            color: Theme.c84cc16;
+            color: Theme.accent_primary;
             font-size: 11px;
             font-weight: 700;
             horizontal-alignment: center;
@@ -103,8 +103,8 @@ export component ThemeSwatch inherits Rectangle {
     in property <bool> selected: false;
     callback clicked();
 
-    background: Theme.c14171d;
-    border-color: root.selected ? root.swatch_color : (ta.has_hover ? Theme.c3b4352 : Theme.c2b313d);
+    background: Theme.bg_card;
+    border-color: root.selected ? root.swatch_color : (ta.has_hover ? Theme.border_strong : Theme.border_default);
     animate border-color { duration: 150ms; }
     border-width: 2px;
     border-radius: 8px;
@@ -126,7 +126,7 @@ export component ThemeSwatch inherits Rectangle {
         }
         Text {
             text: root.label;
-            color: root.selected ? root.swatch_color : Theme.c9ca3af;
+            color: root.selected ? root.swatch_color : Theme.text_muted;
             font-size: 11px;
             font-weight: root.selected ? 700 : 500;
             horizontal-alignment: center;
@@ -140,8 +140,8 @@ export component PerformanceCard inherits Rectangle {
     in property <bool> selected: false;
     callback clicked();
 
-    background: root.selected ? Theme.c232b1d : (ta.has_hover ? Theme.c1a1e25 : Theme.c14171d);
-    border-color: root.selected ? Theme.c65a30d : Theme.c2b313d;
+    background: root.selected ? Theme.c232b1d : (ta.has_hover ? Theme.bg_card_elevated : Theme.bg_card);
+    border-color: root.selected ? Theme.accent_pressed : Theme.border_default;
     animate background { duration: 150ms; }
     animate border-color { duration: 150ms; }
     border-width: 1px;
@@ -161,14 +161,14 @@ export component PerformanceCard inherits Rectangle {
         spacing: 5px;
         Text {
             text: root.title;
-            color: root.selected ? Theme.c84cc16 : Theme.cf3f4f6;
+            color: root.selected ? Theme.accent_primary : Theme.text_primary;
             font-size: 13px;
             font-weight: 700;
             horizontal-alignment: center;
         }
         Text {
             text: root.desc;
-            color: Theme.c8b95a5;
+            color: Theme.text_label;
             font-size: 10px;
             wrap: word-wrap;
             horizontal-alignment: center;
@@ -182,8 +182,8 @@ export component SummaryRow inherits Rectangle {
     in property <int> edit_step;
     callback go(int);
 
-    background: Theme.c14171d;
-    border-color: Theme.c232832;
+    background: Theme.bg_card;
+    border-color: Theme.border_card;
     border-width: 1px;
     border-radius: 6px;
     width: 100%;
@@ -203,13 +203,13 @@ export component SummaryRow inherits Rectangle {
             spacing: 2px;
             Text {
                 text: root.label;
-                color: Theme.c9ca3af;
+                color: Theme.text_muted;
                 font-size: 10px;
                 font-weight: 600;
             }
             Text {
                 text: root.value;
-                color: Theme.cf3f4f6;
+                color: Theme.text_primary;
                 font-size: 12px;
                 overflow: elide;
             }
@@ -218,7 +218,7 @@ export component SummaryRow inherits Rectangle {
         IconButton {
             text: @tr("Edit");
             icon: @image-url("../../assets/icons/eraser-line.svg");
-            text_color: Theme.ca3e635;
+            text_color: Theme.accent_hover;
             clicked => { root.go(root.edit_step); }
         }
     }

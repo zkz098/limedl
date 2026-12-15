@@ -7,7 +7,7 @@ export component ToolbarDivider inherits VerticalLayout {
     Rectangle {
         width: 1px;
         height: 20px;
-        background: Theme.c242934;
+        background: Theme.bg_hover;
     }
 }
 
@@ -42,7 +42,7 @@ export component ToolbarSortSelect inherits HorizontalLayout {
 
     Text {
         text: @tr("Sort:");
-        color: Theme.c6b7280;
+        color: Theme.text_dim;
         font-size: 11px;
         vertical-alignment: center;
     }
@@ -58,6 +58,7 @@ export component ToolbarSortSelect inherits HorizontalLayout {
             @tr("Progress"),
             @tr("File Name"),
             @tr("Status"),
+            @tr("Manual"),
         ];
         current_index: root.sort_field;
         selected_index(idx) => { root.set_sort_field(idx); }
@@ -74,7 +75,7 @@ export component ActiveCategoryTitle inherits Text {
             )
         )
     );
-    color: Theme.cf3f4f6;
+    color: Theme.text_primary;
     font-size: 16px;
     font-weight: 700;
     vertical-alignment: center;
