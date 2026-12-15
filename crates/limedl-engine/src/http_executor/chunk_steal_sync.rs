@@ -168,7 +168,10 @@ mod loom_tests {
     use crate::http_executor::worker::mark_chunk_released;
     use crate::manifest::{ChunkManifest, Manifest};
     use crate::types::{ChecksumMode, DownloadState, Priority, ThreadMode};
-    use loom::sync::{Arc, Mutex};
+    use loom::sync::{
+        Arc, Mutex,
+        atomic::{AtomicUsize, Ordering},
+    };
 
     struct SimState {
         manifest: Manifest,
@@ -390,6 +393,121 @@ mod loom_tests {
             assert_eq!(guard.credited_bytes, total_bytes);
             assert!(guard.written_counts.iter().all(|&count| count == 1));
             for chunk in &guard.manifest.chunks {
+                assert_eq!(chunk.downloaded, chunk.end - chunk.start + 1);
+            }
+        });
+    }
+
+    fn run_shrunk_worker(state: &Arc<Mutex<SimState>>, allocation: &Arc<AtomicUsize>) {
+        let Some(mut pos) = commit_clamped_batch(state, 0, 1, 0, 6) else {
+            return;
+        };
+        loop {
+            let alloc = allocation.load(Ordering::Acquire);
+            if alloc == 0 || 1 >= alloc {
+                let mut guard = state.lock().expect("loom mutex poisoned");
+                if let Some(chunk) = guard.manifest.chunks.get_mut(0)
+                    && chunk.claimed_by == Some(1)
+                {
+                    chunk.claimed_by = None;
+                }
+                return;
+            }
+            let rem = {
+                let guard = state.lock().expect("loom mutex poisoned");
+                let c = &guard.manifest.chunks[0];
+                if c.completed || pos > c.end {
+                    return;
+                }
+                (c.end - pos + 1) as usize
+            };
+            let Some(next_pos) = commit_clamped_batch(state, 0, 1, pos, rem) else {
+                return;
+            };
+            pos = next_pos;
+        }
+    }
+
+    fn run_surviving_worker(state: &Arc<Mutex<SimState>>, allocation: &Arc<AtomicUsize>) {
+        allocation.store(1, Ordering::Release);
+        let Some(chunk) = ({
+            let mut guard = state.lock().expect("loom mutex poisoned");
+            claim_or_steal_chunk_with_min_size(&mut guard.manifest, 0, 1, 4)
+        }) else {
+            return;
+        };
+        let mut pos = chunk.start + chunk.downloaded;
+        loop {
+            let rem = {
+                let guard = state.lock().expect("loom mutex poisoned");
+                let c = &guard.manifest.chunks[chunk.index];
+                if c.completed || pos > c.end {
+                    break;
+                }
+                (c.end - pos + 1) as usize
+            };
+            let Some(next_pos) = commit_clamped_batch(state, chunk.index, 0, pos, rem) else {
+                break;
+            };
+            pos = next_pos;
+        }
+    }
+
+    fn drain_unclaimed_chunks(state: &Arc<Mutex<SimState>>) {
+        loop {
+            let next_chunk = {
+                let mut guard = state.lock().expect("loom mutex poisoned");
+                claim_next_chunk(&mut guard.manifest, 0, 1)
+            };
+            let Some(chunk) = next_chunk else {
+                break;
+            };
+            let start = chunk.start + chunk.downloaded;
+            let rem = (chunk.end - start + 1) as usize;
+            let _ = commit_clamped_batch(state, chunk.index, 0, start, rem);
+        }
+    }
+
+    #[test]
+    fn mid_chunk_shrink_release_vs_steal_and_reclaim_preserves_exact_coverage() {
+        loom::model(|| {
+            let total_bytes = 16u64;
+            let state = Arc::new(Mutex::new(SimState {
+                manifest: make_single_chunk_manifest(total_bytes),
+                written_counts: vec![0; total_bytes as usize],
+                credited_bytes: 0,
+            }));
+            let allocation = Arc::new(AtomicUsize::new(2));
+
+            {
+                let mut guard = state.lock().expect("loom mutex poisoned");
+                claim_or_steal_chunk_with_min_size(&mut guard.manifest, 1, 2, 4)
+                    .expect("worker 1 claims initial chunk");
+            }
+
+            let s1 = Arc::clone(&state);
+            let alloc1 = Arc::clone(&allocation);
+            let t1 = loom::thread::spawn(move || run_shrunk_worker(&s1, &alloc1));
+
+            let s2 = Arc::clone(&state);
+            let alloc2 = Arc::clone(&allocation);
+            let t2 = loom::thread::spawn(move || run_surviving_worker(&s2, &alloc2));
+
+            t1.join().unwrap();
+            t2.join().unwrap();
+
+            drain_unclaimed_chunks(&state);
+
+            let guard = state.lock().expect("loom mutex poisoned");
+            assert_eq!(guard.credited_bytes, total_bytes);
+            assert!(
+                guard.written_counts.iter().all(|&count| count == 1),
+                "every byte must be committed once without overlap or loss: {:?}",
+                guard.written_counts
+            );
+            for chunk in &guard.manifest.chunks {
+                assert!(chunk.completed, "chunk {} remained incomplete", chunk.index);
+                assert!(chunk.claimed_by.is_none());
                 assert_eq!(chunk.downloaded, chunk.end - chunk.start + 1);
             }
         });

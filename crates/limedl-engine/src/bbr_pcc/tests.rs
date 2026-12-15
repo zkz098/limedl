@@ -274,4 +274,194 @@ proptest! {
             }
         }
     }
+
+    #[test]
+    fn multi_step_random_trace_preserves_invariants(
+        profile_idx in 0usize..3,
+        min_t in 1usize..=4,
+        span in 0usize..=12,
+        cap_opt in proptest::option::of(100_000.0f64..200_000_000.0),
+        steps in prop::collection::vec(
+            (
+                0u64..=45_000,
+                prop_oneof![
+                    Just(0.0),
+                    Just(-100.0),
+                    Just(f64::NAN),
+                    Just(f64::INFINITY),
+                    1.0f64..300_000_000.0,
+                ],
+                0.5f64..2.0,
+                0usize..=2,
+                0usize..=2,
+                any::<bool>(),
+                0usize..=32,
+            ),
+            20..=60,
+        ),
+    ) {
+        let profiles = [
+            AdaptiveProfile::Conservative,
+            AdaptiveProfile::Balanced,
+            AdaptiveProfile::Aggressive,
+        ];
+        let profile = profiles[profile_idx];
+        let max_t = min_t + span;
+        let config = BbrPccConfig::from_settings(&AppSettings::default(), profile);
+
+        let mut state = BbrPccState::initial(Some(profile), None);
+        let mut desired = initial_desired_threads(profile, max_t).clamp(min_t, max_t);
+        let mut now = Instant::now();
+
+        for (dt_ms, task_tp, global_mult, alloc_lag, active_lag, penalty, remaining_chunks) in steps {
+            now += Duration::from_millis(dt_ms);
+            if penalty {
+                state.recent_penalty = true;
+            }
+            let allocated = desired.saturating_sub(alloc_lag).max(1).min(max_t);
+            let active_workers = allocated.saturating_sub(active_lag);
+            let global_tp = if task_tp.is_finite() && task_tp > 0.0 {
+                task_tp * global_mult
+            } else {
+                0.0
+            };
+
+            if let BbrPccDecision::SetThreads(next) = state.step(StepInput {
+                now,
+                task_tp,
+                global_tp,
+                desired,
+                allocated,
+                active_workers,
+                min_threads: min_t,
+                max_threads: max_t,
+                remaining_chunks,
+                effective_cap_bps: cap_opt,
+                config,
+            }) {
+                prop_assert!(next >= min_t && next <= max_t, "next={next} out of [{min_t}, {max_t}]");
+                desired = next;
+            }
+
+            prop_assert!(state.reprobe_backoff_exp <= 3);
+            prop_assert!(state.peak_throughput.is_finite() && state.peak_throughput >= 0.0);
+            prop_assert!(state.btl_bw.is_finite() && state.btl_bw >= 0.0);
+            prop_assert!(state.throughput_sum.is_finite() && state.throughput_sum >= 0.0);
+        }
+    }
+
+    #[test]
+    fn closed_loop_converges_on_synthetic_plants(
+        shared_bw in 5_000_000.0f64..100_000_000.0,
+        per_conn in 1_000_000.0f64..10_000_000.0,
+        k_knee in 2usize..=6,
+        origin_bw in 2_000_000.0f64..20_000_000.0,
+        max_t in 6usize..=16,
+    ) {
+        let config = BbrPccConfig::from_settings(&AppSettings::default(), AdaptiveProfile::Balanced);
+        let run_plant = |cap: Option<f64>, max_threads: usize, ticks: usize, curve: &dyn Fn(usize) -> f64| {
+            let mut state = BbrPccState::initial(Some(AdaptiveProfile::Balanced), None);
+            let mut desired = initial_desired_threads(AdaptiveProfile::Balanced, max_threads);
+            let mut now = Instant::now();
+            for _ in 0..ticks {
+                let tp = curve(desired);
+                if let BbrPccDecision::SetThreads(next) = state.step(StepInput {
+                    now,
+                    task_tp: tp,
+                    global_tp: tp,
+                    desired,
+                    allocated: desired,
+                    active_workers: desired,
+                    min_threads: 1,
+                    max_threads,
+                    remaining_chunks: 64,
+                    effective_cap_bps: cap,
+                    config,
+                }) {
+                    desired = next;
+                }
+                now += Duration::from_secs(2);
+            }
+            // Allow any transient single-step Reprobe to settle back before asserting.
+            for _ in 0..5 {
+                if !matches!(state.phase, BbrPccPhase::Reprobe(_)) {
+                    break;
+                }
+                let tp = curve(desired);
+                if let BbrPccDecision::SetThreads(next) = state.step(StepInput {
+                    now,
+                    task_tp: tp,
+                    global_tp: tp,
+                    desired,
+                    allocated: desired,
+                    active_workers: desired,
+                    min_threads: 1,
+                    max_threads,
+                    remaining_chunks: 64,
+                    effective_cap_bps: cap,
+                    config,
+                }) {
+                    desired = next;
+                }
+                now += Duration::from_secs(2);
+            }
+            (desired, state)
+        };
+
+        // 1. Shared bottleneck with matching cap -> drains to 1 thread in Cruise.
+        let (d_shared, s_shared) = run_plant(Some(shared_bw), max_t, 25, &|_| shared_bw);
+        prop_assert_eq!(d_shared, 1);
+        prop_assert_eq!(s_shared.phase, BbrPccPhase::Cruise);
+
+        // 2. Per-connection throttled under cap = k * per_conn -> converges to knee k.
+        let cap_k = k_knee as f64 * per_conn;
+        let (d_knee, s_knee) = run_plant(Some(cap_k), 12, 30, &|n| (n as f64 * per_conn).min(cap_k));
+        prop_assert!(
+            d_knee >= k_knee - 1 && d_knee <= k_knee + 1,
+            "expected knee near {k_knee}, got {d_knee} (phase={:?})",
+            s_knee.phase
+        );
+        prop_assert!((d_knee as f64 * per_conn).min(cap_k) >= 0.85 * cap_k);
+
+        // 3. Origin bottleneck far below cap -> PCC stops scaling and drains to <= 2.
+        let (d_origin, _) = run_plant(Some(origin_bw * 5.0), 12, 20, &|_| origin_bw);
+        prop_assert!(d_origin <= 2, "expected origin bottleneck threads <= 2, got {d_origin}");
+    }
+
+    #[test]
+    fn compare_pcc_utility_algebraic_properties(
+        base_tp in 1_000.0f64..100_000_000.0,
+        new_tp in 1_000.0f64..100_000_000.0,
+        cap_val in 1_000.0f64..100_000_000.0,
+        scale in 0.01f64..1000.0,
+        n1 in 1usize..=16,
+        n2 in 1usize..=16,
+        cost in 0.005f64..0.25,
+    ) {
+        // Scale invariance
+        let (u_n_a, u_b_a) = compare_pcc_utility(base_tp, n1, new_tp, n2, Some(cap_val), cost);
+        let (u_n_b, u_b_b) = compare_pcc_utility(
+            base_tp * scale,
+            n1,
+            new_tp * scale,
+            n2,
+            Some(cap_val * scale),
+            cost,
+        );
+        prop_assert!(((u_n_a - u_b_a) - (u_n_b - u_b_b)).abs() < 1e-9);
+
+        // Saturated strict preference for fewer threads
+        let lo = n1.min(n2);
+        let hi = n1.max(n2);
+        if lo < hi {
+            let (u_hi, u_lo) = compare_pcc_utility(cap_val * 1.2, lo, cap_val * 1.5, hi, Some(cap_val), cost);
+            prop_assert!(u_lo > u_hi, "saturated utility must prefer fewer threads: {u_lo} vs {u_hi}");
+        }
+
+        // Non-finite inputs never produce NaN
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
+            let (u1, u2) = compare_pcc_utility(bad, n1, new_tp, n2, Some(cap_val), cost);
+            prop_assert!(u1.is_finite() && u2.is_finite());
+        }
+    }
 }

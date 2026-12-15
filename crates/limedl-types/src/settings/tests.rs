@@ -2,6 +2,7 @@ use super::*;
 use crate::types::{
     BtPortRange, ChecksumMode, MatchType, ReplacementMode, default_http_user_agent,
 };
+use proptest::prelude::*;
 use std::io::Write;
 use tempfile::tempdir;
 
@@ -1073,4 +1074,42 @@ fn normalize_settings_preserves_downstream_bandwidth_bps() {
         out.scheduler.automatic.downstream_bandwidth_bps,
         125_000_000
     );
+}
+
+proptest! {
+    #[test]
+    fn normalize_expert_settings_is_idempotent_and_bounded(
+        tick_ms in any::<u64>(),
+        max_conn in any::<usize>(),
+        target in prop_oneof![any::<f64>(), Just(f64::NAN), Just(f64::INFINITY), Just(f64::NEG_INFINITY)],
+        cost in prop_oneof![any::<f64>(), Just(f64::NAN), Just(f64::INFINITY), Just(f64::NEG_INFINITY)],
+        settle in any::<u64>(),
+        reprobe in any::<u64>(),
+        drain in any::<u64>(),
+        raw_min in any::<usize>(),
+        raw_max in 1usize..=64,
+    ) {
+        let input = ExpertSchedulerSettings {
+            scheduler_tick_ms: tick_ms,
+            max_connections_per_host: max_conn,
+            bbr_target_utilization: target,
+            pcc_utility_cost_per_thread: cost,
+            bbr_settling_secs: settle,
+            bbr_cruise_reprobe_secs: reprobe,
+            bbr_drain_stable_secs: drain,
+            ..ExpertSchedulerSettings::default()
+        };
+        let norm1 = normalize_expert_settings(input);
+        let norm2 = normalize_expert_settings(norm1.clone());
+        prop_assert_eq!(&norm1, &norm2);
+
+        prop_assert!((0.50..=0.99).contains(&norm1.bbr_target_utilization));
+        prop_assert!((0.005..=0.25).contains(&norm1.pcc_utility_cost_per_thread));
+        prop_assert!((1..=30).contains(&norm1.bbr_settling_secs));
+        prop_assert!((5..=300).contains(&norm1.bbr_cruise_reprobe_secs));
+        prop_assert!((2..=60).contains(&norm1.bbr_drain_stable_secs));
+
+        let min_t = normalize_min_threads(raw_min, raw_max);
+        prop_assert!(min_t >= 1 && min_t <= raw_max);
+    }
 }
