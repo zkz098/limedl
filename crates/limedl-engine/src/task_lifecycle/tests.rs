@@ -5,7 +5,7 @@ use tokio::sync::Notify;
 
 use super::*;
 use crate::{
-    aimd::AimdState,
+    bbr_pcc::BbrPccState,
     download::{DownloadCore, ManagedDownload},
     error::DownloadError,
     manifest::Manifest,
@@ -56,8 +56,10 @@ fn make_managed(id: &str, state: DownloadState, created_at_ms: u64) -> ManagedDo
             chunks: vec![],
         })),
         runtime: ParkingMutex::new(None),
-        aimd: ParkingMutex::new(AimdState::default()),
+        controller: ParkingMutex::new(BbrPccState::default()),
         stop_notify: Notify::new(),
+        allocation_notify: Notify::new(),
+        active_workers: std::sync::atomic::AtomicUsize::new(0),
         pieces: ParkingMutex::new(None),
     }
 }
@@ -129,7 +131,7 @@ fn build_snapshot_test(managed: &ManagedDownload) -> DownloadSnapshot {
             Some(snapshot.downloaded_bytes as f64 / elapsed)
         };
 
-        managed.aimd.lock().last_throughput.or(average_speed)
+        managed.controller.lock().last_throughput.or(average_speed)
     };
     drop(core);
 
@@ -362,22 +364,22 @@ fn build_snapshot_persistent_bytes_added() {
         s.updated_at_ms = 2000; // elapsed = 1.0s
     });
 
-    // Update AIMD last_throughput for realistic scenario
+    // Update controller last_throughput for realistic scenario
     {
-        let mut aimd = dl.aimd.lock();
-        aimd.last_throughput = Some(6_000_000.0);
+        let mut ctrl = dl.controller.lock();
+        ctrl.last_throughput = Some(6_000_000.0);
     }
 
     let snap = build_snapshot_test(&dl);
 
-    // speed should use AIMD last_throughput over average
+    // speed should use controller last_throughput over average
     let speed = snap.speed_bytes_per_second.unwrap();
     assert!(
         (speed - 6_000_000.0).abs() < 1.0,
-        "expected AIMD speed 6MB/s, got {speed}"
+        "expected controller speed 6MB/s, got {speed}"
     );
 
-    // ETA based on AIMD speed
+    // ETA based on controller speed
     assert_eq!(snap.eta_seconds, Some(1)); // (10M - 5M) / 6M = 0.83 → ceil → 1
 }
 
@@ -417,10 +419,10 @@ fn build_snapshot_speed_zero_eta_none() {
         s.updated_at_ms = 2000;
     });
 
-    // Force AIMD to return zero speed for this case
+    // Force controller to return zero speed for this case
     {
-        let mut aimd = dl.aimd.lock();
-        aimd.last_throughput = Some(0.0);
+        let mut ctrl = dl.controller.lock();
+        ctrl.last_throughput = Some(0.0);
     }
 
     let snap = build_snapshot_test(&dl);

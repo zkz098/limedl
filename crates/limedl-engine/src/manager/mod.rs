@@ -10,7 +10,7 @@ use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 use super::{
-    aimd::AimdState,
+    bbr_pcc::BbrPccState,
     buffer_pool::{BufferPool, IoWorker},
     database::Database,
     error::{DownloadError, Result, io_error_with_path},
@@ -520,8 +520,10 @@ impl DownloadManager {
         let managed = Arc::new(ManagedDownload {
             core: Mutex::new(DownloadCore::new(manifest)),
             runtime: Mutex::new(None),
-            aimd: Mutex::new(AimdState::initial(adaptive_profile, desired_thread_count)),
+            controller: Mutex::new(BbrPccState::initial(adaptive_profile, desired_thread_count)),
             stop_notify: Notify::new(),
+            allocation_notify: Notify::new(),
+            active_workers: std::sync::atomic::AtomicUsize::new(0),
             pieces: Mutex::new(None),
         });
 

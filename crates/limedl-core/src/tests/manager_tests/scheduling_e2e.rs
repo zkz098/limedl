@@ -43,6 +43,7 @@ async fn automatic_mode_prioritizes_larger_file() -> TestResult {
                     max_threads_per_task: 3,
                     min_threads_per_task: 0,
                     adaptive_profile: AdaptiveProfile::Balanced,
+                    downstream_bandwidth_bps: 0,
                 },
                 chunk_size_strategy: Default::default(),
                 tail_sprint_enabled: false,
@@ -124,7 +125,7 @@ async fn automatic_mode_prioritizes_larger_file() -> TestResult {
 #[tokio::test]
 async fn adaptive_mode_increases_threads_on_stable_transfer() -> TestResult {
     let payload = Arc::new(vec![11_u8; 96 * 1024 * 1024]);
-    let state = single_file_state("/file.bin", payload, "\"aimd\"", 500);
+    let state = single_file_state("/file.bin", payload, "\"bbr_pcc\"", 500);
 
     let app = Router::new()
         .route("/file.bin", get(file_get).head(file_head))
@@ -156,6 +157,7 @@ async fn adaptive_mode_increases_threads_on_stable_transfer() -> TestResult {
                     max_threads_per_task: 4,
                     min_threads_per_task: 0,
                     adaptive_profile: AdaptiveProfile::Balanced,
+                    downstream_bandwidth_bps: 0,
                 },
                 chunk_size_strategy: Default::default(),
                 tail_sprint_enabled: false,
@@ -181,7 +183,7 @@ async fn adaptive_mode_increases_threads_on_stable_transfer() -> TestResult {
             kind: None,
             url: format!("http://{address}/file.bin"),
             destination_dir: temp.path().join("out").to_string_lossy().to_string(),
-            file_name: Some(String::from("aimd.bin")),
+            file_name: Some(String::from("bbr_pcc.bin")),
             user_agent: None,
             thread_mode: Some(ThreadMode::Adaptive),
             thread_count: None,
@@ -196,7 +198,7 @@ async fn adaptive_mode_increases_threads_on_stable_transfer() -> TestResult {
         })
         .await?;
 
-    // Poll until AIMD has ramped up to 3+ desired threads.
+    // Poll until BBR + PCC has ramped up to 3+ desired threads.
     // On slow CI runners the fixed 2s sleep may not provide enough
     // progress data for the controller to decide to increase.
     let deadline = tokio::time::Instant::now() + Duration::from_secs(30);
@@ -209,7 +211,7 @@ async fn adaptive_mode_increases_threads_on_stable_transfer() -> TestResult {
         }
         if tokio::time::Instant::now() > deadline {
             panic!(
-                "AIMD never reached 3+ threads (current: {:?})",
+                "BBR + PCC never reached 3+ threads (current: {:?})",
                 snapshot.desired_thread_count
             );
         }

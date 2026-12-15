@@ -18,7 +18,7 @@ use http::header;
 use tempfile::tempdir;
 use tokio::time::sleep;
 
-use crate::aimd::AimdState;
+use crate::bbr_pcc::BbrPccState;
 use crate::download::{
     ChunkWorkerOutcome, DEFAULT_FIXED_THREADS, MAX_TRADITIONAL_THREADS, RunOutcome,
     cancellation_chunk_outcome, cancellation_outcome, record_progress_on_managed,
@@ -251,8 +251,10 @@ fn make_managed(id: &str, state: DownloadState, url: &str) -> Arc<ManagedDownloa
             chunks: vec![],
         })),
         runtime: ParkingMutex::new(None),
-        aimd: ParkingMutex::new(AimdState::default()),
+        controller: ParkingMutex::new(BbrPccState::default()),
         stop_notify: Notify::new(),
+        allocation_notify: Notify::new(),
+        active_workers: std::sync::atomic::AtomicUsize::new(0),
         pieces: ParkingMutex::new(None),
     })
 }

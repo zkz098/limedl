@@ -17,7 +17,7 @@ use crate::rate_limiter::RateLimiter;
 use crate::retry::{jittered_backoff_delay, register_retry_penalty};
 use crate::types::{DiskType, DownloadState};
 use reqwest::{Client, StatusCode};
-use std::sync::Arc;
+use std::sync::{Arc, atomic::Ordering};
 use tokio::task::JoinSet;
 use tokio::time::sleep;
 use tokio_util::sync::CancellationToken;
@@ -193,10 +193,29 @@ struct ChunkAttempt<'a> {
 /// Upper bound on the number of separate segment requests one chunk may issue.
 const MAX_SEGMENT_FETCHES_PER_CHUNK: u32 = 24;
 
+/// RAII guard tracking live chunk worker tasks on [`ManagedDownload::active_workers`].
+struct ActiveWorkerGuard {
+    managed: Arc<ManagedDownload>,
+}
+
+impl ActiveWorkerGuard {
+    fn enter(managed: Arc<ManagedDownload>) -> Self {
+        managed.active_workers.fetch_add(1, Ordering::AcqRel);
+        Self { managed }
+    }
+}
+
+impl Drop for ActiveWorkerGuard {
+    fn drop(&mut self) {
+        self.managed.active_workers.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
 impl ChunkWorkerCtx {
     /// Long-lived worker loop: repeatedly claims or steals chunks until
     /// no chunks remain, worker is demoted, or cancellation occurs.
     async fn run(self) -> Result<ChunkWorkerOutcome> {
+        let _active_guard = ActiveWorkerGuard::enter(self.managed.clone());
         let mut throttle = ProgressThrottle::new();
         let mut batch = BatchLimiter::new();
 

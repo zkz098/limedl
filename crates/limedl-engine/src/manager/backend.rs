@@ -7,7 +7,7 @@ use async_trait::async_trait;
 
 use super::DownloadManager;
 use crate::{
-    aimd::AimdState,
+    bbr_pcc::BbrPccState,
     download::DEFAULT_RETRIES,
     error::{DownloadError, Result},
     now_ms,
@@ -72,12 +72,12 @@ impl DownloadManager {
             core.manifest.error = None;
             core.manifest.updated_at_ms = now_ms();
         }
-        // Phase 3: reset AIMD if adaptive (reads manifest + aimd)
+        // Phase 3: reset BBR + PCC controller if adaptive (reads manifest + controller)
         {
             let manifest = managed.lock_core().manifest.clone();
             if manifest.thread_mode == ThreadMode::Adaptive {
-                let mut aimd = managed.lock_aimd();
-                *aimd = AimdState::initial(
+                let mut ctrl = managed.lock_controller();
+                *ctrl = BbrPccState::initial(
                     manifest.adaptive_profile_snapshot,
                     manifest.desired_thread_count,
                 );

@@ -11,8 +11,8 @@ use tokio_util::sync::CancellationToken;
 
 use super::{DownloadManager, RuntimeControls};
 use crate::{
-    aimd::AimdState,
     alt_svc::AltSvcManager,
+    bbr_pcc::BbrPccState,
     buffer_pool::{BufferPool, IoWorker},
     database::Database,
     download::{DEFAULT_RETRIES, DownloadCore, ManagedDownload, WaitState},
@@ -88,11 +88,13 @@ impl DownloadManager {
             let managed = Arc::new(ManagedDownload {
                 core: Mutex::new(DownloadCore::new(manifest.clone())),
                 runtime: Mutex::new(None),
-                aimd: Mutex::new(AimdState::initial(
+                controller: Mutex::new(BbrPccState::initial(
                     manifest.adaptive_profile_snapshot,
                     manifest.desired_thread_count,
                 )),
                 stop_notify: tokio::sync::Notify::new(),
+                allocation_notify: tokio::sync::Notify::new(),
+                active_workers: std::sync::atomic::AtomicUsize::new(0),
                 pieces: Mutex::new(None),
             });
 

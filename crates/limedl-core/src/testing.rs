@@ -16,7 +16,7 @@ use parking_lot::Mutex as ParkingMutex;
 use tempfile::tempdir;
 use tokio::sync::Notify;
 
-use crate::aimd::AimdState;
+use crate::bbr_pcc::BbrPccState;
 use crate::dispatcher::Dispatcher;
 use crate::download::{DownloadCore, ManagedDownload};
 use crate::event_bus::{EventBus, EventReceiver};
@@ -89,8 +89,10 @@ pub fn make_download(id: &str, state: DownloadState) -> Arc<ManagedDownload> {
             chunks: vec![],
         })),
         runtime: ParkingMutex::new(None),
-        aimd: ParkingMutex::new(AimdState::default()),
+        controller: ParkingMutex::new(BbrPccState::default()),
         stop_notify: Notify::new(),
+        allocation_notify: Notify::new(),
+        active_workers: std::sync::atomic::AtomicUsize::new(0),
         pieces: ParkingMutex::new(None),
     })
 }

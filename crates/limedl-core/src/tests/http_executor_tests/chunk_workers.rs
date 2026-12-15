@@ -66,7 +66,7 @@ async fn cancel_download_while_in_progress() -> TestResult {
 
 #[tokio::test]
 async fn mark_chunk_released_respects_worker_id() -> TestResult {
-    use crate::aimd::AimdState;
+    use crate::bbr_pcc::BbrPccState;
     use crate::download::{DownloadCore, ManagedDownload};
     use crate::manifest::{ChunkManifest, Manifest};
     use crate::types::Priority;
@@ -124,8 +124,10 @@ async fn mark_chunk_released_respects_worker_id() -> TestResult {
             }],
         })),
         runtime: ParkingMutex::new(None),
-        aimd: ParkingMutex::new(AimdState::default()),
+        controller: ParkingMutex::new(BbrPccState::default()),
         stop_notify: Notify::new(),
+        allocation_notify: Notify::new(),
+        active_workers: std::sync::atomic::AtomicUsize::new(0),
         pieces: ParkingMutex::new(None),
     });
 

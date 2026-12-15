@@ -257,8 +257,10 @@ fn rebalance_task(
     std::sync::Arc::new(crate::download::ManagedDownload {
         core: parking_lot::Mutex::new(crate::download::DownloadCore::new(m)),
         runtime: parking_lot::Mutex::new(None),
-        aimd: parking_lot::Mutex::new(crate::aimd::AimdState::default()),
+        controller: parking_lot::Mutex::new(crate::bbr_pcc::BbrPccState::default()),
         stop_notify: tokio::sync::Notify::new(),
+        allocation_notify: tokio::sync::Notify::new(),
+        active_workers: std::sync::atomic::AtomicUsize::new(0),
         pieces: parking_lot::Mutex::new(None),
     })
 }
@@ -280,6 +282,7 @@ fn automatic_settings(budget: usize, min: usize, cap: usize) -> AppSettings {
                 max_threads_per_task: cap,
                 min_threads_per_task: min,
                 adaptive_profile: Default::default(),
+                downstream_bandwidth_bps: 0,
             },
             ..SchedulerSettings::default()
         },
@@ -495,7 +498,7 @@ fn task_cap_default_is_at_least_one() {
     assert_eq!(super::effective_automatic_task_cap(&s), 8);
 }
 
-// ── AIMD anti-deadlock & anti-cascade tests ───────────────────────────
+// ── BBR + PCC adaptive scheduler integration tests ─────────────────────
 
 fn make_managed_task(
     desired: usize,
@@ -512,329 +515,179 @@ fn make_managed_task(
     std::sync::Arc::new(crate::download::ManagedDownload {
         core: parking_lot::Mutex::new(crate::download::DownloadCore::new(m)),
         runtime: parking_lot::Mutex::new(None),
-        aimd: parking_lot::Mutex::new(crate::aimd::AimdState::default()),
+        controller: parking_lot::Mutex::new(crate::bbr_pcc::BbrPccState::default()),
         stop_notify: tokio::sync::Notify::new(),
+        allocation_notify: tokio::sync::Notify::new(),
+        active_workers: std::sync::atomic::AtomicUsize::new(allocated),
         pieces: parking_lot::Mutex::new(None),
     })
 }
 
 #[test]
-fn aimd_deadlock_broken_by_proactive_probing() {
+fn bbr_pcc_startup_ramps_to_cap_and_drains_to_min_threads() {
+    use crate::bbr_pcc::BbrPccPhase;
     use std::time::{Duration, Instant};
 
-    let managed = make_managed_task(1, 1, crate::types::AdaptiveProfile::Balanced);
-    let settings = settings_automatic();
+    let managed = make_managed_task(2, 2, crate::types::AdaptiveProfile::Balanced);
+    let mut settings = settings_automatic();
+    // 10 MB/s downstream cap
+    settings.scheduler.automatic.downstream_bandwidth_bps = 10_000_000;
     let adaptive_cap = 8;
     let min_threads = 1;
+    let cap_bps = Some(10_000_000.0);
 
-    // Cycle 1: establish initial steady throughput (1000.0 B/s)
+    // Sample 1: 2 threads delivering 4 MB/s -> Startup estimates +2 threads => 4 threads
     {
-        let mut aimd = managed.lock_aimd();
-        aimd.last_throughput = Some(1000.0);
-        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
-        aimd.last_sample_bytes = 0;
+        let mut ctrl = managed.lock_controller();
+        ctrl.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        ctrl.last_sample_bytes = 0;
         let mut core = managed.lock_core();
-        core.manifest.downloaded_bytes = 2000; // 1000 B/s steady
+        core.manifest.downloaded_bytes = 8_000_000;
     }
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
+    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads, cap_bps);
     {
         let core = managed.lock_core();
-        assert_eq!(core.manifest.desired_thread_count, Some(1));
-        let aimd = managed.lock_aimd();
-        assert_eq!(aimd.stable_cycles, 1);
+        assert_eq!(core.manifest.desired_thread_count, Some(4));
+        assert_eq!(managed.lock_controller().phase, BbrPccPhase::Startup);
     }
 
-    // Cycle 2: second steady cycle reaches probe_stable_cycles = 2 -> triggers proactive probe!
+    // Allocation catches up to 4 and settling elapses; now 9.5 MB/s saturates cap -> Drain
     {
-        let mut aimd = managed.lock_aimd();
-        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
-        aimd.last_sample_bytes = 2000;
         let mut core = managed.lock_core();
-        core.manifest.downloaded_bytes = 4000; // 1000 B/s steady (no spontaneous speedup)
+        core.manifest.allocated_thread_count = Some(4);
+        core.manifest.downloaded_bytes = 27_000_000;
+        managed
+            .active_workers
+            .store(4, std::sync::atomic::Ordering::Release);
+        let mut ctrl = managed.lock_controller();
+        ctrl.settling_until = None;
+        ctrl.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        ctrl.last_sample_bytes = 8_000_000;
     }
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
+    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads, cap_bps);
+    assert_eq!(managed.lock_controller().phase, BbrPccPhase::Drain);
+
+    // Drain stability expires -> trims 4 -> 3
     {
-        let core = managed.lock_core();
-        assert_eq!(
-            core.manifest.desired_thread_count,
-            Some(2),
-            "should probe up to 2 threads"
-        );
-        let aimd = managed.lock_aimd();
-        assert!(aimd.is_probing_up);
-        assert_eq!(aimd.probe_pre_threads, 1);
-        assert!(aimd.settling_until.is_some());
+        let mut ctrl = managed.lock_controller();
+        ctrl.drain_ready_at = Some(Instant::now() - Duration::from_secs(1));
+        ctrl.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        ctrl.last_sample_bytes = 27_000_000;
+        let mut core = managed.lock_core();
+        core.manifest.downloaded_bytes = 46_000_000;
     }
+    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads, cap_bps);
+    assert_eq!(managed.lock_core().manifest.desired_thread_count, Some(3));
 }
 
 #[test]
-fn aimd_probe_rollback_when_no_gain() {
+fn bbr_pcc_origin_bottleneck_rolls_back_and_enters_drain() {
+    use crate::bbr_pcc::BbrPccPhase;
     use std::time::{Duration, Instant};
 
     let managed = make_managed_task(2, 2, crate::types::AdaptiveProfile::Balanced);
     let settings = settings_automatic();
-    let adaptive_cap = 8;
-    let min_threads = 1;
+    let cap_bps = Some(50_000_000.0);
 
-    // Simulate probe currently in progress with pre-probe throughput 1000.0 B/s
+    // Step 1: 2 threads @ 5 MB/s -> expands to 4
     {
-        let mut aimd = managed.lock_aimd();
-        aimd.is_probing_up = true;
-        aimd.probe_pre_throughput = Some(1000.0);
-        aimd.probe_pre_threads = 1;
-        aimd.settling_until = None; // settling completed
-        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
-        aimd.last_sample_bytes = 1000;
+        let mut ctrl = managed.lock_controller();
+        ctrl.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        ctrl.last_sample_bytes = 0;
+        managed.lock_core().manifest.downloaded_bytes = 10_000_000;
+    }
+    super::update_one_adaptive(&managed, &settings, 8, 1, cap_bps);
+    assert_eq!(managed.lock_core().manifest.desired_thread_count, Some(4));
+
+    // Step 2: 4 threads still stuck at 5.05 MB/s -> PCC rejects and rolls back to 2 in Drain
+    {
         let mut core = managed.lock_core();
-        core.manifest.downloaded_bytes = 3000; // 1000 B/s, no gain over pre-probe 1000!
+        core.manifest.allocated_thread_count = Some(4);
+        core.manifest.downloaded_bytes = 20_100_000;
+        managed
+            .active_workers
+            .store(4, std::sync::atomic::Ordering::Release);
+        let mut ctrl = managed.lock_controller();
+        ctrl.settling_until = None;
+        ctrl.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        ctrl.last_sample_bytes = 10_000_000;
     }
-
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
-
-    {
-        let core = managed.lock_core();
-        assert_eq!(
-            core.manifest.desired_thread_count,
-            Some(1),
-            "should rollback to 1 thread"
-        );
-        let aimd = managed.lock_aimd();
-        assert!(!aimd.is_probing_up);
-        assert!(
-            aimd.cooldown_until.is_some(),
-            "should enter cooldown after failed probe"
-        );
-    }
+    super::update_one_adaptive(&managed, &settings, 8, 1, cap_bps);
+    assert_eq!(managed.lock_core().manifest.desired_thread_count, Some(2));
+    assert_eq!(managed.lock_controller().phase, BbrPccPhase::Drain);
 }
 
 #[test]
-fn aimd_probe_success_retains_increase() {
-    use std::time::{Duration, Instant};
-
-    let managed = make_managed_task(2, 2, crate::types::AdaptiveProfile::Balanced);
-    let settings = settings_automatic();
-    let adaptive_cap = 8;
-    let min_threads = 1;
-
-    // Simulate probe currently in progress with pre-probe throughput 1000.0 B/s
-    {
-        let mut aimd = managed.lock_aimd();
-        aimd.is_probing_up = true;
-        aimd.probe_pre_throughput = Some(1000.0);
-        aimd.probe_pre_threads = 1;
-        aimd.settling_until = None; // settling completed
-        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
-        aimd.last_sample_bytes = 1000;
-        let mut core = managed.lock_core();
-        core.manifest.downloaded_bytes = 4600; // 1800 B/s -> 80% gain over 1000!
-    }
-
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
-
-    {
-        let core = managed.lock_core();
-        assert_eq!(
-            core.manifest.desired_thread_count,
-            Some(2),
-            "should retain 2 threads"
-        );
-        let aimd = managed.lock_aimd();
-        assert!(!aimd.is_probing_up);
-        assert!(
-            aimd.last_throughput
-                .is_some_and(|t| (t - 1800.0).abs() < 2.0)
-        );
-    }
-}
-
-#[test]
-fn aimd_no_cascade_after_decrease() {
-    use std::time::{Duration, Instant};
-
-    let managed = make_managed_task(6, 6, crate::types::AdaptiveProfile::Balanced);
-    let settings = settings_automatic();
-    let adaptive_cap = 8;
-    let min_threads = 1;
-
-    // Trigger initial severe drop: 1000 B/s to 100 B/s
-    {
-        let mut aimd = managed.lock_aimd();
-        aimd.last_throughput = Some(1000.0);
-        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
-        aimd.last_sample_bytes = 0;
-        let mut core = managed.lock_core();
-        core.manifest.downloaded_bytes = 200; // 100 B/s
-    }
-
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
-
-    {
-        let core = managed.lock_core();
-        assert_eq!(
-            core.manifest.desired_thread_count,
-            Some(3),
-            "should decrease from 6 to 3"
-        );
-        let aimd = managed.lock_aimd();
-        assert!(
-            aimd.last_throughput.is_none(),
-            "baseline must be cleared to prevent cascade"
-        );
-        assert!(
-            aimd.settling_until.is_some(),
-            "settling period must be active"
-        );
-    }
-
-    // Now rebalance takes effect: allocated becomes 3
-    {
-        let mut core = managed.lock_core();
-        core.manifest.allocated_thread_count = Some(3);
-        core.manifest.downloaded_bytes = 1200; // 500 B/s under 3 threads
-    }
-
-    // During settling / cooldown, no cascading decrease occurs!
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
-    {
-        let core = managed.lock_core();
-        assert_eq!(
-            core.manifest.desired_thread_count,
-            Some(3),
-            "must not cascade to 2 or 1"
-        );
-    }
-}
-
-#[test]
-fn aimd_skips_short_interval_wakeup_without_resetting_sample() {
+fn bbr_pcc_skips_short_interval_wakeup_without_resetting_sample() {
     use std::time::{Duration, Instant};
 
     let managed = make_managed_task(4, 4, crate::types::AdaptiveProfile::Balanced);
     let settings = settings_automatic();
-    let adaptive_cap = 8;
-    let min_threads = 1;
 
     let initial_sample_at = Instant::now() - Duration::from_millis(50);
     {
-        let mut aimd = managed.lock_aimd();
-        aimd.last_throughput = Some(1000.0);
-        aimd.last_sample_at = Some(initial_sample_at);
-        aimd.last_sample_bytes = 2000;
-        let mut core = managed.lock_core();
-        // Same downloaded_bytes as last sample (e.g. batch not flushed yet).
-        core.manifest.downloaded_bytes = 2000;
+        let mut ctrl = managed.lock_controller();
+        ctrl.last_throughput = Some(1000.0);
+        ctrl.last_sample_at = Some(initial_sample_at);
+        ctrl.last_sample_bytes = 2000;
+        managed.lock_core().manifest.downloaded_bytes = 2000;
     }
 
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
+    super::update_one_adaptive(&managed, &settings, 8, 1, None);
 
-    {
-        let core = managed.lock_core();
-        assert_eq!(
-            core.manifest.desired_thread_count,
-            Some(4),
-            "short rebalance_notify wakeup must not trigger severe drop"
-        );
-        let aimd = managed.lock_aimd();
-        assert_eq!(aimd.last_sample_at, Some(initial_sample_at));
-        assert_eq!(aimd.last_sample_bytes, 2000);
-    }
+    let core = managed.lock_core();
+    assert_eq!(core.manifest.desired_thread_count, Some(4));
+    let ctrl = managed.lock_controller();
+    assert_eq!(ctrl.last_sample_at, Some(initial_sample_at));
+    assert_eq!(ctrl.last_sample_bytes, 2000);
 }
 
 #[test]
-fn aimd_at_min_threads_preserves_stable_cycles_on_jitter() {
+fn bbr_pcc_penalty_reduces_threads_and_enters_cruise() {
+    use crate::bbr_pcc::BbrPccPhase;
     use std::time::{Duration, Instant};
 
-    let managed = make_managed_task(1, 1, crate::types::AdaptiveProfile::Balanced);
+    let managed = make_managed_task(6, 6, crate::types::AdaptiveProfile::Balanced);
     let settings = settings_automatic();
-    let adaptive_cap = 8;
-    let min_threads = 1;
 
-    // Cycle 1: -25% jitter (750 B/s vs 1000 B/s) at 1 thread must not reset stable_cycles.
     {
-        let mut aimd = managed.lock_aimd();
-        aimd.last_throughput = Some(1000.0);
-        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
-        aimd.last_sample_bytes = 0;
-        let mut core = managed.lock_core();
-        core.manifest.downloaded_bytes = 1500; // 750 B/s
-    }
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
-    {
-        let aimd = managed.lock_aimd();
-        assert_eq!(aimd.stable_cycles, 1);
+        let mut ctrl = managed.lock_controller();
+        ctrl.recent_penalty = true;
+        ctrl.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        ctrl.last_sample_bytes = 0;
+        managed.lock_core().manifest.downloaded_bytes = 2_000_000;
     }
 
-    // Cycle 2: steady 750 B/s reaches probe_stable_cycles=2 and probes up to 2 threads.
-    {
-        let mut aimd = managed.lock_aimd();
-        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
-        aimd.last_sample_bytes = 1500;
-        let mut core = managed.lock_core();
-        core.manifest.downloaded_bytes = 3000; // 750 B/s
-    }
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
-    {
-        let core = managed.lock_core();
-        assert_eq!(core.manifest.desired_thread_count, Some(2));
-        assert!(managed.lock_aimd().is_probing_up);
-    }
+    super::update_one_adaptive(&managed, &settings, 8, 1, None);
+    assert_eq!(managed.lock_core().manifest.desired_thread_count, Some(4));
+    assert_eq!(managed.lock_controller().phase, BbrPccPhase::Cruise);
 }
 
 #[test]
-fn aimd_probe_arms_settling_while_waiting_for_allocation_and_rollback_preserves_target() {
+fn bbr_pcc_multi_task_aggregates_global_throughput_against_cap() {
+    use crate::bbr_pcc::BbrPccPhase;
     use std::time::{Duration, Instant};
 
-    let managed = make_managed_task(2, 1, crate::types::AdaptiveProfile::Balanced);
-    let settings = settings_automatic();
-    let adaptive_cap = 8;
-    let min_threads = 1;
+    let t1 = make_managed_task(2, 2, crate::types::AdaptiveProfile::Balanced);
+    let t2 = make_managed_task(2, 2, crate::types::AdaptiveProfile::Balanced);
+    let mut settings = settings_automatic();
+    settings.scheduler.automatic.downstream_bandwidth_bps = 10_000_000; // 10 MB/s total cap
 
-    {
-        let mut aimd = managed.lock_aimd();
-        aimd.is_probing_up = true;
-        aimd.probe_pre_throughput = Some(1000.0);
-        aimd.probe_pre_threads = 1;
-        aimd.settling_until = None;
-        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
-        aimd.last_sample_bytes = 0;
-        let mut core = managed.lock_core();
-        core.manifest.downloaded_bytes = 2000;
+    // Each task delivers 4.8 MB/s -> global = 9.6 MB/s >= 9.0 MB/s target -> both enter Drain
+    for task in [&t1, &t2] {
+        let mut ctrl = task.lock_controller();
+        ctrl.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        ctrl.last_sample_bytes = 0;
+        task.lock_core().manifest.downloaded_bytes = 9_600_000;
     }
 
-    // While allocated (1) != desired (2), probe waits and arms settling_until for warmup.
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
-    {
-        let aimd = managed.lock_aimd();
-        assert!(aimd.is_probing_up);
-        assert!(
-            aimd.settling_until.is_some(),
-            "settling_until must stay armed while waiting for allocation"
-        );
-    }
+    let list = [&t1, &t2];
+    super::update_all_adaptive(list.into_iter(), &settings, 0, 8, 1);
 
-    // Now simulate allocation caught up, settling expired, and 3rd failed probe triggers oscillation lock.
-    {
-        let mut aimd = managed.lock_aimd();
-        aimd.settling_until = None;
-        aimd.last_direction = Some(crate::aimd::Direction::Up);
-        aimd.oscillation_count = 2;
-        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
-        aimd.last_sample_bytes = 2000;
-        let mut core = managed.lock_core();
-        core.manifest.allocated_thread_count = Some(2);
-        core.manifest.downloaded_bytes = 4000; // 1000 B/s, no gain
-    }
-    super::update_one_adaptive(&managed, &settings, adaptive_cap, min_threads);
-    {
-        let core = managed.lock_core();
-        assert_eq!(
-            core.manifest.desired_thread_count,
-            Some(1),
-            "oscillation lock on rollback must not overwrite rollback_target back to 2"
-        );
-        let aimd = managed.lock_aimd();
-        assert!(aimd.hysteresis_lock_until.is_some());
-    }
+    assert_eq!(t1.lock_controller().phase, BbrPccPhase::Drain);
+    assert_eq!(t2.lock_controller().phase, BbrPccPhase::Drain);
+    assert_eq!(t1.lock_core().manifest.desired_thread_count, Some(2));
+    assert_eq!(t2.lock_core().manifest.desired_thread_count, Some(2));
 }
 
 #[test]
@@ -851,8 +704,10 @@ fn test_expert_queue_sort_strategies() {
         std::sync::Arc::new(crate::download::ManagedDownload {
             core: parking_lot::Mutex::new(crate::download::DownloadCore::new(m)),
             runtime: parking_lot::Mutex::new(None),
-            aimd: parking_lot::Mutex::new(crate::aimd::AimdState::default()),
+            controller: parking_lot::Mutex::new(crate::bbr_pcc::BbrPccState::default()),
             stop_notify: tokio::sync::Notify::new(),
+            allocation_notify: tokio::sync::Notify::new(),
+            active_workers: std::sync::atomic::AtomicUsize::new(0),
             pieces: parking_lot::Mutex::new(None),
         })
     };
@@ -975,32 +830,42 @@ fn test_expert_host_cap() {
 }
 
 #[test]
-fn test_expert_aimd_decrease_factor() {
+fn test_expert_pcc_utility_cost_override() {
+    use crate::bbr_pcc::BbrPccPhase;
     use std::time::{Duration, Instant};
 
-    let managed = make_managed_task(10, 10, crate::types::AdaptiveProfile::Balanced);
+    let managed = make_managed_task(2, 2, crate::types::AdaptiveProfile::Balanced);
     let mut settings = settings_automatic();
     settings.scheduler.expert_mode = true;
-    settings.scheduler.expert.aimd_decrease_factor = 0.85; // LAN Ultra preset: 15% reduction
-    settings.scheduler.expert.aimd_degrade_threshold = 0.90;
-    settings.scheduler.expert.aimd_samples_needed = 1;
-    settings.scheduler.expert.aimd_cooldown_secs = 1;
+    settings.scheduler.expert.pcc_utility_cost_per_thread = 0.20;
+    settings.scheduler.expert.bbr_settling_secs = 1;
 
+    // Step 1: 2 threads -> 4 threads
     {
-        let mut aimd = managed.lock_aimd();
-        aimd.last_throughput = Some(1000.0);
-        aimd.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
-        aimd.last_sample_bytes = 0;
-        let mut core = managed.lock_core();
-        // Degrade to 850 B/s (below 90% threshold 900 B/s, but not severe drop)
-        core.manifest.downloaded_bytes = 1700;
+        let mut ctrl = managed.lock_controller();
+        ctrl.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        ctrl.last_sample_bytes = 0;
+        managed.lock_core().manifest.downloaded_bytes = 10_000_000;
     }
+    super::update_one_adaptive(&managed, &settings, 16, 1, Some(100_000_000.0));
+    assert_eq!(managed.lock_core().manifest.desired_thread_count, Some(4));
 
-    super::update_one_adaptive(&managed, &settings, 16, 1);
-
-    let core = managed.lock_core();
-    // 10 * 0.85 = 8.5 -> ceil = 9
-    assert_eq!(core.manifest.desired_thread_count, Some(9));
+    // Step 2: 20% throughput gain across +2 threads costs 0.40 > 0.17 gain -> rejects and rolls back to 2
+    {
+        let mut core = managed.lock_core();
+        core.manifest.allocated_thread_count = Some(4);
+        core.manifest.downloaded_bytes = 22_000_000; // 6 MB/s vs 5 MB/s
+        managed
+            .active_workers
+            .store(4, std::sync::atomic::Ordering::Release);
+        let mut ctrl = managed.lock_controller();
+        ctrl.settling_until = None;
+        ctrl.last_sample_at = Some(Instant::now() - Duration::from_secs(2));
+        ctrl.last_sample_bytes = 10_000_000;
+    }
+    super::update_one_adaptive(&managed, &settings, 16, 1, Some(100_000_000.0));
+    assert_eq!(managed.lock_core().manifest.desired_thread_count, Some(2));
+    assert_eq!(managed.lock_controller().phase, BbrPccPhase::Drain);
 }
 
 #[test]

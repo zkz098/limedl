@@ -61,8 +61,10 @@ async fn evict_completed_removes_oldest_terminal_entries() -> TestResult {
                 chunks: vec![],
             })),
             runtime: ParkingMutex::new(None),
-            aimd: ParkingMutex::new(AimdState::default()),
+            controller: ParkingMutex::new(BbrPccState::default()),
             stop_notify: Notify::new(),
+            allocation_notify: Notify::new(),
+            active_workers: std::sync::atomic::AtomicUsize::new(0),
             pieces: ParkingMutex::new(None),
         })
     };

@@ -43,36 +43,19 @@ pub fn normalize_expert_settings(expert: ExpertSchedulerSettings) -> ExpertSched
     ExpertSchedulerSettings {
         scheduler_tick_ms: expert.scheduler_tick_ms.clamp(200, 10000),
         max_connections_per_host: expert.max_connections_per_host.clamp(1, 64),
-        aimd_degrade_threshold: if expert.aimd_degrade_threshold.is_finite() {
-            expert.aimd_degrade_threshold.clamp(0.01, 0.80)
+        bbr_target_utilization: if expert.bbr_target_utilization.is_finite() {
+            expert.bbr_target_utilization.clamp(0.50, 0.99)
         } else {
-            0.16
+            0.90
         },
-        aimd_increase_threshold: if expert.aimd_increase_threshold.is_finite() {
-            expert.aimd_increase_threshold.clamp(0.01, 0.50)
+        pcc_utility_cost_per_thread: if expert.pcc_utility_cost_per_thread.is_finite() {
+            expert.pcc_utility_cost_per_thread.clamp(0.005, 0.25)
         } else {
-            0.04
+            0.03
         },
-        aimd_severe_drop_threshold: if expert.aimd_severe_drop_threshold.is_finite() {
-            expert.aimd_severe_drop_threshold.clamp(0.10, 0.95)
-        } else {
-            0.50
-        },
-        aimd_cooldown_secs: expert.aimd_cooldown_secs.clamp(1, 30),
-        aimd_samples_needed: expert.aimd_samples_needed.clamp(1, 10),
-        aimd_probe_stable_cycles: expert.aimd_probe_stable_cycles.clamp(1, 20),
-        aimd_decrease_factor: if expert.aimd_decrease_factor.is_finite() {
-            expert.aimd_decrease_factor.clamp(0.10, 0.95)
-        } else {
-            0.50
-        },
-        aimd_step_ratio: if expert.aimd_step_ratio.is_finite() {
-            expert.aimd_step_ratio.clamp(0.05, 1.0)
-        } else {
-            0.25
-        },
-        aimd_oscillation_threshold: expert.aimd_oscillation_threshold.clamp(2, 10),
-        aimd_hysteresis_multiplier: expert.aimd_hysteresis_multiplier.clamp(1, 10),
+        bbr_settling_secs: expert.bbr_settling_secs.clamp(1, 30),
+        bbr_cruise_reprobe_secs: expert.bbr_cruise_reprobe_secs.clamp(5, 300),
+        bbr_drain_stable_secs: expert.bbr_drain_stable_secs.clamp(2, 60),
         custom_chunk_size_mb: expert.custom_chunk_size_mb.clamp(0, 256),
         tail_sprint_stall_window_secs: expert.tail_sprint_stall_window_secs.clamp(2, 60),
         tail_sprint_min_split_size_mb: expert.tail_sprint_min_split_size_mb.clamp(1, 64),
@@ -163,6 +146,7 @@ pub fn normalize_settings(settings: AppSettings) -> Result<AppSettings> {
                     max_threads_per_task,
                 ),
                 adaptive_profile: settings.scheduler.automatic.adaptive_profile,
+                downstream_bandwidth_bps: settings.scheduler.automatic.downstream_bandwidth_bps,
             },
             chunk_size_strategy: settings.scheduler.chunk_size_strategy,
             tail_sprint_enabled: settings.scheduler.tail_sprint_enabled,
@@ -245,7 +229,7 @@ fn is_plausible_bind_host(host: &str) -> bool {
 
 fn normalize_min_threads(raw: usize, max_per_task: usize) -> usize {
     if raw == 0 {
-        (max_per_task / 2).max(1)
+        1
     } else {
         raw.clamp(1, max_per_task)
     }

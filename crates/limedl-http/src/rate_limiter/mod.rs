@@ -49,6 +49,11 @@ impl Default for RateLimiter {
 }
 
 impl RateLimiter {
+    /// Current global rate limit in bytes/sec (`0` = unlimited).
+    pub fn current_rate(&self) -> u64 {
+        self.rate.load(Ordering::Acquire)
+    }
+
     /// Update the speed limit in bytes/sec (0 = unlimited).
     ///
     /// Refills tokens with the *current* rate before switching, so any

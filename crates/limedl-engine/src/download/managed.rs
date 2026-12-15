@@ -2,13 +2,16 @@
 //! `ManagedDownload` (the shared, lockable handle), plus the run-outcome enums
 //! and progress/cancellation helpers used by the HTTP executor and lifecycle.
 
-use std::sync::Arc;
+use std::sync::{
+    Arc,
+    atomic::{AtomicUsize, Ordering},
+};
 
 use parking_lot::{Mutex, MutexGuard};
 use tokio::sync::Notify;
 use tokio_util::sync::CancellationToken;
 
-use crate::aimd::AimdState;
+use crate::bbr_pcc::BbrPccState;
 use crate::lock;
 use crate::manifest::Manifest;
 use crate::now_ms;
@@ -20,7 +23,7 @@ use crate::types::{DiskType, DownloadSnapshot, DownloadState};
 /// [`Manifest`] is the single source of truth for task metadata and chunk
 /// progress; [`DownloadSnapshot`] is derived on demand via [`Self::snapshot`]
 /// (or [`crate::task_lifecycle::TaskLifecycle::build_snapshot`] when live
-/// throughput / ETA from [`ManagedDownload::aimd`] is needed).
+/// throughput / ETA from [`ManagedDownload::controller`] is needed).
 pub struct DownloadCore {
     pub manifest: Manifest,
     pub speed_tracker: SpeedTracker,
@@ -65,8 +68,12 @@ impl DownloadCore {
 pub struct ManagedDownload {
     pub core: Mutex<DownloadCore>,
     pub runtime: Mutex<Option<CancellationToken>>,
-    pub aimd: Mutex<AimdState>,
+    pub controller: Mutex<BbrPccState>,
     pub stop_notify: Notify,
+    /// Wakes an active chunked supervisor whenever its thread allocation changes.
+    pub allocation_notify: Notify,
+    /// Live count of spawned chunk worker tasks currently running for this download.
+    pub active_workers: AtomicUsize,
     pub pieces: Mutex<Option<crate::metalink::PieceVerification>>,
 }
 impl ManagedDownload {
@@ -78,8 +85,12 @@ impl ManagedDownload {
         self.runtime.lock()
     }
 
-    pub fn lock_aimd(&self) -> MutexGuard<'_, AimdState> {
-        self.aimd.lock()
+    pub fn lock_controller(&self) -> MutexGuard<'_, BbrPccState> {
+        self.controller.lock()
+    }
+
+    pub fn active_worker_count(&self) -> usize {
+        self.active_workers.load(Ordering::Acquire)
     }
 }
 #[derive(Debug)]
@@ -230,8 +241,10 @@ impl ManagedDownload {
         Arc::new(Self {
             core: Mutex::new(DownloadCore::new(manifest)),
             runtime: Mutex::new(None),
-            aimd: Mutex::new(AimdState::initial(None, None)),
+            controller: Mutex::new(BbrPccState::initial(None, None)),
             stop_notify: Notify::new(),
+            allocation_notify: Notify::new(),
+            active_workers: AtomicUsize::new(0),
             pieces: Mutex::new(None),
         })
     }

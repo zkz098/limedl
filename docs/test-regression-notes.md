@@ -95,12 +95,12 @@ visible from the outside, so the notes below are worth keeping:
   the requests per unit of work and is unit-tested directly
   (`request_budget_*` in `http_executor::tests`).
 
-## AIMD scheduler anti-deadlock & cascade notes (2026-10)
+## Adaptive scheduler anti-deadlock & BBR + PCC notes (2026-10 / 2026-12)
 
-The adaptive HTTP thread scheduling rework solved the 1-thread deadlock and compounding decrease death spiral:
+The adaptive HTTP thread scheduler was originally reworked from AIMD to fix 1-thread deadlocks and compounding decrease cascades, and later replaced with a BBR-style state machine + PCC utility controller (`crates/limedl-engine/src/bbr_pcc/`):
 
-- **Proactive probing breaks 1-thread deadlock**: Single connections in a stable bandwidth environment do not spontaneously accelerate, meaning passive AI (`throughput >= last * (1.0 + increase)`) never fired. The scheduler proactively probes upwards after `probe_stable_cycles` consecutive stable cycles. If the probe yields no throughput improvement, it rolls back to the pre-probe thread count and enters cooldown (`aimd_probe_rollback_when_no_gain`, `aimd_probe_success_retains_increase`).
-- **Settling period & baseline reset eliminate compounding decrease cascades**: Decreasing threads reduces immediate throughput by design. If `last_throughput` retained the pre-decrease high value, the next evaluation cycle misinterpreted the drop as fresh network congestion and halved threads again repeatedly down to 1. `apply_decrease` now clears `last_throughput` and sets `settling_until` to establish a clean baseline after connection allocation settles (`aimd_no_cascade_after_decrease`).
+- **Bounded saturation + PCC utility gating (`Startup -> Drain -> Cruise -> Reprobe`)**: When `downstream_bandwidth_bps` (or `global_speed_limit_bps`) is set, `Startup` scales proportionally to the remaining headroom until hitting `target_utilization`, then `Drain` trims redundant threads down toward the minimum sufficient concurrency (`normalize_min_threads(0, max)` now resolves to `1`) and locks in `Cruise` without periodic sawtooth probing.
+- **Instant scale-up & lossless mid-chunk scale-down**: `http_executor/chunked.rs` wakes `join_one_worker` via `ManagedDownload::allocation_notify`, and `worker_segment.rs` releases excess worker claims right after micro-batch flush, preventing large adaptive chunks from delaying scaling decisions.
 - **Worker pool sizing in chunked executor**: `http_executor/chunked.rs` previously capped workers at `target.min((chunk_count / 2).max(1))`. With 2 or 3 chunks, worker concurrency was artificially clamped to 1, starving the scheduler's target. The worker limit is now `target.min(chunk_count)`.
 
 ## Settings form completeness (`src/bridge/forms/fields.rs`, 2026-10)

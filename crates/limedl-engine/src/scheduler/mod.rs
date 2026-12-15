@@ -1,7 +1,7 @@
 //! Scheduler and rebalance logic — extracted from manager.rs
 //! (Phase 5 of the manager.rs split).
 //!
-//! Contains the background scheduler loop and adaptive AIMD thread rebalancing.
+//! Contains the background scheduler loop and adaptive BBR + PCC thread rebalancing.
 //!
 //! `Scheduler` is an independent actor type. All its methods receive a
 //! `&DownloadManager` or `Arc<DownloadManager>` parameter to access shared
@@ -145,7 +145,7 @@ impl Scheduler {
         });
     }
 
-    /// Update adaptive (AIMD) thread targets for all active downloads.
+    /// Update adaptive (BBR + PCC) thread targets for all active downloads.
     ///
     /// Deliberately **not** gated on `settings.proxy.mode`: the tuner used to
     /// bail out whenever a proxy was configured, a leftover from the removed
@@ -164,6 +164,7 @@ impl Scheduler {
 
         let adaptive_cap = settings.scheduler.automatic.max_threads_per_task.max(1);
         let min_threads = settings.scheduler.automatic.min_threads_per_task.max(1);
+        let active_rate_limit_bps = dm.rate_limiter().current_rate();
 
         let downloads = dm.downloads().read().await;
 
@@ -173,9 +174,13 @@ impl Scheduler {
             return Ok(());
         }
 
-        for managed in downloads.values() {
-            update_one_adaptive(managed, &settings, adaptive_cap, min_threads);
-        }
+        update_all_adaptive(
+            downloads.values(),
+            &settings,
+            active_rate_limit_bps,
+            adaptive_cap,
+            min_threads,
+        );
 
         Ok(())
     }

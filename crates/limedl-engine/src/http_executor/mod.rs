@@ -48,7 +48,7 @@ const WORK_STEAL_MIN_SPLIT_SIZE: u64 = 2 * 1024 * 1024;
 /// before being flushed to disk and credited to progress tracking.
 ///
 /// Keeps telemetry (`SpeedTracker`, 2.0s sliding window with 200ms buckets) and
-/// AIMD throughput sampling (2.0s scheduler tick) smooth and continuous on slow
+/// BBR + PCC throughput sampling (2.0s scheduler tick) smooth and continuous on slow
 /// or high-latency transoceanic links, while preserving 128 KiB micro-batching
 /// efficiency on high-speed links.
 const MICRO_BATCH_MAX_INTERVAL: Duration = Duration::from_millis(200);

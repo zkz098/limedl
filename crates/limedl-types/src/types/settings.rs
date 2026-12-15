@@ -33,6 +33,9 @@ pub struct AutomaticSchedulerSettings {
     #[serde(default = "default_min_threads")]
     pub min_threads_per_task: usize,
     pub adaptive_profile: AdaptiveProfile,
+    /// Optional downstream link bandwidth cap in bytes/sec (0 = auto-discover).
+    #[serde(default)]
+    pub downstream_bandwidth_bps: u64,
 }
 
 fn default_min_threads() -> usize {
@@ -46,6 +49,7 @@ impl Default for AutomaticSchedulerSettings {
             max_threads_per_task: 8,
             min_threads_per_task: 0,
             adaptive_profile: AdaptiveProfile::Balanced,
+            downstream_bandwidth_bps: 0,
         }
     }
 }
@@ -74,44 +78,24 @@ fn default_max_connections_per_host() -> usize {
     16
 }
 
-fn default_aimd_degrade_threshold() -> f64 {
-    0.16
+fn default_bbr_target_utilization() -> f64 {
+    0.90
 }
 
-fn default_aimd_increase_threshold() -> f64 {
-    0.04
+fn default_pcc_utility_cost_per_thread() -> f64 {
+    0.03
 }
 
-fn default_aimd_severe_drop_threshold() -> f64 {
-    0.50
-}
-
-fn default_aimd_cooldown_secs() -> u64 {
-    3
-}
-
-fn default_aimd_samples_needed() -> u32 {
-    1
-}
-
-fn default_aimd_probe_stable_cycles() -> u32 {
+fn default_bbr_settling_secs() -> u64 {
     2
 }
 
-fn default_aimd_decrease_factor() -> f64 {
-    0.50
+fn default_bbr_cruise_reprobe_secs() -> u64 {
+    30
 }
 
-fn default_aimd_step_ratio() -> f64 {
-    0.25
-}
-
-fn default_aimd_oscillation_threshold() -> u32 {
-    3
-}
-
-fn default_aimd_hysteresis_multiplier() -> u32 {
-    4
+fn default_bbr_drain_stable_secs() -> u64 {
+    6
 }
 
 fn default_tail_sprint_stall_window_secs() -> u64 {
@@ -163,27 +147,17 @@ pub struct ExpertSchedulerSettings {
     #[serde(default = "default_max_connections_per_host")]
     pub max_connections_per_host: usize,
 
-    // 2. AIMD Dynamic Tuning
-    #[serde(default = "default_aimd_degrade_threshold")]
-    pub aimd_degrade_threshold: f64,
-    #[serde(default = "default_aimd_increase_threshold")]
-    pub aimd_increase_threshold: f64,
-    #[serde(default = "default_aimd_severe_drop_threshold")]
-    pub aimd_severe_drop_threshold: f64,
-    #[serde(default = "default_aimd_cooldown_secs")]
-    pub aimd_cooldown_secs: u64,
-    #[serde(default = "default_aimd_samples_needed")]
-    pub aimd_samples_needed: u32,
-    #[serde(default = "default_aimd_probe_stable_cycles")]
-    pub aimd_probe_stable_cycles: u32,
-    #[serde(default = "default_aimd_decrease_factor")]
-    pub aimd_decrease_factor: f64,
-    #[serde(default = "default_aimd_step_ratio")]
-    pub aimd_step_ratio: f64,
-    #[serde(default = "default_aimd_oscillation_threshold")]
-    pub aimd_oscillation_threshold: u32,
-    #[serde(default = "default_aimd_hysteresis_multiplier")]
-    pub aimd_hysteresis_multiplier: u32,
+    // 2. BBR + PCC Dynamic Concurrency Control
+    #[serde(default = "default_bbr_target_utilization")]
+    pub bbr_target_utilization: f64,
+    #[serde(default = "default_pcc_utility_cost_per_thread")]
+    pub pcc_utility_cost_per_thread: f64,
+    #[serde(default = "default_bbr_settling_secs")]
+    pub bbr_settling_secs: u64,
+    #[serde(default = "default_bbr_cruise_reprobe_secs")]
+    pub bbr_cruise_reprobe_secs: u64,
+    #[serde(default = "default_bbr_drain_stable_secs")]
+    pub bbr_drain_stable_secs: u64,
 
     // 3. Chunking, Tail Sprint & Work Stealing
     #[serde(default)]
@@ -223,16 +197,11 @@ impl Default for ExpertSchedulerSettings {
         Self {
             scheduler_tick_ms: default_scheduler_tick_ms(),
             max_connections_per_host: default_max_connections_per_host(),
-            aimd_degrade_threshold: default_aimd_degrade_threshold(),
-            aimd_increase_threshold: default_aimd_increase_threshold(),
-            aimd_severe_drop_threshold: default_aimd_severe_drop_threshold(),
-            aimd_cooldown_secs: default_aimd_cooldown_secs(),
-            aimd_samples_needed: default_aimd_samples_needed(),
-            aimd_probe_stable_cycles: default_aimd_probe_stable_cycles(),
-            aimd_decrease_factor: default_aimd_decrease_factor(),
-            aimd_step_ratio: default_aimd_step_ratio(),
-            aimd_oscillation_threshold: default_aimd_oscillation_threshold(),
-            aimd_hysteresis_multiplier: default_aimd_hysteresis_multiplier(),
+            bbr_target_utilization: default_bbr_target_utilization(),
+            pcc_utility_cost_per_thread: default_pcc_utility_cost_per_thread(),
+            bbr_settling_secs: default_bbr_settling_secs(),
+            bbr_cruise_reprobe_secs: default_bbr_cruise_reprobe_secs(),
+            bbr_drain_stable_secs: default_bbr_drain_stable_secs(),
             custom_chunk_size_mb: 0,
             tail_sprint_stall_window_secs: default_tail_sprint_stall_window_secs(),
             tail_sprint_min_split_size_mb: default_tail_sprint_min_split_size_mb(),
@@ -254,8 +223,11 @@ impl ExpertSchedulerSettings {
         Self {
             scheduler_tick_ms: 500,
             max_connections_per_host: 32,
-            aimd_step_ratio: 0.5,
-            aimd_cooldown_secs: 1,
+            bbr_target_utilization: 0.94,
+            pcc_utility_cost_per_thread: 0.01,
+            bbr_settling_secs: 1,
+            bbr_cruise_reprobe_secs: 15,
+            bbr_drain_stable_secs: 4,
             custom_chunk_size_mb: 64,
             connect_timeout_secs: 10,
             read_timeout_secs: 60,
@@ -268,8 +240,11 @@ impl ExpertSchedulerSettings {
         Self {
             scheduler_tick_ms: 3000,
             max_connections_per_host: 2,
-            aimd_degrade_threshold: 0.12,
-            aimd_cooldown_secs: 5,
+            bbr_target_utilization: 0.85,
+            pcc_utility_cost_per_thread: 0.08,
+            bbr_settling_secs: 4,
+            bbr_cruise_reprobe_secs: 60,
+            bbr_drain_stable_secs: 4,
             connect_timeout_secs: 15,
             read_timeout_secs: 30,
             pool_max_idle_per_host: 4,
@@ -281,11 +256,11 @@ impl ExpertSchedulerSettings {
 
     pub fn preset_lossy_network() -> Self {
         Self {
-            aimd_degrade_threshold: 0.30,
-            aimd_decrease_factor: 0.75,
-            aimd_samples_needed: 3,
-            aimd_severe_drop_threshold: 0.30,
-            aimd_cooldown_secs: 4,
+            bbr_target_utilization: 0.85,
+            pcc_utility_cost_per_thread: 0.02,
+            bbr_settling_secs: 4,
+            bbr_cruise_reprobe_secs: 45,
+            bbr_drain_stable_secs: 10,
             tail_sprint_stall_window_secs: 15,
             retry_backoff_jitter_percent: 40,
             ..Default::default()

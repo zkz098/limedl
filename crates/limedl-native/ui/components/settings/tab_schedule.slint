@@ -59,16 +59,31 @@ export component SettingsTabSchedule inherits ScrollView {
             }
         }
 
-        VerticalLayout {
-            spacing: 4px;
-            Text { text: @tr("Min Threads per Task (0-64):"); color: Theme.text_muted; font-size: 12px;
-                Tooltip {
-                    FormTip { text: @tr("Set to 0 to use 50% of the max thread count automatically. The adaptive algorithm never goes below this once reached."); }
-                } }
-            UnitInput {
-                text <=> root.form.scheduler_min_threads_per_task;
-                placeholder: "0";
-                unit_text: @tr("threads");
+        HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                spacing: 4px;
+                Text { text: @tr("Min Threads per Task (0-64):"); color: Theme.text_muted; font-size: 12px;
+                    Tooltip {
+                        FormTip { text: @tr("Set to 0 to allow scaling down to 1 thread automatically. The adaptive algorithm never goes below this once reached."); }
+                    } }
+                UnitInput {
+                    text <=> root.form.scheduler_min_threads_per_task;
+                    placeholder: "0";
+                    unit_text: @tr("threads");
+                }
+            }
+            VerticalLayout {
+                spacing: 4px;
+                Text { text: @tr("Downstream Bandwidth Cap (0 = auto):"); color: Theme.text_muted; font-size: 12px;
+                    Tooltip {
+                        FormTip { text: @tr("Your ISP downstream ceiling in Mbps (e.g. 500 Mbps ≈ 62.5 MB/s). When set, BBR+PCC saturates bandwidth using the minimum threads needed; 0 disables the cap."); }
+                    } }
+                UnitInput {
+                    text <=> root.form.scheduler_downstream_bandwidth_mbps;
+                    placeholder: "0";
+                    unit_text: "Mbps";
+                }
             }
         }
 
@@ -238,7 +253,7 @@ export component SettingsTabSchedule inherits ScrollView {
             VerticalLayout {
                 spacing: 2px;
                 Text { text: @tr("Expert Scheduling Mode"); color: Theme.text_primary; font-size: 13px; font-weight: 600; }
-                Text { text: @tr("Fine-tune internal scheduler loop, AIMD dynamic control, chunking, and network transport"); color: Theme.text_dim; font-size: 11px; }
+                Text { text: @tr("Fine-tune internal scheduler loop, BBR + PCC dynamic control, chunking, and network transport"); color: Theme.text_dim; font-size: 11px; }
             }
             ToggleSwitch {
                 checked: root.form.scheduler_expert_mode;
@@ -260,82 +275,67 @@ export component SettingsTabSchedule inherits ScrollView {
                     selected_index(idx) => {
                         if idx == 1 {
                             // LAN Ultra
-                            root.form.scheduler_tick_ms = "50";
+                            root.form.scheduler_tick_ms = "500";
                             root.form.scheduler_max_connections_per_host = "32";
-                            root.form.scheduler_queue_sort_strategy_idx = 1;
-                            root.form.scheduler_aimd_degrade_threshold = "0.95";
-                            root.form.scheduler_aimd_increase_threshold = "0.98";
-                            root.form.scheduler_aimd_severe_drop_threshold = "0.70";
-                            root.form.scheduler_aimd_cooldown_secs = "1";
-                            root.form.scheduler_aimd_samples_needed = "1";
-                            root.form.scheduler_aimd_probe_stable_cycles = "2";
-                            root.form.scheduler_aimd_decrease_factor = "0.85";
-                            root.form.scheduler_aimd_step_ratio = "0.50";
-                            root.form.scheduler_aimd_oscillation_threshold = "5";
-                            root.form.scheduler_aimd_hysteresis_multiplier = "1";
-                            root.form.scheduler_custom_chunk_size_mb = "8";
-                            root.form.scheduler_tail_sprint_stall_window_secs = "2";
-                            root.form.scheduler_tail_sprint_min_split_size_mb = "2";
+                            root.form.scheduler_queue_sort_strategy_idx = 0;
+                            root.form.scheduler_bbr_target_utilization = "0.94";
+                            root.form.scheduler_pcc_utility_cost_per_thread = "0.010";
+                            root.form.scheduler_bbr_settling_secs = "1";
+                            root.form.scheduler_bbr_cruise_reprobe_secs = "15";
+                            root.form.scheduler_bbr_drain_stable_secs = "4";
+                            root.form.scheduler_custom_chunk_size_mb = "64";
+                            root.form.scheduler_tail_sprint_stall_window_secs = "8";
+                            root.form.scheduler_tail_sprint_min_split_size_mb = "1";
                             root.form.scheduler_work_steal_min_split_size_mb = "2";
-                            root.form.scheduler_connect_timeout_secs = "5";
-                            root.form.scheduler_read_timeout_secs = "10";
-                            root.form.scheduler_pool_max_idle_per_host = "32";
-                            root.form.scheduler_tcp_keepalive_secs = "30";
-                            root.form.scheduler_retry_backoff_base_ms = "200";
-                            root.form.scheduler_retry_backoff_max_ms = "2000";
-                            root.form.scheduler_retry_backoff_jitter_percent = "10";
+                            root.form.scheduler_connect_timeout_secs = "10";
+                            root.form.scheduler_read_timeout_secs = "60";
+                            root.form.scheduler_pool_max_idle_per_host = "50";
+                            root.form.scheduler_tcp_keepalive_secs = "60";
+                            root.form.scheduler_retry_backoff_base_ms = "250";
+                            root.form.scheduler_retry_backoff_max_ms = "4000";
+                            root.form.scheduler_retry_backoff_jitter_percent = "25";
                         } else if idx == 2 {
                             // Stealth
-                            root.form.scheduler_tick_ms = "500";
+                            root.form.scheduler_tick_ms = "3000";
                             root.form.scheduler_max_connections_per_host = "2";
-                            root.form.scheduler_queue_sort_strategy_idx = 2;
-                            root.form.scheduler_aimd_degrade_threshold = "0.80";
-                            root.form.scheduler_aimd_increase_threshold = "0.90";
-                            root.form.scheduler_aimd_severe_drop_threshold = "0.40";
-                            root.form.scheduler_aimd_cooldown_secs = "10";
-                            root.form.scheduler_aimd_samples_needed = "5";
-                            root.form.scheduler_aimd_probe_stable_cycles = "8";
-                            root.form.scheduler_aimd_decrease_factor = "0.50";
-                            root.form.scheduler_aimd_step_ratio = "0.10";
-                            root.form.scheduler_aimd_oscillation_threshold = "2";
-                            root.form.scheduler_aimd_hysteresis_multiplier = "2";
-                            root.form.scheduler_custom_chunk_size_mb = "1";
-                            root.form.scheduler_tail_sprint_stall_window_secs = "10";
-                            root.form.scheduler_tail_sprint_min_split_size_mb = "10";
-                            root.form.scheduler_work_steal_min_split_size_mb = "10";
-                            root.form.scheduler_connect_timeout_secs = "30";
-                            root.form.scheduler_read_timeout_secs = "60";
-                            root.form.scheduler_pool_max_idle_per_host = "2";
-                            root.form.scheduler_tcp_keepalive_secs = "120";
-                            root.form.scheduler_retry_backoff_base_ms = "2000";
-                            root.form.scheduler_retry_backoff_max_ms = "30000";
-                            root.form.scheduler_retry_backoff_jitter_percent = "30";
+                            root.form.scheduler_queue_sort_strategy_idx = 0;
+                            root.form.scheduler_bbr_target_utilization = "0.85";
+                            root.form.scheduler_pcc_utility_cost_per_thread = "0.080";
+                            root.form.scheduler_bbr_settling_secs = "4";
+                            root.form.scheduler_bbr_cruise_reprobe_secs = "60";
+                            root.form.scheduler_bbr_drain_stable_secs = "4";
+                            root.form.scheduler_custom_chunk_size_mb = "0";
+                            root.form.scheduler_tail_sprint_stall_window_secs = "8";
+                            root.form.scheduler_tail_sprint_min_split_size_mb = "1";
+                            root.form.scheduler_work_steal_min_split_size_mb = "2";
+                            root.form.scheduler_connect_timeout_secs = "15";
+                            root.form.scheduler_read_timeout_secs = "30";
+                            root.form.scheduler_pool_max_idle_per_host = "4";
+                            root.form.scheduler_tcp_keepalive_secs = "60";
+                            root.form.scheduler_retry_backoff_base_ms = "1000";
+                            root.form.scheduler_retry_backoff_max_ms = "15000";
+                            root.form.scheduler_retry_backoff_jitter_percent = "25";
                         } else if idx == 3 {
                             // Lossy Network
-                            root.form.scheduler_tick_ms = "200";
-                            root.form.scheduler_max_connections_per_host = "8";
+                            root.form.scheduler_tick_ms = "2000";
+                            root.form.scheduler_max_connections_per_host = "16";
                             root.form.scheduler_queue_sort_strategy_idx = 0;
-                            root.form.scheduler_aimd_degrade_threshold = "0.75";
-                            root.form.scheduler_aimd_increase_threshold = "0.92";
-                            root.form.scheduler_aimd_severe_drop_threshold = "0.30";
-                            root.form.scheduler_aimd_cooldown_secs = "5";
-                            root.form.scheduler_aimd_samples_needed = "4";
-                            root.form.scheduler_aimd_probe_stable_cycles = "6";
-                            root.form.scheduler_aimd_decrease_factor = "0.60";
-                            root.form.scheduler_aimd_step_ratio = "0.15";
-                            root.form.scheduler_aimd_oscillation_threshold = "4";
-                            root.form.scheduler_aimd_hysteresis_multiplier = "2";
-                            root.form.scheduler_custom_chunk_size_mb = "2";
-                            root.form.scheduler_tail_sprint_stall_window_secs = "8";
-                            root.form.scheduler_tail_sprint_min_split_size_mb = "5";
-                            root.form.scheduler_work_steal_min_split_size_mb = "5";
-                            root.form.scheduler_connect_timeout_secs = "15";
-                            root.form.scheduler_read_timeout_secs = "45";
-                            root.form.scheduler_pool_max_idle_per_host = "8";
-                            root.form.scheduler_tcp_keepalive_secs = "45";
-                            root.form.scheduler_retry_backoff_base_ms = "500";
-                            root.form.scheduler_retry_backoff_max_ms = "10000";
-                            root.form.scheduler_retry_backoff_jitter_percent = "25";
+                            root.form.scheduler_bbr_target_utilization = "0.85";
+                            root.form.scheduler_pcc_utility_cost_per_thread = "0.020";
+                            root.form.scheduler_bbr_settling_secs = "4";
+                            root.form.scheduler_bbr_cruise_reprobe_secs = "45";
+                            root.form.scheduler_bbr_drain_stable_secs = "10";
+                            root.form.scheduler_custom_chunk_size_mb = "0";
+                            root.form.scheduler_tail_sprint_stall_window_secs = "15";
+                            root.form.scheduler_tail_sprint_min_split_size_mb = "1";
+                            root.form.scheduler_work_steal_min_split_size_mb = "2";
+                            root.form.scheduler_connect_timeout_secs = "30";
+                            root.form.scheduler_read_timeout_secs = "30";
+                            root.form.scheduler_pool_max_idle_per_host = "20";
+                            root.form.scheduler_tcp_keepalive_secs = "60";
+                            root.form.scheduler_retry_backoff_base_ms = "250";
+                            root.form.scheduler_retry_backoff_max_ms = "4000";
+                            root.form.scheduler_retry_backoff_jitter_percent = "40";
                         }
                     }
                 }
@@ -403,7 +403,7 @@ export component SettingsTabSchedule inherits ScrollView {
                 }
             }
 
-            // Group 2: AIMD Dynamic Bandwidth & Thread Control
+            // Group 2: BBR + PCC Dynamic Concurrency Control
             Rectangle {
                 background: Theme.bg_card;
                 border-color: Theme.border_card;
@@ -413,19 +413,19 @@ export component SettingsTabSchedule inherits ScrollView {
                     padding: 12px;
                     spacing: 10px;
 
-                    Text { text: @tr("AIMD Dynamic Bandwidth & Thread Control"); color: Theme.accent_hover; font-size: 12px; font-weight: 700; }
+                    Text { text: @tr("BBR + PCC Dynamic Concurrency Control"); color: Theme.accent_hover; font-size: 12px; font-weight: 700; }
 
                     HorizontalLayout {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Degrade Threshold:"); color: Theme.text_muted; font-size: 12px;
+                            Text { text: @tr("BBR Target Utilization:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
-                                    FormTip { text: @tr("Speed drop ratio (0.50-0.99) that triggers thread reduction (default 0.90 = 10% drop from baseline)."); }
+                                    FormTip { text: @tr("Fraction of downstream bandwidth cap considered saturated (0.50-0.99, default 0.90)."); }
                                 }
                             }
                             UnitInput {
-                                text <=> root.form.scheduler_aimd_degrade_threshold;
+                                text <=> root.form.scheduler_bbr_target_utilization;
                                 placeholder: "0.90";
                                 unit_text: "ratio";
                                 edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
@@ -433,14 +433,14 @@ export component SettingsTabSchedule inherits ScrollView {
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Increase Threshold:"); color: Theme.text_muted; font-size: 12px;
+                            Text { text: @tr("PCC Thread Cost:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
-                                    FormTip { text: @tr("Speed ratio relative to baseline (0.70-1.00) required to attempt adding a thread (default 0.95)."); }
+                                    FormTip { text: @tr("Minimum relative bandwidth gain required to justify adding 1 thread (0.005-0.25, default 0.030)."); }
                                 }
                             }
                             UnitInput {
-                                text <=> root.form.scheduler_aimd_increase_threshold;
-                                placeholder: "0.95";
+                                text <=> root.form.scheduler_pcc_utility_cost_per_thread;
+                                placeholder: "0.030";
                                 unit_text: "ratio";
                                 edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
@@ -451,127 +451,46 @@ export component SettingsTabSchedule inherits ScrollView {
                         spacing: 12px;
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("Severe Drop Threshold:"); color: Theme.text_muted; font-size: 12px;
+                            Text { text: @tr("BBR Settling Window:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
-                                    FormTip { text: @tr("Critical speed crash ratio (0.10-0.80) that triggers emergency backoff to minimum threads (default 0.60)."); }
+                                    FormTip { text: @tr("Seconds to wait for TCP connections to stabilize after a thread count change (default 2s)."); }
                                 }
                             }
                             UnitInput {
-                                text <=> root.form.scheduler_aimd_severe_drop_threshold;
-                                placeholder: "0.60";
-                                unit_text: "ratio";
+                                text <=> root.form.scheduler_bbr_settling_secs;
+                                placeholder: "2";
+                                unit_text: "s";
                                 edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                         VerticalLayout {
                             spacing: 4px;
-                            Text { text: @tr("AIMD Cooldown Window:"); color: Theme.text_muted; font-size: 12px;
+                            Text { text: @tr("BBR Drain Stability Window:"); color: Theme.text_muted; font-size: 12px;
                                 Tooltip {
-                                    FormTip { text: @tr("Minimum seconds to wait between thread allocation adjustments (default 3s)."); }
+                                    FormTip { text: @tr("Stable seconds required before trimming an excess thread in Drain phase (default 6s)."); }
                                 }
                             }
                             UnitInput {
-                                text <=> root.form.scheduler_aimd_cooldown_secs;
-                                placeholder: "3";
+                                text <=> root.form.scheduler_bbr_drain_stable_secs;
+                                placeholder: "6";
                                 unit_text: "s";
                                 edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                             }
                         }
                     }
 
-                    HorizontalLayout {
-                        spacing: 12px;
-                        VerticalLayout {
-                            spacing: 4px;
-                            Text { text: @tr("Stable Samples Needed:"); color: Theme.text_muted; font-size: 12px;
-                                Tooltip {
-                                    FormTip { text: @tr("Number of consecutive steady speed samples required before making an AIMD decision (default 2)."); }
-                                }
-                            }
-                            UnitInput {
-                                text <=> root.form.scheduler_aimd_samples_needed;
-                                placeholder: "2";
-                                unit_text: @tr("samples");
-                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
+                    VerticalLayout {
+                        spacing: 4px;
+                        Text { text: @tr("BBR Cruise Reprobe Interval:"); color: Theme.text_muted; font-size: 12px;
+                            Tooltip {
+                                FormTip { text: @tr("Base interval in seconds between lightweight Cruise calibration probes (default 30s)."); }
                             }
                         }
-                        VerticalLayout {
-                            spacing: 4px;
-                            Text { text: @tr("Probe Stable Cycles:"); color: Theme.text_muted; font-size: 12px;
-                                Tooltip {
-                                    FormTip { text: @tr("Number of consecutive stable cycles required before probing for thread expansion (default 4)."); }
-                                }
-                            }
-                            UnitInput {
-                                text <=> root.form.scheduler_aimd_probe_stable_cycles;
-                                placeholder: "4";
-                                unit_text: @tr("cycles");
-                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
-                            }
-                        }
-                    }
-
-                    HorizontalLayout {
-                        spacing: 12px;
-                        VerticalLayout {
-                            spacing: 4px;
-                            Text { text: @tr("Decrease Factor:"); color: Theme.text_muted; font-size: 12px;
-                                Tooltip {
-                                    FormTip { text: @tr("Multiplicative decrease multiplier (0.10-0.95) applied to thread count when congestion is detected (default 0.75)."); }
-                                }
-                            }
-                            UnitInput {
-                                text <=> root.form.scheduler_aimd_decrease_factor;
-                                placeholder: "0.75";
-                                unit_text: "mult";
-                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
-                            }
-                        }
-                        VerticalLayout {
-                            spacing: 4px;
-                            Text { text: @tr("Additive Step Ratio:"); color: Theme.text_muted; font-size: 12px;
-                                Tooltip {
-                                    FormTip { text: @tr("Fraction of headroom to add during linear increase (default 0.25)."); }
-                                }
-                            }
-                            UnitInput {
-                                text <=> root.form.scheduler_aimd_step_ratio;
-                                placeholder: "0.25";
-                                unit_text: "ratio";
-                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
-                            }
-                        }
-                    }
-
-                    HorizontalLayout {
-                        spacing: 12px;
-                        VerticalLayout {
-                            spacing: 4px;
-                            Text { text: @tr("Oscillation Threshold:"); color: Theme.text_muted; font-size: 12px;
-                                Tooltip {
-                                    FormTip { text: @tr("Maximum frequency of direction reversals within history window before damping AIMD adjustments (default 3)."); }
-                                }
-                            }
-                            UnitInput {
-                                text <=> root.form.scheduler_aimd_oscillation_threshold;
-                                placeholder: "3";
-                                unit_text: @tr("reversals");
-                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
-                            }
-                        }
-                        VerticalLayout {
-                            spacing: 4px;
-                            Text { text: @tr("Hysteresis Multiplier:"); color: Theme.text_muted; font-size: 12px;
-                                Tooltip {
-                                    FormTip { text: @tr("Damping multiplier for cooldown when oscillation is detected (default 2)."); }
-                                }
-                            }
-                            UnitInput {
-                                text <=> root.form.scheduler_aimd_hysteresis_multiplier;
-                                placeholder: "2";
-                                unit_text: "x";
-                                edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
-                            }
+                        UnitInput {
+                            text <=> root.form.scheduler_bbr_cruise_reprobe_secs;
+                            placeholder: "30";
+                            unit_text: "s";
+                            edited(_v) => { root.form.scheduler_expert_preset_idx = 0; }
                         }
                     }
                 }

@@ -1036,8 +1036,14 @@ msgid "Auto-adjust chunk strategy based on network conditions"
 msgstr ""
 
 
-msgid "Set to 0 to use 50% of the max thread count automatically. The adaptive algorithm never goes below this once reached."
-msgstr ""
+msgid "Set to 0 to allow scaling down to 1 thread automatically. The adaptive algorithm never goes below this once reached."
+msgstr "Set to 0 to allow scaling down to 1 thread automatically. The adaptive algorithm never goes below this once reached."
+
+msgid "Downstream Bandwidth Cap (0 = auto):"
+msgstr "Downstream Bandwidth Cap (0 = auto):"
+
+msgid "Your ISP downstream ceiling in Mbps (e.g. 500 Mbps ≈ 62.5 MB/s). When set, BBR+PCC saturates bandwidth using the minimum threads needed; 0 disables the cap."
+msgstr "Your ISP downstream ceiling in Mbps (e.g. 500 Mbps ≈ 62.5 MB/s). When set, BBR+PCC saturates bandwidth using the minimum threads needed; 0 disables the cap."
 
 
 msgid "DHT discovers peers from the distributed network. Changes apply to the BT session after restart."
@@ -1634,8 +1640,8 @@ msgstr "Open"
 msgid "Expert Scheduling Mode"
 msgstr "Expert Scheduling Mode"
 
-msgid "Fine-tune internal scheduler loop, AIMD dynamic control, chunking, and network transport"
-msgstr "Fine-tune internal scheduler loop, AIMD dynamic control, chunking, and network transport"
+msgid "Fine-tune internal scheduler loop, BBR + PCC dynamic control, chunking, and network transport"
+msgstr "Fine-tune internal scheduler loop, BBR + PCC dynamic control, chunking, and network transport"
 
 msgid "Expert Configuration Preset:"
 msgstr "Expert Configuration Preset:"
@@ -1682,77 +1688,38 @@ msgstr "Shortest Job First"
 msgid "FIFO (First In First Out)"
 msgstr "FIFO (First In First Out)"
 
-msgid "AIMD Dynamic Bandwidth & Thread Control"
-msgstr "AIMD Dynamic Bandwidth & Thread Control"
+msgid "BBR + PCC Dynamic Concurrency Control"
+msgstr "BBR + PCC Dynamic Concurrency Control"
 
-msgid "Degrade Threshold:"
-msgstr "Degrade Threshold:"
+msgid "BBR Target Utilization:"
+msgstr "BBR Target Utilization:"
 
-msgid "Speed drop ratio (0.50-0.99) that triggers thread reduction (default 0.90 = 10% drop from baseline)."
-msgstr "Speed drop ratio (0.50-0.99) that triggers thread reduction (default 0.90 = 10% drop from baseline)."
+msgid "Fraction of downstream bandwidth cap considered saturated (0.50-0.99, default 0.90)."
+msgstr "Fraction of downstream bandwidth cap considered saturated (0.50-0.99, default 0.90)."
 
-msgid "Increase Threshold:"
-msgstr "Increase Threshold:"
+msgid "PCC Thread Cost:"
+msgstr "PCC Thread Cost:"
 
-msgid "Speed ratio relative to baseline (0.70-1.00) required to attempt adding a thread (default 0.95)."
-msgstr "Speed ratio relative to baseline (0.70-1.00) required to attempt adding a thread (default 0.95)."
+msgid "Minimum relative bandwidth gain required to justify adding 1 thread (0.005-0.25, default 0.030)."
+msgstr "Minimum relative bandwidth gain required to justify adding 1 thread (0.005-0.25, default 0.030)."
 
-msgid "Severe Drop Threshold:"
-msgstr "Severe Drop Threshold:"
+msgid "BBR Settling Window:"
+msgstr "BBR Settling Window:"
 
-msgid "Critical speed crash ratio (0.10-0.80) that triggers emergency backoff to minimum threads (default 0.60)."
-msgstr "Critical speed crash ratio (0.10-0.80) that triggers emergency backoff to minimum threads (default 0.60)."
+msgid "Seconds to wait for TCP connections to stabilize after a thread count change (default 2s)."
+msgstr "Seconds to wait for TCP connections to stabilize after a thread count change (default 2s)."
 
-msgid "AIMD Cooldown Window:"
-msgstr "AIMD Cooldown Window:"
+msgid "BBR Drain Stability Window:"
+msgstr "BBR Drain Stability Window:"
 
-msgid "Minimum seconds to wait between thread allocation adjustments (default 3s)."
-msgstr "Minimum seconds to wait between thread allocation adjustments (default 3s)."
+msgid "Stable seconds required before trimming an excess thread in Drain phase (default 6s)."
+msgstr "Stable seconds required before trimming an excess thread in Drain phase (default 6s)."
 
-msgid "Stable Samples Needed:"
-msgstr "Stable Samples Needed:"
+msgid "BBR Cruise Reprobe Interval:"
+msgstr "BBR Cruise Reprobe Interval:"
 
-msgid "Number of consecutive steady speed samples required before making an AIMD decision (default 2)."
-msgstr "Number of consecutive steady speed samples required before making an AIMD decision (default 2)."
-
-msgid "samples"
-msgstr "samples"
-
-msgid "Probe Stable Cycles:"
-msgstr "Probe Stable Cycles:"
-
-msgid "Number of consecutive stable cycles required before probing for thread expansion (default 4)."
-msgstr "Number of consecutive stable cycles required before probing for thread expansion (default 4)."
-
-msgid "cycles"
-msgstr "cycles"
-
-msgid "Decrease Factor:"
-msgstr "Decrease Factor:"
-
-msgid "Multiplicative decrease multiplier (0.10-0.95) applied to thread count when congestion is detected (default 0.75)."
-msgstr "Multiplicative decrease multiplier (0.10-0.95) applied to thread count when congestion is detected (default 0.75)."
-
-msgid "Additive Step Ratio:"
-msgstr "Additive Step Ratio:"
-
-msgid "Fraction of headroom to add during linear increase (default 0.25)."
-msgstr "Fraction of headroom to add during linear increase (default 0.25)."
-
-msgid "Oscillation Threshold:"
-msgstr "Oscillation Threshold:"
-
-msgid "Maximum frequency of direction reversals within history window before damping AIMD adjustments (default 3)."
-msgstr "Maximum frequency of direction reversals within history window before damping AIMD adjustments (default 3)."
-
-msgid "reversals"
-msgstr "reversals"
-
-msgid "Hysteresis Multiplier:"
-msgstr "Hysteresis Multiplier:"
-
-msgid "Damping multiplier for cooldown when oscillation is detected (default 2)."
-msgstr "Damping multiplier for cooldown when oscillation is detected (default 2)."
+msgid "Base interval in seconds between lightweight Cruise calibration probes (default 30s)."
+msgstr "Base interval in seconds between lightweight Cruise calibration probes (default 30s)."
 
 msgid "Chunking, Tail Sprint & Work Stealing"
 msgstr "Chunking, Tail Sprint & Work Stealing"
@@ -2079,35 +2046,23 @@ msgstr "Scheduler tick duration"
 msgid "Max connections per host"
 msgstr "Max connections per host"
 
-msgid "AIMD degrade threshold"
-msgstr "AIMD degrade threshold"
+msgid "Downstream bandwidth cap"
+msgstr "Downstream bandwidth cap"
 
-msgid "AIMD increase threshold"
-msgstr "AIMD increase threshold"
+msgid "BBR target utilization"
+msgstr "BBR target utilization"
 
-msgid "AIMD severe drop threshold"
-msgstr "AIMD severe drop threshold"
+msgid "PCC thread cost"
+msgstr "PCC thread cost"
 
-msgid "AIMD cooldown duration"
-msgstr "AIMD cooldown duration"
+msgid "BBR settling window"
+msgstr "BBR settling window"
 
-msgid "AIMD samples needed"
-msgstr "AIMD samples needed"
+msgid "BBR cruise reprobe interval"
+msgstr "BBR cruise reprobe interval"
 
-msgid "AIMD probe stable cycles"
-msgstr "AIMD probe stable cycles"
-
-msgid "AIMD decrease factor"
-msgstr "AIMD decrease factor"
-
-msgid "AIMD additive step ratio"
-msgstr "AIMD additive step ratio"
-
-msgid "AIMD oscillation threshold"
-msgstr "AIMD oscillation threshold"
-
-msgid "AIMD hysteresis multiplier"
-msgstr "AIMD hysteresis multiplier"
+msgid "BBR drain stability window"
+msgstr "BBR drain stability window"
 
 msgid "Custom chunk size"
 msgstr "Custom chunk size"

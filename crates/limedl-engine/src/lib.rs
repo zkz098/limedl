@@ -25,7 +25,7 @@ use limedl_types::{
     manifest, now_ms, protocol, settings, slot_guard, types, url_rewrite,
 };
 
-pub mod aimd;
+pub mod bbr_pcc;
 pub mod cdn;
 pub mod context;
 pub mod download;

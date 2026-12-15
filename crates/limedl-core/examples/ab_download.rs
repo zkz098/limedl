@@ -70,6 +70,10 @@ struct Args {
     #[arg(long, default_value_t = 1)]
     min_threads_per_task: usize,
 
+    /// Downstream bandwidth cap in Mbps (0 = unlimited/auto).
+    #[arg(long, default_value_t = 0)]
+    downstream_bandwidth_mbps: u64,
+
     /// Max parallel tasks in Traditional mode.
     #[arg(long, default_value_t = 3)]
     traditional_tasks: usize,
@@ -130,6 +134,7 @@ fn build_settings(args: &Args, mode: ModeKind) -> AppSettings {
                 max_threads_per_task: args.max_threads_per_task,
                 min_threads_per_task: args.min_threads_per_task,
                 adaptive_profile: args.profile.into(),
+                downstream_bandwidth_bps: args.downstream_bandwidth_mbps.saturating_mul(125_000),
             },
             chunk_size_strategy: ChunkSizeStrategy::Adaptive,
             ..SchedulerSettings::default()

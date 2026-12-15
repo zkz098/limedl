@@ -474,7 +474,7 @@ impl TaskLifecycle {
     // ── Snapshot building ─────────────────────────────────────────────
 
     /// Build a `DownloadSnapshot` from a managed download, computing speed
-    /// and ETA from AIMD state.
+    /// and ETA from the BBR + PCC controller state.
     pub fn build_snapshot(&self, managed: Arc<ManagedDownload>) -> DownloadSnapshot {
         let core = managed.lock_core();
         let mut snapshot = core.snapshot();
@@ -494,7 +494,7 @@ impl TaskLifecycle {
             } else {
                 Some(snapshot.downloaded_bytes as f64 / elapsed)
             };
-            managed.aimd.lock().last_throughput.or(average_speed)
+            managed.controller.lock().last_throughput.or(average_speed)
         };
         drop(core);
 

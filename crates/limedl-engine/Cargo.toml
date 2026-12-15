@@ -70,7 +70,7 @@ loom = { workspace = true }
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(limedl_loom)'] }
 
-# Pure AIMD arithmetic: no runtime, no server, no seams.
+# Pure BBR + PCC controller arithmetic: no runtime, no server, no seams.
 [[bench]]
-name = "aimd"
+name = "bbr_pcc"
 harness = false

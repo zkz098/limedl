@@ -565,6 +565,9 @@ async fn join_one_worker(
             flush_write_buffer(write_buffer, "cancel").await;
             return Ok(WorkerJoin::Cancelled(cancellation_outcome(managed)));
         }
+        _ = managed.allocation_notify.notified() => {
+            return Ok(WorkerJoin::Recheck);
+        }
         joined = workers.join_next() => joined,
     };
 

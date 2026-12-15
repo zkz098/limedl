@@ -136,6 +136,7 @@ pub fn update_app_settings_from_setup_form(
     }
 
     // ── 调度预设 ──
+    let preserved_cap = settings.scheduler.automatic.downstream_bandwidth_bps;
     match form.scheduler_preset_idx {
         0 => {
             settings.scheduler.mode = SchedulerMode::Automatic;
@@ -144,6 +145,7 @@ pub fn update_app_settings_from_setup_form(
                 max_threads_per_task: 4,
                 min_threads_per_task: 2,
                 adaptive_profile: AdaptiveProfile::Conservative,
+                downstream_bandwidth_bps: preserved_cap,
             };
         }
         1 => {
@@ -153,6 +155,7 @@ pub fn update_app_settings_from_setup_form(
                 max_threads_per_task: 8,
                 min_threads_per_task: 2,
                 adaptive_profile: AdaptiveProfile::Balanced,
+                downstream_bandwidth_bps: preserved_cap,
             };
         }
         2 => {
@@ -162,6 +165,7 @@ pub fn update_app_settings_from_setup_form(
                 max_threads_per_task: 16,
                 min_threads_per_task: 4,
                 adaptive_profile: AdaptiveProfile::Aggressive,
+                downstream_bandwidth_bps: preserved_cap,
             };
         }
         _ => {} // custom: keep current values

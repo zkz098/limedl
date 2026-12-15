@@ -1,7 +1,7 @@
 //! Remote probe and the top-level run loop (single-stream vs chunked).
 
 use super::HttpExecutor;
-use crate::aimd::AimdState;
+use crate::bbr_pcc::BbrPccState;
 use crate::download::{ManagedDownload, RunOutcome, supports_parallelism};
 use crate::error::{DownloadError, Result};
 use crate::file_ops::check_disk_space;
@@ -250,9 +250,9 @@ impl HttpExecutor {
             }
         }
 
-        if plan.refresh_aimd {
-            let mut aimd = managed.lock_aimd();
-            *aimd = AimdState::initial(threads.profile, threads.desired);
+        if plan.refresh_controller {
+            let mut ctrl = managed.lock_controller();
+            *ctrl = BbrPccState::initial(threads.profile, threads.desired);
         }
         dm.rebalance_allocations().await?;
         dm.controls().rebalance_notify.notify_waiters();
@@ -333,7 +333,7 @@ struct ThreadPlan {
 struct RunPlan {
     reset_progress: bool,
     force_single_stream_restart: bool,
-    refresh_aimd: bool,
+    refresh_controller: bool,
 }
 
 /// Write the probe results into the manifest and return the follow-up actions.
@@ -347,7 +347,7 @@ fn apply_probe_to_manifest(
     let mut plan = RunPlan {
         reset_progress: false,
         force_single_stream_restart: false,
-        refresh_aimd: false,
+        refresh_controller: false,
     };
 
     let mut core = managed.lock_core();
@@ -398,7 +398,7 @@ fn apply_probe_to_manifest(
     if manifest.desired_thread_count != threads.desired
         || manifest.adaptive_profile_snapshot != threads.profile
     {
-        plan.refresh_aimd = true;
+        plan.refresh_controller = true;
     }
     manifest.desired_thread_count = threads.desired;
     manifest.adaptive_profile_snapshot = threads.profile;

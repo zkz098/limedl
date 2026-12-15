@@ -10,7 +10,7 @@ use std::time::Duration;
 use reqwest::Url;
 use uuid::Uuid;
 
-use crate::aimd;
+use crate::bbr_pcc;
 use crate::types::{AdaptiveProfile, AppSettings, SchedulerMode, StartDownloadRequest, ThreadMode};
 
 pub const DEFAULT_FIXED_THREADS: usize = 8;
@@ -46,13 +46,15 @@ pub fn resolve_thread_settings(
             ThreadMode::Adaptive => {
                 let profile = settings.scheduler.automatic.adaptive_profile;
                 let max_threads = settings.scheduler.automatic.max_threads_per_task.max(1);
-                let desired = aimd::initial_desired_threads(profile, max_threads);
-                (
-                    ThreadMode::Adaptive,
-                    None,
-                    Some(desired.max(1)),
-                    Some(profile),
-                )
+                let min_threads = settings
+                    .scheduler
+                    .automatic
+                    .min_threads_per_task
+                    .max(1)
+                    .min(max_threads);
+                let desired = bbr_pcc::initial_desired_threads(profile, max_threads)
+                    .clamp(min_threads, max_threads);
+                (ThreadMode::Adaptive, None, Some(desired), Some(profile))
             }
             ThreadMode::Fixed => {
                 let requested = request

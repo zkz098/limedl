@@ -34,9 +34,19 @@ fn flip_combo_index(index: i32) -> i32 {
     if index == 0 { 1 } else { 0 }
 }
 
+const BYTES_PER_SEC_PER_MBPS: u64 = 125_000;
+
 fn format_kib_or_zero(bytes: u64) -> SharedString {
     if bytes > 0 {
         SharedString::from((bytes / 1024).to_string())
+    } else {
+        SharedString::from("0")
+    }
+}
+
+fn format_mbps_or_zero(bps: u64) -> SharedString {
+    if bps > 0 {
+        SharedString::from((bps / BYTES_PER_SEC_PER_MBPS).to_string())
     } else {
         SharedString::from("0")
     }
@@ -111,6 +121,12 @@ fn apply_pos_clamp<T: std::str::FromStr + Ord + Default>(raw: &str, dst: &mut T,
 fn apply_kib(raw: &str, dst_bps: &mut u64) {
     if let Ok(v) = raw.trim().parse::<u64>() {
         *dst_bps = v * 1024;
+    }
+}
+
+fn apply_mbps(raw: &str, dst_bps: &mut u64) {
+    if let Ok(v) = raw.trim().parse::<u64>() {
+        *dst_bps = v.saturating_mul(BYTES_PER_SEC_PER_MBPS);
     }
 }
 
@@ -227,11 +243,17 @@ macro_rules! settings_form_fields {
     (@fill $s_root:ident, $f_root:ident, f64 $group:ident . $field:ident => f64_2dp ($($s:ident).+)) => {
         $f_root.$group.$field = SharedString::from(format!("{:.2}", $s_root.$($s).+));
     };
+    (@fill $s_root:ident, $f_root:ident, f64 $group:ident . $field:ident => f64_3dp ($($s:ident).+)) => {
+        $f_root.$group.$field = SharedString::from(format!("{:.3}", $s_root.$($s).+));
+    };
     (@fill $s_root:ident, $f_root:ident, f64 $group:ident . $field:ident => f64_nz_clamp ($($s:ident).+)) => {
         $f_root.$group.$field = format_non_zero_f64($s_root.$($s).+);
     };
     (@fill $s_root:ident, $f_root:ident, u64 $group:ident . $field:ident => kib ($($s:ident).+)) => {
         $f_root.$group.$field = format_kib_or_zero($s_root.$($s).+);
+    };
+    (@fill $s_root:ident, $f_root:ident, u64 $group:ident . $field:ident => mbps ($($s:ident).+)) => {
+        $f_root.$group.$field = format_mbps_or_zero($s_root.$($s).+);
     };
     (@fill $s_root:ident, $f_root:ident, u32 $group:ident . $field:ident => opt_max ($($s:ident).+)) => {
         $f_root.$group.$field = format_opt_u32($s_root.$($s).+);
@@ -257,11 +279,17 @@ macro_rules! settings_form_fields {
     (@apply $s_root:ident, $f_root:ident, f64 $group:ident . $field:ident => f64_2dp ($($s:ident).+)) => {
         apply_f64_raw(&$f_root.$group.$field, &mut $s_root.$($s).+);
     };
+    (@apply $s_root:ident, $f_root:ident, f64 $group:ident . $field:ident => f64_3dp ($($s:ident).+)) => {
+        apply_f64_raw(&$f_root.$group.$field, &mut $s_root.$($s).+);
+    };
     (@apply $s_root:ident, $f_root:ident, f64 $group:ident . $field:ident => f64_nz_clamp [$lo:expr, $hi:expr] ($($s:ident).+)) => {
         apply_f64_clamp(&$f_root.$group.$field, &mut $s_root.$($s).+, $lo, $hi);
     };
     (@apply $s_root:ident, $f_root:ident, u64 $group:ident . $field:ident => kib ($($s:ident).+)) => {
         apply_kib(&$f_root.$group.$field, &mut $s_root.$($s).+);
+    };
+    (@apply $s_root:ident, $f_root:ident, u64 $group:ident . $field:ident => mbps ($($s:ident).+)) => {
+        apply_mbps(&$f_root.$group.$field, &mut $s_root.$($s).+);
     };
     (@apply $s_root:ident, $f_root:ident, u32 $group:ident . $field:ident => opt_max [$max:expr] ($($s:ident).+)) => {
         apply_opt_u32_max(&$f_root.$group.$field, &mut $s_root.$($s).+, $max);
@@ -346,6 +374,7 @@ settings_form_fields! {
     usize scheduler.scheduler_max_parallel_threads (SchedulerMaxParallelThreads) => pos_max[128] (scheduler.automatic.max_parallel_threads) = "13";
     usize scheduler.scheduler_max_threads_per_task (SchedulerMaxThreadsPerTask) => pos_max[64] (scheduler.automatic.max_threads_per_task) = "13";
     usize scheduler.scheduler_min_threads_per_task (SchedulerMinThreadsPerTask) = "13";
+    u64   scheduler.scheduler_downstream_bandwidth_mbps (SchedulerDownstreamBandwidthMbps) => mbps (scheduler.automatic.downstream_bandwidth_bps) = "13";
     idx   scheduler.scheduler_adaptive_profile_idx = flip;
     idx   scheduler.scheduler_chunk_strategy_idx = flip;
     bool  scheduler.scheduler_tail_sprint => direct (scheduler.tail_sprint_enabled) = flip;
@@ -355,16 +384,11 @@ settings_form_fields! {
     u64   scheduler.scheduler_tick_ms (SchedulerTickMs) => direct (scheduler.expert.scheduler_tick_ms) = "13";
     usize scheduler.scheduler_max_connections_per_host (SchedulerMaxConnectionsPerHost) => direct (scheduler.expert.max_connections_per_host) = "13";
     idx   scheduler.scheduler_queue_sort_strategy_idx = flip;
-    f64   scheduler.scheduler_aimd_degrade_threshold (SchedulerAimdDegradeThreshold) => f64_2dp (scheduler.expert.aimd_degrade_threshold) = "0.31";
-    f64   scheduler.scheduler_aimd_increase_threshold (SchedulerAimdIncreaseThreshold) => f64_2dp (scheduler.expert.aimd_increase_threshold) = "0.31";
-    f64   scheduler.scheduler_aimd_severe_drop_threshold (SchedulerAimdSevereDropThreshold) => f64_2dp (scheduler.expert.aimd_severe_drop_threshold) = "0.31";
-    u64   scheduler.scheduler_aimd_cooldown_secs (SchedulerAimdCooldownSecs) => direct (scheduler.expert.aimd_cooldown_secs) = "13";
-    u32   scheduler.scheduler_aimd_samples_needed (SchedulerAimdSamplesNeeded) => direct (scheduler.expert.aimd_samples_needed) = "13";
-    u32   scheduler.scheduler_aimd_probe_stable_cycles (SchedulerAimdProbeStableCycles) => direct (scheduler.expert.aimd_probe_stable_cycles) = "13";
-    f64   scheduler.scheduler_aimd_decrease_factor (SchedulerAimdDecreaseFactor) => f64_2dp (scheduler.expert.aimd_decrease_factor) = "0.31";
-    f64   scheduler.scheduler_aimd_step_ratio (SchedulerAimdStepRatio) => f64_2dp (scheduler.expert.aimd_step_ratio) = "0.31";
-    u32   scheduler.scheduler_aimd_oscillation_threshold (SchedulerAimdOscillationThreshold) => direct (scheduler.expert.aimd_oscillation_threshold) = "13";
-    u32   scheduler.scheduler_aimd_hysteresis_multiplier (SchedulerAimdHysteresisMultiplier) => direct (scheduler.expert.aimd_hysteresis_multiplier) = "13";
+    f64   scheduler.scheduler_bbr_target_utilization (SchedulerBbrTargetUtilization) => f64_2dp (scheduler.expert.bbr_target_utilization) = "0.77";
+    f64   scheduler.scheduler_pcc_utility_cost_per_thread (SchedulerPccUtilityCostPerThread) => f64_3dp (scheduler.expert.pcc_utility_cost_per_thread) = "0.045";
+    u64   scheduler.scheduler_bbr_settling_secs (SchedulerBbrSettlingSecs) => direct (scheduler.expert.bbr_settling_secs) = "13";
+    u64   scheduler.scheduler_bbr_cruise_reprobe_secs (SchedulerBbrCruiseReprobeSecs) => direct (scheduler.expert.bbr_cruise_reprobe_secs) = "13";
+    u64   scheduler.scheduler_bbr_drain_stable_secs (SchedulerBbrDrainStableSecs) => direct (scheduler.expert.bbr_drain_stable_secs) = "13";
     u64   scheduler.scheduler_custom_chunk_size_mb (SchedulerCustomChunkSizeMb) => direct (scheduler.expert.custom_chunk_size_mb) = "13";
     u64   scheduler.scheduler_tail_sprint_stall_window_secs (SchedulerTailSprintStallWindowSecs) => direct (scheduler.expert.tail_sprint_stall_window_secs) = "13";
     u64   scheduler.scheduler_tail_sprint_min_split_size_mb (SchedulerTailSprintMinSplitSizeMb) => direct (scheduler.expert.tail_sprint_min_split_size_mb) = "13";

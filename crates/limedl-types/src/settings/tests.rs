@@ -76,7 +76,7 @@ fn test_normalize_proxy_manual_url_trimmed() {
 // -----------------------------------------------------------------------
 #[test]
 fn test_normalize_min_threads_zero_with_max_eight() {
-    assert_eq!(normalize_min_threads(0, 8), 4);
+    assert_eq!(normalize_min_threads(0, 8), 1);
 }
 
 #[test]
@@ -1027,4 +1027,50 @@ fn normalize_user_agent_newline_in_value_err() {
     let input = "MyAgent\n/1.0";
     let err = normalize_user_agent(input).unwrap_err();
     assert!(matches!(err, DownloadError::InvalidResponse(_)));
+}
+
+// -----------------------------------------------------------------------
+// BBR + PCC expert settings & downstream bandwidth cap
+// -----------------------------------------------------------------------
+#[test]
+fn normalize_expert_bbr_pcc_clamps_and_handles_non_finite() {
+    let input = ExpertSchedulerSettings {
+        bbr_target_utilization: f64::NAN,
+        pcc_utility_cost_per_thread: f64::INFINITY,
+        bbr_settling_secs: 0,
+        bbr_cruise_reprobe_secs: 999,
+        bbr_drain_stable_secs: 1,
+        ..ExpertSchedulerSettings::default()
+    };
+    let normalized = normalize_expert_settings(input);
+    assert!((normalized.bbr_target_utilization - 0.90).abs() < 1e-9);
+    assert!((normalized.pcc_utility_cost_per_thread - 0.03).abs() < 1e-9);
+    assert_eq!(normalized.bbr_settling_secs, 1);
+    assert_eq!(normalized.bbr_cruise_reprobe_secs, 300);
+    assert_eq!(normalized.bbr_drain_stable_secs, 2);
+
+    let clamped = normalize_expert_settings(ExpertSchedulerSettings {
+        bbr_target_utilization: 1.5,
+        pcc_utility_cost_per_thread: 0.0001,
+        bbr_settling_secs: 99,
+        bbr_cruise_reprobe_secs: 1,
+        bbr_drain_stable_secs: 120,
+        ..ExpertSchedulerSettings::default()
+    });
+    assert!((clamped.bbr_target_utilization - 0.99).abs() < 1e-9);
+    assert!((clamped.pcc_utility_cost_per_thread - 0.005).abs() < 1e-9);
+    assert_eq!(clamped.bbr_settling_secs, 30);
+    assert_eq!(clamped.bbr_cruise_reprobe_secs, 5);
+    assert_eq!(clamped.bbr_drain_stable_secs, 60);
+}
+
+#[test]
+fn normalize_settings_preserves_downstream_bandwidth_bps() {
+    let mut input = AppSettings::default();
+    input.scheduler.automatic.downstream_bandwidth_bps = 125_000_000;
+    let out = normalize_settings(input).unwrap();
+    assert_eq!(
+        out.scheduler.automatic.downstream_bandwidth_bps,
+        125_000_000
+    );
 }

@@ -85,6 +85,7 @@ async fn multi_download_fairness_under_limited_threads() -> TestResult {
                 max_threads_per_task: 4,
                 min_threads_per_task: 1,
                 adaptive_profile: Default::default(),
+                downstream_bandwidth_bps: 0,
             },
             ..SchedulerSettings::default()
         },
@@ -175,6 +176,7 @@ async fn mixed_thread_mode_downloads_coexist() -> TestResult {
                     max_threads_per_task: 4,
                     min_threads_per_task: 1,
                     adaptive_profile: Default::default(),
+                    downstream_bandwidth_bps: 0,
                 },
                 ..SchedulerSettings::default()
             },

@@ -113,38 +113,45 @@ pub(super) fn rebalance_traditional(
     let mut running_hdd = 0usize;
     let mut host_caps = HostCapTracker::new(effective_max_connections_per_host(settings));
     for managed in entries {
-        let mut core = managed.lock_core();
-        let manifest = &mut core.manifest;
-        if is_terminal_state(manifest.state) {
-            manifest.allocated_thread_count = Some(0);
-            manifest.connection_count = 0;
-            continue;
-        }
+        let changed = {
+            let mut core = managed.lock_core();
+            let manifest = &mut core.manifest;
+            let prev_allocation = manifest.allocated_thread_count.unwrap_or(0);
+            if is_terminal_state(manifest.state) {
+                manifest.allocated_thread_count = Some(0);
+                manifest.connection_count = 0;
+                continue;
+            }
 
-        let is_hdd = disk_types
-            .get(&manifest.id)
-            .copied()
-            .unwrap_or(DiskType::Ssd)
-            == DiskType::Hdd;
-        let hdd_allowed = !is_hdd || running_hdd < max_parallel_hdd;
+            let is_hdd = disk_types
+                .get(&manifest.id)
+                .copied()
+                .unwrap_or(DiskType::Ssd)
+                == DiskType::Hdd;
+            let hdd_allowed = !is_hdd || running_hdd < max_parallel_hdd;
 
-        if running < settings.scheduler.traditional.max_parallel_tasks && hdd_allowed {
-            let allocation = effective_allocation_cap(manifest, settings).max(1);
-            let allocation = host_caps.grant(manifest, allocation);
+            if running < settings.scheduler.traditional.max_parallel_tasks && hdd_allowed {
+                let allocation = effective_allocation_cap(manifest, settings).max(1);
+                let allocation = host_caps.grant(manifest, allocation);
 
-            if allocation > 0 {
-                set_downloading(manifest, allocation);
-                running = running.saturating_add(1);
-                if is_hdd {
-                    running_hdd = running_hdd.saturating_add(1);
+                if allocation > 0 {
+                    set_downloading(manifest, allocation);
+                    running = running.saturating_add(1);
+                    if is_hdd {
+                        running_hdd = running_hdd.saturating_add(1);
+                    }
+                } else {
+                    set_queued(manifest);
                 }
             } else {
                 set_queued(manifest);
             }
-        } else {
-            set_queued(manifest);
+            manifest.updated_at_ms = now_ms();
+            manifest.allocated_thread_count.unwrap_or(0) != prev_allocation
+        };
+        if changed {
+            managed.allocation_notify.notify_one();
         }
-        manifest.updated_at_ms = now_ms();
     }
 }
 
@@ -186,22 +193,29 @@ pub(super) fn rebalance_automatic(
     update_waiting_passes(&candidates, &allocations, state);
 
     for managed in all_downloads {
-        let mut core = managed.lock_core();
-        let manifest = &mut core.manifest;
-        let allocation = allocations.get(&manifest.id).copied().unwrap_or(0);
-        if is_terminal_state(manifest.state) {
-            manifest.allocated_thread_count = Some(0);
-            manifest.connection_count = 0;
-        } else if allocation == 0 {
-            set_queued(manifest);
-        } else {
-            manifest.allocated_thread_count = Some(allocation);
-            manifest.connection_count = allocation;
-            if manifest.state != DownloadState::Retrying {
-                manifest.state = DownloadState::Downloading;
+        let changed = {
+            let mut core = managed.lock_core();
+            let manifest = &mut core.manifest;
+            let prev_allocation = manifest.allocated_thread_count.unwrap_or(0);
+            let allocation = allocations.get(&manifest.id).copied().unwrap_or(0);
+            if is_terminal_state(manifest.state) {
+                manifest.allocated_thread_count = Some(0);
+                manifest.connection_count = 0;
+            } else if allocation == 0 {
+                set_queued(manifest);
+            } else {
+                manifest.allocated_thread_count = Some(allocation);
+                manifest.connection_count = allocation;
+                if manifest.state != DownloadState::Retrying {
+                    manifest.state = DownloadState::Downloading;
+                }
             }
+            manifest.updated_at_ms = now_ms();
+            manifest.allocated_thread_count.unwrap_or(0) != prev_allocation
+        };
+        if changed {
+            managed.allocation_notify.notify_one();
         }
-        manifest.updated_at_ms = now_ms();
     }
 }
 

@@ -6,7 +6,7 @@ use futures_util::StreamExt;
 use reqwest::Response;
 
 use super::chunk_steal_sync::{FlushOutcome, claim_clamped_batch_len};
-use super::worker::{ChunkWorkerCtx, FetchSegmentError, SegmentBody};
+use super::worker::{ChunkWorkerCtx, FetchSegmentError, SegmentBody, current_allocation};
 use super::{BatchLimiter, MICRO_BATCH_MAX_INTERVAL, ProgressThrottle};
 use crate::checksum::hash_slices;
 use crate::download::{
@@ -242,6 +242,15 @@ impl ChunkWorkerCtx {
                 batch_start_offset = *current;
                 last_flush = std::time::Instant::now();
                 clamped_on_flush = clamped;
+
+                // Lossless mid-chunk scale-down: once the micro-batch has been flushed
+                // and credited, excess workers release their chunk claim promptly.
+                let alloc = current_allocation(&self.managed);
+                if alloc == 0 || self.worker_id >= alloc {
+                    batch.flush(&self.rate_limiter).await;
+                    self.release(chunk_idx);
+                    return Ok(SegmentBody::Stop(ChunkWorkerOutcome::Finished));
+                }
             }
 
             if reached_dynamic_end || clamped_on_flush {

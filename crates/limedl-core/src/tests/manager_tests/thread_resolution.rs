@@ -129,8 +129,8 @@ fn resolve_automatic_adaptive_balanced() {
     let (mode, requested, desired, profile) = resolve_thread_settings(&settings, &request, true);
     assert_eq!(mode, ThreadMode::Adaptive);
     assert_eq!(requested, None);
-    // Balanced → initial_desired_threads(Balanced, 8) = 6
-    assert_eq!(desired, Some(6));
+    // Balanced → initial_desired_threads(Balanced, 8) = 2
+    assert_eq!(desired, Some(2));
     assert_eq!(profile, Some(AdaptiveProfile::Balanced));
 }
 
@@ -156,8 +156,8 @@ fn resolve_automatic_adaptive_conservative() {
     };
     let (mode, _, desired, profile) = resolve_thread_settings(&settings, &request, true);
     assert_eq!(mode, ThreadMode::Adaptive);
-    // Conservative → initial_desired_threads(Conservative, 8) = 4
-    assert_eq!(desired, Some(4));
+    // Conservative → initial_desired_threads(Conservative, 8) = 1
+    assert_eq!(desired, Some(1));
     assert_eq!(profile, Some(AdaptiveProfile::Conservative));
 }
 
@@ -183,8 +183,8 @@ fn resolve_automatic_adaptive_aggressive() {
     };
     let (mode, _, desired, profile) = resolve_thread_settings(&settings, &request, true);
     assert_eq!(mode, ThreadMode::Adaptive);
-    // Aggressive → initial_desired_threads(Aggressive, 8) = 8
-    assert_eq!(desired, Some(8));
+    // Aggressive → initial_desired_threads(Aggressive, 8) = 4
+    assert_eq!(desired, Some(4));
     assert_eq!(profile, Some(AdaptiveProfile::Aggressive));
 }
 
@@ -237,7 +237,7 @@ fn resolve_automatic_adaptive_zero_max_threads_clamped() {
     };
     let (mode, _, desired, profile) = resolve_thread_settings(&settings, &request, true);
     assert_eq!(mode, ThreadMode::Adaptive);
-    // Balanced→(1*0.75).ceil()=1, cap=max(0,1)=1
+    // Balanced→2.min(1)=1, cap=max(0,1)=1
     assert_eq!(desired, Some(1));
     assert_eq!(profile, Some(AdaptiveProfile::Balanced));
 }

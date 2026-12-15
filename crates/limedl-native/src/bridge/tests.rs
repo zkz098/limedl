@@ -102,6 +102,7 @@ fn test_setup_form_scheduler_presets() {
         max_threads_per_task: 4,
         min_threads_per_task: 2,
         adaptive_profile: AdaptiveProfile::Conservative,
+        downstream_bandwidth_bps: 0,
     };
     let form = app_settings_to_setup_form(&s, Language::EnUs);
     assert_eq!(form.scheduler_preset_idx, 0);
@@ -1246,11 +1247,16 @@ fn test_scheduler_expert_settings_roundtrip() {
     let mut target = AppSettings::default();
     let mut edited = form;
     edited.scheduler.scheduler_tick_ms = slint::SharedString::from("60");
-    edited.scheduler.scheduler_aimd_decrease_factor = slint::SharedString::from("0.88");
+    edited.scheduler.scheduler_pcc_utility_cost_per_thread = slint::SharedString::from("0.125");
+    edited.scheduler.scheduler_downstream_bandwidth_mbps = slint::SharedString::from("500");
     update_app_settings_from_form(&mut target, &edited, Language::EnUs).unwrap();
     assert!(target.scheduler.expert_mode);
     assert_eq!(target.scheduler.expert.scheduler_tick_ms, 60);
-    assert!((target.scheduler.expert.aimd_decrease_factor - 0.88).abs() < 1e-6);
+    assert!((target.scheduler.expert.pcc_utility_cost_per_thread - 0.125).abs() < 1e-6);
+    assert_eq!(
+        target.scheduler.automatic.downstream_bandwidth_bps,
+        500 * 125_000
+    );
     assert_eq!(
         target.scheduler.expert.queue_sort_strategy,
         QueueSortStrategy::ShortestJobFirst

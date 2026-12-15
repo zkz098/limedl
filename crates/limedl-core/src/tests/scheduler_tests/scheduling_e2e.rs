@@ -19,6 +19,7 @@ async fn automatic_mode_prioritizes_larger_file() -> TestResult {
                 max_threads_per_task: 3,
                 min_threads_per_task: 0,
                 adaptive_profile: Default::default(),
+                downstream_bandwidth_bps: 0,
             },
             ..SchedulerSettings::default()
         },
@@ -58,10 +59,10 @@ async fn automatic_mode_prioritizes_larger_file() -> TestResult {
 }
 
 /// Regression test: `update_adaptive_targets` used to return early whenever
-/// `proxy.mode != Disabled`, freezing AIMD (and, silently, overclock mode,
-/// which lives behind the same guard) for every proxied download.  The bail-out
-/// was a leftover from the removed network-learning feature that the tuner was
-/// originally coupled to.
+/// `proxy.mode != Disabled`, freezing the adaptive controller (and, silently,
+/// overclock mode, which lives behind the same guard) for every proxied download.
+/// The bail-out was a leftover from the removed network-learning feature that
+/// the tuner was originally coupled to.
 ///
 /// Also pins that a tuned target is mirrored into the snapshot right away
 /// instead of waiting for the next `rebalance_allocations`.
@@ -82,6 +83,7 @@ async fn adaptive_targets_apply_when_proxy_is_enabled() -> TestResult {
             max_threads_per_task: 4,
             min_threads_per_task: 1,
             adaptive_profile: AdaptiveProfile::Balanced,
+            downstream_bandwidth_bps: 0,
         },
         ..SchedulerSettings::default()
     };
@@ -102,7 +104,7 @@ async fn adaptive_targets_apply_when_proxy_is_enabled() -> TestResult {
 
     // Wait for the transfer to run *and* make progress: the executor's earlier
     // metadata phase re-applies the profile-derived target and may rebuild the
-    // AIMD state, so only poke the tuner once bytes are actually flowing.
+    // controller state, so only poke the tuner once bytes are actually flowing.
     let deadline = tokio::time::Instant::now() + Duration::from_secs(30);
     loop {
         let status = manager.status(&id.to_string()).await?;
@@ -112,7 +114,7 @@ async fn adaptive_targets_apply_when_proxy_is_enabled() -> TestResult {
         {
             assert_eq!(
                 status.desired_thread_count,
-                Some(3),
+                Some(2),
                 "expected the untuned Balanced initial target"
             );
             break;
@@ -137,8 +139,7 @@ async fn adaptive_targets_apply_when_proxy_is_enabled() -> TestResult {
         })
         .await?;
 
-    // Make the next sample look like a steep throughput drop: the tuner must
-    // react with a multiplicative decrease (Balanced: 3 → 2).
+    // Arm a retry penalty so the BBR + PCC controller must step down (Balanced: 2 → 1).
     let managed = {
         let downloads = manager.downloads.read().await;
         downloads
@@ -147,10 +148,10 @@ async fn adaptive_targets_apply_when_proxy_is_enabled() -> TestResult {
             .ok_or("managed download missing")?
     };
     {
-        let mut aimd = managed.lock_aimd();
-        aimd.last_throughput = Some(1e12);
-        aimd.cooldown_until = None;
-        aimd.hysteresis_lock_until = None;
+        let mut ctrl = managed.lock_controller();
+        ctrl.recent_penalty = true;
+        ctrl.settling_until = None;
+        ctrl.last_sample_at = Some(std::time::Instant::now() - Duration::from_secs(2));
     }
 
     manager.scheduler.update_adaptive_targets(&manager).await?;
@@ -161,8 +162,8 @@ async fn adaptive_targets_apply_when_proxy_is_enabled() -> TestResult {
         let core = managed.lock_core();
         assert_eq!(
             core.manifest.desired_thread_count,
-            Some(2),
-            "AIMD must keep tuning while a proxy is configured (Balanced: 3 → 2), got {:?}",
+            Some(1),
+            "BBR + PCC must keep tuning while a proxy is configured (Balanced: 2 → 1), got {:?}",
             core.manifest.desired_thread_count,
         );
     }
@@ -170,7 +171,7 @@ async fn adaptive_targets_apply_when_proxy_is_enabled() -> TestResult {
     let tuned = manager.status(&id.to_string()).await?;
     assert_eq!(
         tuned.desired_thread_count,
-        Some(2),
+        Some(1),
         "the tuned target must be mirrored into the snapshot immediately, got {:?}",
         tuned.desired_thread_count,
     );
@@ -180,7 +181,7 @@ async fn adaptive_targets_apply_when_proxy_is_enabled() -> TestResult {
     let allocated = manager.status(&id.to_string()).await?;
     assert_eq!(
         allocated.allocated_thread_count,
-        Some(2),
+        Some(1),
         "the allocation must follow the tuned target, got {:?}",
         allocated.allocated_thread_count,
     );
@@ -311,6 +312,7 @@ async fn automatic_active_set_stays_stable_with_many_queued_tasks() -> TestResul
                     max_threads_per_task: 1,
                     min_threads_per_task: 1,
                     adaptive_profile: AdaptiveProfile::Balanced,
+                    downstream_bandwidth_bps: 0,
                 },
                 ..SchedulerSettings::default()
             },

@@ -2,7 +2,7 @@
 //!
 //! The harness used to live at `crates/limedl-core/benches/common/mod.rs`,
 //! because `limedl-core` was the only crate that had benchmarks. After the
-//! crate split the benchmarks describe three different layers — AIMD
+//! crate split the benchmarks describe four different layers — BBR+PCC
 //! (`limedl-engine`), the token bucket (`limedl-http`), the buffer pool
 //! (`limedl-disk`) and one end-to-end download (`limedl-core`) — and a
 //! `mod common;` copy per crate would have been the fourth variant of the same

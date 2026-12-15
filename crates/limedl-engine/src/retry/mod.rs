@@ -2,7 +2,7 @@
 //!
 //! Extracted from `manager.rs` to reduce the god object. Contains:
 //! - `request_with_retry()` — wraps HTTP requests with retry logic and exponential backoff
-//! - `register_retry_penalty()` — records a penalty in the AIMD state after a retry failure
+//! - `register_retry_penalty()` — records a penalty in the controller state after a retry failure
 //! - `backoff_delay()` — computes the base delay for retry attempts
 //! - `jittered_backoff_delay()` — the delay actually slept, spread by up to 25%
 
@@ -153,7 +153,7 @@ async fn backoff_or_cancel(token: &CancellationToken, attempt: u32) -> Result<()
 /// Records a retry penalty on a managed download.
 ///
 /// Sets the manifest state to `Retrying`, records the error message, and marks
-/// a penalty on the AIMD state for backpressure on connection concurrency.
+/// a penalty on the BBR+PCC controller state for concurrency backoff.
 pub fn register_retry_penalty(managed: &Arc<ManagedDownload>, error: String) {
     {
         let mut core = managed.lock_core();
@@ -161,9 +161,9 @@ pub fn register_retry_penalty(managed: &Arc<ManagedDownload>, error: String) {
         core.manifest.error = Some(error);
         core.manifest.updated_at_ms = now_ms();
     }
-    let mut aimd = managed.lock_aimd();
-    aimd.recent_penalty = true;
-    aimd.penalty_count = aimd.penalty_count.saturating_add(1);
+    let mut ctrl = managed.lock_controller();
+    ctrl.recent_penalty = true;
+    ctrl.penalty_count = ctrl.penalty_count.saturating_add(1);
 }
 
 /// Computes an exponential backoff delay for the given retry attempt with custom base and cap.

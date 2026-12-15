@@ -24,7 +24,7 @@ use reqwest::Body;
 use tokio::sync::Notify;
 use tokio_util::sync::CancellationToken;
 
-use crate::aimd::AimdState;
+use crate::bbr_pcc::BbrPccState;
 use crate::download::DownloadCore;
 use crate::error::DownloadError;
 use crate::manifest::Manifest;
@@ -105,8 +105,10 @@ fn make_managed() -> Arc<crate::download::ManagedDownload> {
             chunks: vec![],
         })),
         runtime: ParkingMutex::new(None),
-        aimd: ParkingMutex::new(AimdState::default()),
+        controller: ParkingMutex::new(BbrPccState::default()),
         stop_notify: Notify::new(),
+        allocation_notify: Notify::new(),
+        active_workers: std::sync::atomic::AtomicUsize::new(0),
         pieces: ParkingMutex::new(None),
     })
 }
@@ -554,8 +556,8 @@ async fn transport_error_retries_and_exhausts() -> TestResult {
 /// updated:
 /// - `snapshot.state` → `DownloadState::Retrying`
 /// - `snapshot.error` contains the error description
-/// - `aimd.recent_penalty` is set
-/// - `aimd.penalty_count` is incremented
+/// - `controller.recent_penalty` is set
+/// - `controller.penalty_count` is incremented
 #[tokio::test]
 async fn retry_state_is_updated_on_managed_download() -> TestResult {
     let factory = || async { Ok(make_response(503)) };
@@ -590,21 +592,21 @@ async fn retry_state_is_updated_on_managed_download() -> TestResult {
         "manifest should be in Retrying state"
     );
 
-    // Check AIMD state
-    let aimd = managed.lock_aimd();
+    // Check controller state
+    let ctrl = managed.lock_controller();
     assert!(
-        aimd.recent_penalty,
-        "AIMD recent_penalty should be set after retry"
+        ctrl.recent_penalty,
+        "controller recent_penalty should be set after retry"
     );
     assert_eq!(
-        aimd.penalty_count, 1,
-        "AIMD penalty_count should be 1 after one retry"
+        ctrl.penalty_count, 1,
+        "controller penalty_count should be 1 after one retry"
     );
 
     Ok(())
 }
 
-/// Verifies that AIMD penalty count increments across multiple retries.
+/// Verifies that controller penalty count increments across multiple retries.
 #[tokio::test]
 async fn retry_penalty_count_accumulates() -> TestResult {
     let factory = || async { Ok(make_response(503)) };
@@ -618,12 +620,12 @@ async fn retry_penalty_count_accumulates() -> TestResult {
     // With max_retries = 3 we get 3 retry penalties recorded.
     // (The initial attempt fails → retry #1 penalty, retry #1 fails → retry #2 penalty,
     //  retry #2 fails → retry #3 penalty, retry #3 fails → final error, no more retries)
-    let aimd = managed.lock_aimd();
+    let ctrl = managed.lock_controller();
     assert_eq!(
-        aimd.penalty_count, 3,
-        "AIMD penalty_count should equal number of retries = 3"
+        ctrl.penalty_count, 3,
+        "controller penalty_count should equal number of retries = 3"
     );
-    assert!(aimd.recent_penalty);
+    assert!(ctrl.recent_penalty);
 
     Ok(())
 }

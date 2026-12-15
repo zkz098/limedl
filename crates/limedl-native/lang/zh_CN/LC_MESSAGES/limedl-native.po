@@ -1022,8 +1022,14 @@ msgstr "保守更偏节制线程，平衡兼顾开销与速度，激进优先追
 msgid "Auto-adjust chunk strategy based on network conditions"
 msgstr "根据网络状况自动调整分块策略"
 
-msgid "Set to 0 to use 50% of the max thread count automatically. The adaptive algorithm never goes below this once reached."
-msgstr "设为 0 则自动取最大线程数的 50%。到达最低值后自适应算法不会继续减线程。"
+msgid "Set to 0 to allow scaling down to 1 thread automatically. The adaptive algorithm never goes below this once reached."
+msgstr "设为 0 允许自动下探至最低 1 线程。到达最低值后自适应算法不会继续减线程。"
+
+msgid "Downstream Bandwidth Cap (0 = auto):"
+msgstr "下行带宽上限 (0 = 自动):"
+
+msgid "Your ISP downstream ceiling in Mbps (e.g. 500 Mbps ≈ 62.5 MB/s). When set, BBR+PCC saturates bandwidth using the minimum threads needed; 0 disables the cap."
+msgstr "您的宽带下行上限（Mbps，例如 500 Mbps ≈ 62.5 MB/s）。配置后 BBR+PCC 会以最少线程跑满该带宽；设为 0 则不设上限。"
 
 msgid "DHT discovers peers from the distributed network. Changes apply to the BT session after restart."
 msgstr "DHT 会从分布式网络发现 Peer；修改后会在下次启动的 BT 会话中生效。"
@@ -1593,8 +1599,8 @@ msgstr "打开"
 msgid "Expert Scheduling Mode"
 msgstr "专家调度模式"
 
-msgid "Fine-tune internal scheduler loop, AIMD dynamic control, chunking, and network transport"
-msgstr "精细调优调度器主循环、AIMD 动态调速、分块策略以及底层网络传输参数"
+msgid "Fine-tune internal scheduler loop, BBR + PCC dynamic control, chunking, and network transport"
+msgstr "精细调优调度器主循环、BBR + PCC 动态并发控制、分块策略以及底层网络传输参数"
 
 msgid "Expert Configuration Preset:"
 msgstr "专家配置预设:"
@@ -1641,77 +1647,38 @@ msgstr "短任务优先 (SJF)"
 msgid "FIFO (First In First Out)"
 msgstr "先进先出 (FIFO)"
 
-msgid "AIMD Dynamic Bandwidth & Thread Control"
-msgstr "AIMD 动态调速与增减容控制"
+msgid "BBR + PCC Dynamic Concurrency Control"
+msgstr "BBR + PCC 动态并发控制"
 
-msgid "Degrade Threshold:"
-msgstr "吞吐回落阈值:"
+msgid "BBR Target Utilization:"
+msgstr "BBR 目标利用率:"
 
-msgid "Speed drop ratio (0.50-0.99) that triggers thread reduction (default 0.90 = 10% drop from baseline)."
-msgstr "触发线程缩容的速度回落比例（默认 0.90，即跌破基准速度的 90% 或下跌超过 10% 时减容）。"
+msgid "Fraction of downstream bandwidth cap considered saturated (0.50-0.99, default 0.90)."
+msgstr "判定为跑满下行带宽上限的目标比例（0.50-0.99，默认 0.90）。"
 
-msgid "Increase Threshold:"
-msgstr "增容探测阈值:"
+msgid "PCC Thread Cost:"
+msgstr "PCC 单线程边际成本:"
 
-msgid "Speed ratio relative to baseline (0.70-1.00) required to attempt adding a thread (default 0.95)."
-msgstr "尝试探测试探性增容所需的吞吐量比率（默认 0.95，即当前速度达到基准的 95% 时允许加线程）。"
+msgid "Minimum relative bandwidth gain required to justify adding 1 thread (0.005-0.25, default 0.030)."
+msgstr "每增加 1 个线程所需带来的最低相对带宽收益（0.005-0.25，默认 0.030）。"
 
-msgid "Severe Drop Threshold:"
-msgstr "剧烈下跌阈值:"
+msgid "BBR Settling Window:"
+msgstr "BBR 稳定观察窗口:"
 
-msgid "Critical speed crash ratio (0.10-0.80) that triggers emergency backoff to minimum threads (default 0.60)."
-msgstr "触发紧急避险减容的暴跌阈值（默认 0.60，即速度跌破 60% 时立即回退到最低基础线程）。"
+msgid "Seconds to wait for TCP connections to stabilize after a thread count change (default 2s)."
+msgstr "调整线程数后等待 TCP 连接与吞吐稳定下来的秒数（默认 2 秒）。"
 
-msgid "AIMD Cooldown Window:"
-msgstr "AIMD 冷却时长:"
+msgid "BBR Drain Stability Window:"
+msgstr "BBR 精简前稳定窗口:"
 
-msgid "Minimum seconds to wait between thread allocation adjustments (default 3s)."
-msgstr "两次线程调配决策之间的强制冷静期（默认 3 秒），防止网络波动引起剧烈振荡。"
+msgid "Stable seconds required before trimming an excess thread in Drain phase (default 6s)."
+msgstr "进入 Drain 精简阶段后，在尝试裁剪多余线程前需保持稳定的秒数（默认 6 秒）。"
 
-msgid "Stable Samples Needed:"
-msgstr "所需稳定样本数:"
+msgid "BBR Cruise Reprobe Interval:"
+msgstr "BBR 巡航重探间隔:"
 
-msgid "Number of consecutive steady speed samples required before making an AIMD decision (default 2)."
-msgstr "触发 AIMD 决策所需的连续稳定采样周期数（默认 2 个采样点）。"
-
-msgid "samples"
-msgstr "个样本"
-
-msgid "Probe Stable Cycles:"
-msgstr "增容探测稳定周期:"
-
-msgid "Number of consecutive stable cycles required before probing for thread expansion (default 4)."
-msgstr "在平稳运行状态下，主动发起探索性加线程探测所需的连续稳定周期数（默认 4 个周期）。"
-
-msgid "cycles"
-msgstr "个周期"
-
-msgid "Decrease Factor:"
-msgstr "乘法减速乘数:"
-
-msgid "Multiplicative decrease multiplier (0.10-0.95) applied to thread count when congestion is detected (default 0.75)."
-msgstr "检测到网络拥塞时线程数乘法减小的衰减系数（默认 0.75，即缩容保留当前线程的 75%）。"
-
-msgid "Additive Step Ratio:"
-msgstr "加法探测步长比率:"
-
-msgid "Fraction of headroom to add during linear increase (default 0.25)."
-msgstr "线性增容探测时单次增加线程占剩余可用空间的比例（默认 0.25）。"
-
-msgid "Oscillation Threshold:"
-msgstr "振荡抑制阈值:"
-
-msgid "Maximum frequency of direction reversals within history window before damping AIMD adjustments (default 3)."
-msgstr "历史滑动窗口内允许的线程增减频繁反转次数（默认 3 次），超限时启动迟滞衰减锁定。"
-
-msgid "reversals"
-msgstr "次反转"
-
-msgid "Hysteresis Multiplier:"
-msgstr "迟滞倍数:"
-
-msgid "Damping multiplier for cooldown when oscillation is detected (default 2)."
-msgstr "检测到频繁振荡时冷静时间的延长倍数（默认 2 倍）。"
+msgid "Base interval in seconds between lightweight Cruise calibration probes (default 30s)."
+msgstr "Cruise 巡航态下执行轻量校准探测的基础时间间隔（默认 30 秒，失败后指数退避）。"
 
 msgid "Chunking, Tail Sprint & Work Stealing"
 msgstr "分块、尾部冲刺与工作窃取"
@@ -2038,35 +2005,23 @@ msgstr "调度器心跳周期"
 msgid "Max connections per host"
 msgstr "单域名最大连接数"
 
-msgid "AIMD degrade threshold"
-msgstr "AIMD 吞吐回落阈值"
+msgid "Downstream bandwidth cap"
+msgstr "下行带宽上限"
 
-msgid "AIMD increase threshold"
-msgstr "AIMD 增容探测阈值"
+msgid "BBR target utilization"
+msgstr "BBR 目标利用率"
 
-msgid "AIMD severe drop threshold"
-msgstr "AIMD 剧烈下跌阈值"
+msgid "PCC thread cost"
+msgstr "PCC 单线程成本"
 
-msgid "AIMD cooldown duration"
-msgstr "AIMD 冷却时长"
+msgid "BBR settling window"
+msgstr "BBR 稳定观察窗口"
 
-msgid "AIMD samples needed"
-msgstr "AIMD 所需样本数"
+msgid "BBR cruise reprobe interval"
+msgstr "BBR 巡航重探间隔"
 
-msgid "AIMD probe stable cycles"
-msgstr "AIMD 探测稳定周期"
-
-msgid "AIMD decrease factor"
-msgstr "AIMD 乘法减速乘数"
-
-msgid "AIMD additive step ratio"
-msgstr "AIMD 加法探测步长比率"
-
-msgid "AIMD oscillation threshold"
-msgstr "AIMD 振荡抑制阈值"
-
-msgid "AIMD hysteresis multiplier"
-msgstr "AIMD 迟滞衰减倍数"
+msgid "BBR drain stability window"
+msgstr "BBR 精简稳定窗口"
 
 msgid "Custom chunk size"
 msgstr "自定义分块大小"
