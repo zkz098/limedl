@@ -48,47 +48,6 @@ export component MainWindow inherits Window {
     title: "limedl - Native";
     icon: @image-url("assets/icon.png");
     no-frame: true;
-
-    if Platform.os == OperatingSystemType.macos : MenuBar {
-        Menu {
-            title: @tr("File");
-            MenuItem {
-                title: @tr("New Task");
-                activated => { NewTaskState.open_new_task_dialog(); }
-            }
-            MenuItem {
-                title: @tr("Settings");
-                activated => { SettingsState.open_settings(); }
-            }
-        }
-        Menu {
-            title: @tr("Edit");
-            MenuItem {
-                title: @tr("Select All");
-                activated => { root.select_all(); }
-            }
-            MenuItem {
-                title: @tr("Clear Selection");
-                activated => { root.clear_selection(); }
-            }
-        }
-        Menu {
-            title: @tr("View");
-            MenuItem {
-                title: @tr("Toggle View Mode");
-                activated => { root.toggle_view_mode(); }
-            }
-            MenuSeparator {}
-            MenuItem {
-                title: @tr("Pause All");
-                activated => { root.pause_all(); }
-            }
-            MenuItem {
-                title: @tr("Resume All");
-                activated => { root.resume_all(); }
-            }
-        }
-    }
     // The window floor is only valid because the toolbar's BT runtime pills
     // auto-hide below `bt_pills_min_width` (they add ~107px). Without that
     // collapse the toolbar's real minimum exceeds this floor, and a maximized

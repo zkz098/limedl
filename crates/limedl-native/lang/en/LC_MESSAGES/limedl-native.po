@@ -2442,15 +2442,3 @@ msgstr "Maximize"
 
 msgid "Restore"
 msgstr "Restore"
-
-msgid "File"
-msgstr "File"
-
-msgid "Clear Selection"
-msgstr "Clear Selection"
-
-msgid "View"
-msgstr "View"
-
-msgid "Toggle View Mode"
-msgstr "Toggle View Mode"
