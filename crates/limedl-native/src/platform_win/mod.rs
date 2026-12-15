@@ -388,21 +388,6 @@ fn on_copydata(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT 
     unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
 }
 
-/// `WM_DPICHANGED`: refresh the cached scale factor before Win32/winit resizes
-/// the window so subsequent `WM_SIZE` captures never pair new pixels with the
-/// old scale, and notify the UI layer to recompute the work-area floor.
-#[cfg(windows)]
-fn on_dpi_changed(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
-    if let Some(scale) = geometry::dpi_wparam_to_scale(wparam.0) {
-        geometry::update_known_scale(scale);
-    }
-    let result = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
-    if let Some(ref cb) = *DPI_CHANGED_CALLBACK.lock() {
-        cb();
-    }
-    result
-}
-
 /// Decode a `WM_COPYDATA` payload as UTF-8 text (empty payload → `None`).
 #[cfg(windows)]
 fn read_copydata_payload(cds: &COPYDATASTRUCT) -> Option<String> {
