@@ -1894,20 +1894,41 @@ msgstr "重启失败: {}"
 msgid "Invalid checksum format (supports SHA-256, SHA-512, BLAKE3)"
 msgstr "校验和格式无效（支持 SHA-256、SHA-512、BLAKE3）"
 
-msgid "Verifying integrity: {}"
-msgstr "正在校验完整性: {}"
+msgid "File Checksum"
+msgstr "文件校验"
 
-msgid "{} verified successfully ({} match)"
-msgstr "{} 校验通过 ({} 一致)"
+msgid "Verifying corrupted snapshot (.part.corrupt)"
+msgstr "正在校验已损坏的文件快照 (.part.corrupt)"
 
-msgid "{} verification failed: {} mismatch!"
-msgstr "{} 校验失败: {} 不匹配！"
+msgid "Verifying incomplete file (.part)"
+msgstr "正在校验未完成临时文件 (.part)"
 
-msgid "{} integrity computed ({}), hash copied to clipboard"
-msgstr "{} 校验完成 ({})，已复制哈希到剪贴板"
+msgid "Computing BLAKE3, SHA-256 and SHA-512..."
+msgstr "正在计算 BLAKE3、SHA-256 与 SHA-512..."
 
-msgid "Integrity verification failed: {}"
-msgstr "完整性校验失败: {}"
+msgid "Compare with expected checksum:"
+msgstr "与预期校验值比对:"
+
+msgid "Matched ({})"
+msgstr "匹配 ({})"
+
+msgid "Mismatch"
+msgstr "不匹配"
+
+msgid "Paste BLAKE3 / SHA-256 / SHA-512 hash to verify..."
+msgstr "粘贴 BLAKE3 / SHA-256 / SHA-512 哈希值进行比对..."
+
+msgid "Recompute"
+msgstr "重新计算"
+
+msgid "{} checksum copied to clipboard"
+msgstr "已复制 {} 校验值到剪贴板"
+
+msgid "Multi-file directories cannot be hashed directly. Open the folder to verify individual files."
+msgstr "多文件目录暂不支持直接计算哈希，请打开目录单独校验具体文件。"
+
+msgid "Failed to compute checksum: {}"
+msgstr "计算校验值失败: {}"
 
 msgid "Max retries"
 msgstr "最大重试次数"

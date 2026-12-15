@@ -7,7 +7,9 @@
 
 use limedl_types::types::DownloadState;
 
-use crate::{ColorModePref, LabsState, NewTaskState, SettingsState, Theme, ThemeAccent};
+use crate::{
+    ChecksumState, ColorModePref, LabsState, NewTaskState, SettingsState, Theme, ThemeAccent,
+};
 
 use slint::ComponentHandle;
 
@@ -217,6 +219,9 @@ fn open_every_overlay(ui: &TestUi) {
     ui.window.global::<LabsState>().invoke_open_labs();
     ui.window.invoke_open_inspector(http_wire(1).into());
     ui.window.invoke_open_speed_limit_dialog();
+    ui.window
+        .global::<ChecksumState>()
+        .set_show_checksum_dialog(true);
     ui.window.set_priority_menu_visible(true);
     let mut menu = ui.window.get_context_menu_state();
     menu.visible = true;
@@ -238,7 +243,7 @@ fn escape_unwinds_the_overlays_one_layer_at_a_time() {
         // two layers at once (or the wrong one) reads to the user as "Escape is
         // broken" — and there is no other test for it, because the chain lives in
         // `.slint`.
-        let layers: [LayerProbe; 7] = [
+        let layers: [LayerProbe; 8] = [
             ("new task dialog", |ui| {
                 ui.window
                     .global::<NewTaskState>()
@@ -251,6 +256,11 @@ fn escape_unwinds_the_overlays_one_layer_at_a_time() {
             ("inspector", |ui| ui.window.get_show_inspector()),
             ("speed limit dialog", |ui| {
                 ui.window.get_show_speed_limit_dialog()
+            }),
+            ("checksum dialog", |ui| {
+                ui.window
+                    .global::<ChecksumState>()
+                    .get_show_checksum_dialog()
             }),
             ("priority menu", |ui| ui.window.get_priority_menu_visible()),
             ("context menu", |ui| {

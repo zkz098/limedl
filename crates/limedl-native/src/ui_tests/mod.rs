@@ -693,6 +693,12 @@ impl TestUi {
         }
     }
 
+    /// Advance Slint's mocked animation clock so property transitions settle
+    /// in synchronous layout tests.
+    pub fn settle_animations(&self, duration: Duration) {
+        i_slint_backend_testing::mock_elapsed_time(duration);
+    }
+
     async fn pump_once(&self) {
         // 1. Advance the mocked clock so timers become due.
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(20)); // 2. Let the tokio runtime poll what the handlers spawned; their

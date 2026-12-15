@@ -9,6 +9,8 @@ import { ContextMenu } from "../context_menu.slint";
 import { BackgroundMenu } from "../background_menu.slint";
 import { TaskInspector } from "../inspector.slint";
 import { SpeedLimitDialog } from "../speed_limit_dialog.slint";
+import { ChecksumDialog } from "../checksum_dialog.slint";
+import { ChecksumState } from "../checksum/state.slint";
 import { PriorityMenu } from "../priority_menu.slint";
 import { MainActions } from "actions.slint";
 import { NewTaskState } from "../new_task/state.slint";
@@ -106,6 +108,10 @@ export component MainOverlaysHost inherits Rectangle {
         speed_limit_ul_kb <=> root.speed_limit_ul_kb;
         close => { root.close_speed_limit_dialog(); }
         submit(dl, ul) => { root.submit_speed_limit(dl, ul); }
+    }
+
+    ChecksumDialog {
+        is_open: ChecksumState.show_checksum_dialog;
     }
 
     if root.background_menu_visible : BackgroundMenu {

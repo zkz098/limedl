@@ -22,6 +22,7 @@
 mod integrity;
 mod shell;
 
+pub use integrity::ChecksumTarget;
 pub use shell::{OsShellOpener, ShellOpener};
 
 use std::path::Path;

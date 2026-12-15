@@ -4,6 +4,7 @@
 //! the task list; it is now a table of contents over the modules below.
 
 mod batch;
+mod checksum;
 mod clipboard;
 mod list;
 mod selection;
@@ -17,5 +18,6 @@ pub fn register(ctx: &AppContext) {
     selection::register(ctx);
     batch::register(ctx);
     single::register(ctx);
+    checksum::register(ctx);
     clipboard::register(ctx);
 }

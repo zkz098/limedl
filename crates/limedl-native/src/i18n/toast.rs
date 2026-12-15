@@ -209,34 +209,17 @@ pub fn format_toast_invalid_checksum(lang: Language) -> String {
     .to_string()
 }
 
-pub fn format_toast_integrity_checking(file_name: &str, lang: Language) -> String {
-    tr_fmt("Verifying integrity: {}", lang, &[&file_name])
+pub fn format_toast_checksum_copied(alg: &str, lang: Language) -> String {
+    tr_fmt("{} checksum copied to clipboard", lang, &[&alg])
 }
 
-pub fn format_toast_integrity_passed(file_name: &str, mode: &str, lang: Language) -> String {
-    tr_fmt(
-        "{} verified successfully ({} match)",
+pub fn format_checksum_dir_unsupported(lang: Language) -> &'static str {
+    tr(
+        "Multi-file directories cannot be hashed directly. Open the folder to verify individual files.",
         lang,
-        &[&file_name, &mode],
     )
 }
 
-pub fn format_toast_integrity_mismatch(file_name: &str, mode: &str, lang: Language) -> String {
-    tr_fmt(
-        "{} verification failed: {} mismatch!",
-        lang,
-        &[&file_name, &mode],
-    )
-}
-
-pub fn format_toast_integrity_computed(file_name: &str, mode: &str, lang: Language) -> String {
-    tr_fmt(
-        "{} integrity computed ({}), hash copied to clipboard",
-        lang,
-        &[&file_name, &mode],
-    )
-}
-
-pub fn format_toast_integrity_failed(err: &str, lang: Language) -> String {
-    tr_fmt("Integrity verification failed: {}", lang, &[&err])
+pub fn format_checksum_failed(err: &str, lang: Language) -> String {
+    tr_fmt("Failed to compute checksum: {}", lang, &[&err])
 }

@@ -17,6 +17,8 @@ export { SettingsState } from "components/settings/state.slint";
 import { SettingsState } from "components/settings/state.slint";
 export { NewTaskState } from "components/new_task/state.slint";
 import { NewTaskState } from "components/new_task/state.slint";
+export { ChecksumState } from "components/checksum/state.slint";
+import { ChecksumState } from "components/checksum/state.slint";
 export {
     TaskItem, PeerItem, TrackerItem, TorrentFileItem, NewTaskTorrentFileItem,
     InspectorInfo, SettingsFormData, ContextMenuState, CdnCandidateItem,
@@ -82,6 +84,7 @@ export component MainWindow inherits Window {
         else if LabsState.show_labs { LabsState.close_labs(); }
         else if root.show_inspector { root.close_inspector(); }
         else if root.show_speed_limit_dialog { root.close_speed_limit_dialog(); }
+        else if ChecksumState.show_checksum_dialog { ChecksumState.close_checksum_dialog(); }
         else if root.priority_menu_visible { root.priority_menu_visible = false; }
         else if root.context_menu_state.visible { root.context_menu_state.visible = false; }
         else if root.background_menu_visible { root.background_menu_visible = false; }
@@ -193,7 +196,7 @@ export component MainWindow inherits Window {
     callback background_refresh();
 
     root_focus := FocusScope {
-        property <bool> modal_open: NewTaskState.show_new_task_dialog || SettingsState.show_settings || LabsState.show_labs || root.show_setup_wizard || root.show_speed_limit_dialog;
+        property <bool> modal_open: NewTaskState.show_new_task_dialog || SettingsState.show_settings || LabsState.show_labs || root.show_setup_wizard || root.show_speed_limit_dialog || ChecksumState.show_checksum_dialog;
         property <bool> overlay_open: self.modal_open || root.context_menu_state.visible || root.priority_menu_visible || root.background_menu_visible;
 
         changed overlay_open => {
@@ -604,23 +607,35 @@ export component MainWindow inherits Window {
                 if root.file_drag_hovering : drop_hover_overlay := FileDropOverlay {}
                 }
 
-                if root.inspector_docked && root.show_inspector : TaskInspector {
-                    width: 420px;
+                docked_inspector_drawer := Rectangle {
+                    property <bool> drawer_open: root.inspector_docked && root.show_inspector;
+
+                    width: self.drawer_open ? 420px : 0px;
                     height: 100%;
-                    docked: true;
-                    is_open: true;
-                    inspector_info: root.inspector_info;
-                    inspector_tab: root.inspector_tab;
-                    inspector_peers: root.inspector_peers;
-                    inspector_trackers: root.inspector_trackers;
-                    inspector_files: root.inspector_files;
-                    inspector_piece_map: root.inspector_piece_map;
-                    inspector_pieces_count_text: root.inspector_pieces_count_text;
-                    close => { root.close_inspector(); }
-                    set_tab(tab) => { root.set_inspector_tab(tab); }
-                    open_speed_limit => { root.open_speed_limit_dialog(); }
-                    open_explorer(id) => { MainActions.open_task_explorer(id); }
-                    toggle_file(idx, inc) => { root.toggle_inspector_file(idx, inc); }
+                    clip: true;
+                    visible: self.drawer_open || self.width > 1px;
+                    animate width { duration: 220ms; easing: ease-out; }
+
+                    TaskInspector {
+                        width: 420px;
+                        height: 100%;
+                        x: parent.drawer_open ? 0px : 24px;
+                        animate x { duration: 220ms; easing: ease-out; }
+                        docked: true;
+                        is_open: parent.drawer_open;
+                        inspector_info: root.inspector_info;
+                        inspector_tab: root.inspector_tab;
+                        inspector_peers: root.inspector_peers;
+                        inspector_trackers: root.inspector_trackers;
+                        inspector_files: root.inspector_files;
+                        inspector_piece_map: root.inspector_piece_map;
+                        inspector_pieces_count_text: root.inspector_pieces_count_text;
+                        close => { root.close_inspector(); }
+                        set_tab(tab) => { root.set_inspector_tab(tab); }
+                        open_speed_limit => { root.open_speed_limit_dialog(); }
+                        open_explorer(id) => { MainActions.open_task_explorer(id); }
+                        toggle_file(idx, inc) => { root.toggle_inspector_file(idx, inc); }
+                    }
                 }
             }
         }

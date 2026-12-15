@@ -100,6 +100,16 @@ pub fn hash_slices(mode: ChecksumMode, slices: &[&[u8]]) -> String {
     }
 }
 
+/// Combined cryptographic digests computed in a single streaming pass.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MultiChecksumDigests {
+    pub blake3: String,
+    pub sha256: String,
+    pub sha512: String,
+    pub total_bytes: u64,
+}
+
 pub async fn calculate_checksum(path: PathBuf, mode: ChecksumMode) -> Result<String> {
     calculate_checksum_with_progress(path, mode, |_, _| {}).await
 }
@@ -143,6 +153,74 @@ where
         }
 
         Ok(hasher.finalize())
+    })
+    .await
+    .map_err(|error| DownloadError::Internal(format!("checksum computation failed: {error}")))?
+}
+
+/// Compute BLAKE3, SHA-256, and SHA-512 in a single sequential read pass with
+/// cancellation support and periodic progress callbacks.
+pub async fn calculate_multi_checksum_with_progress<F>(
+    path: PathBuf,
+    cancel: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    on_progress: F,
+) -> Result<MultiChecksumDigests>
+where
+    F: Fn(u64, u64) + Send + Sync + 'static,
+{
+    tokio::task::spawn_blocking(move || -> Result<MultiChecksumDigests> {
+        use sha2::Digest;
+        use std::io::Read;
+        use std::sync::atomic::Ordering;
+
+        let metadata = std::fs::metadata(&path)?;
+        if metadata.is_dir() {
+            return Err(DownloadError::InvalidRequest(
+                "target path is a directory".into(),
+            ));
+        }
+
+        let total_bytes = metadata.len();
+        let mut file = std::fs::File::open(&path)?;
+        let mut blake3_hasher = blake3::Hasher::new();
+        let mut sha256_hasher = sha2::Sha256::new();
+        let mut sha512_hasher = sha2::Sha512::new();
+        let mut buffer = vec![0_u8; 2 * 1024 * 1024];
+        let mut processed = 0u64;
+        let mut last_reported = 0u64;
+
+        loop {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(DownloadError::Canceled);
+            }
+            let read = file.read(&mut buffer)?;
+            if read == 0 {
+                break;
+            }
+            let chunk = &buffer[..read];
+            blake3_hasher.update(chunk);
+            sha256_hasher.update(chunk);
+            sha512_hasher.update(chunk);
+            processed += read as u64;
+
+            if processed.saturating_sub(last_reported) >= 4 * 1024 * 1024
+                || (total_bytes > 0 && processed >= total_bytes)
+            {
+                on_progress(processed, total_bytes);
+                last_reported = processed;
+            }
+        }
+
+        if total_bytes == 0 || last_reported < total_bytes {
+            on_progress(processed, total_bytes);
+        }
+
+        Ok(MultiChecksumDigests {
+            blake3: blake3_hasher.finalize().to_hex().to_string(),
+            sha256: hex_lower(&sha256_hasher.finalize()),
+            sha512: hex_lower(&sha512_hasher.finalize()),
+            total_bytes: processed,
+        })
     })
     .await
     .map_err(|error| DownloadError::Internal(format!("checksum computation failed: {error}")))?
@@ -192,5 +270,48 @@ mod tests {
     fn none_mode_is_not_a_hasher() {
         assert!(ChecksumHasher::new(ChecksumMode::None).is_err());
         assert!(hash_slices(ChecksumMode::None, &[b"abc"]).is_empty());
+    }
+
+    #[tokio::test]
+    async fn multi_checksum_matches_known_vectors() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let file_path = dir.path().join("sample.bin");
+        std::fs::write(&file_path, b"abc").expect("write sample");
+
+        let cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let digests = calculate_multi_checksum_with_progress(file_path, cancel, |_, _| {})
+            .await
+            .expect("multi checksum");
+
+        assert_eq!(digests.blake3, ABC_BLAKE3);
+        assert_eq!(digests.sha256, ABC_SHA256);
+        assert_eq!(digests.sha512, ABC_SHA512);
+        assert_eq!(digests.total_bytes, 3);
+    }
+
+    #[tokio::test]
+    async fn multi_checksum_honors_cancellation() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let file_path = dir.path().join("cancel.bin");
+        std::fs::write(&file_path, b"abc").expect("write sample");
+
+        let cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
+        let err = calculate_multi_checksum_with_progress(file_path, cancel, |_, _| {})
+            .await
+            .expect_err("canceled");
+
+        assert!(matches!(err, DownloadError::Canceled));
+    }
+
+    #[tokio::test]
+    async fn multi_checksum_rejects_directory() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let err =
+            calculate_multi_checksum_with_progress(dir.path().to_path_buf(), cancel, |_, _| {})
+                .await
+                .expect_err("directory rejected");
+
+        assert!(matches!(err, DownloadError::InvalidRequest(_)));
     }
 }

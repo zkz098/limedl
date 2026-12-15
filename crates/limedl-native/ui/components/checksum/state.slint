@@ -1,0 +1,27 @@
+/// Reactive state for the multi-algorithm File Checksum modal.
+export global ChecksumState {
+    in-out property <bool> show_checksum_dialog: false;
+    in-out property <string> task_id: "";
+    in-out property <string> file_name: "";
+    in-out property <string> file_path: "";
+    in-out property <string> file_size_text: "";
+    // "completed" | "partial" | "corrupt"
+    in-out property <string> file_status: "completed";
+    // "loading" | "ready" | "error"
+    in-out property <string> status: "loading";
+    in-out property <float> progress: 0.0;
+    in-out property <string> progress_text: "";
+    in-out property <string> error_message: "";
+    in-out property <string> blake3_hash: "";
+    in-out property <string> sha256_hash: "";
+    in-out property <string> sha512_hash: "";
+    in-out property <string> expected_input: "";
+    // "none" | "match" | "mismatch"
+    in-out property <string> match_status: "none";
+    in-out property <string> matched_algorithm: "";
+
+    callback close_checksum_dialog();
+    callback recompute_checksum();
+    callback copy_hash(string, string);
+    callback expected_input_changed(string);
+}

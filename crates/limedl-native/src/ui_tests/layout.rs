@@ -12,7 +12,7 @@
 
 use slint::ComponentHandle;
 
-use crate::NewTaskState;
+use crate::{ChecksumState, NewTaskState};
 
 use super::{DownloadState, Language, TestUi, http_task, http_wire, with_language, with_ui};
 
@@ -206,8 +206,10 @@ fn the_layout_survives_the_english_labels() {
             100,
         )]);
         ui.window.invoke_open_inspector(http_wire(1).into());
+        ui.settle_animations(std::time::Duration::from_millis(300));
         assert_dialog_fits(ui, "TaskInspector::panel", "TaskInspector::close_btn");
         ui.window.invoke_close_inspector();
+        ui.settle_animations(std::time::Duration::from_millis(300));
 
         ui.window.invoke_open_speed_limit_dialog();
         assert_dialog_fits(
@@ -216,6 +218,8 @@ fn the_layout_survives_the_english_labels() {
             "SpeedLimitDialog::submit_btn",
         );
         ui.window.invoke_close_speed_limit_dialog();
+
+        assert_checksum_dialog_fits(ui);
 
         // The table's columns are label-driven too, and a longer English header
         // must not push a column past the window edge.
@@ -252,6 +256,33 @@ fn assert_dialog_fits(ui: &TestUi, modal: &str, primary: &str) {
     );
 }
 
+fn assert_checksum_dialog_fits(ui: &TestUi) {
+    let state = ui.window.global::<ChecksumState>();
+    state.set_file_name("ubuntu-24.04.2-desktop-amd64.iso".into());
+    state.set_file_path("/downloads/ubuntu-24.04.2-desktop-amd64.iso".into());
+    state.set_file_size_text("5.82 GB".into());
+    state.set_file_status("partial".into());
+    state.set_status("ready".into());
+    state
+        .set_blake3_hash("6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85".into());
+    state
+        .set_sha256_hash("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad".into());
+    state.set_sha512_hash(
+        "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a\
+         2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f"
+            .into(),
+    );
+    state.set_match_status("match".into());
+    state.set_matched_algorithm("SHA-256".into());
+    state.set_show_checksum_dialog(true);
+    assert_dialog_fits(
+        ui,
+        "ChecksumDialog::modal",
+        "ChecksumDialog::close_footer_btn",
+    );
+    state.invoke_close_checksum_dialog();
+}
+
 #[test]
 fn dialogs_fit_the_window_at_the_minimum_size() {
     with_ui(|ui| {
@@ -280,8 +311,10 @@ fn dialogs_fit_the_window_at_the_minimum_size() {
             100,
         )]);
         ui.window.invoke_open_inspector(http_wire(1).into());
+        ui.settle_animations(std::time::Duration::from_millis(300));
         assert_dialog_fits(ui, "TaskInspector::panel", "TaskInspector::close_btn");
         ui.window.invoke_close_inspector();
+        ui.settle_animations(std::time::Duration::from_millis(300));
 
         ui.window.invoke_open_speed_limit_dialog();
         assert_dialog_fits(
@@ -290,6 +323,8 @@ fn dialogs_fit_the_window_at_the_minimum_size() {
             "SpeedLimitDialog::submit_btn",
         );
         ui.window.invoke_close_speed_limit_dialog();
+
+        assert_checksum_dialog_fits(ui);
 
         ui.window.set_show_setup_wizard(true);
         assert_dialog_fits(ui, "SetupWizard::modal", "SetupWizard::next_btn");
@@ -377,6 +412,8 @@ fn dialogs_fit_on_small_work_areas() {
                 ui.window.set_show_setup_wizard(true);
                 assert_dialog_fits(ui, "SetupWizard::modal", "SetupWizard::next_btn");
                 ui.window.set_show_setup_wizard(false);
+
+                assert_checksum_dialog_fits(ui);
             }
             crate::i18n::apply_translation(Language::ZhCn);
         });
@@ -430,6 +467,8 @@ fn dialogs_and_context_menu_fit_small_scaled_viewports() {
             "SpeedLimitDialog::submit_btn",
         );
         ui.window.invoke_close_speed_limit_dialog();
+
+        assert_checksum_dialog_fits(ui);
     });
 
     // Extreme minimum floor (ABSOLUTE_MIN_WIDTH x ABSOLUTE_MIN_HEIGHT):

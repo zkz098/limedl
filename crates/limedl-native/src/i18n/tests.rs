@@ -605,11 +605,9 @@ fn test_toast_formatters_are_localized_and_carry_details() {
         assert!(format_toast_update_check_failed("offline", lang).contains("offline"));
         assert!(format_toast_update_restart_failed("denied", lang).contains("denied"));
         assert!(!format_toast_invalid_checksum(lang).is_empty());
-        assert!(format_toast_integrity_checking("file.bin", lang).contains("file.bin"));
-        assert!(format_toast_integrity_passed("file.bin", "sha256", lang).contains("file.bin"));
-        assert!(format_toast_integrity_mismatch("file.bin", "sha256", lang).contains("file.bin"));
-        assert!(format_toast_integrity_computed("file.bin", "sha256", lang).contains("file.bin"));
-        assert!(format_toast_integrity_failed("corrupt", lang).contains("corrupt"));
+        assert!(format_toast_checksum_copied("BLAKE3", lang).contains("BLAKE3"));
+        assert!(!format_checksum_dir_unsupported(lang).is_empty());
+        assert!(format_checksum_failed("io", lang).contains("io"));
     }
 }
 

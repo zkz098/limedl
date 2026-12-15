@@ -1935,20 +1935,41 @@ msgstr "Failed to restart: {}"
 msgid "Invalid checksum format (supports SHA-256, SHA-512, BLAKE3)"
 msgstr "Invalid checksum format (supports SHA-256, SHA-512, BLAKE3)"
 
-msgid "Verifying integrity: {}"
-msgstr "Verifying integrity: {}"
+msgid "File Checksum"
+msgstr "File Checksum"
 
-msgid "{} verified successfully ({} match)"
-msgstr "{} verified successfully ({} match)"
+msgid "Verifying corrupted snapshot (.part.corrupt)"
+msgstr "Verifying corrupted snapshot (.part.corrupt)"
 
-msgid "{} verification failed: {} mismatch!"
-msgstr "{} verification failed: {} mismatch!"
+msgid "Verifying incomplete file (.part)"
+msgstr "Verifying incomplete file (.part)"
 
-msgid "{} integrity computed ({}), hash copied to clipboard"
-msgstr "{} integrity computed ({}), hash copied to clipboard"
+msgid "Computing BLAKE3, SHA-256 and SHA-512..."
+msgstr "Computing BLAKE3, SHA-256 and SHA-512..."
 
-msgid "Integrity verification failed: {}"
-msgstr "Integrity verification failed: {}"
+msgid "Compare with expected checksum:"
+msgstr "Compare with expected checksum:"
+
+msgid "Matched ({})"
+msgstr "Matched ({})"
+
+msgid "Mismatch"
+msgstr "Mismatch"
+
+msgid "Paste BLAKE3 / SHA-256 / SHA-512 hash to verify..."
+msgstr "Paste BLAKE3 / SHA-256 / SHA-512 hash to verify..."
+
+msgid "Recompute"
+msgstr "Recompute"
+
+msgid "{} checksum copied to clipboard"
+msgstr "{} checksum copied to clipboard"
+
+msgid "Multi-file directories cannot be hashed directly. Open the folder to verify individual files."
+msgstr "Multi-file directories cannot be hashed directly. Open the folder to verify individual files."
+
+msgid "Failed to compute checksum: {}"
+msgstr "Failed to compute checksum: {}"
 
 msgid "Max retries"
 msgstr "Max retries"

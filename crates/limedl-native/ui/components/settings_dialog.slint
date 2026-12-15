@@ -117,9 +117,8 @@ export component SettingsDialog inherits Rectangle {
                 // Row 1 — Common
                 HorizontalLayout {
                     spacing: 6px;
-                    alignment: start;
 
-                    Text { text: @tr("Common:"); color: Theme.text_dim; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                    Text { text: @tr("Common:"); color: Theme.text_dim; font-size: 11px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 0; min-width: 56px; }
                     FlexboxLayout {
                         horizontal-stretch: 1;
                         spacing: 6px;
@@ -154,9 +153,8 @@ export component SettingsDialog inherits Rectangle {
                 // Row 2 — Advanced
                 HorizontalLayout {
                     spacing: 6px;
-                    alignment: start;
 
-                    Text { text: @tr("Advanced:"); color: Theme.text_dim; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                    Text { text: @tr("Advanced:"); color: Theme.text_dim; font-size: 11px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 0; min-width: 56px; }
                     FlexboxLayout {
                         horizontal-stretch: 1;
                         spacing: 6px;
