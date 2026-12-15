@@ -73,7 +73,7 @@ export component SettingsDialog inherits Rectangle {
         height: min(parent.height - (parent.height < 600px ? 32px : 100px), 820px);
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2 + (root.is_open ? 0px : 14px);
-        animate y { duration: 160ms; easing: ease-out; }
+        animate y { duration: 180ms; easing: spring; }
         background: Theme.c171a20;
         border-color: Theme.c2e3542;
         border-width: 1px;
@@ -118,10 +118,8 @@ export component SettingsDialog inherits Rectangle {
                 }
             }
 
-            // Tab Headers (Two-tier Common vs Advanced). Split into two rows
-            // so the labels always fit the modal width in both locales — a
-            // single start-aligned row overflowed the 940px modal with the
-            // English labels and clipped the last tabs (Logging / Aria2).
+            // Tab Headers (Two-tier Common vs Advanced) with wrapping FlexboxLayout
+            // so long English/CJK tab labels always fit the modal width.
             VerticalLayout {
                 spacing: 6px;
 
@@ -131,29 +129,34 @@ export component SettingsDialog inherits Rectangle {
                     alignment: start;
 
                     Text { text: @tr("Common:"); color: Theme.text_dim; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-                    TabButton {
-                        text: @tr("Appearance");
-                        icon: @image-url("../assets/icons/palette-line.svg");
-                        active: root.settings_tab == 0;
-                        clicked => { root.set_tab(0); }
-                    }
-                    TabButton {
-                        text: @tr("Download");
-                        icon: @image-url("../assets/icons/download-line.svg");
-                        active: root.settings_tab == 1;
-                        clicked => { root.set_tab(1); }
-                    }
-                    TabButton {
-                        text: @tr("Proxy");
-                        icon: @image-url("../assets/icons/global-line.svg");
-                        active: root.settings_tab == 2;
-                        clicked => { root.set_tab(2); }
-                    }
-                    TabButton {
-                        text: @tr("About");
-                        icon: @image-url("../assets/icons/information-line.svg");
-                        active: root.settings_tab == 8;
-                        clicked => { root.set_tab(8); }
+                    FlexboxLayout {
+                        horizontal-stretch: 1;
+                        spacing: 6px;
+                        alignment: start;
+                        TabButton {
+                            text: @tr("Appearance");
+                            icon: @image-url("../assets/icons/palette-line.svg");
+                            active: root.settings_tab == 0;
+                            clicked => { root.set_tab(0); }
+                        }
+                        TabButton {
+                            text: @tr("Download");
+                            icon: @image-url("../assets/icons/download-line.svg");
+                            active: root.settings_tab == 1;
+                            clicked => { root.set_tab(1); }
+                        }
+                        TabButton {
+                            text: @tr("Proxy");
+                            icon: @image-url("../assets/icons/global-line.svg");
+                            active: root.settings_tab == 2;
+                            clicked => { root.set_tab(2); }
+                        }
+                        TabButton {
+                            text: @tr("About");
+                            icon: @image-url("../assets/icons/information-line.svg");
+                            active: root.settings_tab == 8;
+                            clicked => { root.set_tab(8); }
+                        }
                     }
                 }
 
@@ -163,35 +166,40 @@ export component SettingsDialog inherits Rectangle {
                     alignment: start;
 
                     Text { text: @tr("Advanced:"); color: Theme.text_dim; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-                    TabButton {
-                        text: @tr("Scheduler");
-                        icon: @image-url("../assets/icons/dashboard-3-line.svg");
-                        active: root.settings_tab == 3;
-                        clicked => { root.set_tab(3); }
-                    }
-                    TabButton {
-                        text: @tr("BT Network");
-                        icon: @image-url("../assets/icons/radar-line.svg");
-                        active: root.settings_tab == 4;
-                        clicked => { root.set_tab(4); }
-                    }
-                    TabButton {
-                        text: @tr("IO & Storage");
-                        icon: @image-url("../assets/icons/hard-drive-2-line.svg");
-                        active: root.settings_tab == 5;
-                        clicked => { root.set_tab(5); }
-                    }
-                    TabButton {
-                        text: @tr("Logging");
-                        icon: @image-url("../assets/icons/file-list-line.svg");
-                        active: root.settings_tab == 6;
-                        clicked => { root.set_tab(6); }
-                    }
-                    TabButton {
-                        text: @tr("Aria2");
-                        icon: @image-url("../assets/icons/terminal-box-line.svg");
-                        active: root.settings_tab == 7;
-                        clicked => { root.set_tab(7); }
+                    FlexboxLayout {
+                        horizontal-stretch: 1;
+                        spacing: 6px;
+                        alignment: start;
+                        TabButton {
+                            text: @tr("Scheduler");
+                            icon: @image-url("../assets/icons/dashboard-3-line.svg");
+                            active: root.settings_tab == 3;
+                            clicked => { root.set_tab(3); }
+                        }
+                        TabButton {
+                            text: @tr("BT Network");
+                            icon: @image-url("../assets/icons/radar-line.svg");
+                            active: root.settings_tab == 4;
+                            clicked => { root.set_tab(4); }
+                        }
+                        TabButton {
+                            text: @tr("IO & Storage");
+                            icon: @image-url("../assets/icons/hard-drive-2-line.svg");
+                            active: root.settings_tab == 5;
+                            clicked => { root.set_tab(5); }
+                        }
+                        TabButton {
+                            text: @tr("Logging");
+                            icon: @image-url("../assets/icons/file-list-line.svg");
+                            active: root.settings_tab == 6;
+                            clicked => { root.set_tab(6); }
+                        }
+                        TabButton {
+                            text: @tr("Aria2");
+                            icon: @image-url("../assets/icons/terminal-box-line.svg");
+                            active: root.settings_tab == 7;
+                            clicked => { root.set_tab(7); }
+                        }
                     }
                 }
             }

@@ -49,6 +49,16 @@ pub fn setup_platform_integration(
 }
 
 #[cfg(not(windows))]
+fn set_file_drag_hovering(ui_weak: &slint::Weak<MainWindow>, hovering: bool) {
+    let ui_weak = ui_weak.clone();
+    let _ = slint::invoke_from_event_loop(move || {
+        if let Some(ui) = ui_weak.upgrade() {
+            ui.set_file_drag_hovering(hovering);
+        }
+    });
+}
+
+#[cfg(not(windows))]
 fn setup_winit_drop_hook(ctx: &AppContext) {
     use slint::ComponentHandle;
     use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event::WindowEvent};
@@ -70,48 +80,56 @@ fn setup_winit_drop_hook(ctx: &AppContext) {
     ctx.ui
         .window()
         .on_winit_window_event(move |_window, event| {
-            if matches!(event, WindowEvent::ScaleFactorChanged { .. }) {
-                let ui_weak = ui_weak_scale.clone();
-                let _ = slint::invoke_from_event_loop(move || {
-                    if let Some(ui) = ui_weak.upgrade() {
-                        crate::ui_sync::apply_window_min_size(&ui);
-                    }
-                });
-            } else if let WindowEvent::DroppedFile(path) = event {
-                pending_files
-                    .borrow_mut()
-                    .push(path.to_string_lossy().into_owned());
-
-                let pending_for_timer = pending_files.clone();
-                let ui_weak_cb = ui_weak.clone();
-                let dispatcher_cb = dispatcher.clone();
-                let store_cb = store.clone();
-                let entries_cb = entries_cache.clone();
-                let included_cb = included_cache.clone();
-
-                // Winit delivers multi-file drops as consecutive `DroppedFile` events;
-                // coalesce them over a short 50ms window before opening the dialog.
-                flush_timer.start(
-                    slint::TimerMode::SingleShot,
-                    Duration::from_millis(50),
-                    move || {
-                        let files: Vec<String> = pending_for_timer.borrow_mut().drain(..).collect();
-                        if files.is_empty() {
-                            return;
+            match event {
+                WindowEvent::ScaleFactorChanged { .. } => {
+                    let ui_weak = ui_weak_scale.clone();
+                    let _ = slint::invoke_from_event_loop(move || {
+                        if let Some(ui) = ui_weak.upgrade() {
+                            crate::ui_sync::apply_window_min_size(&ui);
                         }
-                        if let Some(ui) = ui_weak_cb.upgrade() {
-                            restore_and_show_window(&ui, Some(&store_cb.lock()));
-                        }
-                        open_dropped_files(
-                            &files,
-                            &ui_weak_cb,
-                            &dispatcher_cb,
-                            &store_cb,
-                            &entries_cb,
-                            &included_cb,
-                        );
-                    },
-                );
+                    });
+                }
+                WindowEvent::HoveredFile(_) => set_file_drag_hovering(&ui_weak_scale, true),
+                WindowEvent::HoveredFileCancelled => set_file_drag_hovering(&ui_weak_scale, false),
+                WindowEvent::DroppedFile(path) => {
+                    set_file_drag_hovering(&ui_weak_scale, false);
+                    pending_files
+                        .borrow_mut()
+                        .push(path.to_string_lossy().into_owned());
+
+                    let pending_for_timer = pending_files.clone();
+                    let ui_weak_cb = ui_weak.clone();
+                    let dispatcher_cb = dispatcher.clone();
+                    let store_cb = store.clone();
+                    let entries_cb = entries_cache.clone();
+                    let included_cb = included_cache.clone();
+
+                    // Winit delivers multi-file drops as consecutive `DroppedFile` events;
+                    // coalesce them over a short 50ms window before opening the dialog.
+                    flush_timer.start(
+                        slint::TimerMode::SingleShot,
+                        Duration::from_millis(50),
+                        move || {
+                            let files: Vec<String> =
+                                pending_for_timer.borrow_mut().drain(..).collect();
+                            if files.is_empty() {
+                                return;
+                            }
+                            if let Some(ui) = ui_weak_cb.upgrade() {
+                                restore_and_show_window(&ui, Some(&store_cb.lock()));
+                            }
+                            open_dropped_files(
+                                &files,
+                                &ui_weak_cb,
+                                &dispatcher_cb,
+                                &store_cb,
+                                &entries_cb,
+                                &included_cb,
+                            );
+                        },
+                    );
+                }
+                _ => {}
             }
             EventResult::Propagate
         });

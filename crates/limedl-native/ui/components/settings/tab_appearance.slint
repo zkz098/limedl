@@ -131,23 +131,19 @@ export component SettingsTabAppearance inherits ScrollView {
             Text { text: @tr("Table Columns"); color: Theme.cf3f4f6; font-size: 13px; font-weight: 600; }
             Text { text: @tr("Choose which columns the table view shows (the file name column is always visible)."); color: Theme.text_dim; font-size: 11px; }
 
-            HorizontalLayout {
-                spacing: 18px;
-                VerticalLayout {
-                    spacing: 6px;
-                    ColumnCheck { label: @tr("Size"); checked: root.form.appearance_column_size; toggled => { root.form.appearance_column_size = !root.form.appearance_column_size; } }
-                    ColumnCheck { label: @tr("Downloaded"); checked: root.form.appearance_column_downloaded; toggled => { root.form.appearance_column_downloaded = !root.form.appearance_column_downloaded; } }
-                    ColumnCheck { label: @tr("Status"); checked: root.form.appearance_column_status; toggled => { root.form.appearance_column_status = !root.form.appearance_column_status; } }
-                    ColumnCheck { label: @tr("Progress"); checked: root.form.appearance_column_progress; toggled => { root.form.appearance_column_progress = !root.form.appearance_column_progress; } }
-                    ColumnCheck { label: @tr("Speed"); checked: root.form.appearance_column_speed; toggled => { root.form.appearance_column_speed = !root.form.appearance_column_speed; } }
-                }
-                VerticalLayout {
-                    spacing: 6px;
-                    ColumnCheck { label: @tr("Priority"); checked: root.form.appearance_column_priority; toggled => { root.form.appearance_column_priority = !root.form.appearance_column_priority; } }
-                    ColumnCheck { label: @tr("Up Speed"); checked: root.form.appearance_column_upload_speed; toggled => { root.form.appearance_column_upload_speed = !root.form.appearance_column_upload_speed; } }
-                    ColumnCheck { label: @tr("Seeds"); checked: root.form.appearance_column_seeds; toggled => { root.form.appearance_column_seeds = !root.form.appearance_column_seeds; } }
-                    ColumnCheck { label: @tr("ETA"); checked: root.form.appearance_column_eta; toggled => { root.form.appearance_column_eta = !root.form.appearance_column_eta; } }
-                }
+            FlexboxLayout {
+                spacing-horizontal: 18px;
+                spacing-vertical: 6px;
+                alignment: start;
+                ColumnCheck { label: @tr("Size"); checked: root.form.appearance_column_size; toggled => { root.form.appearance_column_size = !root.form.appearance_column_size; } }
+                ColumnCheck { label: @tr("Downloaded"); checked: root.form.appearance_column_downloaded; toggled => { root.form.appearance_column_downloaded = !root.form.appearance_column_downloaded; } }
+                ColumnCheck { label: @tr("Status"); checked: root.form.appearance_column_status; toggled => { root.form.appearance_column_status = !root.form.appearance_column_status; } }
+                ColumnCheck { label: @tr("Progress"); checked: root.form.appearance_column_progress; toggled => { root.form.appearance_column_progress = !root.form.appearance_column_progress; } }
+                ColumnCheck { label: @tr("Speed"); checked: root.form.appearance_column_speed; toggled => { root.form.appearance_column_speed = !root.form.appearance_column_speed; } }
+                ColumnCheck { label: @tr("Priority"); checked: root.form.appearance_column_priority; toggled => { root.form.appearance_column_priority = !root.form.appearance_column_priority; } }
+                ColumnCheck { label: @tr("Up Speed"); checked: root.form.appearance_column_upload_speed; toggled => { root.form.appearance_column_upload_speed = !root.form.appearance_column_upload_speed; } }
+                ColumnCheck { label: @tr("Seeds"); checked: root.form.appearance_column_seeds; toggled => { root.form.appearance_column_seeds = !root.form.appearance_column_seeds; } }
+                ColumnCheck { label: @tr("ETA"); checked: root.form.appearance_column_eta; toggled => { root.form.appearance_column_eta = !root.form.appearance_column_eta; } }
             }
         }
 

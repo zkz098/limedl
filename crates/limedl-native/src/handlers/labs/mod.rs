@@ -10,13 +10,13 @@ mod rewrite;
 
 use std::collections::HashSet;
 
-use slint::SharedString;
+use slint::{ComponentHandle, SharedString};
 
 use limedl_types::types::UrlRewriteRule;
 
-use crate::MainWindow;
 use crate::bridge::{evaluate_url_rewrite, url_rewrite_rules_to_slint};
 use crate::context::AppContext;
+use crate::{LabsState, MainWindow};
 
 /// Wire every Labs callback onto the main window.
 pub fn register(ctx: &AppContext) {
@@ -29,7 +29,8 @@ pub fn register(ctx: &AppContext) {
 /// URLs. Used by every rule edit, which is why it lives here.
 pub(super) fn push_sandbox_result(ui: &MainWindow, rules: &[UrlRewriteRule], test_url: &str) {
     let (matched, candidates) = evaluate_url_rewrite(rules, test_url);
-    let mut form = ui.get_labs_form();
+    let labs = ui.global::<LabsState>();
+    let mut form = labs.get_labs_form();
     form.url_rewrite_test_matched_rule = SharedString::from(matched);
     form.url_rewrite_test_candidates_count = candidates.len() as i32;
     form.url_rewrite_test_result_1 =
@@ -38,7 +39,7 @@ pub(super) fn push_sandbox_result(ui: &MainWindow, rules: &[UrlRewriteRule], tes
         SharedString::from(candidates.get(1).cloned().unwrap_or_default());
     form.url_rewrite_test_result_3 =
         SharedString::from(candidates.get(2).cloned().unwrap_or_default());
-    ui.set_labs_form(form);
+    labs.set_labs_form(form);
 }
 
 /// Repaint the sandbox and the rule list after an edit that changes the order,
@@ -50,5 +51,6 @@ pub(super) fn push_rewrite_state(
     test_url: &str,
 ) {
     push_sandbox_result(ui, rules, test_url);
-    ui.set_rewrite_rules(url_rewrite_rules_to_slint(rules, expanded));
+    ui.global::<LabsState>()
+        .set_rewrite_rules(url_rewrite_rules_to_slint(rules, expanded));
 }

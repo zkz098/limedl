@@ -1,4 +1,4 @@
-import { ScrollView } from "std-widgets.slint";
+import { ListView, ScrollView } from "std-widgets.slint";
 
 import { Theme } from "../theme.slint";
 import { InspectorInfo, PeerItem, TrackerItem, TorrentFileItem } from "../types.slint";
@@ -28,35 +28,44 @@ export component TaskInspector inherits Rectangle {
     }
 
     in property <bool> is_open: false;
+    in property <bool> docked: false;
 
     width: 100%;
     height: 100%;
     visible: root.is_open || root.opacity > 0.01;
     opacity: root.is_open ? 1.0 : 0.0;
     animate opacity { duration: 160ms; easing: ease-out; }
-    background: Theme.bg_scrim;
-    backdrop-blur: Theme.blur_scrim;
+    background: root.docked ? transparent : Theme.bg_scrim;
+    backdrop-blur: root.docked ? 0px : Theme.blur_scrim;
 
-    TouchArea {
+    if !root.docked : TouchArea {
         enabled: root.is_open;
     }
 
     panel := Rectangle {
-        width: min(parent.width - 60px, 1060px);
-        height: min(parent.height - 40px, 780px);
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2 + (root.is_open ? 0px : 14px);
-        animate y { duration: 160ms; easing: ease-out; }
+        width: root.docked ? parent.width : min(parent.width - 60px, 1060px);
+        height: root.docked ? parent.height : min(parent.height - 40px, 780px);
+        x: root.docked ? 0px : (parent.width - self.width) / 2;
+        y: root.docked ? 0px : (parent.height - self.height) / 2 + (root.is_open ? 0px : 14px);
+        animate y { duration: 180ms; easing: spring; }
         background: Theme.c171a20;
         border-color: Theme.c2e3542;
-        border-width: 1px;
-        border-radius: 12px;
-        drop-shadow-blur: 24px;
+        border-width: root.docked ? 0px : 1px;
+        border-radius: root.docked ? 0px : 12px;
+        drop-shadow-blur: root.docked ? 0px : 24px;
         drop-shadow-color: Theme.c000000cc;
 
+        if root.docked : Rectangle {
+            x: 0;
+            y: 0;
+            width: 1px;
+            height: parent.height;
+            background: Theme.border_subtle;
+        }
+
         VerticalLayout {
-            padding: 20px;
-            spacing: 14px;
+            padding: root.docked ? 16px : 20px;
+            spacing: 12px;
 
             // Header
             HorizontalLayout {
@@ -66,6 +75,7 @@ export component TaskInspector inherits Rectangle {
                 HorizontalLayout {
                     spacing: 10px;
                     alignment: start;
+                    horizontal-stretch: 1;
                     KindBadge {
                         kind: root.inspector_info.kind;
                         bt_label: "BitTorrent";
@@ -75,12 +85,12 @@ export component TaskInspector inherits Rectangle {
                     }
 
                     Text {
+                        horizontal-stretch: 1;
                         text: root.inspector_info.file_name;
                         color: Theme.cf3f4f6;
                         font-size: 16px;
                         font-weight: 700;
                         overflow: elide;
-                        max-width: 800px;
                         vertical-alignment: center;
                     }
                 }
@@ -92,8 +102,8 @@ export component TaskInspector inherits Rectangle {
             }
 
             // Tab Navigation
-            HorizontalLayout {
-                spacing: 8px;
+            FlexboxLayout {
+                spacing: 6px;
                 alignment: start;
 
                 TabButton {
@@ -139,6 +149,7 @@ export component TaskInspector inherits Rectangle {
 
             // Tab Content
             Rectangle {
+                vertical-stretch: 1;
                 background: Theme.c111418;
                 border-radius: 8px;
                 border-color: Theme.c232832;
@@ -151,8 +162,10 @@ export component TaskInspector inherits Rectangle {
                         padding: 16px;
                         spacing: 14px;
 
-                        HorizontalLayout {
-                            spacing: 20px;
+                        FlexboxLayout {
+                            spacing-horizontal: 20px;
+                            spacing-vertical: 10px;
+                            alignment: start;
                             VerticalLayout {
                                 spacing: 4px;
                                 Text { text: @tr("Status"); color: Theme.text_dim; font-size: 11px; }
@@ -215,44 +228,49 @@ export component TaskInspector inherits Rectangle {
                 }
 
                 // Tab 1: BT Peers
-                if root.inspector_tab == 1 : ScrollView {
-                    VerticalLayout {
-                        alignment: start;
-                        padding: 12px;
-                        spacing: 6px;
+                if root.inspector_tab == 1 : VerticalLayout {
+                    padding: 12px;
 
-                        if root.inspector_peers.length == 0 : VerticalLayout {
-                            alignment: center;
-                            padding-top: 40px;
-                            padding-bottom: 40px;
-                            Text { text: @tr("No connected peers"); color: Theme.text_dim; font-size: 13px; horizontal-alignment: center; }
-                        }
+                    if root.inspector_peers.length == 0 : VerticalLayout {
+                        alignment: center;
+                        padding-top: 40px;
+                        padding-bottom: 40px;
+                        Text { text: @tr("No connected peers"); color: Theme.text_dim; font-size: 13px; horizontal-alignment: center; }
+                    }
+
+                    if root.inspector_peers.length > 0 : ListView {
+                        vertical-stretch: 1;
 
                         for peer in root.inspector_peers : Rectangle {
-                            background: Theme.c171a21;
-                            border-color: Theme.c262c37;
-                            border-width: 1px;
-                            border-radius: 6px;
-                            height: 38px;
-                            HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-                                alignment: space-between;
-                                VerticalLayout {
-                                    alignment: center;
-                                    Text { text: peer.address; color: Theme.cf3f4f6; font-size: 12px; font-weight: 500; }
-                                    Text {
-                                        text: root.format_peer_desc(peer.client, peer.flags);
-                                        color: Theme.c8b95a5;
-                                        font-size: 10px;
-                                    }
-                                }
+                            height: 44px;
+                            Rectangle {
+                                y: 0;
+                                width: parent.width;
+                                height: 38px;
+                                background: Theme.c171a21;
+                                border-color: Theme.c262c37;
+                                border-width: 1px;
+                                border-radius: 6px;
                                 HorizontalLayout {
-                                    spacing: 12px;
-                                    alignment: end;
-                                    Text { text: "↓ " + peer.download_speed; color: Theme.c4ade80; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-                                    Text { text: "↑ " + peer.upload_speed; color: Theme.c38bdf8; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-                                    Text { text: Math.round(peer.progress * 100) + "%"; color: Theme.ca3e635; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    alignment: space-between;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Text { text: peer.address; color: Theme.cf3f4f6; font-size: 12px; font-weight: 500; }
+                                        Text {
+                                            text: root.format_peer_desc(peer.client, peer.flags);
+                                            color: Theme.c8b95a5;
+                                            font-size: 10px;
+                                        }
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 12px;
+                                        alignment: end;
+                                        Text { text: "↓ " + peer.download_speed; color: Theme.c4ade80; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                        Text { text: "↑ " + peer.upload_speed; color: Theme.c38bdf8; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                        Text { text: Math.round(peer.progress * 100) + "%"; color: Theme.ca3e635; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                    }
                                 }
                             }
                         }
@@ -260,30 +278,35 @@ export component TaskInspector inherits Rectangle {
                 }
 
                 // Tab 2: BT Trackers
-                if root.inspector_tab == 2 : ScrollView {
-                    VerticalLayout {
-                        alignment: start;
-                        padding: 12px;
-                        spacing: 6px;
+                if root.inspector_tab == 2 : VerticalLayout {
+                    padding: 12px;
 
-                        if root.inspector_trackers.length == 0 : VerticalLayout {
-                            alignment: center;
-                            padding-top: 40px;
-                            padding-bottom: 40px;
-                            Text { text: @tr("No registered trackers"); color: Theme.text_dim; font-size: 13px; horizontal-alignment: center; }
-                        }
+                    if root.inspector_trackers.length == 0 : VerticalLayout {
+                        alignment: center;
+                        padding-top: 40px;
+                        padding-bottom: 40px;
+                        Text { text: @tr("No registered trackers"); color: Theme.text_dim; font-size: 13px; horizontal-alignment: center; }
+                    }
+
+                    if root.inspector_trackers.length > 0 : ListView {
+                        vertical-stretch: 1;
 
                         for tracker in root.inspector_trackers : Rectangle {
-                            background: Theme.c171a21;
-                            border-color: Theme.c262c37;
-                            border-width: 1px;
-                            border-radius: 6px;
-                            height: 32px;
-                            HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-                                alignment: start;
-                                Text { text: tracker.url; color: Theme.cd1d5db; font-size: 12px; vertical-alignment: center; }
+                            height: 38px;
+                            Rectangle {
+                                y: 0;
+                                width: parent.width;
+                                height: 32px;
+                                background: Theme.c171a21;
+                                border-color: Theme.c262c37;
+                                border-width: 1px;
+                                border-radius: 6px;
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    alignment: start;
+                                    Text { text: tracker.url; color: Theme.cd1d5db; font-size: 12px; vertical-alignment: center; overflow: elide; }
+                                }
                             }
                         }
                     }
@@ -338,57 +361,63 @@ export component TaskInspector inherits Rectangle {
                 }
 
                 // Tab 4: BT Files
-                if root.inspector_tab == 4 : ScrollView {
-                    VerticalLayout {
-                        alignment: start;
-                        padding: 12px;
-                        spacing: 6px;
+                if root.inspector_tab == 4 : VerticalLayout {
+                    padding: 12px;
+                    spacing: 6px;
 
-                        if root.inspector_files.length == 0 : VerticalLayout {
-                            alignment: center;
-                            padding-top: 40px;
-                            padding-bottom: 40px;
-                            Text { text: @tr("Single file task or file list not yet parsed"); color: Theme.text_dim; font-size: 13px; horizontal-alignment: center; }
-                        }
+                    if root.inspector_files.length == 0 : VerticalLayout {
+                        alignment: center;
+                        padding-top: 40px;
+                        padding-bottom: 40px;
+                        Text { text: @tr("Single file task or file list not yet parsed"); color: Theme.text_dim; font-size: 13px; horizontal-alignment: center; }
+                    }
 
-                        if root.inspector_files.length > 0 : Text {
-                            text: @tr("Uncheck a file to skip it (at least one file must stay selected).");
-                            color: Theme.text_dim;
-                            font-size: 11px;
-                        }
+                    if root.inspector_files.length > 0 : Text {
+                        text: @tr("Uncheck a file to skip it (at least one file must stay selected).");
+                        color: Theme.text_dim;
+                        font-size: 11px;
+                    }
+
+                    if root.inspector_files.length > 0 : ListView {
+                        vertical-stretch: 1;
 
                         for file in root.inspector_files : Rectangle {
-                            background: file.included ? Theme.c171a21 : Theme.c12151a;
-                            border-color: file.included ? Theme.c262c37 : Theme.c1f242e;
-                            border-width: 1px;
-                            border-radius: 6px;
-                            height: 42px;
-                            HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-                                spacing: 10px;
-                                alignment: space-between;
+                            height: 48px;
+                            Rectangle {
+                                y: 0;
+                                width: parent.width;
+                                height: 42px;
+                                background: file.included ? Theme.c171a21 : Theme.c12151a;
+                                border-color: file.included ? Theme.c262c37 : Theme.c1f242e;
+                                border-width: 1px;
+                                border-radius: 6px;
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    spacing: 10px;
+                                    alignment: space-between;
 
-                                VerticalLayout {
-                                    alignment: center;
-                                    CustomCheckBox {
-                                        checked: file.included;
-                                        toggled => { root.toggle_file(file.index, file.included); }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        CustomCheckBox {
+                                            checked: file.included;
+                                            toggled => { root.toggle_file(file.index, file.included); }
+                                        }
                                     }
-                                }
 
-                                VerticalLayout {
-                                    alignment: center;
-                                    horizontal-stretch: 1;
-                                    Text { text: file.path; color: file.included ? Theme.cf3f4f6 : Theme.c8b95a5; font-size: 12px; font-weight: 500; overflow: elide; max-width: 680px; }
-                                    Text { text: file.downloaded_text + " / " + file.size_text; color: Theme.c8b95a5; font-size: 10px; }
-                                }
-                                Text {
-                                    text: file.included ? Math.round(file.progress * 100) + "%" : @tr("Skipped");
-                                    color: !file.included ? Theme.c8b95a5 : (file.progress >= 1.0 ? Theme.c38bdf8 : Theme.c84cc16);
-                                    font-size: 12px;
-                                    font-weight: 700;
-                                    vertical-alignment: center;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        Text { text: file.path; color: file.included ? Theme.cf3f4f6 : Theme.c8b95a5; font-size: 12px; font-weight: 500; overflow: elide; }
+                                        Text { text: file.downloaded_text + " / " + file.size_text; color: Theme.c8b95a5; font-size: 10px; }
+                                    }
+                                    Text {
+                                        text: file.included ? Math.round(file.progress * 100) + "%" : @tr("Skipped");
+                                        color: !file.included ? Theme.c8b95a5 : (file.progress >= 1.0 ? Theme.c38bdf8 : Theme.c84cc16);
+                                        font-size: 12px;
+                                        font-weight: 700;
+                                        vertical-alignment: center;
+                                    }
                                 }
                             }
                         }
@@ -397,8 +426,9 @@ export component TaskInspector inherits Rectangle {
             }
 
             // Footer
-            HorizontalLayout {
+            FlexboxLayout {
                 alignment: space-between;
+                spacing: 8px;
 
                 HorizontalLayout {
                     spacing: 8px;

@@ -89,7 +89,9 @@ export component TaskProgressCell inherits Rectangle {
 
             if root.task.is_indeterminate : Rectangle {
                 property <length> beam_width: max(40px, parent.width * 0.35);
-                x: -beam_width + (mod(animation-tick(), 1500ms) / 1500ms) * (parent.width + beam_width);
+                x: Theme.reduced_motion
+                    ? (parent.width - beam_width) / 2
+                    : (-beam_width + (mod(animation-tick(), 1500ms) / 1500ms) * (parent.width + beam_width));
                 y: 0px;
                 width: beam_width;
                 height: parent.height;

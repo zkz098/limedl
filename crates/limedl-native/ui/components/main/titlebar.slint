@@ -1,0 +1,163 @@
+import { Theme } from "../../theme.slint";
+import { FormTip } from "../common.slint";
+import { MainActions } from "actions.slint";
+
+component TitleWindowButton inherits Rectangle {
+    in property <string> tooltip: "";
+    in property <bool> danger: false;
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.tooltip;
+
+    width: 34px;
+    height: 24px;
+    border-radius: 5px;
+    background: ta.has_hover ? (root.danger ? Theme.cef4444 : Theme.c242932) : transparent;
+    animate background { duration: 100ms; }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    if root.tooltip != "" : Tooltip {
+        FormTip { text: root.tooltip; }
+    }
+
+    @children
+}
+
+export component TitleBar inherits Rectangle {
+    in property <bool> maximized: false;
+
+    height: 32px;
+    background: Theme.c111419;
+
+    Rectangle {
+        y: parent.height - 1px;
+        width: 100%;
+        height: 1px;
+        background: Theme.c20242d;
+    }
+
+    WindowMoveArea {
+        width: 100%;
+        height: 100%;
+
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 6px;
+            spacing: 8px;
+            alignment: stretch;
+
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+
+                VerticalLayout {
+                    alignment: center;
+                    Image {
+                        source: @image-url("../../assets/icon.png");
+                        width: 16px;
+                        height: 16px;
+                        image-fit: contain;
+                    }
+                }
+
+                Text {
+                    text: "limedl";
+                    color: Theme.cd1d5db;
+                    font-size: 12px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+            }
+
+            TouchArea {
+                horizontal-stretch: 1;
+                double-clicked => { MainActions.toggle_maximize_window(); }
+            }
+
+            HorizontalLayout {
+                spacing: 2px;
+                alignment: end;
+
+                VerticalLayout {
+                    alignment: center;
+                    min_btn := TitleWindowButton {
+                        tooltip: @tr("Minimize");
+                        clicked => { MainActions.minimize_window(); }
+                        Path {
+                            x: 11px;
+                            y: 7px;
+                            width: 12px;
+                            height: 10px;
+                            stroke: Theme.cd1d5db;
+                            stroke-width: 1.4px;
+                            MoveTo { x: 1; y: 6; }
+                            LineTo { x: 11; y: 6; }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    max_btn := TitleWindowButton {
+                        tooltip: root.maximized ? @tr("Restore") : @tr("Maximize");
+                        clicked => { MainActions.toggle_maximize_window(); }
+                        if !root.maximized : Path {
+                            x: 12px;
+                            y: 7px;
+                            width: 10px;
+                            height: 10px;
+                            stroke: Theme.cd1d5db;
+                            stroke-width: 1.3px;
+                            MoveTo { x: 1; y: 1; }
+                            LineTo { x: 9; y: 1; }
+                            LineTo { x: 9; y: 9; }
+                            LineTo { x: 1; y: 9; }
+                            Close {}
+                        }
+                        if root.maximized : Path {
+                            x: 11px;
+                            y: 6px;
+                            width: 12px;
+                            height: 12px;
+                            stroke: Theme.cd1d5db;
+                            stroke-width: 1.2px;
+                            MoveTo { x: 3; y: 3; }
+                            LineTo { x: 3; y: 1; }
+                            LineTo { x: 10; y: 1; }
+                            LineTo { x: 10; y: 8; }
+                            LineTo { x: 8; y: 8; }
+                            MoveTo { x: 1; y: 3; }
+                            LineTo { x: 8; y: 3; }
+                            LineTo { x: 8; y: 10; }
+                            LineTo { x: 1; y: 10; }
+                            Close {}
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    close_btn := TitleWindowButton {
+                        tooltip: @tr("Close");
+                        danger: true;
+                        clicked => { MainActions.close_window(); }
+                        Image {
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            width: 14px;
+                            height: 14px;
+                            source: @image-url("../../assets/icons/close-line.svg");
+                            colorize: Theme.cf3f4f6;
+                            image-fit: contain;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

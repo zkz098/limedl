@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use parking_lot::Mutex;
-use slint::SharedString;
+use slint::{ComponentHandle, SharedString};
 
 use limedl_core::dispatcher::Dispatcher;
 use limedl_engine::cdn::CdnTestOutcome;
@@ -14,7 +14,6 @@ use limedl_engine::cdn::accelerator::AccelState;
 use limedl_engine::cdn::speed_test::SpeedTestResult;
 use limedl_types::event_bus::EventBus;
 
-use crate::MainWindow;
 use crate::bridge::{
     TaskStore, cdn_candidates_to_slint, format_timestamp_ms, update_app_settings_from_labs_form,
 };
@@ -22,6 +21,7 @@ use crate::context::AppContext;
 use crate::handlers::common::{read_ui, with_ui};
 use crate::i18n::{self, Language};
 use crate::toast::{ToastQueue, push_toast};
+use crate::{LabsState, MainWindow};
 
 /// Handles shared by the CDN tab. Cloned once per callback so each closure
 /// captures one cheap handle instead of six.
@@ -151,7 +151,8 @@ impl Cdn {
         let ui_weak = self.ui_weak.clone();
         let _ = slint::invoke_from_event_loop(move || {
             with_ui(&ui_weak, |ui| {
-                let mut form = ui.get_labs_form();
+                let labs = ui.global::<LabsState>();
+                let mut form = labs.get_labs_form();
                 form.cdn_active_ip = SharedString::from(ip_text.clone());
                 match speed {
                     Some(speed) => {
@@ -161,8 +162,8 @@ impl Cdn {
                 }
                 form.cdn_status_type = SharedString::from("ready");
                 form.cdn_status_label = SharedString::from(i18n::cdn_ready_label(lang));
-                ui.set_labs_form(form);
-                ui.set_cdn_candidates(cdn_candidates_to_slint(&candidates, &ip_text));
+                labs.set_labs_form(form);
+                labs.set_cdn_candidates(cdn_candidates_to_slint(&candidates, &ip_text));
             });
         });
     }
@@ -211,7 +212,8 @@ impl Cdn {
         let ui_weak = self.ui_weak.clone();
         let _ = slint::invoke_from_event_loop(move || {
             with_ui(&ui_weak, |ui| {
-                let mut form = ui.get_labs_form();
+                let labs = ui.global::<LabsState>();
+                let mut form = labs.get_labs_form();
                 if let Some(text) = node_text {
                     form.cdn_default_node_text = SharedString::from(text);
                 }
@@ -224,8 +226,8 @@ impl Cdn {
                 if is_ready {
                     form.cdn_last_test_time = SharedString::from(last_test_time);
                 }
-                ui.set_labs_form(form);
-                ui.set_cdn_candidates(cdn_candidates_to_slint(&candidates, &active_ip));
+                labs.set_labs_form(form);
+                labs.set_cdn_candidates(cdn_candidates_to_slint(&candidates, &active_ip));
             });
         });
     }
@@ -233,12 +235,13 @@ impl Cdn {
 
 pub fn register(ctx: &AppContext) {
     let ui = &ctx.ui;
+    let labs = ui.global::<LabsState>();
     let cdn = Cdn::new(ctx);
 
     // Start a speedtest: flip the tab into "testing", run it, then repaint.
     {
         let cdn = cdn.clone();
-        ui.on_start_cdn_test(move || {
+        labs.on_start_cdn_test(move || {
             start_cdn_test(cdn.clone());
         });
     }
@@ -246,18 +249,19 @@ pub fn register(ctx: &AppContext) {
     // Cancel a running speedtest (synchronous: the service just trips a token).
     {
         let cdn = cdn.clone();
-        ui.on_cancel_cdn_test(move || {
+        labs.on_cancel_cdn_test(move || {
             let Some(service) = cdn.dispatcher.cdn_service() else {
                 return;
             };
             service.cancel_test();
             let lang = cdn.lang();
             with_ui(&cdn.ui_weak, |ui| {
-                let mut form = ui.get_labs_form();
+                let labs = ui.global::<LabsState>();
+                let mut form = labs.get_labs_form();
                 form.cdn_is_testing = false;
                 form.cdn_status_type = SharedString::from("idle");
                 form.cdn_status_label = SharedString::from(i18n::cdn_cancelled_label(lang));
-                ui.set_labs_form(form);
+                labs.set_labs_form(form);
             });
         });
     }
@@ -265,7 +269,7 @@ pub fn register(ctx: &AppContext) {
     // Clear the active node and its measured candidates.
     {
         let cdn = cdn.clone();
-        ui.on_clear_cdn_test(move || {
+        labs.on_clear_cdn_test(move || {
             clear_cdn_test(cdn.clone());
         });
     }
@@ -273,7 +277,7 @@ pub fn register(ctx: &AppContext) {
     // Switch to a measured candidate.
     {
         let cdn = cdn.clone();
-        ui.on_apply_cdn_candidate(move |ip_str, speed_mbps| {
+        labs.on_apply_cdn_candidate(move |ip_str, speed_mbps| {
             let Ok(ip) = ip_str.parse::<IpAddr>() else {
                 return;
             };
@@ -287,7 +291,7 @@ pub fn register(ctx: &AppContext) {
     // Manual IP override, with inline validation.
     {
         let cdn = cdn.clone();
-        ui.on_apply_manual_cdn_ip(move |ip_str| match ip_str.trim().parse::<IpAddr>() {
+        labs.on_apply_manual_cdn_ip(move |ip_str| match ip_str.trim().parse::<IpAddr>() {
             Ok(ip) => {
                 let cdn = cdn.clone();
                 tokio::spawn(async move {
@@ -297,9 +301,10 @@ pub fn register(ctx: &AppContext) {
             Err(_) => {
                 let lang = cdn.lang();
                 with_ui(&cdn.ui_weak, |ui| {
-                    let mut form = ui.get_labs_form();
+                    let labs = ui.global::<LabsState>();
+                    let mut form = labs.get_labs_form();
                     form.cdn_manual_ip_error = SharedString::from(i18n::format_invalid_ip(lang));
-                    ui.set_labs_form(form);
+                    labs.set_labs_form(form);
                 });
             }
         });
@@ -307,11 +312,12 @@ pub fn register(ctx: &AppContext) {
 
     {
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_toggle_cdn_advanced(move || {
+        labs.on_toggle_cdn_advanced(move || {
             with_ui(&ui_weak, |ui| {
-                let mut form = ui.get_labs_form();
+                let labs = ui.global::<LabsState>();
+                let mut form = labs.get_labs_form();
                 form.cdn_show_advanced = !form.cdn_show_advanced;
-                ui.set_labs_form(form);
+                labs.set_labs_form(form);
             });
         });
     }
@@ -321,7 +327,8 @@ pub fn register(ctx: &AppContext) {
 fn start_cdn_test(cdn: Cdn) {
     let Some(settings) = read_ui(&cdn.ui_weak, |ui| {
         let lang = cdn.lang();
-        let mut form = ui.get_labs_form();
+        let labs = ui.global::<LabsState>();
+        let mut form = labs.get_labs_form();
         form.cdn_is_testing = true;
         form.cdn_status_type = SharedString::from("testing");
         form.cdn_status_label = SharedString::from(i18n::format_cdn_status_label(true, lang));
@@ -329,7 +336,7 @@ fn start_cdn_test(cdn: Cdn) {
         form.cdn_progress_percent = 0.0;
         form.cdn_progress_label = SharedString::from("0 / 0");
         form.cdn_last_error = SharedString::default();
-        ui.set_labs_form(form.clone());
+        labs.set_labs_form(form.clone());
 
         let mut settings = cdn.dispatcher.get_settings_blocking().unwrap_or_default();
         update_app_settings_from_labs_form(&mut settings, &form);
@@ -364,13 +371,14 @@ fn start_cdn_test(cdn: Cdn) {
                 let ui_weak = cdn.ui_weak.clone();
                 let _ = slint::invoke_from_event_loop(move || {
                     with_ui(&ui_weak, |ui| {
-                        let mut form = ui.get_labs_form();
+                        let labs = ui.global::<LabsState>();
+                        let mut form = labs.get_labs_form();
                         form.cdn_is_testing = false;
                         form.cdn_status_type = SharedString::from("error");
                         form.cdn_status_label =
                             SharedString::from(i18n::cdn_test_failed_label(lang));
                         form.cdn_last_error = SharedString::from(err_msg);
-                        ui.set_labs_form(form);
+                        labs.set_labs_form(form);
                     });
                 });
             }
@@ -414,13 +422,14 @@ fn clear_cdn_test(cdn: Cdn) {
         let ui_weak = cdn.ui_weak.clone();
         let _ = slint::invoke_from_event_loop(move || {
             with_ui(&ui_weak, |ui| {
-                let mut form = ui.get_labs_form();
+                let labs = ui.global::<LabsState>();
+                let mut form = labs.get_labs_form();
                 form.cdn_active_ip = SharedString::default();
                 form.cdn_active_speed_text = SharedString::default();
                 form.cdn_status_type = SharedString::from("idle");
                 form.cdn_status_label = SharedString::from(i18n::cdn_idle_label(lang));
-                ui.set_labs_form(form);
-                ui.set_cdn_candidates(cdn_candidates_to_slint(&[], ""));
+                labs.set_labs_form(form);
+                labs.set_cdn_candidates(cdn_candidates_to_slint(&[], ""));
             });
         });
     });

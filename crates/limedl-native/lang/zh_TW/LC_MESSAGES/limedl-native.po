@@ -2390,3 +2390,15 @@ msgstr "貼上"
 
 msgid "Aria2 client requested shutdown. Please use the application UI to exit."
 msgstr "Aria2 用戶端請求關閉程式。請使用應用程式介面結束。"
+
+msgid "Drop to add .torrent or metalink files"
+msgstr "拖曳至此處以新增 .torrent 種子或 metalink 檔案"
+
+msgid "Minimize"
+msgstr "最小化"
+
+msgid "Maximize"
+msgstr "最大化"
+
+msgid "Restore"
+msgstr "還原"

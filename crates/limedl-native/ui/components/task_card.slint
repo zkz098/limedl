@@ -26,12 +26,12 @@ export component TaskCard inherits Rectangle {
     height: root.compact ? 86px : 108px;
 
     pure function file_type_bg(t: string) -> color {
-        t == "video" ? #3b076466 : (
-            t == "audio" ? #50072466 : (
-                t == "archive" ? #451a0366 : (
-                    t == "document" ? #082f4966 : (
-                        t == "installer" ? #022c2266 : (
-                            t == "image" ? #08334466 : Theme.c1e2229
+        t == "video" ? Theme.file_video_bg : (
+            t == "audio" ? Theme.file_audio_bg : (
+                t == "archive" ? Theme.file_archive_bg : (
+                    t == "document" ? Theme.file_doc_bg : (
+                        t == "installer" ? Theme.file_installer_bg : (
+                            t == "image" ? Theme.file_image_bg : Theme.c1e2229
                         )
                     )
                 )
@@ -40,12 +40,12 @@ export component TaskCard inherits Rectangle {
     }
 
     pure function file_type_border(t: string) -> color {
-        t == "video" ? #7e22ce80 : (
-            t == "audio" ? #be185d80 : (
-                t == "archive" ? #b4530980 : (
-                    t == "document" ? #0284c780 : (
-                        t == "installer" ? #05966980 : (
-                            t == "image" ? #0e749080 : Theme.c2b313d
+        t == "video" ? Theme.file_video_border : (
+            t == "audio" ? Theme.file_audio_border : (
+                t == "archive" ? Theme.file_archive_border : (
+                    t == "document" ? Theme.file_doc_border : (
+                        t == "installer" ? Theme.file_installer_border : (
+                            t == "image" ? Theme.file_image_border : Theme.c2b313d
                         )
                     )
                 )
@@ -211,7 +211,9 @@ export component TaskCard inherits Rectangle {
 
                 if root.item.is_indeterminate : Rectangle {
                     property <length> beam_width: max(60px, parent.width * 0.35);
-                    x: -beam_width + (mod(animation-tick(), 1500ms) / 1500ms) * (parent.width + beam_width);
+                    x: Theme.reduced_motion
+                        ? (parent.width - beam_width) / 2
+                        : (-beam_width + (mod(animation-tick(), 1500ms) / 1500ms) * (parent.width + beam_width));
                     y: 0px;
                     width: beam_width;
                     height: parent.height;

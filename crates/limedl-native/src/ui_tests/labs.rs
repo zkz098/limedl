@@ -15,7 +15,9 @@
 
 use limedl_types::types::{MatchType, ReplacementMode, UrlRewriteRule};
 
-use slint::Model;
+use slint::{ComponentHandle, Model};
+
+use crate::LabsState;
 
 use super::{TestUi, with_ui};
 
@@ -26,13 +28,14 @@ fn rust_rules(ui: &TestUi) -> Vec<UrlRewriteRule> {
 #[test]
 fn adding_rules_expands_them_and_removing_one_keeps_the_rest_in_order() {
     with_ui(|ui| {
-        ui.window.invoke_open_labs();
+        let labs = ui.window.global::<LabsState>();
+        labs.invoke_open_labs();
         assert!(ui.find_all("LabsDialog::modal").len() == 1);
 
         for _ in 0..3 {
-            ui.window.invoke_add_custom_rule();
+            labs.invoke_add_custom_rule();
         }
-        let model = ui.window.get_rewrite_rules();
+        let model = labs.get_rewrite_rules();
         assert_eq!(model.row_count(), 3, "each add appends a row");
         let rows: Vec<_> = (0..model.row_count())
             .filter_map(|i| model.row_data(i))
@@ -44,12 +47,9 @@ fn adding_rules_expands_them_and_removing_one_keeps_the_rest_in_order() {
         assert!(rows.iter().all(|row| row.enabled));
 
         // Tag every rule through the edit callbacks, then delete the middle one.
-        ui.window
-            .invoke_update_rule_pattern(0, "first.example".into());
-        ui.window
-            .invoke_update_rule_pattern(1, "second.example".into());
-        ui.window
-            .invoke_update_rule_pattern(2, "third.example".into());
+        labs.invoke_update_rule_pattern(0, "first.example".into());
+        labs.invoke_update_rule_pattern(1, "second.example".into());
+        labs.invoke_update_rule_pattern(2, "third.example".into());
         assert_eq!(
             rust_rules(ui)
                 .iter()
@@ -58,8 +58,8 @@ fn adding_rules_expands_them_and_removing_one_keeps_the_rest_in_order() {
             ["first.example", "second.example", "third.example"]
         );
 
-        ui.window.invoke_remove_rule(1);
-        assert_eq!(ui.window.get_rewrite_rules().row_count(), 2);
+        labs.invoke_remove_rule(1);
+        assert_eq!(labs.get_rewrite_rules().row_count(), 2);
         assert_eq!(
             rust_rules(ui)
                 .iter()
@@ -74,25 +74,22 @@ fn adding_rules_expands_them_and_removing_one_keeps_the_rest_in_order() {
 #[test]
 fn the_expanded_state_follows_the_rule_and_not_the_row() {
     with_ui(|ui| {
-        ui.window.invoke_open_labs();
-        ui.window.invoke_add_custom_rule();
-        ui.window.invoke_add_custom_rule();
+        let labs = ui.window.global::<LabsState>();
+        labs.invoke_open_labs();
+        labs.invoke_add_custom_rule();
+        labs.invoke_add_custom_rule();
         let ids: Vec<String> = rust_rules(ui).iter().map(|rule| rule.id.clone()).collect();
 
         // Collapse the first rule, then delete its neighbour.
-        ui.window.invoke_toggle_rule_expanded(0);
-        ui.window.invoke_remove_rule(1);
+        labs.invoke_toggle_rule_expanded(0);
+        labs.invoke_remove_rule(1);
 
         assert!(
             !ui.ctx.labs_expanded_ids.lock().contains(&ids[0]),
             "the collapsed rule must stay collapsed"
         );
         assert!(
-            !ui.window
-                .get_rewrite_rules()
-                .row_data(0)
-                .unwrap()
-                .is_expanded,
+            !labs.get_rewrite_rules().row_data(0).unwrap().is_expanded,
             "…and the repainted row must agree"
         );
     });
@@ -101,46 +98,48 @@ fn the_expanded_state_follows_the_rule_and_not_the_row() {
 #[test]
 fn out_of_range_indices_are_ignored_instead_of_panicking() {
     with_ui(|ui| {
-        ui.window.invoke_open_labs();
-        ui.window.invoke_add_custom_rule();
+        let labs = ui.window.global::<LabsState>();
+        labs.invoke_open_labs();
+        labs.invoke_add_custom_rule();
         let before = rust_rules(ui);
 
         // The model and the Rust list can briefly disagree while a row is
         // rebuilt, so every callback has to tolerate an index that is gone.
-        ui.window.invoke_remove_rule(99);
-        ui.window.invoke_toggle_rule_enabled(99);
-        ui.window.invoke_toggle_rule_expanded(-1);
-        ui.window.invoke_update_rule_name(99, "nope".into());
-        ui.window.invoke_update_rule_pattern(-3, "nope".into());
-        ui.window.invoke_add_rule_target(99);
-        ui.window.invoke_remove_rule_target(0, 99);
-        ui.window.invoke_toggle_rule_target(0, 99);
-        ui.window.invoke_update_rule_target(0, 99, "nope".into());
+        labs.invoke_remove_rule(99);
+        labs.invoke_toggle_rule_enabled(99);
+        labs.invoke_toggle_rule_expanded(-1);
+        labs.invoke_update_rule_name(99, "nope".into());
+        labs.invoke_update_rule_pattern(-3, "nope".into());
+        labs.invoke_add_rule_target(99);
+        labs.invoke_remove_rule_target(0, 99);
+        labs.invoke_toggle_rule_target(0, 99);
+        labs.invoke_update_rule_target(0, 99, "nope".into());
 
         assert_eq!(
             rust_rules(ui),
             before,
             "no out-of-range call may change a rule"
         );
-        assert_eq!(ui.window.get_rewrite_rules().row_count(), 1);
+        assert_eq!(labs.get_rewrite_rules().row_count(), 1);
     });
 }
 
 #[test]
 fn targets_can_be_added_toggled_and_removed_down_to_none() {
     with_ui(|ui| {
-        ui.window.invoke_open_labs();
-        ui.window.invoke_add_custom_rule();
+        let labs = ui.window.global::<LabsState>();
+        labs.invoke_open_labs();
+        labs.invoke_add_custom_rule();
         let initial = rust_rules(ui)[0].targets.len();
         assert_eq!(initial, 1, "a custom rule starts with one mirror target");
 
-        ui.window.invoke_add_rule_target(0);
-        ui.window.invoke_add_rule_target(0);
+        labs.invoke_add_rule_target(0);
+        labs.invoke_add_rule_target(0);
         assert_eq!(rust_rules(ui)[0].targets.len(), 3);
 
-        ui.window.invoke_toggle_rule_target(0, 1);
+        labs.invoke_toggle_rule_target(0, 1);
         assert!(!rust_rules(ui)[0].targets[1].enabled);
-        let repainted = ui.window.get_rewrite_rules();
+        let repainted = labs.get_rewrite_rules();
         assert!(
             !repainted
                 .row_data(0)
@@ -152,8 +151,7 @@ fn targets_can_be_added_toggled_and_removed_down_to_none() {
             "toggling a target repaints the row"
         );
 
-        ui.window
-            .invoke_update_rule_target(0, 1, "https://mirror.test".into());
+        labs.invoke_update_rule_target(0, 1, "https://mirror.test".into());
         assert_eq!(
             rust_rules(ui)[0].targets[1].url_template,
             "https://mirror.test"
@@ -162,12 +160,11 @@ fn targets_can_be_added_toggled_and_removed_down_to_none() {
         // Unlike the download file list, the target list is allowed to empty:
         // "no mirrors" is a valid (if useless) rule, not data loss.
         for _ in 0..3 {
-            ui.window.invoke_remove_rule_target(0, 0);
+            labs.invoke_remove_rule_target(0, 0);
         }
         assert!(rust_rules(ui)[0].targets.is_empty());
         assert_eq!(
-            ui.window
-                .get_rewrite_rules()
+            labs.get_rewrite_rules()
                 .row_data(0)
                 .unwrap()
                 .targets
@@ -180,20 +177,19 @@ fn targets_can_be_added_toggled_and_removed_down_to_none() {
 #[test]
 fn the_sandbox_preview_follows_the_rules_and_their_enabled_state() {
     with_ui(|ui| {
-        ui.window.invoke_open_labs();
+        let labs = ui.window.global::<LabsState>();
+        labs.invoke_open_labs();
         assert!(
-            ui.window
-                .get_labs_form()
+            labs.get_labs_form()
                 .url_rewrite_test_matched_rule
                 .is_empty()
         );
 
-        ui.window.invoke_import_rewrite_preset("github".into());
+        labs.invoke_import_rewrite_preset("github".into());
         let rule_name = rust_rules(ui)[0].name.clone();
 
-        ui.window
-            .invoke_test_url_changed("https://github.com/user/repo/archive/main.zip".into());
-        let form = ui.window.get_labs_form();
+        labs.invoke_test_url_changed("https://github.com/user/repo/archive/main.zip".into());
+        let form = labs.get_labs_form();
         assert_eq!(
             form.url_rewrite_test_matched_rule.as_str(),
             rule_name,
@@ -209,9 +205,8 @@ fn the_sandbox_preview_follows_the_rules_and_their_enabled_state() {
         // A URL no rule matches clears the *rule* part of the preview. The
         // candidate list still holds the original URL: `rewrite_url` keeps the
         // source as a fallback so the copy button always has something to offer.
-        ui.window
-            .invoke_test_url_changed("https://example.org/file.zip".into());
-        let form = ui.window.get_labs_form();
+        labs.invoke_test_url_changed("https://example.org/file.zip".into());
+        let form = labs.get_labs_form();
         assert!(form.url_rewrite_test_matched_rule.is_empty());
         assert_eq!(
             form.url_rewrite_test_candidates_count, 1,
@@ -220,12 +215,10 @@ fn the_sandbox_preview_follows_the_rules_and_their_enabled_state() {
 
         // Disabled rules are skipped by the preview, which is what the toggle is
         // for: users compare "with and without" the rewrite.
-        ui.window.invoke_toggle_rule_enabled(0);
-        ui.window
-            .invoke_test_url_changed("https://github.com/user/repo/archive/main.zip".into());
+        labs.invoke_toggle_rule_enabled(0);
+        labs.invoke_test_url_changed("https://github.com/user/repo/archive/main.zip".into());
         assert!(
-            ui.window
-                .get_labs_form()
+            labs.get_labs_form()
                 .url_rewrite_test_matched_rule
                 .is_empty(),
             "a disabled rule must not match"
@@ -236,10 +229,11 @@ fn the_sandbox_preview_follows_the_rules_and_their_enabled_state() {
 #[test]
 fn an_invalid_manual_cdn_ip_reports_inline_and_reopening_labs_clears_it() {
     with_ui(|ui| {
-        ui.window.invoke_open_labs();
-        ui.window.invoke_apply_manual_cdn_ip("not-an-ip".into());
+        let labs = ui.window.global::<LabsState>();
+        labs.invoke_open_labs();
+        labs.invoke_apply_manual_cdn_ip("not-an-ip".into());
 
-        let form = ui.window.get_labs_form();
+        let form = labs.get_labs_form();
         assert!(
             !form.cdn_manual_ip_error.is_empty(),
             "an unparsable address must surface as an inline error"
@@ -247,17 +241,14 @@ fn an_invalid_manual_cdn_ip_reports_inline_and_reopening_labs_clears_it() {
 
         // The error is transient UI state: the dialog rebuilds the form from the
         // settings on open, so it must not linger into the next visit.
-        ui.window.invoke_close_labs();
-        assert!(!ui.window.get_show_labs());
-        ui.window.invoke_open_labs();
-        assert!(ui.window.get_labs_form().cdn_manual_ip_error.is_empty());
+        labs.invoke_close_labs();
+        assert!(!labs.get_show_labs());
+        labs.invoke_open_labs();
+        assert!(labs.get_labs_form().cdn_manual_ip_error.is_empty());
 
-        let advanced_before = ui.window.get_labs_form().cdn_show_advanced;
-        ui.window.invoke_toggle_cdn_advanced();
-        assert_eq!(
-            ui.window.get_labs_form().cdn_show_advanced,
-            !advanced_before
-        );
+        let advanced_before = labs.get_labs_form().cdn_show_advanced;
+        labs.invoke_toggle_cdn_advanced();
+        assert_eq!(labs.get_labs_form().cdn_show_advanced, !advanced_before);
     });
 }
 
@@ -271,8 +262,9 @@ fn an_invalid_manual_cdn_ip_reports_inline_and_reopening_labs_clears_it() {
 #[test]
 fn the_rule_selects_and_switches_reach_the_rust_rule() {
     with_ui(|ui| {
-        ui.window.invoke_open_labs();
-        ui.window.invoke_add_custom_rule();
+        let labs = ui.window.global::<LabsState>();
+        labs.invoke_open_labs();
+        labs.invoke_add_custom_rule();
         let before = rust_rules(ui)[0].clone();
         assert_eq!(
             before.match_type,
@@ -283,10 +275,10 @@ fn the_rule_selects_and_switches_reach_the_rust_rule() {
         assert!(before.encode_url);
         assert!(before.fallback_to_original);
 
-        ui.window.invoke_update_rule_match_type(0, "regex".into());
-        ui.window.invoke_update_rule_mode(0, "template".into());
-        ui.window.invoke_toggle_rule_encode(0);
-        ui.window.invoke_toggle_rule_fallback(0);
+        labs.invoke_update_rule_match_type(0, "regex".into());
+        labs.invoke_update_rule_mode(0, "template".into());
+        labs.invoke_toggle_rule_encode(0);
+        labs.invoke_toggle_rule_fallback(0);
 
         let rule = rust_rules(ui)[0].clone();
         assert_eq!(rule.match_type, MatchType::Regex);
@@ -301,10 +293,10 @@ fn the_rule_selects_and_switches_reach_the_rust_rule() {
             ("wildcard", MatchType::Wildcard),
             ("host", MatchType::Host),
         ] {
-            ui.window.invoke_update_rule_match_type(0, value.into());
+            labs.invoke_update_rule_match_type(0, value.into());
             assert_eq!(rust_rules(ui)[0].match_type, expected, "{value}");
         }
-        ui.window.invoke_update_rule_mode(0, "prefix_proxy".into());
+        labs.invoke_update_rule_mode(0, "prefix_proxy".into());
         assert_eq!(
             rust_rules(ui)[0].replacement_mode,
             ReplacementMode::PrefixProxy
@@ -312,8 +304,7 @@ fn the_rule_selects_and_switches_reach_the_rust_rule() {
 
         // A value no select offers must not invent a mode (it lands on the first
         // variant, which is the documented fail-open behavior).
-        ui.window
-            .invoke_update_rule_match_type(0, "nonsense".into());
+        labs.invoke_update_rule_match_type(0, "nonsense".into());
         assert_eq!(rust_rules(ui)[0].match_type, MatchType::Host);
     });
 }

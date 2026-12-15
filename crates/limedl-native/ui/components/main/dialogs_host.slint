@@ -20,6 +20,7 @@ export component MainOverlaysHost inherits Rectangle {
     in-out property <string> priority_menu_task_id: "";
     in-out property <string> priority_menu_current: "normal";
     in property <bool> show_inspector: false;
+    in property <bool> inspector_docked: false;
     in property <InspectorInfo> inspector_info;
     in property <int> inspector_tab: 0;
     in property <[PeerItem]> inspector_peers: [];
@@ -83,7 +84,8 @@ export component MainOverlaysHost inherits Rectangle {
     }
 
     TaskInspector {
-        is_open: root.show_inspector;
+        is_open: root.show_inspector && !root.inspector_docked;
+        docked: false;
         inspector_info: root.inspector_info;
         inspector_tab: root.inspector_tab;
         inspector_peers: root.inspector_peers;

@@ -123,7 +123,7 @@ pub fn build_ui(inputs: UiBootInputs) -> anyhow::Result<UiState> {
     window.set_update_state(UpdateState {
         phase: "idle".into(),
         latest_version: "".into(),
-        notes: "".into(),
+        notes: slint::StyledText::default(),
         progress_percent: 0.0,
         progress_label: "".into(),
         error_text: "".into(),

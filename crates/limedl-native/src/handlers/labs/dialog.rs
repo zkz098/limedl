@@ -2,8 +2,8 @@
 
 use std::time::Duration;
 
-use crate::LabsFormData;
-use crate::MainWindow;
+use slint::ComponentHandle;
+
 use crate::bridge::TaskStore;
 use crate::bridge::update_app_settings_from_labs_form;
 use crate::context::AppContext;
@@ -12,6 +12,7 @@ use crate::i18n;
 use crate::toast::ToastQueue;
 use crate::toast::push_toast;
 use crate::ui_sync::refresh_labs_state;
+use crate::{LabsFormData, LabsState, MainWindow};
 use limedl_core::dispatcher::Dispatcher;
 use limedl_types::types::UrlRewriteRule;
 use parking_lot::Mutex;
@@ -19,6 +20,7 @@ use std::sync::Arc;
 
 pub fn register(ctx: &AppContext) {
     let ui = &ctx.ui;
+    let labs = ui.global::<LabsState>();
 
     // Open: repaint the whole Labs state from the current settings and rules.
     {
@@ -29,7 +31,7 @@ pub fn register(ctx: &AppContext) {
         let candidates = ctx.labs_candidates.clone();
         let store = ctx.store.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_open_labs(move || {
+        labs.on_open_labs(move || {
             with_ui(&ui_weak, |ui| {
                 let settings = dispatcher.get_settings_blocking().unwrap_or_default();
                 let rules = rewrite_rules.lock().clone();
@@ -47,22 +49,22 @@ pub fn register(ctx: &AppContext) {
                     &candidates,
                     lang,
                 );
-                ui.set_show_labs(true);
+                ui.global::<LabsState>().set_show_labs(true);
             });
         });
     }
 
     {
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_close_labs(move || {
-            with_ui(&ui_weak, |ui| ui.set_show_labs(false));
+        labs.on_close_labs(move || {
+            with_ui(&ui_weak, |ui| ui.global::<LabsState>().set_show_labs(false));
         });
     }
 
     {
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_set_labs_tab(move |tab| {
-            with_ui(&ui_weak, |ui| ui.set_labs_tab(tab));
+        labs.on_set_labs_tab(move |tab| {
+            with_ui(&ui_weak, |ui| ui.global::<LabsState>().set_labs_tab(tab));
         });
     }
 
@@ -74,7 +76,7 @@ pub fn register(ctx: &AppContext) {
         let store = ctx.store.clone();
         let toast_queue = ctx.toast_queue.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_save_labs(move |form_data| {
+        labs.on_save_labs(move |form_data| {
             save_labs(
                 ui_weak.clone(),
                 dispatcher.clone(),
@@ -122,7 +124,7 @@ fn save_labs(
                     Duration::from_secs(4),
                 );
                 let _ = slint::invoke_from_event_loop(move || {
-                    with_ui(&ui_weak, |ui| ui.set_show_labs(false));
+                    with_ui(&ui_weak, |ui| ui.global::<LabsState>().set_show_labs(false));
                 });
             }
             Err(err) => {

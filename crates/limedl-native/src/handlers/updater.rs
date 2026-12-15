@@ -85,6 +85,12 @@ impl UpdateCtx {
     }
 }
 
+/// Parse release-note Markdown for Slint `StyledText`, falling back to plain text.
+fn markdown_notes(notes: &str) -> slint::StyledText {
+    slint::StyledText::from_markdown(notes)
+        .unwrap_or_else(|_| slint::StyledText::from_plain_text(notes))
+}
+
 /// Throttled download progress reporter (150 ms, but always emits the final
 /// tick so the dialog never stops just short of 100%).
 fn progress_reporter(
@@ -174,7 +180,7 @@ fn check_github(ctx: UpdateCtx, lang: Language) {
                     push_update_state(&ui_weak, |st| {
                         st.phase = "available".into();
                         st.latest_version = version_for_ui.into();
-                        st.notes = notes.into();
+                        st.notes = markdown_notes(&notes);
                         st.error_text = "".into();
                     });
                 });
@@ -190,7 +196,7 @@ fn check_github(ctx: UpdateCtx, lang: Language) {
                     push_update_state(&ui_weak, |st| {
                         st.phase = "up-to-date".into();
                         st.latest_version = "".into();
-                        st.notes = "".into();
+                        st.notes = slint::StyledText::default();
                         st.error_text = "".into();
                     });
                 });
@@ -303,6 +309,7 @@ fn spawn_background_check(ctx: UpdateCtx, lang: Language) {
         match update::check_for_update(&settings, &ctx.base_dir).await {
             Ok(Some(update)) => {
                 let version = update.version.clone();
+                let notes = update.notes.clone();
                 *ctx.available.lock() = Some(update);
                 let ui_weak = ctx.ui_weak.clone();
                 let version_for_ui = version.clone();
@@ -310,6 +317,7 @@ fn spawn_background_check(ctx: UpdateCtx, lang: Language) {
                     push_update_state(&ui_weak, |st| {
                         st.phase = "available".into();
                         st.latest_version = version_for_ui.into();
+                        st.notes = markdown_notes(&notes);
                         st.error_text = "".into();
                     });
                 });

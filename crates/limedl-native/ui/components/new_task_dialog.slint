@@ -69,10 +69,10 @@ export component NewTaskDialog inherits Rectangle {
     modal := Rectangle {
         width: min(parent.width - 40px, 660px);
         height: min(parent.height - 32px, root.batch_mode || root.preview_state == "ready" ? 600px : 470px);
-        animate height { duration: 200ms; easing: ease-out; }
+        animate height { duration: 220ms; easing: spring; }
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2 + (root.is_open ? 0px : 14px);
-        animate y { duration: 160ms; easing: ease-out; }
+        animate y { duration: 150ms; easing: spring; }
         background: Theme.c171a20;
         border-color: Theme.c2e3542;
         border-width: 1px;

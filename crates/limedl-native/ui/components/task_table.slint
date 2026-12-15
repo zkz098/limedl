@@ -107,16 +107,11 @@ export component TaskTable inherits Rectangle {
                     if root.column_progress : Rectangle {
                         width: 160px;
                         hdr_progress := TouchArea { clicked => { root.header_sort_clicked(3); } }
-                        HorizontalLayout {
-                            spacing: 4px;
-                            alignment: start;
-                            Text {
-                                text: @tr("Progress");
-                                color: root.sort_field == 3 ? Theme.ca3e635 : Theme.text_dim;
-                                font-size: 11px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
+                        SortableHeaderLabel {
+                            label: @tr("Progress");
+                            active: root.sort_field == 3;
+                            sort_asc: root.sort_asc;
+                            show_icon: false;
                             if root.sort_field == 3 : VerticalLayout {
                                 alignment: center;
                                 hdr_progress_icon := Image {
@@ -372,7 +367,7 @@ export component TaskTable inherits Rectangle {
             visible: root.max_h_scroll > 0px;
             padding-right: 138px;
             h_bar := ScrollView {
-                width: max(0px, root.width - 138px);
+                horizontal-stretch: 1;
                 height: root.max_h_scroll > 0px ? 16px : 0px;
                 content-width: hdr_cols.preferred-width;
                 content-height: 1px;

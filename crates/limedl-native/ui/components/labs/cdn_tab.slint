@@ -218,7 +218,7 @@ export component LabsCdnTab inherits ScrollView {
                     VerticalLayout {
                         spacing: 2px;
                         Text { text: @tr("Active Node"); color: Theme.c86efac; font-size: 12px; font-weight: 600; }
-                        Text { text: root.labs_form.cdn_active_ip; color: Theme.cf3f4f6; font-size: 15px; font-weight: 700; font-family: "Consolas"; }
+                        Text { text: root.labs_form.cdn_active_ip; color: Theme.cf3f4f6; font-size: 15px; font-weight: 700; font-family: Theme.font_mono; }
                     }
                     VerticalLayout {
                         spacing: 2px;
@@ -296,7 +296,7 @@ export component LabsCdnTab inherits ScrollView {
                             text: cand.ip;
                             color: cand.is_active ? Theme.ca3e635 : Theme.ce5e7eb;
                             font-size: 12px;
-                            font-family: "Consolas";
+                            font-family: Theme.font_mono;
                             font-weight: cand.is_active ? 700 : 400;
                             vertical-alignment: center;
                         }

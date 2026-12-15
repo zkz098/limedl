@@ -5,7 +5,7 @@
 
 use limedl_types::types::{Aria2AuthMode, DiskType, MatchType, ReplacementMode};
 
-use crate::{ColorModePref, Theme, ThemeAccent};
+use crate::{ColorModePref, LabsState, Theme, ThemeAccent};
 
 use slint::{ComponentHandle, Model};
 
@@ -270,8 +270,9 @@ pub(super) async fn saving_settings_persists_the_edited_form() {
 /// place where the two sources of truth are merged.
 pub(super) async fn saving_labs_persists_the_rules() {
     let ui = new_window();
-    ui.window.invoke_open_labs();
-    ui.window.invoke_import_rewrite_preset("github".into());
+    let labs = ui.window.global::<LabsState>();
+    labs.invoke_open_labs();
+    labs.invoke_import_rewrite_preset("github".into());
     assert_eq!(ui.ctx.rewrite_rules.lock().len(), 1);
 
     // The four select/switch fields are the ones the editor deliberately does
@@ -284,10 +285,10 @@ pub(super) async fn saving_labs_persists_the_rules() {
         let rules = ui.ctx.rewrite_rules.lock();
         (rules[0].encode_url, rules[0].fallback_to_original)
     };
-    ui.window.invoke_update_rule_match_type(0, "regex".into());
-    ui.window.invoke_update_rule_mode(0, "template".into());
-    ui.window.invoke_toggle_rule_encode(0);
-    ui.window.invoke_toggle_rule_fallback(0);
+    labs.invoke_update_rule_match_type(0, "regex".into());
+    labs.invoke_update_rule_mode(0, "template".into());
+    labs.invoke_toggle_rule_encode(0);
+    labs.invoke_toggle_rule_fallback(0);
 
     ui.click("LabsDialog::save_labs_btn");
     ui.pump_until("the labs save to reach the engine", || {
@@ -311,7 +312,7 @@ pub(super) async fn saving_labs_persists_the_rules() {
         );
     }
 
-    ui.pump_until("the dialog to close", || !ui.window.get_show_labs())
+    ui.pump_until("the dialog to close", || !labs.get_show_labs())
         .await;
     ui.assert_toast(
         "success",

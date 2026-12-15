@@ -1,0 +1,43 @@
+import { CdnCandidateItem, LabsFormData, UrlRewriteRuleItem } from "../../types.slint";
+
+/// Labs dialog and CDN/URL-rewrite state, bound directly by Rust handlers
+/// (`handlers/labs/*.rs`, `ui_sync.rs`, `event_stream/bus.rs`) without
+/// pass-through wiring on `MainWindow`.
+export global LabsState {
+    in-out property <bool> show_labs: false;
+    in-out property <int> labs_tab: 0;
+    in-out property <LabsFormData> labs_form;
+    in-out property <[CdnCandidateItem]> cdn_candidates: [];
+    in-out property <[UrlRewriteRuleItem]> rewrite_rules: [];
+
+    callback open_labs();
+    callback close_labs();
+    callback set_labs_tab(int);
+    callback save_labs(LabsFormData);
+
+    // CDN Acceleration callbacks
+    callback start_cdn_test();
+    callback cancel_cdn_test();
+    callback clear_cdn_test();
+    callback apply_cdn_candidate(string, float);
+    callback toggle_cdn_advanced();
+    callback apply_manual_cdn_ip(string);
+
+    // URL Rewrite callbacks
+    callback import_rewrite_preset(string);
+    callback add_custom_rule();
+    callback remove_rule(int);
+    callback toggle_rule_expanded(int);
+    callback toggle_rule_enabled(int);
+    callback update_rule_name(int, string);
+    callback update_rule_match_type(int, string);
+    callback update_rule_pattern(int, string);
+    callback update_rule_mode(int, string);
+    callback toggle_rule_encode(int);
+    callback toggle_rule_fallback(int);
+    callback add_rule_target(int);
+    callback remove_rule_target(int, int);
+    callback update_rule_target(int, int, string);
+    callback toggle_rule_target(int, int);
+    callback test_url_changed(string);
+}

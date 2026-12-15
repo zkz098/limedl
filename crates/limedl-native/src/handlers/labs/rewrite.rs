@@ -6,9 +6,10 @@ use std::sync::Arc;
 
 use parking_lot::Mutex;
 
+use slint::ComponentHandle;
+
 use limedl_types::types::{MatchType, ReplacementMode, RewriteTarget, UrlRewriteRule};
 
-use crate::MainWindow;
 use crate::bridge::TaskStore;
 use crate::bridge::{
     create_url_rewrite_preset, str_to_match_type, str_to_replacement_mode,
@@ -18,6 +19,7 @@ use crate::context::AppContext;
 use crate::handlers::common::with_ui;
 use crate::handlers::labs::{push_rewrite_state, push_sandbox_result};
 use crate::i18n;
+use crate::{LabsState, MainWindow};
 
 /// Run `f` with the rule list locked and the window upgraded.
 fn with_rules(
@@ -38,7 +40,8 @@ fn repaint_rules(
     expanded: &Arc<Mutex<HashSet<String>>>,
 ) {
     with_rules(ui, rules, |ui, rules| {
-        ui.set_rewrite_rules(url_rewrite_rules_to_slint(rules, &expanded.lock()));
+        ui.global::<LabsState>()
+            .set_rewrite_rules(url_rewrite_rules_to_slint(rules, &expanded.lock()));
     });
 }
 
@@ -70,6 +73,7 @@ fn edit_rule(
 
 pub fn register(ctx: &AppContext) {
     let ui = &ctx.ui;
+    let labs = ui.global::<LabsState>();
     let rules = ctx.rewrite_rules.clone();
     let expanded = ctx.labs_expanded_ids.clone();
     let test_url = ctx.sandbox_test_url.clone();
@@ -82,7 +86,7 @@ pub fn register(ctx: &AppContext) {
         let test_url = test_url.clone();
         let store = store.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_import_rewrite_preset(move |preset_key| {
+        labs.on_import_rewrite_preset(move |preset_key| {
             let lang = store.lock().language();
             let Some(rule) = create_url_rewrite_preset(&preset_key, lang) else {
                 return;
@@ -102,7 +106,7 @@ pub fn register(ctx: &AppContext) {
         let expanded = expanded.clone();
         let store = store.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_add_custom_rule(move || {
+        labs.on_add_custom_rule(move || {
             add_custom_rule(
                 ui_weak.clone(),
                 rules.clone(),
@@ -117,7 +121,7 @@ pub fn register(ctx: &AppContext) {
         let expanded = expanded.clone();
         let test_url = test_url.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_remove_rule(move |idx| {
+        labs.on_remove_rule(move |idx| {
             {
                 let mut guard = rules.lock();
                 if (idx as usize) < guard.len() {
@@ -134,7 +138,7 @@ pub fn register(ctx: &AppContext) {
         let rules = rules.clone();
         let expanded = expanded.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_toggle_rule_expanded(move |idx| {
+        labs.on_toggle_rule_expanded(move |idx| {
             {
                 let guard = rules.lock();
                 if let Some(rule) = guard.get(idx as usize) {
@@ -155,7 +159,7 @@ pub fn register(ctx: &AppContext) {
         let expanded = expanded.clone();
         let test_url = test_url.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_toggle_rule_enabled(move |idx| {
+        labs.on_toggle_rule_enabled(move |idx| {
             edit_rule(&rules, idx, |rule| rule.enabled = !rule.enabled);
             repaint_all(&ui_weak, &rules, &expanded, &test_url);
         });
@@ -164,14 +168,14 @@ pub fn register(ctx: &AppContext) {
     // Rule fields
     {
         let rules = rules.clone();
-        ui.on_update_rule_name(move |idx, val| {
+        labs.on_update_rule_name(move |idx, val| {
             edit_rule(&rules, idx, |rule| rule.name = val.to_string());
         });
     }
 
     {
         let rules = rules.clone();
-        ui.on_update_rule_match_type(move |idx, val| {
+        labs.on_update_rule_match_type(move |idx, val| {
             edit_rule(&rules, idx, |rule| {
                 rule.match_type = str_to_match_type(val.as_str());
             });
@@ -180,14 +184,14 @@ pub fn register(ctx: &AppContext) {
 
     {
         let rules = rules.clone();
-        ui.on_update_rule_pattern(move |idx, val| {
+        labs.on_update_rule_pattern(move |idx, val| {
             edit_rule(&rules, idx, |rule| rule.pattern = val.to_string());
         });
     }
 
     {
         let rules = rules.clone();
-        ui.on_update_rule_mode(move |idx, val| {
+        labs.on_update_rule_mode(move |idx, val| {
             edit_rule(&rules, idx, |rule| {
                 rule.replacement_mode = str_to_replacement_mode(val.as_str());
             });
@@ -196,14 +200,14 @@ pub fn register(ctx: &AppContext) {
 
     {
         let rules = rules.clone();
-        ui.on_toggle_rule_encode(move |idx| {
+        labs.on_toggle_rule_encode(move |idx| {
             edit_rule(&rules, idx, |rule| rule.encode_url = !rule.encode_url);
         });
     }
 
     {
         let rules = rules.clone();
-        ui.on_toggle_rule_fallback(move |idx| {
+        labs.on_toggle_rule_fallback(move |idx| {
             edit_rule(&rules, idx, |rule| {
                 rule.fallback_to_original = !rule.fallback_to_original;
             });
@@ -215,7 +219,7 @@ pub fn register(ctx: &AppContext) {
         let rules = rules.clone();
         let expanded = expanded.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_add_rule_target(move |idx| {
+        labs.on_add_rule_target(move |idx| {
             edit_rule(&rules, idx, |rule| {
                 let order = rule.targets.len() as u32;
                 rule.targets.push(RewriteTarget {
@@ -232,7 +236,7 @@ pub fn register(ctx: &AppContext) {
         let rules = rules.clone();
         let expanded = expanded.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_remove_rule_target(move |ridx, tidx| {
+        labs.on_remove_rule_target(move |ridx, tidx| {
             edit_rule(&rules, ridx, |rule| {
                 if (tidx as usize) < rule.targets.len() {
                     rule.targets.remove(tidx as usize);
@@ -244,7 +248,7 @@ pub fn register(ctx: &AppContext) {
 
     {
         let rules = rules.clone();
-        ui.on_update_rule_target(move |ridx, tidx, val| {
+        labs.on_update_rule_target(move |ridx, tidx, val| {
             edit_rule(&rules, ridx, |rule| {
                 if let Some(target) = rule.targets.get_mut(tidx as usize) {
                     target.url_template = val.to_string();
@@ -257,7 +261,7 @@ pub fn register(ctx: &AppContext) {
         let rules = rules.clone();
         let expanded = expanded.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_toggle_rule_target(move |ridx, tidx| {
+        labs.on_toggle_rule_target(move |ridx, tidx| {
             edit_rule(&rules, ridx, |rule| {
                 if let Some(target) = rule.targets.get_mut(tidx as usize) {
                     target.enabled = !target.enabled;
@@ -272,7 +276,7 @@ pub fn register(ctx: &AppContext) {
         let rules = rules.clone();
         let test_url = test_url.clone();
         let ui_weak = ctx.ui_weak.clone();
-        ui.on_test_url_changed(move |val| {
+        labs.on_test_url_changed(move |val| {
             *test_url.lock() = val.to_string();
             with_rules(&ui_weak, &rules, |ui, rules| {
                 push_sandbox_result(ui, rules, &val);

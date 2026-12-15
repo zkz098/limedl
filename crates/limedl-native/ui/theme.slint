@@ -29,6 +29,12 @@ export global Theme {
     /// Background opacity & blur preset from settings (default/acrylic/frosted).
     in-out property <OpacityPreset> opacity_preset: OpacityPreset.Default;
 
+    /// Platform-appropriate monospace font family (initialized from Rust).
+    in-out property <string> font_mono: "Consolas";
+
+    /// Whether continuous decorative animations should be paused for reduced motion.
+    in-out property <bool> reduced_motion: false;
+
     /// Effective dark flag used by every color token below.
     // Note: builtin ColorScheme enum uses lowercase variants.
     in-out property <bool> dark: mode == ColorModePref.Dark
@@ -297,4 +303,18 @@ export global Theme {
     in property <float> surface_transparentize: opacity_preset == OpacityPreset.Frosted ? 0.36 : (opacity_preset == OpacityPreset.Acrylic ? 0.22 : 0.0);
     in property <color> bg_floating: c181b22.transparentize(surface_transparentize);
     in property <color> bg_scrim: opacity_preset == OpacityPreset.Frosted ? c000000bb.transparentize(0.32) : (opacity_preset == OpacityPreset.Acrylic ? c000000bb.transparentize(0.22) : c000000bb);
+
+    // File-type badge surface & border tokens (dark translucent / light pastel).
+    in property <color> file_video_bg: dark ? #3b076466 : #f3e8ff;
+    in property <color> file_video_border: dark ? #7e22ce80 : #d8b4fe;
+    in property <color> file_audio_bg: dark ? #50072466 : #fce7f3;
+    in property <color> file_audio_border: dark ? #be185d80 : #f9a8d4;
+    in property <color> file_archive_bg: dark ? #451a0366 : #fef3c7;
+    in property <color> file_archive_border: dark ? #b4530980 : #fcd34d;
+    in property <color> file_doc_bg: dark ? #082f4966 : #e0f2fe;
+    in property <color> file_doc_border: dark ? #0284c780 : #7dd3fc;
+    in property <color> file_installer_bg: dark ? #022c2266 : #d1fae5;
+    in property <color> file_installer_border: dark ? #05966980 : #6ee7b7;
+    in property <color> file_image_bg: dark ? #08334466 : #cffafe;
+    in property <color> file_image_border: dark ? #0e749080 : #67e8f9;
 }

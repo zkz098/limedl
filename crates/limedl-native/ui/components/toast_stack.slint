@@ -21,7 +21,8 @@ export component ToastStack inherits Rectangle {
         x: parent.width - self.width - 24px;
         y: root.toasts.length > 0 ? 24px : 8px;
         opacity: root.toasts.length > 0 ? 1.0 : 0.0;
-        animate y, opacity { duration: 180ms; easing: ease-out; }
+        animate y { duration: 200ms; easing: spring; }
+        animate opacity { duration: 180ms; easing: ease-out; }
         clip: true;
 
         VerticalLayout {
@@ -59,7 +60,8 @@ export component ToastStack inherits Rectangle {
                     width: parent.width;
                     height: self.preferred-height;
                     opacity: toast.leaving ? 0.0 : (entered ? 1.0 : 0.0);
-                    animate x, opacity { duration: 200ms; easing: ease-out; }
+                    animate x { duration: 200ms; easing: spring; }
+                    animate opacity { duration: 200ms; easing: ease-out; }
                     background: root.toast_bg(toast.kind).transparentize(Theme.surface_transparentize);
                     backdrop-blur: Theme.blur_floating;
                     border-color: root.toast_border(toast.kind);

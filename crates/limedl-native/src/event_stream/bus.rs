@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use notify_rust::Notification;
 use parking_lot::Mutex;
-use slint::SharedString;
+use slint::{ComponentHandle, SharedString};
 
 use limedl_core::dispatcher::Dispatcher;
 use limedl_types::event_bus::{DownloadEvent, EventReceiver};
@@ -19,7 +19,7 @@ use crate::i18n::{self, Language};
 use crate::platform_win;
 use crate::toast::{ToastQueue, WarningDedup, push_toast};
 use crate::ui_sync::{refresh_task_progress, refresh_ui};
-use crate::{MainWindow, POWER_GUARD};
+use crate::{LabsState, MainWindow, POWER_GUARD};
 
 /// Handles shared by every event arm.
 #[derive(Clone)]
@@ -197,7 +197,8 @@ fn on_cdn_progress(ctx: &BusCtx, phase: String, current: u64, total: u64) {
     let ui_weak = ctx.ui_weak.clone();
     let _ = slint::invoke_from_event_loop(move || {
         with_ui(&ui_weak, |ui| {
-            let mut form = ui.get_labs_form();
+            let labs = ui.global::<LabsState>();
+            let mut form = labs.get_labs_form();
             form.cdn_is_testing = true;
             form.cdn_status_type = SharedString::from("testing");
             form.cdn_status_label = SharedString::from(i18n::format_cdn_status_label(true, lang));
@@ -207,7 +208,7 @@ fn on_cdn_progress(ctx: &BusCtx, phase: String, current: u64, total: u64) {
                     (current as f32 / total as f32 * 100.0).clamp(0.0, 100.0);
                 form.cdn_progress_label = SharedString::from(format!("{current} / {total}"));
             }
-            ui.set_labs_form(form);
+            labs.set_labs_form(form);
         });
     });
 }
@@ -233,7 +234,8 @@ fn on_cdn_complete(
     let ip_for_ui = active_ip.clone();
     let _ = slint::invoke_from_event_loop(move || {
         with_ui(&ui_weak, |ui| {
-            let mut form = ui.get_labs_form();
+            let labs = ui.global::<LabsState>();
+            let mut form = labs.get_labs_form();
             form.cdn_is_testing = false;
             let (status_type, status_label) = if is_ready {
                 ("ready", i18n::cdn_ready_label(lang))
@@ -255,7 +257,7 @@ fn on_cdn_complete(
             if let Some(speed) = active_speed_mbps {
                 form.cdn_active_speed_text = SharedString::from(format!("{speed:.2} MB/s"));
             }
-            ui.set_labs_form(form);
+            labs.set_labs_form(form);
         });
     });
 

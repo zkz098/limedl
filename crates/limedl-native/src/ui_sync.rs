@@ -27,7 +27,7 @@ use crate::bridge::{
 };
 use crate::i18n::{self, Language};
 use crate::{
-    ColorModePref, MainWindow, OpacityPreset, POWER_GUARD, TaskItem, Theme, ThemeAccent,
+    ColorModePref, LabsState, MainWindow, OpacityPreset, POWER_GUARD, TaskItem, Theme, ThemeAccent,
     UpdateState, platform_win,
 };
 
@@ -318,9 +318,10 @@ pub fn refresh_labs_state(
         lang,
     );
 
-    ui.set_labs_form(form_data);
-    ui.set_cdn_candidates(cdn_candidates_to_slint(candidates, &active_ip_str));
-    ui.set_rewrite_rules(url_rewrite_rules_to_slint(rules, expanded_ids));
+    let labs = ui.global::<LabsState>();
+    labs.set_labs_form(form_data);
+    labs.set_cdn_candidates(cdn_candidates_to_slint(candidates, &active_ip_str));
+    labs.set_rewrite_rules(url_rewrite_rules_to_slint(rules, expanded_ids));
 }
 
 /// Push a mutation into the self-update UI state (must run on the UI thread).
@@ -496,8 +497,25 @@ pub fn apply_appearance(ui: &MainWindow, mode: ColorMode, theme_color: ThemeColo
     };
     ui.global::<Theme>().set_mode(pref);
     ui.global::<Theme>().set_accent(accent);
+    ui.global::<Theme>()
+        .set_font_mono(platform_mono_font().into());
     let is_dark = ui.global::<Theme>().get_dark();
     platform_win::sync_window_theme(ui.window(), is_dark);
+}
+
+fn platform_mono_font() -> &'static str {
+    #[cfg(windows)]
+    {
+        "Consolas"
+    }
+    #[cfg(target_os = "macos")]
+    {
+        "Menlo"
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        "monospace"
+    }
 }
 
 pub fn apply_opacity_preset(ui: &MainWindow, preset: &BackgroundOpacityPreset) {

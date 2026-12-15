@@ -6,6 +6,7 @@ export component SortableHeaderLabel inherits HorizontalLayout {
     in property <string> label;
     in property <bool> active: false;
     in property <bool> sort_asc: false;
+    in property <bool> show_icon: true;
 
     spacing: 4px;
     alignment: start;
@@ -18,7 +19,7 @@ export component SortableHeaderLabel inherits HorizontalLayout {
         vertical-alignment: center;
     }
 
-    if root.active : VerticalLayout {
+    if root.active && root.show_icon : VerticalLayout {
         alignment: center;
         Image {
             source: root.sort_asc ? @image-url("../../assets/icons/sort-asc.svg") : @image-url("../../assets/icons/sort-desc.svg");
@@ -28,6 +29,8 @@ export component SortableHeaderLabel inherits HorizontalLayout {
             image-fit: contain;
         }
     }
+
+    @children
 }
 
 export component StaticHeaderCell inherits Rectangle {

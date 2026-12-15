@@ -13,7 +13,9 @@
 use limedl_types::event_bus::DownloadEvent;
 use limedl_types::types::{DownloadProgress, DownloadState};
 
-use slint::Model;
+use slint::{ComponentHandle, Model};
+
+use crate::LabsState;
 
 use super::super::{Language, TestUi, http_task, http_wire, new_window};
 
@@ -359,7 +361,8 @@ pub(super) async fn a_warning_becomes_a_toast_and_duplicates_are_collapsed() {
 pub(super) async fn the_cdn_speedtest_reports_its_progress_and_outcome() {
     let ui = new_window();
     start_listener(&ui);
-    ui.window.invoke_open_labs();
+    let labs = ui.window.global::<LabsState>();
+    labs.invoke_open_labs();
 
     ui.ctx.event_bus.publish(DownloadEvent::CdnProgress {
         phase: "latency".into(),
@@ -371,11 +374,11 @@ pub(super) async fn the_cdn_speedtest_reports_its_progress_and_outcome() {
     // test is running), so a percentage-based wait would pass before the event
     // landed.
     ui.pump_until("the CDN progress to reach the labs form", || {
-        ui.window.get_labs_form().cdn_progress_label.as_str() == "3 / 6"
+        labs.get_labs_form().cdn_progress_label.as_str() == "3 / 6"
     })
     .await;
     {
-        let form = ui.window.get_labs_form();
+        let form = labs.get_labs_form();
         assert!(form.cdn_is_testing, "progress means a test is running");
         assert_eq!(form.cdn_status_type.as_str(), "testing");
         assert_eq!(
@@ -392,11 +395,11 @@ pub(super) async fn the_cdn_speedtest_reports_its_progress_and_outcome() {
         active_speed_mbps: Some(42.5),
     });
     ui.pump_until("the CDN outcome to reach the labs form", || {
-        !ui.window.get_labs_form().cdn_is_testing
+        !labs.get_labs_form().cdn_is_testing
     })
     .await;
     {
-        let form = ui.window.get_labs_form();
+        let form = labs.get_labs_form();
         assert_eq!(form.cdn_status_type.as_str(), "ready");
         assert_eq!(
             form.cdn_status_label.as_str(),

@@ -4,6 +4,7 @@
 export global MainActions {
     callback open_font_license();
     callback open_github_repo();
+    callback open_external_url(string);
     callback open_log_folder();
     callback pick_log_folder();
     callback pick_default_folder();
@@ -23,4 +24,7 @@ export global MainActions {
     callback open_task_explorer(string);
     callback verify_task_integrity(string);
     callback set_task_priority(string, string);
+    callback minimize_window();
+    callback toggle_maximize_window();
+    callback close_window();
 }

@@ -80,6 +80,7 @@ fn main() {
     // slint-build only tracks .slint sources/assets — without this, editing the
     // .po catalogs does not trigger regeneration of the bundled translations.
     println!("cargo:rerun-if-changed=lang");
+    println!("cargo:rerun-if-changed=slint-project.json");
 
     // Element introspection needs the debug metadata the compiler only embeds on
     // request: without it `ElementHandle::find_by_element_id` (the in-process UI
@@ -119,5 +120,5 @@ fn main() {
         // --no-default-translation-context to keep them context-less.
         .with_default_translation_context(slint_build::DefaultTranslationContext::None)
         .with_bundled_translations("lang");
-    slint_build::compile_with_config("ui/appwindow.slint", config).expect("Slint build failed");
+    slint_build::compile_with_config("slint-project.json", config).expect("Slint build failed");
 }

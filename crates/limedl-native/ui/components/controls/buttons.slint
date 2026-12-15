@@ -30,10 +30,26 @@ export component IconButton inherits Rectangle {
     accessible-label: root.tooltip != "" ? root.tooltip : root.text;
 
     background: ta.has_hover ? (ta.pressed ? root.hover_color.darker(0.2) : root.hover_color) : transparent;
+    border-width: fs.has-focus ? 1px : 0px;
+    border-color: Theme.ca3e635;
     animate background { duration: 120ms; }
     border-radius: 6px;
     height: 28px;
     min-width: 28px;
+    forward-focus: fs;
+
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
 
     ta := TouchArea {
         mouse-cursor: pointer;
@@ -91,10 +107,27 @@ export component PrimaryButton inherits Rectangle {
     background: root.danger
         ? (!root.enabled ? Theme.c3b1216 : (ta.has_hover ? (ta.pressed ? Theme.cef4444.darker(0.2) : Theme.cef4444.brighter(0.12)) : Theme.cef4444))
         : (!root.enabled ? Theme.c2a3322 : (ta.has_hover ? (ta.pressed ? Theme.c65a30d : Theme.ca3e635) : Theme.c84cc16));
+    border-width: fs.has-focus ? 1.5px : 0px;
+    border-color: Theme.cf3f4f6;
     animate background { duration: 120ms; }
     border-radius: 6px;
     height: 32px;
     min-width: root.text != "" ? 80px : 32px;
+    forward-focus: fs;
+
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if root.enabled && (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
 
     ta := TouchArea {
         enabled: root.enabled;
@@ -146,12 +179,27 @@ export component SecondaryButton inherits Rectangle {
     accessible-enabled: root.enabled;
 
     background: !root.enabled ? Theme.c15181e : (root.active ? Theme.c26331a : (ta.has_hover ? (ta.pressed ? Theme.c20242c : Theme.c252b34) : Theme.c1a1d23));
-    border-color: !root.enabled ? Theme.c252a34 : (root.active ? Theme.c84cc16 : Theme.c323844);
+    border-color: !root.enabled ? Theme.c252a34 : (fs.has-focus ? Theme.ca3e635 : (root.active ? Theme.c84cc16 : Theme.c323844));
     animate background, border-color { duration: 120ms; }
     border-width: 1px;
     border-radius: 6px;
     height: 32px;
     min-width: root.text != "" ? 60px : 32px;
+    forward-focus: fs;
+
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if root.enabled && (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
 
     ta := TouchArea {
         enabled: root.enabled;
@@ -204,12 +252,27 @@ export component DangerButton inherits Rectangle {
     accessible-enabled: root.enabled;
 
     background: !root.enabled ? Theme.c201315 : (ta.has_hover ? (ta.pressed ? Theme.c7f1d1d : Theme.c991b1b.brighter(0.15)) : Theme.c991b1b);
-    border-color: Theme.status_danger;
+    border-color: fs.has-focus ? Theme.cf3f4f6 : Theme.status_danger;
     animate background { duration: 120ms; }
     border-width: 1px;
     border-radius: 6px;
     height: 32px;
     min-width: root.text != "" ? 60px : 32px;
+    forward-focus: fs;
+
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if root.enabled && (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
 
     ta := TouchArea {
         enabled: root.enabled;
@@ -261,9 +324,25 @@ export component TabButton inherits Rectangle {
     accessible-checked: root.active;
 
     background: root.active ? Theme.c232b1d : (ta.has_hover ? Theme.c1a1e25 : transparent);
+    border-width: fs.has-focus ? 1px : 0px;
+    border-color: Theme.ca3e635;
     animate background { duration: 120ms; }
     border-radius: 6px;
     height: 34px;
+    forward-focus: fs;
+
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
 
     ta := TouchArea {
         clicked => { root.clicked(); }

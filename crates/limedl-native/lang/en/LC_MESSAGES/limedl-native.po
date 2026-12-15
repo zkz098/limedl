@@ -2430,3 +2430,15 @@ msgstr "Paste"
 
 msgid "Aria2 client requested shutdown. Please use the application UI to exit."
 msgstr "Aria2 client requested shutdown. Please use the application UI to exit."
+
+msgid "Drop to add .torrent or metalink files"
+msgstr "Drop to add .torrent or metalink files"
+
+msgid "Minimize"
+msgstr "Minimize"
+
+msgid "Maximize"
+msgstr "Maximize"
+
+msgid "Restore"
+msgstr "Restore"

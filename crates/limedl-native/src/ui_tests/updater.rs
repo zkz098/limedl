@@ -89,7 +89,15 @@ fn the_update_row_follows_the_phase_and_the_install_kind() {
         crate::ui_sync::push_update_state(&ui.ctx.ui_weak, |state| {
             state.phase = "available".into();
             state.latest_version = "9.9.9".into();
+            state.notes = slint::StyledText::from_markdown(
+                "**Highlights**\n- Faster downloads\n- See [changelog](https://example.com)",
+            )
+            .unwrap_or_else(|_| slint::StyledText::from_plain_text("Highlights"));
         });
+        assert!(
+            ui.has("SettingsTabAbout::update_notes_text"),
+            "markdown release notes must be rendered via StyledText when an update is available"
+        );
         assert_eq!(
             text(ui, "SettingsTabAbout::update_status_text"),
             "Version 9.9.9 is available.",

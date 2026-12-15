@@ -283,6 +283,13 @@ pub fn register(ctx: &AppContext) {
         let _ = open_url_in_browser("https://github.com/zkz098/limedl");
     });
 
+    // Open external http/https links from release notes StyledText
+    ui.global::<MainActions>().on_open_external_url(move |url| {
+        if url.starts_with("https://") || url.starts_with("http://") {
+            let _ = open_url_in_browser(&url);
+        }
+    });
+
     // Restart Setup Wizard from Settings
     {
         let ui_weak = ui_weak.clone();

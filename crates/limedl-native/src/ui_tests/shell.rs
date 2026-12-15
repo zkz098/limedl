@@ -7,7 +7,7 @@
 
 use limedl_types::types::DownloadState;
 
-use crate::{ColorModePref, Theme, ThemeAccent};
+use crate::{ColorModePref, LabsState, Theme, ThemeAccent};
 
 use slint::ComponentHandle;
 
@@ -43,18 +43,18 @@ fn settings_dialog_opens_from_the_toolbar_and_closes_from_its_header() {
 #[test]
 fn labs_dialog_opens_from_the_toolbar_and_closes_from_its_header() {
     with_ui(|ui| {
-        assert!(!ui.window.get_show_labs());
+        assert!(!ui.window.global::<LabsState>().get_show_labs());
 
         ui.click("MainWindow::ta_lab");
         assert!(
-            ui.window.get_show_labs(),
+            ui.window.global::<LabsState>().get_show_labs(),
             "labs button must open the labs dialog"
         );
         assert!(ui.has("LabsDialog::close_btn"));
 
         ui.click("LabsDialog::close_btn");
         assert!(
-            !ui.window.get_show_labs(),
+            !ui.window.global::<LabsState>().get_show_labs(),
             "close button must shut the labs dialog"
         );
     });
@@ -213,7 +213,7 @@ fn open_every_overlay(ui: &TestUi) {
     )]);
     ui.window.invoke_open_new_task_dialog();
     ui.window.invoke_open_settings();
-    ui.window.invoke_open_labs();
+    ui.window.global::<LabsState>().invoke_open_labs();
     ui.window.invoke_open_inspector(http_wire(1).into());
     ui.window.invoke_open_speed_limit_dialog();
     ui.window.set_priority_menu_visible(true);
@@ -240,7 +240,7 @@ fn escape_unwinds_the_overlays_one_layer_at_a_time() {
         let layers: [LayerProbe; 7] = [
             ("new task dialog", |ui| ui.window.get_show_new_task_dialog()),
             ("settings", |ui| ui.window.get_show_settings()),
-            ("labs", |ui| ui.window.get_show_labs()),
+            ("labs", |ui| ui.window.global::<LabsState>().get_show_labs()),
             ("inspector", |ui| ui.window.get_show_inspector()),
             ("speed limit dialog", |ui| {
                 ui.window.get_show_speed_limit_dialog()
