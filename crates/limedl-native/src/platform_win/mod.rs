@@ -76,10 +76,12 @@ pub fn trim_working_set() {
 }
 
 mod geometry;
+#[cfg(any(not(windows), test))]
 mod geometry_winit;
 mod os_info;
 
 pub use geometry::*;
+#[cfg(any(not(windows), test))]
 pub use geometry_winit::*;
 pub use os_info::*;
 
@@ -424,21 +426,6 @@ fn on_size(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
         trim_working_set();
     }
     unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
-}
-
-/// `WM_DPICHANGED`: refresh the cached scale factor before Win32/winit resizes
-/// the window so subsequent `WM_SIZE` captures never pair new pixels with the
-/// old scale, and notify the UI layer to recompute the work-area floor.
-#[cfg(windows)]
-fn on_dpi_changed(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
-    if let Some(scale) = geometry::dpi_wparam_to_scale(wparam.0) {
-        geometry::update_known_scale(scale);
-    }
-    let result = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
-    if let Some(ref cb) = *DPI_CHANGED_CALLBACK.lock() {
-        cb();
-    }
-    result
 }
 
 /// Restore and bring the window to the foreground via Win32 APIs.
