@@ -67,9 +67,9 @@ export default defineConfig({
     }),
     starlight({
       title: 'limedl',
-      favicon: '/favicon.png',
+      favicon: '/logo.svg',
       logo: {
-        src: './src/assets/logo.png',
+        src: './src/assets/logo.svg',
       },
       defaultLocale: 'root',
       locales: {

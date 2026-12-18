@@ -1,6 +1,4 @@
 ---
-import { Image } from 'astro:assets';
-import logoImage from '../assets/logo.png';
 import { APP_TAG } from '../lib/version';
 
 interface Props {
@@ -34,14 +32,12 @@ const langSwitchText = isEn ? '中文' : 'English';
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
     <!-- Brand -->
     <a href={isEn ? '/en/' : '/'} class="flex items-center gap-3 group">
-      <Image
-        src={logoImage}
+      <img
+        src="/logo.svg"
         alt="limedl logo"
-        width={64}
-        height={64}
+        width="32"
+        height="32"
         class="w-8 h-8 rounded-lg shadow-sm transition-transform duration-200 group-hover:scale-105 object-contain"
-        format="webp"
-        quality={100}
         loading="eager"
       />
       <span class="font-bold text-xl tracking-tight text-white group-hover:text-lime-400 transition-colors">
