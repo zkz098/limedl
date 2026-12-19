@@ -92,6 +92,11 @@ packages = ["limedl-server"]
 features = []
 
 [[gate.test_groups]]
+name = "mcp"
+packages = ["limedl-mcp"]
+features = []
+
+[[gate.test_groups]]
 name = "xtask"
 packages = ["xtask"]
 features = []

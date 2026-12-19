@@ -11,6 +11,7 @@ members = [
     "crates/limedl-store",
     "crates/limedl-native",
     "crates/limedl-server",
+    "crates/limedl-mcp",
     "crates/limedl-types",
     "xtask",
 ]

@@ -589,6 +589,7 @@ jobs:
       # need to *compile* it — which the workspace clippy step already does via
       # `--all-targets`.
       - run: cargo nextest run --manifest-path crates/limedl-server/Cargo.toml
+      - run: cargo nextest run --manifest-path crates/limedl-mcp/Cargo.toml
       - name: Upload coverage reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
